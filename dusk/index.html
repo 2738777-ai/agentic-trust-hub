@@ -158,6 +158,17 @@
   .救列 button.上場 { background: #3a2c15; color: #ffd27f; border: 1px solid #f0a33a; }
   .封卡 { background: #1b1e23; border: 2px dashed #555; border-radius: 12px; padding: 12px; margin-bottom: 8px; color: #9aa3b0; }
   .封卡 button { font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 8px; border: none; background: #333; color: #777; margin-top: 6px; }
+  #看庇護所 { font: inherit; font-size: 15px; padding: 8px 18px; border-radius: 10px; border: 1px solid #7fb6e6; background: #17283a; color: #cfe6ff; }
+  body.來加入 #看庇護所, body.組隊結算 #看庇護所 { display: none; }
+  #勤提示 { font-size: 13px; color: #9fc3e6; max-width: 420px; text-align: center; line-height: 1.5; } #勤提示:empty { display: none; } #勤提示 button { font: inherit; font-size: 13px; margin-left: 6px; padding: 3px 10px; border-radius: 8px; border: 1px solid #7fb6e6; background: #17283a; color: #cfe6ff; }
+  .勤總 { background: #17283a; border: 1px solid #335a80; border-radius: 10px; padding: 9px 10px; font-size: 14px; line-height: 1.6; color: #cfe6ff; }
+  .勤總 b { color: #ffd27f; font-weight: 600; } .勤總 b.未 { color: #8b95a3; } .勤總 small { display: block; color: #8fa6bd; font-size: 12px; }
+  #一鍵勤 { font: inherit; font-size: 15px; width: 100%; margin: 9px 0; padding: 10px; border-radius: 10px; border: 1px solid #8fd18f; background: #1e2b20; color: #cfeccf; }
+  .崗格 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .崗卡 { background: #1a1f27; border: 1px solid #333b47; border-radius: 9px; padding: 7px 8px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .崗卡.有人 { border-color: #f0a33a; } .崗卡.未 { opacity: .6; } .崗卡 small { color: #9aa3b0; font-size: 12px; } .崗數 { color: #ffd27f; font-size: 13px; } .崗卡 .崗人 { color: #dfe6ee; }
+  .勤列 select { font: inherit; font-size: 15px; padding: 7px 6px; border-radius: 8px; border: 1px solid #555; background: #1e232b; color: #eee; max-width: 42vw; }
+  .勤上 { color: #8fd18f; font-size: 12px; max-width: 30vw; text-align: right; } .新 { margin-left: 6px; background: #c0392b; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 8px; }
   .養成空 { color: #9aa3b0; text-align: center; padding: 30px 10px; line-height: 1.7; }
   #畫面頁.載入 > * { visibility: hidden; }
   #畫面頁.載入::after { content: "載入中…"; position: fixed; top: 45%; left: 0; right: 0; color: #ddd; font-size: 18px; text-shadow: 0 1px 3px #000; }
@@ -240,6 +251,7 @@
   <div class="選 選技" id="本局技選"></div>
   <div class="選伴" id="伴題">帶誰上場</div>
   <div class="選 選伴" id="伴選"></div>
+  <div class="選伴" id="勤提示"></div>
   <div class="選難">難度</div>
   <div class="選 選難" id="難度選"></div>
   <div class="開鈕們"><button id="開始">開始守城</button><button id="揪朋友">找人一起守</button><button id="回房間">回房間<br><small>換樓層、離開</small></button></div>
@@ -250,13 +262,13 @@
   <div class="選 選手" id="手選"></div>
   <div class="選景">守哪裡</div>
   <div class="選 選景" id="景選"></div>
-  <div class="開鈕們"><button id="看養成">看我的倖存者</button><button id="看武庫">武器庫</button><button id="換主角">重選主角</button></div>
+  <div class="開鈕們"><button id="看養成">看我的倖存者</button><button id="看武庫">武器庫</button><button id="看庇護所">庇護所</button><button id="換主角">重選主角</button></div>
   <div id="榜區"><div class="題">排行榜<button id="更新榜">更新</button><input id="名字" maxlength="12" placeholder="你的暱稱"></div><div id="榜單"></div><div id="榜註"></div></div>
   </details>
 </div>
 <div id="養成頁">
   <div class="頂"><div><h2>我的倖存者</h2><div id="養成數"></div></div><button id="關養成">回選單</button></div>
-  <div id="養成分頁"><button data-f="救">救到的人</button><button data-f="庫">角色庫</button><button data-f="武">武器庫</button><button data-f="封">升級（封存）</button></div>
+  <div id="養成分頁"><button data-f="救">救到的人</button><button data-f="庫">角色庫</button><button data-f="武">武器庫</button><button data-f="勤">庇護所</button><button data-f="封">升級（封存）</button></div>
   <div id="養成內"></div>
 </div>
 <div id="連殺字"></div><div id="命中標"></div>
