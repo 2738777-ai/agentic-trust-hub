@@ -48,7 +48,7 @@
   .選 button { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 2px solid #555; background: #1e232b; color: #eee; min-width: 76px; }
   #角色選 button { min-width: 0; padding: 6px 8px; font-size: 13px; } #角色選 img { display: block; height: 118px; margin: 0 auto 4px; }   /* P7：選角卡放大 */
   #角色選 { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; width: 100%; max-width: 460px; box-sizing: border-box; padding-bottom: 2px; } #角色選 button { padding: 8px 4px; font-size: 14px; flex: 0 0 calc((100% - 24px) / 4); min-width: 0; } #角色選 img { max-width: 100%; object-fit: contain; }
-  #角色選 button.救來 { border-style: dashed; }   /* 救到的人當造型 */
+  #角色選 button.沒圖 { opacity: .45; } #角色選 button small { display: block; font-size: 11px; color: #aaa; }   /* 主角的造型：美術還沒做的那套看得到、選不了 */
   #畫面頁 > * { flex-shrink: 0; }   /* 12-17 第三輪：手機畫面比較矮時，選單會往下捲，不准把「你的角色」那排擠扁（以前會扁成一條橘線、看不到主角） */
   #鏡頭 { left: 8px; top: 244px; width: 72px; height: 40px; border-radius: 10px; font-size: 13px; background: #00000055; border-width: 1.5px; }
   #發武字 { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); font-size: 20px; text-shadow: 0 2px 4px #000; background: #000a; padding: 8px 18px; border-radius: 12px; opacity: 0; transition: opacity .4s; white-space: nowrap; }
@@ -86,6 +86,30 @@
   #LINE分享 { background: #06c755; } #複製連 { background: #3a4a5e; } #收起房 { background: #d9463b; width: 100%; font-weight: bold; }
   #座位們 { width: 100%; text-align: left; font-size: 14px; } #座位們 .座 { padding: 5px 8px; border-bottom: 1px solid #ffffff14; color: #aaa; } #座位們 .座.人 { color: #8fd18f; font-weight: bold; }
   #房狀 { font-size: 13px; color: #ffd27f; }
+  /* 12-17 開房先等人：房主選樓層、按開始；隊員看到等房主；誰都能離開 */
+  #房間頁.等人 { background: #0d1014f2; }
+  #房景題 { font-size: 13px; color: #9fb3c8; margin-top: 4px; } #房景 { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  #房景 button { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 10px; border: 1px solid #ffffff30; background: #232b36; color: #ddd; }
+  #房景 button.是 { background: #c96b2c; color: #fff; border-color: #ffb37a; }
+  #房等 { font-size: 15px; color: #ffd27f; font-weight: bold; }
+  #房開始 { font: inherit; font-size: 18px; font-weight: bold; padding: 11px 14px; border-radius: 12px; border: none; background: #d9463b; color: #fff; width: 100%; }
+  #離房 { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 10px; border: 1px solid #ffffff30; background: transparent; color: #bbb; width: 100%; }
+  #大廳頁 { position: fixed; inset: 0; display: none; align-items: flex-start; justify-content: center; background: #0d1014f2; z-index: 21; overflow: auto; padding: 14px 10px; box-sizing: border-box; }
+  #廳名 { font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1px solid #ffffff30; background: #0d1014; color: #fff; width: 100%; box-sizing: border-box; text-align: center; }
+  #廳狀 { font-size: 13px; color: #9fb3c8; }
+  #廳列 { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .廳房 { display: flex; align-items: center; gap: 8px; text-align: left; background: #232b36; border-radius: 10px; padding: 9px 10px; }
+  .廳房 div { flex: 1; min-width: 0; } .廳房 b { display: block; font-size: 15px; color: #fff; } .廳房 small { display: block; font-size: 12px; color: #9fb3c8; margin-top: 2px; }
+  .廳房 button { font: inherit; font-size: 15px; font-weight: bold; padding: 8px 14px; border-radius: 10px; border: none; background: #2e8b57; color: #fff; flex-shrink: 0; }
+  .廳房 button:disabled { background: #444; color: #999; }
+  .廳空 { padding: 16px 8px; color: #ccc; font-size: 15px; background: #ffffff0a; border-radius: 10px; } .廳空 small { color: #9fb3c8; font-size: 12px; }
+  #開一間 { font: inherit; font-size: 17px; font-weight: bold; padding: 11px 14px; border-radius: 12px; border: none; background: #d9463b; color: #fff; width: 100%; }
+  #關大廳 { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 10px; border: 1px solid #ffffff30; background: transparent; color: #bbb; width: 100%; }
+  #進出字 { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 30; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+  #進出字 div { background: #000000c0; color: #fff; font-size: 16px; font-weight: bold; padding: 8px 14px; border-radius: 12px; white-space: nowrap; border: 1px solid #ffffff30; transition: opacity .4s; }
+  #進出字 div.進 { color: #8fd18f; } #進出字 div.走 { color: #ffb0a6; } #進出字 div.斷 { color: #ffd27f; }
+  #回房間 { display: none; } body.組隊結算 #回房間 { display: inline-block; }
+  body.組隊結算 #揪朋友 { display: none; }
   #衝出去 { right: 8px; top: 150px; width: 84px; height: 48px; border-radius: 12px; font-size: 14px; line-height: 1.2; text-align: center; background: #b45a1b99; border-color: #ffb84a; }
   #隊友位 { position: absolute; left: 8px; top: 172px; font-size: 12px; color: #bcd7ff; text-shadow: 0 1px 3px #000; }
   #邀請 { display: none; left: 128px; top: 58px; width: 54px; height: 54px; font-size: 12px; line-height: 1.15; text-align: center; background: #2f8a4a88; }
@@ -185,15 +209,32 @@
     <div class="房鈕們"><button id="LINE分享">傳到 LINE</button><button id="複製連">複製連結</button></div>
     <div id="座位們"></div>
     <div id="房狀"></div>
+    <div id="房景題">下一局守哪裡</div>
+    <div id="房景"></div>
+    <div id="房等"></div>
+    <button id="房開始">開始守城</button>
     <button id="收起房">收起，繼續打</button>
+    <button id="離房">離開房間</button>
   </div>
 </div>
+<div id="大廳頁">
+  <div class="房卡">
+    <div class="房題">找人一起守城</div>
+    <div class="房說">別人開的房間都在這裡，點「加入」就一起守。<br>沒有人開，就自己開一間，等人進來。</div>
+    <input id="廳名" maxlength="12" placeholder="你的暱稱" autocomplete="nickname">
+    <div id="廳狀">找房間中…</div>
+    <div id="廳列"></div>
+    <button id="開一間">自己開一間</button>
+    <button id="關大廳">回選單，自己玩</button>
+  </div>
+</div>
+<div id="進出字"></div>
 <div id="畫面頁" class="載入">
   <h1>屍潮守城　頂樓</h1>
   <p id="結果"></p>
   <div id="救人區" style="display:none"><div id="救人字"></div><div id="技能選" class="選"></div><input id="取名" maxlength="8" placeholder="幫他取名，例如 Muse"><button id="存名">取這個名字</button></div>
   <div id="加入區"><div id="加入題"></div><input id="暱稱" maxlength="12" placeholder="你的暱稱" autocomplete="nickname"><div class="選角">選你的角色</div></div>
-  <div class="題角">你的角色　<small>選一位一路用；換造型可挑開局四位和救到的人</small></div>
+  <div class="題角">你的主角　<small>造型只換衣服，技能成長不變</small></div>
   <div class="選" id="角色選"></div>
   <div class="選技" id="本局武">這局你拿的武器</div>
   <div class="選 選技" id="本局技選"></div>
@@ -201,7 +242,7 @@
   <div class="選 選伴" id="伴選"></div>
   <div class="選難">難度</div>
   <div class="選 選難" id="難度選"></div>
-  <div class="開鈕們"><button id="開始">開始守城</button><button id="揪朋友">揪朋友守城</button></div>
+  <div class="開鈕們"><button id="開始">開始守城</button><button id="揪朋友">找人一起守</button><button id="回房間">回房間<br><small>換樓層、離開</small></button></div>
   <button id="加入">加入</button><div id="加入錯"></div><button id="自己開">自己開一局</button>
   <details id="更多"><summary>更多：玩法、慣用手、守哪裡、倖存者、排行榜</summary>
   <p class="說明">你和三個隊友守頂樓，撐過三分鐘。喪屍會疊屍山爬上來，也會打破一樓鐵捲門。<br>左手搖桿走路，右手拖著瞄準、按開火。點右上角的牆名會自動走過去。<br>武器每局隨機發，技能全是攻擊類。打完救到一個人，他帶自己的武器和技能回來，可以帶三位上場。</p>
@@ -209,7 +250,7 @@
   <div class="選 選手" id="手選"></div>
   <div class="選景">守哪裡</div>
   <div class="選 選景" id="景選"></div>
-  <div class="開鈕們"><button id="看養成">看我的倖存者</button><button id="看武庫">武器庫</button></div>
+  <div class="開鈕們"><button id="看養成">看我的倖存者</button><button id="看武庫">武器庫</button><button id="換主角">重選主角</button></div>
   <div id="榜區"><div class="題">排行榜<button id="更新榜">更新</button><input id="名字" maxlength="12" placeholder="你的暱稱"></div><div id="榜單"></div><div id="榜註"></div></div>
   </details>
 </div>

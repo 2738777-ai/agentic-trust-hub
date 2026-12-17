@@ -4,6 +4,9 @@ import * as THREE from 'three';
 import { 新局, 走一步, 機器人想, 看得到, 屍山位, 眼位, 雜湊, 武值 } from './engine.js';
 import { 組隊 } from './組隊核心.js';
 import { 本機傳輸, 網路傳輸 } from './傳輸.js';
+import { 大廳 } from './大廳.js';   // 12-17 吉士：像麻將三缺一，首頁按「找人一起守」看誰開了房
+import * as 大廳法 from './大廳法.js';
+import * as 提示 from './房間提示法.js';   // 誰進來誰走、隊友列寫誰、打完能按什麼
 import qrcode from './lib/qrcode.js';
 import { 救到誰, 好名字, 收進, 改名 } from './救人法.js';
 import { 救到帶的武器, 開放名單, 發武器 } from './發武法.js';
@@ -12,7 +15,7 @@ import { 圖鑑, 我的救到, 封存項 } from './養成法.js';
 import { 查技能, 用得上 } from './技能法.js';
 import { 階武, 階值, 用普通, 普通階, 階倍, 階名 } from './武階法.js';
 import { 約束表, 放鏡頭, 起始仰 } from './畫面法.js';
-import * as 造型 from './造型法.js';   // 開局選一個角色一路用；換造型只挑開局四位和救到的人（吉士 12-17）
+import * as 主角法 from './主角法.js';   // 一個固定的主角一路用；造型只換他的衣服，救到的人不是造型（吉士 12-17 12:04）
 
 const 參 = new URLSearchParams(location.search), 快轉 = +(參.get('快轉') || 1);
 const [表, 卡資, 群資, 組表, 倖, 技表] = await Promise.all(['game.json', 'zombie.json', 'crowd.json', '組隊表.json', '倖存者.json', '技能表.json'].map(f => fetch(f).then(r => r.json())));
@@ -41,10 +44,12 @@ let 我的皮 = 0, 第三人稱 = 記.讀('屍潮鏡頭') === '背後';
 // ── P3 救到的人：每局結算每人隨機救到一位（四個座位不重複），可以取名，選一位帶上場（名字掛在你頭上、上排行榜）──
 const 讀收藏 = () => { try { const v = JSON.parse(記.讀('屍潮救到') || 'null'); return v && Array.isArray(v.救到) ? v : { 救到: [], 帶著: -1 }; } catch (e) { return { 救到: [], 帶著: -1 }; } };
 let 收藏 = 讀收藏(); const 存收藏 = () => 記.寫('屍潮救到', JSON.stringify(收藏));
-// 造型碼：0..3＝基本角色，100＋編號＝救到的人。記的是名字（舊版記的是基本角色號碼，照樣認）
-const 讀造型 = () => 造型.造型碼(造型.定造型(記.讀('屍潮造型') ?? 角色們[Math.min(3, Math.max(0, +(記.讀('屍潮角色') ?? 0) || 0))], 角色們, 收藏), 角色們, 倖.名單);
+// 主角：記的是名字（屍潮主角）和造型號（屍潮主角造型）；舊版的屍潮造型／屍潮角色照主角法第 6 條轉過來。還沒選＝null
+const 主規 = 表.主角;
+const 我的主角 = () => 主角法.讀主角(記.讀('屍潮主角'), 記.讀('屍潮造型'), 記.讀('屍潮角色'), 主規);
+const 讀造型 = () => { const 主 = 我的主角(); return 主 ? 主角法.造型碼(主, 記.讀('屍潮主角造型'), 主規) : 0; };   // 造型碼＝主角號＋4×造型號（組隊只傳這個）
 我的皮 = 讀造型();
-const 我的造型名 = () => 造型.碼到名(我的皮, 角色們, 倖.名單);
+const 我的造型名 = () => 主角法.碼到(我的皮, 主規).主角;
 const 我的隊 = () => 出戰.選隊(收藏);   // 上場的救到的人（最多 3 位，頂替機器人）
 const 伴名 = () => 我的隊().map(i => 收藏.救到[i].名).join('、');
 const 設隊 = 隊 => { 收藏.隊 = 隊.slice(0, 3); 收藏.帶著 = 收藏.隊.length ? 收藏.隊[0] : -1; 存收藏(); };
@@ -77,10 +82,16 @@ function 畫選單() {
   畫伴選(); 畫本局技();
   // 選項按鈕只蓋一次，之後只換「是」的框（不重做圖片，點了不會閃）
   const 建 = (id, 做, 屬, 值, 鍵 = '1') => { const el = $(id); if (el.dataset.好 !== 鍵) { el.innerHTML = 做(); el.dataset.好 = 鍵; } for (const b of el.children) b.classList.toggle('是', b.dataset[屬] === String(值)); };
-  { const 可 = 造型.可選造型(角色們, 收藏); 我的皮 = 讀造型();   // 開局四位＋救到的人，選了就一路用
-    建('角色選', () => 可.map((名, i) => { const 碼 = 造型.造型碼(名, 角色們, 倖.名單); return `<button data-c="${碼}"${i >= 角色們.length ? ' class="救來"' : ''}><img${i >= 角色們.length ? ' loading="lazy"' : ''} src="人像/倖存者_${encodeURIComponent(名)}.webp" onerror="this.src='bot_${碼 < 4 ? 碼 : 0}_f.png'" alt="">${字安(名)}</button>`; }).join(''), 'c', 我的皮, 可.join());
-    { const 列 = $('角色選'), 選 = 列.querySelector('button.是'); if (選 && (選.offsetLeft < 列.scrollLeft || 選.offsetLeft + 選.offsetWidth > 列.scrollLeft + 列.clientWidth)) 列.scrollLeft = 選.offsetLeft - 列.offsetLeft; }   // 選的主角排在後面（救到的人）：把那排捲到他，一打開就看得到
-    const 小 = document.querySelector('.題角 small'); if (小) 小.textContent = `選一位一路用；換造型可挑開局四位和救到的人${可.length > 4 ? `（往左滑還有 ${可.length - 4} 位）` : ''}`; }
+  { const 主 = 我的主角(); 我的皮 = 讀造型();   // 還沒選主角：四位挑一位（選了就固定）；選了：只列他的衣服
+    const 題 = document.querySelector('.題角');
+    if (!主) {
+      if (題) 題.innerHTML = '選你的主角　<small>選了就固定，一路玩到底；之後只換衣服</small>';
+      建('角色選', () => 主規.人.map((名, i) => `<button data-p="${i}"><img src="人像/倖存者_${encodeURIComponent(名)}.webp" onerror="this.src='bot_${i}_f.png'" alt="">${字安(名)}</button>`).join(''), 'p', -1, '選主角');
+    } else {
+      const 號 = 主角法.碼到(我的皮, 主規).造型, 主號 = 主規.人.indexOf(主);
+      if (題) 題.innerHTML = `你的主角：<b>${字安(主)}</b>　<small>造型只換衣服，技能成長不變</small>`;
+      建('角色選', () => 主角法.可選造型(主, 主規).map(t => `<button data-o="${t.號}"${t.開 ? '' : ' disabled class="沒圖"'}><img src="人像/倖存者_${encodeURIComponent(主)}.webp" onerror="this.src='bot_${主號}_f.png'" alt="">${字安(t.名)}${t.開 ? '' : '<small>美術製作中</small>'}</button>`).join(''), 'o', 號, '造型' + 主);
+    } }
   建('手選', () => [['右手', 1], ['左手', -1]].map(([名, v]) => `<button data-h="${v}">${名}</button>`).join(''), 'h', 手);
   建('景選', () => [['頂樓', '頂樓', '四人同一層'], ['二樓', '二樓版', '一樓＋二樓'], ['四樓', '四樓版', '一人一層']].map(([k, 名, 註]) => `<button data-s="${k}">${名}<br><small>${註}</small></button>`).join(''), 's', 景名);
   建('難度選', () => 難度們.map(([名], i) => `<button data-d="${i}">${名}</button>`).join(''), 'd', 難度);
@@ -93,7 +104,11 @@ if (樓層景) {   // 選單的標題和說明跟著選的樓
 { // 換場景會重新載入：回到剛剛捲到的位置，畫好才露出來（不會先閃一個空的選單、跳回最上面）
   const 頁 = $('畫面頁'), 捲 = sessionStorage.getItem('屍潮選單捲'); if (捲 !== null) { sessionStorage.removeItem('屍潮選單捲'); $('更多').open = true; 頁.scrollTop = +捲; }   // 守哪裡在「更多」裡面：換樓後把更多打開，才回得到原本的位置
   頁.classList.remove('載入'); }
-$('角色選').onclick = e => { const b = e.target.closest('button'); if (b) { const 名 = 造型.碼到名(+b.dataset.c, 角色們, 倖.名單); 記.寫('屍潮造型', 名); if (+b.dataset.c < 4) 記.寫('屍潮角色', b.dataset.c); 畫選單(); if (房間) 房間.皮 = 我的皮; } };
+$('角色選').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.p != null) 記.寫('屍潮主角', 主規.人[+b.dataset.p]);   // 選主角（之後就固定，要換人得按「重選主角」）
+  else if (b.dataset.o != null) 記.寫('屍潮主角造型', b.dataset.o);   // 換衣服：還是同一個人
+  畫選單(); if (房間) 房間.皮 = 我的皮; };
+$('換主角').onclick = () => { if (!我的主角() || !confirm('換一位主角嗎？救到的人和成長都會留著，只換你自己是誰。')) return; 記.寫('屍潮主角', ''); 記.寫('屍潮造型', ''); 記.寫('屍潮角色', ''); 記.寫('屍潮主角造型', '0'); 畫選單(); $('畫面頁').scrollTop = 0; };
 $('手選').onclick = e => { const b = e.target.closest('button'); if (b) { 手 = +b.dataset.h; 記.寫('屍潮慣用手', 手 < 0 ? '左' : '右'); 畫選單(); } };
 $('景選').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.s !== 景名) { sessionStorage.setItem('屍潮選單捲', String($('畫面頁').scrollTop)); for (const x of $('景選').children) x.classList.toggle('是', x === b); $('畫面頁').classList.add('載入'); const u = new URL(location.href); u.searchParams.delete('f'); u.searchParams.set('景', b.dataset.s); location.href = u.toString(); } };
 // 養成展示頁（P4）：只看不買。角色庫、救到的人、封存中的升級和買武器
@@ -481,7 +496,6 @@ function 蓋準星(x, y, z) {   // 隊友身體（寬 0.9、高 1.75 公尺）�
   const qx = Math.max(x0, Math.min(cx, x1)), qy = Math.max(y0, Math.min(cy, y1)); return (qx - cx) ** 2 + (qy - cy) ** 2 < R * R;
 }
 const 立繪們 = new Map();
-function 立繪圖(名) { let t = 立繪們.get(名); if (!t) { t = 載.load(`人像/倖存者_${encodeURIComponent(名)}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; 立繪們.set(名, t); } return t; }   // 救到的人當造型：身體用他的立繪
 function 擺隊友(t, p, 指定皮, 是自己) {
   const 皮 = 指定皮 ?? (p.皮 ?? Math.max(0, 皮武.indexOf(p.武)));
   if (t.皮 !== 皮) { t.皮 = 皮; t.槍.userData.武 = null; }
@@ -494,11 +508,11 @@ function 擺隊友(t, p, 指定皮, 是自己) {
   t.g.rotation.set(0, Math.atan2(cam.position.x - gx, cam.position.z - gz), 0);    // 永遠面向相機（只轉左右）
   const 朝 = Math.hypot(p.x, p.y) > 0.5 ? [p.x, -p.y] : [0, 1];                     // 隊友面向外面（守的那面牆）
   const 看到背 = 是自己 || 朝[0] * (gx - cam.position.x) + 朝[1] * (gz - cam.position.z) > 0;   // 相機在他後面 → 看到背面（看自己時鏡頭永遠在背後）
-  const 自圖 = 自己圖[皮] && 自己圖[皮][Math.max(0, 皮武.indexOf(p.武))];
+  const 主身 = 主角法.身體(皮, 主規), 自圖 = 自己圖[主身.基本] && 自己圖[主身.基本][Math.max(0, 皮武.indexOf(p.武))];   // 造型只換衣服：身體永遠是主角那個人
   const 用自己圖 = (是自己 || 看到背) && !(p.倒 > 0) && 自圖;   // 自己與背對鏡頭的隊友：斜後背持械圖照現在武器換，舊槍部件藏掉
-  const 身 = 用自己圖 ? null : 造型.身體(皮, 角色們, 倖.名單, 有像);
-  t.身.material.map = 用自己圖 ? 自圖 : 身.立繪 ? 立繪圖(身.立繪) : 皮圖[身.基本][看到背 ? 1 : 0];
-  t.身.scale.set(用自己圖 ? 0.82 : 身?.立繪 ? 0.8 : 1, 1, 1);   // 立繪比 3D 身體圖窄一點，不拉胖   // 圖本身全身 1.75 公尺高；寬照圖比例收窄不拉胖（試玩版放大 1.28 的等效呈現）
+  const 身 = 用自己圖 ? null : 主身;
+  t.身.material.map = 用自己圖 ? 自圖 : 皮圖[身.基本][看到背 ? 1 : 0];
+  t.身.scale.set(用自己圖 ? 0.82 : 1, 1, 1); t.身.userData.人 = 主身.基本;   // 立繪比 3D 身體圖窄一點，不拉胖   // 圖本身全身 1.75 公尺高；寬照圖比例收窄不拉胖（試玩版放大 1.28 的等效呈現）
   t.影.material.opacity = 是自己 ? 0.45 : 0.25;
   const 繪 = 拿手繪(p), 槍鍵 = p.武 + (繪 ? '繪' : '');
   if (t.槍.userData.武 !== 槍鍵) { const w = Math.max(0, 皮武.indexOf(p.武)); t.槍.material.map = 繪 ? 繪圖[w] : 槍圖[w]; t.槍.userData.武 = 槍鍵; t.槍.material.needsUpdate = true; }   // 手上的槍跟著現在拿的武器（普通階換手繪）
@@ -746,7 +760,8 @@ function 報武器() { if (!局 || 觀戰中() || 報過局 === 局) return; 報
   const 技字 = 查技能(技表.池, 表.守方.技能, 編) ? `<br><small>技能 ${字安(技能字0({ 名: t.技能, 效果: t.效果, 數值: t.數值 }))}${用得上(技表.池, 表.守方.技能, 編, w, 表.武器) ? '' : '（這局拿的不是那把，用不上）'}</small>` : '';
   const 階字 = 武階規 && 武階規.開 !== false ? `<br><small>${拿手繪(局.人[我]) ? '普通（手繪細節版）' : '基本（素色）'}，傷害 ${Math.round(階倍(武階規, 局.人[我].階, w) * 100)}%</small>` : '';
   el.innerHTML = `你是 <b>${字安(我的造型名())}</b>，這局拿到 <b>${w}</b>${階字}${技字}`; el.style.opacity = 1; clearTimeout(報武時); 報武時 = setTimeout(() => { el.style.opacity = 0; }, 技字 ? 3600 : 2600); }
-function 定角色(局) { if (房間 && 房間.我座 < 0) return; if (局 && 局.人[我]) 局.人[我].皮 = 我的皮; }   // 12-17：不再每局隨機抽，你選的造型一路用（只是畫面記號，引擎不看）
+function 定角色(局) { if (房間 && 房間.我座 < 0) return; if (!我的主角()) 記.寫('屍潮主角', 主規.人[0]);   // 沒選就開打：第一位就是你的主角，之後固定
+  if (局 && 局.人[我]) 局.人[我].皮 = 我的皮; }   // 主角固定一路用，造型只換衣服（只是畫面記號，引擎不看）
 function 開局() {
   const 種 = 預種;   // 選單先抽好的種子：你看到的武器和三選一就是這局的
   我 = 我座();   // 測試用：?座=1 就自己坐 2 號位（樓層版＝守二樓）
@@ -826,7 +841,7 @@ function 介面() {
   畫換武();
   { const 位 = 局.人.map((p, k) => k === 我 ? null : (樓層景 ? `${層表[(p.樓 || 1) - 1].名}` : '頂樓')).filter(Boolean);
     const 計 = {}; 位.forEach(v => 計[v] = (計[v] || 0) + 1);
-    $('隊友位').textContent = '隊友 ' + Object.entries(計).map(([k, v]) => `${k}×${v}`).join('・') + (樓層景 && 局.人.every(p => (p.樓 || 1) === 1) ? '　⚠全員一樓，樓上沒人守' : ''); }
+    $('隊友位').textContent = (房間 && 房間.座 ? 提示.隊友字(房間.座, 我, 局.人.map(p => 樓層景 ? 層表[(p.樓 || 1) - 1].名 : '頂樓')) : '隊友 ' + Object.entries(計).map(([k, v]) => `${k}×${v}`).join('・')) + (樓層景 && 局.人.every(p => (p.樓 || 1) === 1) ? '　⚠全員一樓，樓上沒人守' : ''); }
   彈字.innerHTML = (h.彈 > 0 ? `${h.武}　${h.彈}／${表.武器[h.武].彈匣}` : `${h.武}　換彈中…`) ;   // 12-17：拿掉「太遠了」那行字（擋畫面）；打不到看預知線／準星就知道
   { const 顆 = h.包.手榴彈; 彈鈕.style.display = 'flex'; 彈鈕.classList.toggle('冷', 顆 <= 0); const 字 = `手榴彈<br>${顆}`; if (彈鈕.innerHTML !== 字) 彈鈕.innerHTML = 字;   // 顯示幾顆，0 顆變灰
     if (前雷 !== null && 顆 > 前雷) { 彈鈕.classList.remove('撿'); void 彈鈕.offsetWidth; 彈鈕.dataset.加 = `+${顆 - 前雷}`; 彈鈕.classList.add('撿'); 撿雷數++; } 前雷 = 顆; if (顆 <= 0 && 預知中) { 預知中 = false; 彈指 = null; 彈鈕.classList.remove('按'); } }
@@ -876,7 +891,7 @@ const 難度倍 = [1, 1.5, 2], 算分 = r => Math.round(r.殺 * 難度倍[r.難�
 const 存 = 記;
 const 裝置 = 存.讀('屍潮裝置') || (() => { const v = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(16).padStart(2, '0')).join(''); 存.寫('屍潮裝置', v); return v; })();
 let 榜 = null, 榜列 = [];
-$('名字').value = 存.讀('屍潮名字') || '';
+$('名字').value = (() => { try { return sessionStorage.getItem('屍潮這頁名'); } catch (e) { return null; } })() || 存.讀('屍潮名字') || '';
 $('名字').onchange = () => 存.寫('屍潮名字', $('名字').value.trim().slice(0, 12));
 function 畫榜(註) {
   const 表格 = $('榜單'); 表格.textContent = '';
@@ -1082,7 +1097,7 @@ function 做傳輸() {
 const 觀戰中 = () => !!房間 && 房間.我座 < 0;
 function 座皮(k) {   // 真人座：用他自己選的角色；機器人座：照武器（跟以前一樣）
   if (房間 && 房間.座) { const s = 房間.座[k]; if (s && s.主 && s.皮 >= 0) return s.皮; }
-  let 皮 = Math.max(0, 皮武.indexOf(局.人[k].武)); if (!房間 && k !== 我 && 皮 === 我的皮) 皮 = [0, 1, 2, 3].filter(x => x !== 我的皮)[k % 3]; return 皮;
+  let 皮 = Math.max(0, 皮武.indexOf(局.人[k].武)); const 我身 = 主角法.身體(我的皮, 主規).基本; if (!房間 && k !== 我 && 皮 === 我身) 皮 = [0, 1, 2, 3].filter(x => x !== 我身)[k % 3]; return 皮;
 }
 const 名牌們 = [0, 1, 2, 3].map(() => { const d = document.createElement('div'); d.className = '名牌'; $('介面').appendChild(d); return d; });
 const 投 = new THREE.Vector3();
@@ -1127,7 +1142,7 @@ function 進新局() {
   局 = 房間.局; 屍畫位.clear(); 摔.clear(); 已結 = false; 上次去 = null; 發令累 = 0; 待送.length = 0; 待查 = null;
   我 = 房間.我座 >= 0 ? 房間.我座 : 0; 定角色(局);   // 先知道自己坐哪，再把你選的造型放上去
   偏 = Math.PI; 仰 = -0.25; 前往 = 樓層景 ? 我的窗(局) : 局.入口.findIndex(e => e.名 === '南牆');
-  $('畫面頁').style.display = 'none'; 錄 = null; 報武器();
+  $('畫面頁').style.display = 'none'; 房頁.style.display = 'none'; document.body.classList.remove('組隊結算'); 錄 = null; 報武器();
 }
 // 結算時誰是誰：真人寫名字；斷線由機器人代打的也是真人，照樣寫他的名字（以前寫成「機器人」）
 const 人座名 = s => s && (s.狀 === '真人' || s.狀 === '代打') && s.名 ? s.名 : '機器人';
@@ -1143,7 +1158,7 @@ function 組隊結束() {
 }
 // ── 房間面板：房號、QR、連結、四個座位 ──
 const 房頁 = $('房間頁');
-function 房連結() { const u = new URL(location.href); u.search = ''; u.searchParams.set('r', 房間.房號); for (const k of ['網', '中繼']) if (網址參.get(k)) u.searchParams.set(k, 網址參.get(k)); if (景名 !== '頂樓') u.searchParams.set('f', 景名 === '二樓' ? '2' : '4'); return u.toString(); }
+function 房連結() { const u = new URL(location.href); u.search = ''; u.searchParams.set('r', 房間.房號); for (const k of ['網', '中繼', '存']) if (網址參.get(k)) u.searchParams.set(k, 網址參.get(k)); if (景名 !== '頂樓') u.searchParams.set('f', 景名 === '二樓' ? '2' : '4'); return u.toString(); }
 let 畫過房 = '';
 function 畫房間(強制) {
   if (!房間) return;
@@ -1152,49 +1167,119 @@ function 畫房間(強制) {
   const 鍵 = 座字 + 狀 + 房間.觀戰數 + (房間.不同步 ? 1 : 0);
   $('房狀').textContent = `${狀}${房間.觀戰數 ? `　${房間.觀戰數} 人排隊等空位` : ''}${房間.不同步 ? '　⚠ 畫面跟房主對不上' : ''}`;
   $('邀請').style.display = 'flex';
-  if (!強制 && 鍵 === 畫過房) return; 畫過房 = 鍵;
+  const 鈕 = 提示.房間鈕(房間.是房主, !!房間.局, !!房間.局?.結束), 鈕鍵 = JSON.stringify(鈕) + 景名;
+  if (!強制 && 鍵 + 鈕鍵 === 畫過房) return; 畫過房 = 鍵 + 鈕鍵;
   $('座位們').innerHTML = 座字;
+  $('房景題').style.display = $('房景').style.display = 鈕.選景 ? '' : 'none';
+  $('房景').innerHTML = 鈕.選景 ? 景們.map(k => `<button data-s="${k}" class="${k === 景名 ? '是' : ''}">${景顯名[k]}</button>`).join('') : '';
+  $('房開始').style.display = 鈕.開始 ? '' : 'none'; $('房開始').textContent = 鈕.開始; $('房開始').disabled = !鈕.可開;
+  $('房等').style.display = 鈕.等字 ? '' : 'none'; $('房等').textContent = 鈕.等字;
+  $('收起房').style.display = 房間.局 && !房間.局.結束 ? '' : 'none';
 }
+const 景短名 = { 頂樓: '頂樓', 二樓: '二樓版', 四樓: '四樓版' };
+const 景顯名 = { 頂樓: '頂樓（四人同一層）', 二樓: '二樓版', 四樓: '四樓版（一人一層）' };
+// 房主按開始／再來一局
+function 房開打() { if (!房間 || !房間.是房主 || (局 && !局.結束) || 房間.局中) return; document.body.classList.remove('組隊結算'); 房頁.style.display = 'none'; 房間.開新局(); }
+$('房開始').onclick = () => { 啟聲(); 房開打(); };
+// 房主換樓層：大家一起換頁、回到同一個房號（換頁才換得了整棟樓）
+$('房景').onclick = e => { const b = e.target.closest('button'); if (!b || !房間 || !房間.是房主 || b.dataset.s === 景名) return;
+  if (!房間.換景(b.dataset.s)) return;
+  sessionStorage.setItem('屍潮重開房', JSON.stringify({ 號: 房間.房號, 時: Date.now() }));
+  換頁中 = true; 收廳房(); setTimeout(() => { const u = new URL(location.href); u.search = ''; for (const k of ['網', '中繼', '存']) if (網址參.get(k)) u.searchParams.set(k, 網址參.get(k)); u.searchParams.set('景', b.dataset.s); location.replace(u.toString()); }, 400); };   // 等一下讓「換景」送出去
+$('離房').onclick = () => { try { 房間?.離開(); } catch (e) {} 收廳房(); 換頁中 = true; const u = new URL(location.href); u.search = ''; for (const k of ['網', '中繼', '存']) if (網址參.get(k)) u.searchParams.set(k, 網址參.get(k)); if (景名 !== '頂樓') u.searchParams.set('景', 景名); location.href = u.toString(); };
+$('回房間').onclick = () => { if (房間) 開房間頁(); };
+// ── 進出提示：誰進來、誰走了，跳一行字 ──
+let 上個名單 = null;
+function 說進出(話們) { for (const x of 話們) { const d = document.createElement('div'); d.className = x.類; d.textContent = x.字; $('進出字').appendChild(d);
+  setTimeout(() => { d.style.opacity = 0; }, 6000); setTimeout(() => d.remove(), 6500); } }   // 留 6 秒：吉士說有人進來不知道是誰
+// ── 大廳：房主把房間報上清單；找房間的人看清單 ──
+let 廳 = null;
+function 要廳() { if (!廳) { try { 廳 = new 大廳({ 傳輸: 做傳輸(), 組表, 景們, 現在: () => performance.now(), 回報: (類, x) => { 組隊日誌.push([Math.round(performance.now()), '大廳' + 類, '']); if (類 === '列') 畫大廳(); } }); } catch (e) { return null; } } return 廳; }
+function 收廳房() { try { 廳?.報房(null); 廳?.每拍(); } catch (e) {} }
+setInterval(() => { if (!廳) return;
+  if (房間 && 房間.是房主 && 房間.房號 && !換頁中) { const 座 = 房間.名單 || 房間.座 || []; 廳.報房({ 房號: 房間.房號, 主名: 房間.名, 景: 景名, 真人: 座.filter(s => s.狀 === '真人').length, 空位: 座.filter(s => s.狀 === '機器人').length, 局中: 房間.局中 }); }
+  else if (廳.我房 && !換頁中) 廳.報房(null);
+  廳.每拍(); if (大廳頁.style.display === 'flex') 畫大廳(); }, 500);
+const 大廳頁 = $('大廳頁');
+function 開大廳() { const h = 要廳(); 大廳頁.style.display = 'flex'; $('廳名').value = (記.讀('屍潮名字') || $('名字').value) ? 我名() : ''; if (!h) { $('廳狀').textContent = '這個瀏覽器連不上，只能自己玩'; return; } h.看(true); 畫大廳(); }
+let 畫過廳 = '';
+function 畫大廳() {
+  if (!廳) return; const 列 = 廳.列 || [], 狀 = 廳.狀態;
+  const 狀字 = !廳.有列 ? (狀 === '連不上' ? '連不上房間清單（網路不穩）。可以自己開一間，用 LINE 把連結傳給朋友。' : '找房間中…') : 列.length ? `有 ${列.length} 間房` : '';
+  const 鍵 = 狀字 + JSON.stringify(列); if (鍵 === 畫過廳) return; 畫過廳 = 鍵;
+  $('廳狀').textContent = 狀字;
+  $('廳列').innerHTML = 廳.有列 && !列.length ? '<div class="廳空">目前沒人開房<br><small>按下面「自己開一間」，房間就會出現在這裡，別人打開也看得到</small></div>'
+    : 列.map(r => { const t = 大廳法.房字(r, 景短名); return `<div class="廳房"><div><b>${字安(t.題)}</b><small>${字安(t.註)}</small><small>${字安(t.狀)}</small></div><button data-r="${r.房號}" data-s="${r.景}" ${大廳法.可加入(r) ? '' : 'disabled'}>${t.鈕}</button></div>`; }).join('');
+}
+function 要名字() { const 名 = ($('廳名').value || '').trim().slice(0, 12); if (!名) { $('廳名').focus(); $('廳名').placeholder = '先輸入暱稱'; return ''; } 記名(名); $('名字').value = 名; return 名; }
+$('廳列').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || !要名字()) return;
+  sessionStorage.setItem('屍潮自動加入', JSON.stringify({ 號: b.dataset.r, 時: Date.now() }));
+  const u = new URL(location.href); u.search = ''; u.searchParams.set('r', b.dataset.r); for (const k of ['網', '中繼', '存']) if (網址參.get(k)) u.searchParams.set(k, 網址參.get(k)); if (b.dataset.s !== '頂樓') u.searchParams.set('景', b.dataset.s); location.href = u.toString(); };
+$('關大廳').onclick = () => { 大廳頁.style.display = 'none'; 廳?.看(false); };
+$('開一間').onclick = () => { if (!要名字()) return; 大廳頁.style.display = 'none'; 廳?.看(false); 開一間(); };
 function 開房間頁() {
   const 連 = 房連結(); $('房號').textContent = 房間.房號; $('房連').textContent = 連;
   const q = qrcode(0, 'M'); q.addData(連); q.make(); $('房QR').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   房頁.style.display = 'flex'; 畫房間(true);
+  const 打中 = 局 && !局.結束 && 房間.局 === 局; 房頁.classList.toggle('等人', !打中); if (!打中 && !document.body.classList.contains('組隊結算')) $('畫面頁').style.display = 'none';
 }
 $('收起房').onclick = () => { 房頁.style.display = 'none'; };
 $('邀請').addEventListener('pointerdown', e => { 開房間頁(); e.preventDefault(); e.stopPropagation(); });
 $('複製連').onclick = async () => { try { await navigator.clipboard.writeText(房連結()); $('複製連').textContent = '已複製'; } catch (e) { $('複製連').textContent = '請長按上面的網址複製'; } setTimeout(() => $('複製連').textContent = '複製連結', 2000); };
 $('LINE分享').onclick = () => { const 字 = `來頂樓一起守城！點連結輸入暱稱就能加入：${房連結()}`; if (navigator.share) navigator.share({ text: 字 }).catch(() => {}); else open('https://line.me/R/share?text=' + encodeURIComponent(字), '_blank'); };
+// 這一頁的暱稱另外記在分頁裡：同一台電腦開兩頁時，換頁後不會被另一頁的名字蓋掉
+function 記名(名) { 記.寫('屍潮名字', 名); try { sessionStorage.setItem('屍潮這頁名', 名); } catch (e) {} }
+function 我名() { let v = null; try { v = sessionStorage.getItem('屍潮這頁名'); } catch (e) {} return (v || 記.讀('屍潮名字') || '玩家').slice(0, 12); }
 function 新房間() {
-  return new 組隊({ 表, 組表, 引擎: { 新局, 走一步, 機器人想, 雜湊 }, 傳輸: 做傳輸(), 我id: 玩家id, 名: (記.讀('屍潮名字') || '玩家').slice(0, 12), 皮: 我的皮, 伴: 伴名(), 技: 帶技(), 階: 帶階(), 現在: () => performance.now(),
+  return new 組隊({ 表, 組表, 引擎: { 新局, 走一步, 機器人想, 雜湊 }, 傳輸: 做傳輸(), 我id: 玩家id, 名: 我名(), 皮: 我的皮, 伴: 伴名(), 技: 帶技(), 階: 帶階(), 現在: () => performance.now(),
     回報: (類, x) => { 組隊日誌.push([Math.round(performance.now()), 類, 類 === '名單' || 類 === '座位' ? '' : JSON.stringify(x ?? '').slice(0, 80)]); if (組隊日誌.length > 300) 組隊日誌.shift();
-      if (類 === '開局' || 類 === '名單' || 類 === '角色') 畫房間(); if (類 === '名單') 重寫別人(); if (類 === '房間沒了') 顯示加入錯('房主離開了，房間關掉了'); } });
+      if (類 === '開局' || 類 === '名單' || 類 === '角色') 畫房間(); if (類 === '名單') { 重寫別人(); 說進出(提示.進出(上個名單, x, 玩家id)); 上個名單 = x; } if (類 === '房間沒了') 顯示加入錯('房主離開了，房間關掉了');
+      if (類 === '換景') 跟著換景(x); } });
+}
+// 房主換了樓層：記下房號，換頁以後自動加回去
+function 跟著換景(景) { if (!景們.includes(景) || 換頁中) return; 換頁中 = true;
+  sessionStorage.setItem('屍潮自動加入', JSON.stringify({ 號: 房間.房號, 時: Date.now() }));
+  const u = new URL(location.href); u.search = ''; u.searchParams.set('r', 房間.房號); for (const k of ['網', '中繼', '存']) if (網址參.get(k)) u.searchParams.set(k, 網址參.get(k)); if (景 !== '頂樓') u.searchParams.set('景', 景); location.replace(u.toString());
 }
 const 組隊日誌 = window.組隊日誌 = [];   // 出問題時看這裡（開發者工具輸入 組隊日誌）
 const 房碼字 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-$('揪朋友').onclick = async () => {
-  啟聲(); const 名 = ($('名字').value || 記.讀('屍潮名字') || '').trim(); if (名) 記.寫('屍潮名字', 名.slice(0, 12));
+$('揪朋友').onclick = () => { 啟聲(); const 名 = ($('名字').value || '').trim(); if (名) 記名(名.slice(0, 12)); 開大廳(); };
+// 開房：先等人（像麻將三缺一），沒來的位子機器人坐；房主按開始才開打。換樓層重開時用同一個房號
+async function 開一間(舊號) {
   $('揪朋友').disabled = true; $('揪朋友').textContent = '開房中…';
   try {
-    房間 = 新房間();
-    const 號 = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 房碼字[b % 房碼字.length]).join('');
-    await 房間.開房(號, { 場景: 景名, 控屍: '混合', 守法: '自由走位', 腦袋: '聰明', 調: 難度們[難度][1], 武器: '隨機' });
-    開房間頁();
-  } catch (e) { 房間 = null; $('揪朋友').disabled = false; $('揪朋友').textContent = '揪朋友守城'; $('結果').textContent = '開房失敗：連不上配對伺服器（' + (e.message || e) + '）'; }
-};
-$('開始').addEventListener('click', e => { if (房間) { e.stopImmediatePropagation(); if (房間.是房主 && 局?.結束) { document.body.classList.remove('組隊結算'); 房間.開新局(); } } }, true);
+    房間 = 新房間(); 上個名單 = null;
+    const 號 = 舊號 || Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 房碼字[b % 房碼字.length]).join('');
+    await 房間.開房(號, { 場景: 景名, 控屍: '混合', 守法: '自由走位', 腦袋: '聰明', 調: 難度們[難度][1], 武器: '隨機' }, { 等人: true, 世代們: 舊號 ? [0, 1, 2, 3, 0, 1] : [0] });
+    要廳(); 開房間頁();
+    if (舊號) $('房狀').textContent = `換到${景顯名[景名]}了，朋友馬上回來`;
+  } catch (e) { 房間 = null; $('揪朋友').disabled = false; $('揪朋友').textContent = '找人一起守'; $('結果').textContent = '開房失敗：連不上配對伺服器（' + (e.message || e) + '）'; $('畫面頁').style.display = 'flex'; }
+}
+$('開始').addEventListener('click', e => { if (房間) { e.stopImmediatePropagation(); 房開打(); } }, true);
 // ── 點朋友的連結進來：輸入暱稱、選角色、加入 ──
 function 顯示加入錯(字) { $('加入錯').textContent = 字; $('加入錯').style.display = 'block'; $('自己開').style.display = 'block'; $('畫面頁').style.display = 'flex'; $('加入').disabled = false; $('加入').textContent = '再試一次'; }
 if (進房號) {
   document.body.classList.add('來加入'); $('加入題').textContent = `加入朋友的房間　${進房號}`;
-  $('暱稱').value = 記.讀('屍潮名字') || '';
-  $('加入').onclick = async () => {
-    const 名 = $('暱稱').value.trim().slice(0, 12); if (!名) { $('暱稱').focus(); $('暱稱').placeholder = '先輸入暱稱'; return; }
-    啟聲(); 記.寫('屍潮名字', 名); $('名字').value = 名; $('加入').disabled = true; $('加入').textContent = '連線中…'; $('加入錯').style.display = 'none';
-    try { 房間 = 新房間(); const 好 = await 房間.加入(進房號); if (!好) { 房間 = null; 顯示加入錯('找不到這個房間，可能房主已經關掉了。可以請朋友再傳一次連結，或自己開一局。'); } }
-    catch (e) { 房間 = null; 顯示加入錯('連不上：' + (e.message || e)); }
-  };
+  $('暱稱').value = 我名() === '玩家' && !記.讀('屍潮名字') ? '' : 我名();
+  $('加入').onclick = () => 加入一次();
+  async function 加入一次(安靜) {
+    const 名 = $('暱稱').value.trim().slice(0, 12); if (!名) { $('暱稱').focus(); $('暱稱').placeholder = '先輸入暱稱'; return false; }
+    啟聲(); 記名(名); $('名字').value = 名; $('加入').disabled = true; $('加入').textContent = '連線中…'; $('加入錯').style.display = 'none';
+    try { 上個名單 = null; 房間 = 新房間(); const 好 = await 房間.加入(進房號); if (!好) { 房間 = null; if (!安靜) 顯示加入錯('找不到這個房間，可能房主已經關掉了。可以請朋友再傳一次連結，或自己開一局。'); return false; } if (!房間.局) 開房間頁(); return true; }
+    catch (e) { 房間 = null; if (!安靜) 顯示加入錯('連不上：' + (e.message || e)); return false; }
+  }
   $('自己開').onclick = () => { location.href = location.pathname; };
+  // 從房間清單點進來、或房主換了樓層：名字已經有了，自動加入；房主可能還在換頁，多試幾次
+  const 自 = (() => { try { const v = JSON.parse(sessionStorage.getItem('屍潮自動加入') || 'null'); sessionStorage.removeItem('屍潮自動加入'); return v; } catch (e) { return null; } })();
+  if (自 && 自.號 === 進房號 && Date.now() - 自.時 < 60000 && $('暱稱').value.trim()) (async () => {
+    const 開 = Date.now(); $('加入題').textContent = `回到朋友的房間　${進房號}…`;
+    while (Date.now() - 開 < 40000) { if (await 加入一次(true)) return; await new Promise(r => setTimeout(r, 1000)); }
+    顯示加入錯('找不到這個房間，可能房主已經關掉了。可以請朋友再傳一次連結，或自己開一局。');
+  })();
 }
+// 房主換了樓層、換頁回來：用同一個房號重開
+{ const 重 = (() => { try { const v = JSON.parse(sessionStorage.getItem('屍潮重開房') || 'null'); sessionStorage.removeItem('屍潮重開房'); return v; } catch (e) { return null; } })();
+  if (重 && !進房號 && Date.now() - 重.時 < 60000 && /^[A-Z0-9]{4,6}$/.test(重.號)) setTimeout(() => 開一間(重.號), 300); }
 addEventListener('pagehide', () => { try { 房間?.離開(); } catch (e) {} });
 // 一個畫面出錯不能讓整個遊戲停住（three.js 的畫面迴圈遇到錯誤就不會再叫下一格）
 let 錯次 = 0;
@@ -1212,7 +1297,7 @@ window.測試 = {
 window.測試.房間 = () => 房間; window.測試.看隊友 = k => { const p = 局.人[k]; const dx = p.x - cam.position.x, dz = -p.y - cam.position.z, dy = 人高(p) + 1 - cam.position.y; 偏 = Math.atan2(-dx, -dz); 仰 = Math.atan2(dy, Math.hypot(dx, dz)); 前往 = -1; 自動 = false; }; window.測試.雜湊 = () => 局 && 雜湊(局); window.測試.我 = () => 我; window.測試.送 = c => 待送.push(c); window.測試.槍x = () => { const 武 = 局?.人[我]?.武; return 槍們[武] ? 槍們[武].position.x : null; }; window.測試.手 = () => 手; window.測試.收藏 = () => 收藏; window.測試.養成 = () => ({ 數: $('養成數').textContent, 列: [...document.querySelectorAll('#養成內 .救列 .名, #養成內 .庫卡, #養成內 .封卡')].map(d => d.textContent), 封鈕: [...document.querySelectorAll('#養成內 .封卡 button')].map(b => b.disabled) }); window.測試.隊友皮 = () => 隊友.map(t => t.皮); window.測試.名牌 = () => 名牌們.map(d => d.style.display === 'none' ? '' : d.textContent);
 window.測試.手繪 = () => ({ 第一人稱: Object.entries(繪槍們).filter(([, g]) => g.visible).map(([k]) => k), 方塊: Object.entries(槍們).filter(([, g]) => g.visible).map(([k]) => k), 隊友: 隊友.map(t => t.g.visible ? t.槍.userData.武 : null), 階碼: 帶階() });   // P7 武器庫實測用
 window.測試.瞄準 = () => { const i = 瞄準(); return { i, 太遠 }; };
-window.測試.造型 = () => ({ 碼: 我的皮, 名: 我的造型名(), 局皮: 局?.人[我]?.皮, 可: [...document.querySelectorAll("#角色選 button")].map(b => ({ 碼: +b.dataset.c, 字: b.textContent, 是: b.classList.contains("是"), 關: b.disabled })) }); window.測試.身圖 = k => { const t = k === 我 ? 自己 : 隊友[k]; return decodeURIComponent(t?.身.material.map?.image?.src || ""); };
+window.測試.造型 = () => ({ 碼: 我的皮, 名: 我的造型名(), 主角: 我的主角(), 套: 主角法.碼到(我的皮, 主規).造型, 局皮: 局?.人[我]?.皮, 題: document.querySelector(".題角")?.textContent || "", 可: [...document.querySelectorAll("#角色選 button")].map(b => ({ 人: b.dataset.p ?? null, 套: b.dataset.o ?? null, 字: b.textContent, 是: b.classList.contains("是"), 關: b.disabled })) }); window.測試.身人 = k => (k === 我 ? 自己 : 隊友[k])?.身.userData.人; window.測試.身圖 = k => { const t = k === 我 ? 自己 : 隊友[k]; return decodeURIComponent(t?.身.material.map?.image?.src || ""); };
 window.測試.特效慢 = v => { 特效慢 = v; }; window.測試.爆 = (x, y, 範 = 5) => 爆炸(new THREE.Vector3(x, 0, -y), 範);
 window.測試.預知 = v => { if (v !== undefined) 預知中 = v; return 預狀; }; window.測試.丟 = () => 丟手榴彈(); window.測試.飛彈畫 = () => 飛彈畫.size; window.測試.特效數 = () => 特效們.length; window.測試.彈字 = () => 彈字.textContent; window.測試.雷鈕 = () => ({ 字: 彈鈕.innerText.replace(/\s+/g, ' '), 灰: 彈鈕.classList.contains('冷'), 顯示: getComputedStyle(彈鈕).display, 撿雷數, 按住: 預知中 });
 window.測試.看屍 = i => { const q = 屍畫位.get(i); if (!q) return false; const [x, y, z] = q, dx = x - cam.position.x, dz = z - cam.position.z, dy = y - cam.position.y; 偏 = Math.atan2(-dx, -dz); 仰 = Math.atan2(dy, Math.hypot(dx, dz)); 前往 = -1; 自動 = false; return true; };
