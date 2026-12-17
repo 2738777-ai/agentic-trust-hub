@@ -36,12 +36,18 @@ export class 組隊 {
   秒() { return this.現在() / 1000; }
 
   // ══ 房主 ══
-  async 開房(房號, 開局設定) {
-    this.房號 = 房號; this.世代 = 0; this.房 = 新房(this.組表);
-    await this.當房主();
+  // 選項.等人：開了房先不開打，等房主按開始（12-17 吉士：像麻將三缺一，先開房等人）
+  // 選項.世代們：換樓層重開同一個房號時，舊的名字可能還沒放掉，依序試
+  async 開房(房號, 開局設定, 選項 = {}) {
+    this.房號 = 房號; this.房 = 新房(this.組表); this.開局設定 = 開局設定;
+    const 世代們 = 選項.世代們 || [0]; let 錯 = null;
+    for (const g of 世代們) { this.世代 = g; try { await this.當房主(); 錯 = null; break; } catch (e) { 錯 = e; } }
+    if (錯) throw 錯;
     this.房事(處理(this.組表, this.房, { 類: '加入', 玩家: this.我id, 名: this.名, 皮: this.皮, 伴: this.伴, 技: this.技, 階: this.階 }, this.秒()));
-    this.開新局(開局設定);
+    if (!選項.等人) this.開新局(開局設定);
   }
+  // 房主換樓層：大家一起換頁、再回到同一個房號（換頁的事交給畫面那邊）
+  換景(景) { if (!this.是房主 || this.局中) return false; this.廣播({ t: '換景', 景 }); return true; }
   async 當房主() {
     await this.傳輸.開hub(this.hub名(this.世代), conn => this.有人連(conn));
     this.是房主 = true; this.主連 = null; this.房主id = this.我id; this.狀態 = '房主'; this.回報('角色', { 房主: true, 世代: this.世代 });
@@ -91,7 +97,7 @@ export class 組隊 {
       // 交接後：對方手上的拍子比我多，先跟他要（同一個房主封的，一定是同一串的前段）
       if (this.局 && m.局號 === this.局號 && m.有拍 > this.拍們.length) { conn.送({ t: '要拍', 從: this.拍們.length }); this.等補到 = this.現在() + 3000; }
       const 從 = (m.局號 === this.局號 && m.有拍 >= 0) ? Math.min(m.有拍, this.拍們.length) : 0;
-      conn.送({ t: '局', ...this.局訊(從), 結束: !!this.局?.結束 });
+      if (this.局) conn.送({ t: '局', ...this.局訊(從), 結束: !!this.局.結束 });   // 還在等人、沒開打：不送局
       const 名 = String(m.名 || '玩家').slice(0, 12), 皮 = Number.isInteger(m.皮) ? m.皮 : -1, 伴 = String(m.伴 || '').slice(0, 8), 技 = 技值(m.技), 階 = 階值(m.階);
       this.房事(處理(this.組表, this.房, { 類: this.房.玩家[新id] ? '回來' : '加入', 玩家: 新id, 名, 皮, 伴, 技, 階 }, this.秒()));
       conn.送({ t: '名單', 座: 拷座(this.房.座), 觀戰數: this.房.觀戰.length, 房主: this.我id });
@@ -147,6 +153,7 @@ export class 組隊 {
       else if (m.b[0] > this.拍們.length && this.缺要過 !== this.拍們.length) { this.缺要過 = this.拍們.length; this.主連?.送({ t: '缺', 局號: this.局號, 從: this.拍們.length }); }
     }
     else if (m.t === '名單') { this.名單 = m.座; this.觀戰數 = m.觀戰數; if (!this.局中) this.座 = 拷座(m.座); this.回報('名單', m.座); }
+    else if (m.t === '換景') { if (typeof m.景 === 'string') this.回報('換景', m.景.slice(0, 8)); }
     else if (m.t === '要拍') { this.主連?.送({ t: '補拍', 局號: this.局號, 從: m.從, 拍: this.拍們.slice(m.從) }); }
   }
 
