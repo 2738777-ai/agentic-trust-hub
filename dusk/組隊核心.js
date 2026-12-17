@@ -1,6 +1,6 @@
 // 組隊核心：確定性 lockstep（只傳指令）。房主封拍、大家照拍走；座位照 座位.mjs（組隊表.json）。
 // 不碰畫面、不碰真的網路：傳輸和時鐘由外面給，所以沙盒能用假網路測、手機用真網路玩，同一份程式。
-import { 新房, 處理, 真人名單, 套座位事件, 技值, 階值 } from './座位.js';
+import { 新房, 處理, 真人名單, 套座位事件, 技值, 階值, 勤值 } from './座位.js';
 
 const 可收類 = new Set(['去', '打', '換武', '丟', '補血', '修']);
 const 數 = v => (typeof v === 'number' && Number.isFinite(v)) ? Math.round(v * 100) / 100 : 0;
@@ -21,11 +21,11 @@ export function 清指令(cs, 座) {
 }
 // 同一座位一拍內：「去」只留最後一個，其他照順序
 function 合併(舊, 新) { const 去 = 新.filter(c => c.類 === '去').pop(); return [...舊.filter(c => !(去 && c.類 === '去')), ...新.filter(c => c.類 !== '去' || c === 去)]; }
-const 拷座 = 座 => 座.map(s => ({ 狀: s.狀, 主: s.主, 名: s.名, 皮: s.皮, 伴: s.伴 || '', 技: 技值(s.技), 階: 階值(s.階) }));
+const 拷座 = 座 => 座.map(s => ({ 狀: s.狀, 主: s.主, 名: s.名, 皮: s.皮, 伴: s.伴 || '', 技: 技值(s.技), 階: 階值(s.階), 勤: 勤值(s.勤) }));
 
 export class 組隊 {
-  constructor({ 表, 組表, 引擎, 傳輸, 我id, 名, 皮, 伴, 技, 階, 現在, 回報 }) {
-    Object.assign(this, { 表, 組表, 引擎, 傳輸, 我id, 名, 皮, 伴: 伴 || '', 技: 技值(技), 階: 階值(階), 現在, 回報: 回報 || (() => {}) });
+  constructor({ 表, 組表, 引擎, 傳輸, 我id, 名, 皮, 伴, 技, 階, 勤, 現在, 回報 }) {
+    Object.assign(this, { 表, 組表, 引擎, 傳輸, 我id, 名, 皮, 伴: 伴 || '', 技: 技值(技), 階: 階值(階), 勤: 勤值(勤), 現在, 回報: 回報 || (() => {}) });
     this.房號 = null; this.世代 = 0; this.是房主 = false; this.局 = null; this.局號 = 0; this.拍們 = []; this.座 = null; this.名單 = null; this.觀戰數 = 0; this.房主id = null;
     this.連 = new Map(); this.主連 = null; this.聽 = new Map(); this.上次聽主 = 0; this.我的令 = []; this.累 = 0; this.不同步 = null; this.雜表 = new Map(); this.狀態 = '沒開';
     this.交接 = null; this.交接等 = []; this.等補到 = 0; this.缺要過 = -1;
@@ -43,7 +43,7 @@ export class 組隊 {
     const 世代們 = 選項.世代們 || [0]; let 錯 = null;
     for (const g of 世代們) { this.世代 = g; try { await this.當房主(); 錯 = null; break; } catch (e) { 錯 = e; } }
     if (錯) throw 錯;
-    this.房事(處理(this.組表, this.房, { 類: '加入', 玩家: this.我id, 名: this.名, 皮: this.皮, 伴: this.伴, 技: this.技, 階: this.階 }, this.秒()));
+    this.房事(處理(this.組表, this.房, { 類: '加入', 玩家: this.我id, 名: this.名, 皮: this.皮, 伴: this.伴, 技: this.技, 階: this.階, 勤: this.勤 }, this.秒()));
     if (!選項.等人) this.開新局(開局設定);
   }
   // 房主換樓層：大家一起換頁、再回到同一個房號（換頁的事交給畫面那邊）
@@ -77,14 +77,15 @@ export class 組隊 {
   // 換帶上場的倖存者名字（P3）：只是畫面上的名牌，不進引擎、不改座位狀態；房主改好再發名單
   // 技（技能編號）跟著伴一起送：下一局開局時照「座0」裡的技進引擎（這局已經開了就不改，四台才會一樣）
   // 階（武器庫裝了哪幾把普通）也一樣：下一局開局照座0進引擎
-  改伴(伴, 技 = -1, 階 = this.階) {
-    this.伴 = String(伴 || '').slice(0, 8); this.技 = 技值(技); this.階 = 階值(階);
-    if (this.是房主) this.設伴(this.我id, this.伴, this.技, this.階); else this.主連?.送({ t: '伴', 伴: this.伴, 技: this.技, 階: this.階 });
+  // 勤（庇護所內勤的勤碼）也一樣：下一局開局照座0進引擎，每個人的內勤加給全隊
+  改伴(伴, 技 = -1, 階 = this.階, 勤 = this.勤) {
+    this.伴 = String(伴 || '').slice(0, 8); this.技 = 技值(技); this.階 = 階值(階); this.勤 = 勤值(勤);
+    if (this.是房主) this.設伴(this.我id, this.伴, this.技, this.階, this.勤); else this.主連?.送({ t: '伴', 伴: this.伴, 技: this.技, 階: this.階, 勤: this.勤 });
   }
-  設伴(id, 伴, 技 = -1, 階 = 0) {
-    const p = this.房.玩家[id]; if (!p) return; p.伴 = 伴; p.技 = 技值(技); p.階 = 階值(階);
-    for (const s of this.房.座) if (s.主 === id) { s.伴 = 伴; s.技 = p.技; s.階 = p.階; }
-    for (const w of this.房.觀戰) if (w.主 === id) { w.伴 = 伴; w.技 = p.技; w.階 = p.階; }
+  設伴(id, 伴, 技 = -1, 階 = 0, 勤 = 0) {
+    const p = this.房.玩家[id]; if (!p) return; p.伴 = 伴; p.技 = 技值(技); p.階 = 階值(階); p.勤 = 勤值(勤);
+    for (const s of this.房.座) if (s.主 === id) { s.伴 = 伴; s.技 = p.技; s.階 = p.階; s.勤 = p.勤; }
+    for (const w of this.房.觀戰) if (w.主 === id) { w.伴 = 伴; w.技 = p.技; w.階 = p.階; w.勤 = p.勤; }
     this.名單 = 拷座(this.房.座); this.廣播({ t: '名單', 座: this.名單, 觀戰數: this.房.觀戰.length, 房主: this.我id }); this.回報('名單', this.名單);
   }
   房主收(conn, m) {
@@ -98,8 +99,8 @@ export class 組隊 {
       if (this.局 && m.局號 === this.局號 && m.有拍 > this.拍們.length) { conn.送({ t: '要拍', 從: this.拍們.length }); this.等補到 = this.現在() + 3000; }
       const 從 = (m.局號 === this.局號 && m.有拍 >= 0) ? Math.min(m.有拍, this.拍們.length) : 0;
       if (this.局) conn.送({ t: '局', ...this.局訊(從), 結束: !!this.局.結束 });   // 還在等人、沒開打：不送局
-      const 名 = String(m.名 || '玩家').slice(0, 12), 皮 = Number.isInteger(m.皮) ? m.皮 : -1, 伴 = String(m.伴 || '').slice(0, 8), 技 = 技值(m.技), 階 = 階值(m.階);
-      this.房事(處理(this.組表, this.房, { 類: this.房.玩家[新id] ? '回來' : '加入', 玩家: 新id, 名, 皮, 伴, 技, 階 }, this.秒()));
+      const 名 = String(m.名 || '玩家').slice(0, 12), 皮 = Number.isInteger(m.皮) ? m.皮 : -1, 伴 = String(m.伴 || '').slice(0, 8), 技 = 技值(m.技), 階 = 階值(m.階), 勤 = 勤值(m.勤);
+      this.房事(處理(this.組表, this.房, { 類: this.房.玩家[新id] ? '回來' : '加入', 玩家: 新id, 名, 皮, 伴, 技, 階, 勤 }, this.秒()));
       conn.送({ t: '名單', 座: 拷座(this.房.座), 觀戰數: this.房.觀戰.length, 房主: this.我id });
     } else if (m.t === '令') {
       if (!id || m.局號 !== this.局號) return;
@@ -112,7 +113,7 @@ export class 組隊 {
       this.等補到 = 0;
     } else if (m.t === '缺') {
       if (m.局號 === this.局號 && Number.isInteger(m.從) && m.從 <= this.拍們.length) conn.送({ t: '局', ...this.局訊(m.從) });
-    } else if (m.t === '伴') { if (id) this.設伴(id, String(m.伴 || '').slice(0, 8), 技值(m.技), 階值(m.階));
+    } else if (m.t === '伴') { if (id) this.設伴(id, String(m.伴 || '').slice(0, 8), 技值(m.技), 階值(m.階), 勤值(m.勤));
     } else if (m.t === '走') { if (id) { this.連.delete(id); conn.關(); this.房事(處理(this.組表, this.房, { 類: '離開', 玩家: id }, this.秒())); } }
   }
   封拍() {
@@ -134,7 +135,7 @@ export class 組隊 {
     this.世代 = 世代; this.主連 = conn; this.上次聽主 = this.現在(); this.狀態 = '已連上'; this.交接 = null;
     conn.on收(m => { if (this.主連 === conn) this.客收(m); });
     conn.on關(() => { if (this.主連 === conn) this.上次聽主 = -1e9; });
-    conn.送({ t: 'hi', id: this.我id, 名: this.名, 皮: this.皮, 伴: this.伴, 技: this.技, 階: this.階, 局號: this.局號, 有拍: this.局 ? this.拍們.length : -1 });
+    conn.送({ t: 'hi', id: this.我id, 名: this.名, 皮: this.皮, 伴: this.伴, 技: this.技, 階: this.階, 勤: this.勤, 局號: this.局號, 有拍: this.局 ? this.拍們.length : -1 });
     this.回報('角色', { 房主: false, 世代 });
   }
   客收(m) {
@@ -159,7 +160,7 @@ export class 組隊 {
 
   // ══ 每台都一樣：照拍走 ══
   建局() {
-    this.局 = this.引擎.新局(this.表, { ...this.開局設定, 真人: 真人名單(this.座), 技能: (this.座0 || []).map(s => s && s.主 ? 技值(s.技) : -1), 武階: (this.座0 || []).map(s => s && s.主 ? 階值(s.階) : 0) }, this.種子); this.局.種子用 = this.種子; this.累 = 0;
+    this.局 = this.引擎.新局(this.表, { ...this.開局設定, 真人: 真人名單(this.座), 技能: (this.座0 || []).map(s => s && s.主 ? 技值(s.技) : -1), 武階: (this.座0 || []).map(s => s && s.主 ? 階值(s.階) : 0), 內勤: (this.座0 || []).map(s => s && s.主 ? 勤值(s.勤) : 0) }, this.種子); this.局.種子用 = this.種子; this.累 = 0;
   }
   走拍(b) {
     const { 走一步, 機器人想, 雜湊 } = this.引擎, 局 = this.局;
@@ -242,7 +243,7 @@ export class 組隊 {
     // 用手上的座位重建房：真人＝在線、代打＝離線；原房主＝掉線
     const 舊主id = this.房主id;
     this.世代 = 世代; this.房 = 新房(this.組表);
-    this.座.forEach((s, k) => { this.房.座[k] = { ...s, 掉時: s.狀 === '代打' ? this.秒() : 0 }; if (s.主) this.房.玩家[s.主] = { 名: s.名, 皮: s.皮, 伴: s.伴 || '', 技: 技值(s.技), 階: 階值(s.階), 在線: s.狀 === '真人' }; });
+    this.座.forEach((s, k) => { this.房.座[k] = { ...s, 掉時: s.狀 === '代打' ? this.秒() : 0 }; if (s.主) this.房.玩家[s.主] = { 名: s.名, 皮: s.皮, 伴: s.伴 || '', 技: 技值(s.技), 階: 階值(s.階), 勤: 勤值(s.勤), 在線: s.狀 === '真人' }; });
     this.待令 = new Map(); this.待事 = []; this.我的令 = [];   // 雜表留著：同一串拍子，接著對帳
     this.起時 = this.現在() - this.拍們.length * 100;
     try { await this.當房主(); }

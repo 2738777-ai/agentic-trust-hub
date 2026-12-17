@@ -16,6 +16,7 @@ import { 查技能, 用得上 } from './技能法.js';
 import { 階武, 階值, 用普通, 普通階, 階倍, 階名 } from './武階法.js';
 import { 約束表, 放鏡頭, 起始仰 } from './畫面法.js';
 import * as 主角法 from './主角法.js';   // 一個固定的主角一路用；造型只換他的衣服，救到的人不是造型（吉士 12-17 12:04）
+import * as 內勤 from './內勤法.js';   // 12-17 第四輪：庇護所內勤（派崗、一鍵分配、加成帶進下一局）
 
 const 參 = new URLSearchParams(location.search), 快轉 = +(參.get('快轉') || 1);
 const [表, 卡資, 群資, 組表, 倖, 技表] = await Promise.all(['game.json', 'zombie.json', 'crowd.json', '組隊表.json', '倖存者.json', '技能表.json'].map(f => fetch(f).then(r => r.json())));
@@ -52,7 +53,9 @@ const 讀造型 = () => { const 主 = 我的主角(); return 主 ? 主角法.造
 const 我的造型名 = () => 主角法.碼到(我的皮, 主規).主角;
 const 我的隊 = () => 出戰.選隊(收藏);   // 上場的救到的人（最多 3 位，頂替機器人）
 const 伴名 = () => 我的隊().map(i => 收藏.救到[i].名).join('、');
-const 設隊 = 隊 => { 收藏.隊 = 隊.slice(0, 3); 收藏.帶著 = 收藏.隊.length ? 收藏.隊[0] : -1; 存收藏(); };
+const 勤規 = 表.庇護所 && 表.庇護所.內勤;
+const 設隊 = 隊 => { 收藏.隊 = 隊.slice(0, 3); 收藏.帶著 = 收藏.隊.length ? 收藏.隊[0] : -1; 收藏 = 內勤.整理(收藏, 勤規); 存收藏(); };   // 上場的人自動離開崗位（內勤法 2）
+const 帶勤 = () => 內勤.勤碼(收藏, 勤規);   // 你的庇護所：跟座位一起傳，下一局開局加給全隊
 // P7：Muse 的單人立繪（人像/倖存者_名字.webp），有圖的換掉字頭圓圈；圖沒載到就退回字頭
 const 有像 = new Set(倖.人像 || []);
 const 像 = (角色, 類 = '') => 有像.has(角色) ? `<img class="像 ${類}" loading="lazy" src="人像/倖存者_${encodeURIComponent(角色)}.webp" alt="" onerror="this.outerHTML='<div class=&quot;字頭 ${類}&quot;>${字安(Array.from(角色)[0] || '?')}</div>'">` : `<div class="字頭 ${類}">${字安(Array.from(角色)[0] || '?')}</div>`;
@@ -72,6 +75,8 @@ function 畫伴選() {
   const 隊 = 我的隊(), 列 = [...new Set([...隊, ...收藏.救到.map((x, i) => i).slice(-9).reverse()])];
   $('伴題').innerHTML = 收藏.救到.length ? `帶誰上場　<small>最多 3 位，頂替機器人（${隊.length}/3）</small>` : '帶誰上場　<small>打完一局就會救到一位</small>';
   $('伴選').innerHTML = (收藏.救到.length ? '<button data-b="最強" class="最強">一鍵最強</button>' : '') + 列.map(i => { const x = 收藏.救到[i]; return `<button class="${隊.includes(i) ? '是' : ''}" data-b="${i}">${字安(x.名)}${x.武器 ? `・${字安(x.武器)}` : ''}<br><small>${技小字(x.技能)}</small></button>`; }).join('');
+  const 勤人 = 內勤.崗位表(收藏, 勤規).filter(Boolean).length, 加 = 內勤.加成字(帶勤(), 勤規).filter(x => x.生效), 新 = 收藏.救到.filter(x => x.新).length;   // 庇護所內勤：選單上看得到下一局的加成
+  $('勤提示').innerHTML = 收藏.救到.length ? `庇護所：${勤人 ? `${勤人} 人做內勤${加.length ? '，下一局 ' + 加.map(x => 字安(x.字)).join('、') : ''}` : '還沒有人做內勤'}${新 ? `，新來 ${新} 位` : ''}<button id="去庇護所">去庇護所</button>` : '';
 }
 function 畫本局技() {
   const 三 = 本局三(); if (鎖技 === null && !三.includes(本局技)) 本局技 = 三[0] ?? -1;
@@ -130,20 +135,37 @@ function 畫養成() {
         const 用中 = 裝 || (a.名 === '基本' && !用普通(階碼, w));
         return `<div class="階卡 ${a.封存 ? '封' : ''} ${用中 ? '用中' : ''}">${圖}<span>${字安(a.名)}</span><small>傷害 ${Math.round((a.名 === '基本' ? 基 : (a.倍 || 1)) * 100)}%</small>${a.特效 ? `<small>${字安(a.特效)}</small>` : ''}${a.價 ? `<small class="價">${字安(a.價)}${a.封存 ? '' : '（金幣還沒開，試玩免費）'}</small>` : ''}${鈕}</div>`; }).join('') + '</div></div>').join('');
   }
+  else if (養成分頁 === '勤') {   // 12-17 第四輪：庇護所內勤（內勤法）
+    const 表x = 內勤.崗位表(收藏, 勤規), 隊 = 我的隊(), 加 = 內勤.加成字(帶勤(), 勤規), 上 = (勤規 && 勤規.每崗上限) || 2, 崗們 = (勤規 && 勤規.崗) || [];
+    if (!收藏.救到.length) h = '<div class="養成空">還沒救到人。<br>打完一局救到人，沒上場的就可以派來庇護所做內勤，下一局全隊有加成。</div>';
+    else {
+      h = `<div class="勤總">${加.length ? '下一局加給全隊：' + 加.map(x => `<b class="${x.生效 ? '' : '未'}">${字安(x.字)}${x.生效 ? '' : '（還沒生效）'}</b>`).join('、') : '還沒有人做內勤。派人上崗，下一局全隊就有加成。'}<small>組隊時每個人的庇護所都加給全隊，同一種加成最多 +30%</small></div>`
+        + '<button id="一鍵勤">一鍵分配（上場的人不動）</button><div class="崗格">'
+        + 崗們.map(g => { const 在 = 表x.map((x, i) => x === g.名 ? i : -1).filter(i => i >= 0); return `<div class="崗卡 ${g.生效 === false ? '未' : ''} ${在.length ? '有人' : ''}"><b>${字安(g.名)}</b><small>每人 ${字安(內勤.效果字(g))}${g.生效 === false ? '<br>還沒生效' : ''}</small><span class="崗數">${在.length} / ${上}</span><small class="崗人">${在.map(i => 字安(收藏.救到[i].名)).join('、') || '沒人'}</small></div>`; }).join('') + '</div>'
+        + 收藏.救到.map((x, i) => i).reverse().map(i => { const x = 收藏.救到[i], 上場中 = 隊.includes(i);
+          const 選 = 上場中 ? '<span class="勤上">上場中，不能做內勤</span>' : `<select data-q="${i}"><option value="">休息</option>${崗們.map(g => { const 滿 = 表x[i] !== g.名 && 表x.filter(y => y === g.名).length >= 上; return `<option value="${字安(g.名)}"${表x[i] === g.名 ? ' selected' : ''}${滿 ? ' disabled' : ''}>${字安(g.名)}${滿 ? '（滿了）' : ''}</option>`; }).join('')}</select>`;
+          return `<div class="救列 勤列">${像(x.角色, '小')}<div><span class="名">${字安(x.名)}</span>${x.新 ? '<span class="新">新</span>' : ''}<small>${x.名 !== x.角色 ? 字安(x.角色) : ''}</small></div>${選}</div>`; }).join('');
+      if (收藏.救到.some(x => x.新)) { 收藏 = 內勤.看過(收藏); 存收藏(); }   // 內勤法 8：這次還標「新」給你看，下次打開就不標
+    }
+  }
   else h = 封存項.map(x => `<div class="封卡"><b>${字安(x.名)}</b><br>${字安(x.說)}<br><button disabled>封存中</button></div>`).join('') + '<div class="養成空">現在先把組隊打好玩，養成之後再開。</div>';
   $('養成內').innerHTML = h;
 }
 $('看武庫').onclick = () => { 收藏 = 讀收藏(); 養成分頁 = '武'; 畫養成(); document.body.classList.add('看養成'); };
+document.addEventListener('click', e => { if (e.target.id === '去庇護所') $('看庇護所').click(); });
+$('看庇護所').onclick = () => { 收藏 = 讀收藏(); 養成分頁 = '勤'; 畫養成(); document.body.classList.add('看養成'); };
 $('看養成').onclick = () => { 收藏 = 讀收藏(); 養成分頁 = 收藏.救到.length ? '救' : '庫'; 畫養成(); document.body.classList.add('看養成'); };
 $('關養成').onclick = () => { document.body.classList.remove('看養成'); 畫伴選(); };
+$('養成內').addEventListener('change', e => { const q = e.target.closest('select[data-q]'); if (!q) return; const r = 內勤.派崗(收藏, +q.dataset.q, q.value, 勤規); if (r.成) { 收藏 = r.收藏; 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); } 畫養成(); });
+$('養成內').addEventListener('click', e => { if (!e.target.closest('#一鍵勤')) return; 收藏 = 內勤.一鍵分配(收藏, 勤規, 表.守方.技能); 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); 畫養成(); });
 $('養成分頁').onclick = e => { const b = e.target.closest('button'); if (b) { 養成分頁 = b.dataset.f; 畫養成(); } };
-$('養成內').addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if (!b) return; 階碼 ^= 1 << +b.dataset.w; 記.寫('屍潮武階', String(階碼)); 房間?.改伴(伴名(), 帶技(), 帶階()); 畫養成(); });
-$('養成內').onclick = e => { const b = e.target.closest('button[data-b]'); if (b) { const i = +b.dataset.b, 隊 = 我的隊(); 設隊(隊.includes(i) ? 隊.filter(x => x !== i) : [...隊, i].slice(-3)); 房間?.改伴(伴名(), 帶技(), 帶階()); 畫養成(); } };
+$('養成內').addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if (!b) return; 階碼 ^= 1 << +b.dataset.w; 記.寫('屍潮武階', String(階碼)); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); 畫養成(); });
+$('養成內').onclick = e => { const b = e.target.closest('button[data-b]'); if (b) { const i = +b.dataset.b, 隊 = 我的隊(); 設隊(隊.includes(i) ? 隊.filter(x => x !== i) : [...隊, i].slice(-3)); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); 畫養成(); } };
 $('伴選').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.b === '最強') 設隊(出戰.一鍵最強(收藏, 技表.池, 表.守方.技能));
   else { const i = +b.dataset.b, 隊 = 我的隊(); 設隊(隊.includes(i) ? 隊.filter(x => x !== i) : [...隊, i].slice(-3)); }
-  房間?.改伴(伴名(), 帶技(), 帶階()); 畫伴選(); };
-$('本局技選').onclick = e => { const b = e.target.closest('button'); if (!b) return; 本局技 = +b.dataset.k; 房間?.改伴(伴名(), 帶技(), 帶階()); 畫本局技(); };
+  房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); 畫伴選(); };
+$('本局技選').onclick = e => { const b = e.target.closest('button'); if (!b) return; 本局技 = +b.dataset.k; 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); 畫本局技(); };
 // 結算：算這局誰救到誰（只看種子，每台一樣），存進自己的收藏，給取名
 let 這局救 = null;
 // 結算畫面「誰救到誰」：存起來，名單晚一步到（例如有人局中才加入）時重寫一次，名字才對
@@ -165,13 +187,13 @@ function 結算救人(座名) {
   { const 選區 = $('技能選'); if (我救 && 救三.length) { const 三 = 救三.map(i => 技表.池[i]);
       選區.innerHTML = 三.map((t, k) => `<button data-s="${k}" class="${k ? '' : '是'}">${字安(技能字0({ 名: t.技能, 效果: t.效果, 數值: t.數值 }))}</button>`).join('');
       選區.onclick = e => { const b = e.target.closest('button'); if (!b || 這局救 < 0) return; const t = 三[+b.dataset.s];
-        收藏.救到[這局救].技能 = { 名: t.技能, 效果: t.效果, 數值: t.數值 }; 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階());
+        收藏.救到[這局救].技能 = { 名: t.技能, 效果: t.效果, 數值: t.數值 }; 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤());
         for (const x of 選區.children) x.classList.toggle('是', x === b); 畫伴選(); };
     } else 選區.innerHTML = ''; }
   $('取名').style.display = $('存名').style.display = 我救 ? '' : 'none';
   $('取名').value = 我救 ? 收藏.救到[這局救].名 : ''; $('存名').textContent = '取這個名字';
 }
-$('存名').onclick = () => { if (這局救 < 0) return; 收藏 = 改名(收藏, 這局救, $('取名').value); if (我的隊().length < 3 && !我的隊().includes(這局救)) 設隊([...我的隊(), 這局救]); else 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階()); $('取名').value = 收藏.救到[這局救].名; $('存名').textContent = `好了，叫「${收藏.救到[這局救].名}」`; 畫伴選(); };
+$('存名').onclick = () => { if (這局救 < 0) return; 收藏 = 改名(收藏, 這局救, $('取名').value); if (我的隊().length < 3 && !我的隊().includes(這局救)) 設隊([...我的隊(), 這局救]); else 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); $('取名').value = 收藏.救到[這局救].名; $('存名').textContent = `好了，叫「${收藏.救到[這局救].名}」`; 畫伴選(); };
 $('難度選').onclick = e => { const b = e.target.closest('button'); if (b) { 難度 = +b.dataset.d; 畫選單(); } };
 
 // ── 三維 ──
@@ -769,12 +791,13 @@ function 開局() {
   const 技能 = 出戰.座位技能(我, 座數, 本局技, 上場.map(x => 技編(x.技能)), 技表.池, 表.守方.技能);   // 你＝本局技；上場的救到的人＝他自己的技能（攻擊類才算）
   const 隊 = 樓層景 ? '隨機' : 出戰.座位武器(我, 發武器(種, 座數, 武池), 上場.map(x => x.武器), 武池);   // 上場的人用他帶回來的那把
   const 武階 = [0, 0, 0, 0]; 武階[我] = 帶階();   // 武器庫裝的「普通」只算你自己，機器人拿基本
-  局 = 新局(表, { 場景: 景名, 控屍: '混合', 守法: '自由走位', 腦袋: '聰明', 調: 難度們[難度][1], 武器: 隊, 真人: [我], 技能, 武階 }, 種); 局.種子用 = 種; 定角色(局);
+  const 內勤碼 = new Array(座數).fill(0); 內勤碼[我] = 帶勤();   // 你的庇護所內勤加給全隊（內勤法 7）
+  局 = 新局(表, { 場景: 景名, 控屍: '混合', 守法: '自由走位', 腦袋: '聰明', 調: 難度們[難度][1], 武器: 隊, 真人: [我], 技能, 武階, 內勤: 內勤碼 }, 種); 局.種子用 = 種; 定角色(局);
   局.隊名 = new Array(座數).fill(''); { let j = 0; for (let k = 0; k < 座數 && j < 上場.length; k++) if (k !== 我) 局.隊名[k] = 上場[j++].名; }
   連殺 = { 數: 0, 時: 0, 前殺: 0 }; 前死 = new Set(); 前雷 = null; 換預種();
   偏 = Math.PI; 仰 = -0.25; $('畫面頁').style.display = 'none'; 累 = 0;
   前往 = 樓層景 ? 我的窗(局) : 局.入口.findIndex(e => e.名 === '南牆');   // 一開場就走到大街那面、探頭，先看清楚方向
-  錄 = { 版: 表版, 種子: 局.種子用, 難度, 調: 難度們[難度][1], 隊: 局.人.map(h => h.武), 技能, 武階, 我, 段: [] }; 報武器();
+  錄 = { 版: 表版, 種子: 局.種子用, 難度, 調: 難度們[難度][1], 隊: 局.人.map(h => h.武), 技能, 武階, 內勤: 內勤碼, 我, 段: [] }; 報武器();
 }
 // ── 錄影：同一個種子＋同一串指令，引擎一定跑出同一局（重播驗分數、給機器人學）──
 const 表版 = (() => { let h = 2166136261 >>> 0; for (const ch of JSON.stringify(表)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); })();
@@ -1231,7 +1254,7 @@ $('LINE分享').onclick = () => { const 字 = `來頂樓一起守城！點連結
 function 記名(名) { 記.寫('屍潮名字', 名); try { sessionStorage.setItem('屍潮這頁名', 名); } catch (e) {} }
 function 我名() { let v = null; try { v = sessionStorage.getItem('屍潮這頁名'); } catch (e) {} return (v || 記.讀('屍潮名字') || '玩家').slice(0, 12); }
 function 新房間() {
-  return new 組隊({ 表, 組表, 引擎: { 新局, 走一步, 機器人想, 雜湊 }, 傳輸: 做傳輸(), 我id: 玩家id, 名: 我名(), 皮: 我的皮, 伴: 伴名(), 技: 帶技(), 階: 帶階(), 現在: () => performance.now(),
+  return new 組隊({ 表, 組表, 引擎: { 新局, 走一步, 機器人想, 雜湊 }, 傳輸: 做傳輸(), 我id: 玩家id, 名: 我名(), 皮: 我的皮, 伴: 伴名(), 技: 帶技(), 階: 帶階(), 勤: 帶勤(), 現在: () => performance.now(),
     回報: (類, x) => { 組隊日誌.push([Math.round(performance.now()), 類, 類 === '名單' || 類 === '座位' ? '' : JSON.stringify(x ?? '').slice(0, 80)]); if (組隊日誌.length > 300) 組隊日誌.shift();
       if (類 === '開局' || 類 === '名單' || 類 === '角色') 畫房間(); if (類 === '名單') { 重寫別人(); 說進出(提示.進出(上個名單, x, 玩家id)); 上個名單 = x; } if (類 === '房間沒了') 顯示加入錯('房主離開了，房間關掉了');
       if (類 === '換景') 跟著換景(x); } });
@@ -1301,7 +1324,8 @@ window.測試.造型 = () => ({ 碼: 我的皮, 名: 我的造型名(), 主角: 
 window.測試.特效慢 = v => { 特效慢 = v; }; window.測試.爆 = (x, y, 範 = 5) => 爆炸(new THREE.Vector3(x, 0, -y), 範);
 window.測試.預知 = v => { if (v !== undefined) 預知中 = v; return 預狀; }; window.測試.丟 = () => 丟手榴彈(); window.測試.飛彈畫 = () => 飛彈畫.size; window.測試.特效數 = () => 特效們.length; window.測試.彈字 = () => 彈字.textContent; window.測試.雷鈕 = () => ({ 字: 彈鈕.innerText.replace(/\s+/g, ' '), 灰: 彈鈕.classList.contains('冷'), 顯示: getComputedStyle(彈鈕).display, 撿雷數, 按住: 預知中 });
 window.測試.看屍 = i => { const q = 屍畫位.get(i); if (!q) return false; const [x, y, z] = q, dx = x - cam.position.x, dz = z - cam.position.z, dy = y - cam.position.y; 偏 = Math.atan2(-dx, -dz); 仰 = Math.atan2(dy, Math.hypot(dx, dz)); 前往 = -1; 自動 = false; return true; };
-window.測試.設本局技 = i => { 鎖技 = i; 本局技 = i; 房間?.改伴(伴名(), 帶技(), 帶階()); };
+window.測試.設本局技 = i => { 鎖技 = i; 本局技 = i; 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); };
+window.測試.內勤 = () => ({ 表: 內勤.崗位表(收藏, 勤規), 碼: 帶勤(), 隊: 我的隊(), 新: 收藏.救到.filter(x => x.新).length, 隊加: 局 ? 局.隊加 : null, 設定: 局 && 局.設定 ? 局.設定.內勤 : null, 雷: 局 && 局.人[我] ? 局.人[我].包.手榴彈 : null, 門: 局 ? 局.入口.map(e => e.血max) : null });
 window.測試.出戰 = () => ({ 預種, 本局技, 三: 本局三(), 預武: 預武(), 隊: 我的隊(), 連殺: 連殺.數, 血池: 血池數, 震, 技能: 局 && 局.設定 ? 局.設定.技能 : null });   // 12-17 爽點驗收用
 window.準備好 = true;
 
