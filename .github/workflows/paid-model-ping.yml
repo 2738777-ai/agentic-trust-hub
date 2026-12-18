@@ -1,0 +1,45 @@
+name: 代付模型實測一次
+on:
+  push:
+    branches: [claude/paid-model-ping]
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 用網站本來的代付設定打一次（不帶任何金鑰）
+        run: |
+          cat > "$RUNNER_TEMP/ping.mjs" <<'JS'
+          import { 固定代理們 } from "${{ github.workspace }}/worker/fixed-prompts.js";
+          const a = 固定代理們.find((x) => x.名 === "trust_hub_assistant");
+          const body = { model: "alibaba/qwen3.8-flash", stream: true, messages: [
+            { role: "system", content: a.系統提示 },
+            { role: "user", content: "你好，請用一句話說這個網站能幫我做什麼。" } ] };
+          const t0 = Date.now();
+          const r = await fetch("https://trust-hub-llm.2738777.workers.dev/v1/chat/completions", {
+            method: "POST", headers: { "Content-Type": "application/json", Origin: "https://2738777-ai.github.io" },
+            body: JSON.stringify(body) });
+          console.log("狀態碼", r.status, "類型", r.headers.get("content-type"));
+          const 原文 = await r.text();
+          console.log("花了毫秒", Date.now() - t0);
+          if (r.status !== 200) { console.log("錯誤內容", 原文.slice(0, 500)); process.exit(1); }
+          let 字 = "", 工具 = [], 結束 = null, 片 = 0;
+          for (const 行 of 原文.split("\n")) {
+            if (!行.startsWith("data:")) continue;
+            const d = 行.slice(5).trim(); if (d === "[DONE]") continue;
+            try { const j = JSON.parse(d); 片++; const c = j.choices?.[0];
+              if (c?.delta?.content) 字 += c.delta.content;
+              for (const tc of c?.delta?.tool_calls ?? []) if (tc.function?.name) 工具.push(tc.function.name);
+              if (c?.finish_reason) 結束 = c.finish_reason; } catch {}
+          }
+          console.log("串流片數", 片, "結束原因", 結束);
+          console.log("呼叫工具", 工具.join(",") || "無");
+          console.log("模型回話", 字.slice(0, 600) || "（沒有文字）");
+          if (!片) process.exit(1);
+          JS
+          node "$RUNNER_TEMP/ping.mjs"
