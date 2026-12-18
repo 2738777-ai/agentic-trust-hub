@@ -1,0 +1,35 @@
+# 主辦方合規檢查：用 Open Agentic Web Challenge 主辦方自己的檢查程式（conformance/check_site.mjs），
+# 檢查「公開網站」本身，跟評審在截止後跑的是同一支。
+# 怎麼跑：GitHub 倉庫的 Actions → 主辦方合規檢查 → Run workflow。最後一行是 Result: PASS 或 Result: FAIL。
+# 沒有放任何金鑰：本站代付模型（publisher_funded），檢查會把那一次真的模型請求原樣送到本站的代付服務。
+name: 主辦方合規檢查
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/conformance-check]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 抓主辦方最新的檢查程式
+        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web "$RUNNER_TEMP/agentic-web"
+      - name: 跑檢查（檔案＋網頁實測）
+        working-directory: ${{ runner.temp }}/agentic-web
+        run: |
+          git log -1 --format='主辦方版本：%h %ci'
+          node conformance/check_site.mjs https://2738777-ai.github.io/agentic-trust-hub/ --chrome "$(command -v google-chrome)" 2>&1 | tee "$RUNNER_TEMP/結果.txt"
+      - name: 留下結果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 合規檢查結果
+          path: ${{ runner.temp }}/結果.txt
