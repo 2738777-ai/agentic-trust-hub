@@ -184,6 +184,10 @@
   body.組隊結算 .選技, body.組隊結算 #更多 { display: none !important; }
   #連殺字 { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); font: 900 34px sans-serif; color: #ffd27f; text-shadow: 0 2px 0 #7a1a0a, 0 0 12px #ff5a1a; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 30; }
   #命中標 { position: fixed; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: none; opacity: 0; z-index: 30; background: linear-gradient(45deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%); }
+  #試玩列 { width: min(100%, 320px); }
+  #實景入口 { flex: 0 0 100%; min-height: 48px; border-radius: 12px; border: 1px solid #78dcff; background: #11476a; color: #fff; font: bold 18px system-ui, sans-serif; cursor: pointer; }
+  #實景入口:active { background: #15618f; }
+  #實景入口:disabled { opacity: .65; }
 </style>
 <script src="./lib/peerjs.min.js"></script>
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
@@ -255,6 +259,7 @@
   <div class="選難">難度</div>
   <div class="選 選難" id="難度選"></div>
   <div class="開鈕們"><button id="開始">開始守城</button><button id="揪朋友">找人一起守</button><button id="回房間">回房間<br><small>換樓層、離開</small></button></div>
+  <div id="試玩列" class="餘光入口"><button type="button" id="實景入口">實景防空</button></div>
   <button id="加入">加入</button><div id="加入錯"></div><button id="自己開">自己開一局</button>
   <details id="更多"><summary>更多：玩法、慣用手、守哪裡、倖存者、排行榜</summary>
   <p class="說明">你和三個隊友守頂樓，撐過三分鐘。喪屍會疊屍山爬上來，也會打破一樓鐵捲門。<br>左手搖桿走路，右手拖著瞄準、按開火。點右上角的牆名會自動走過去。<br>武器每局隨機發，技能全是攻擊類。打完救到一個人，他帶自己的武器和技能回來，可以帶三位上場。</p>
@@ -274,7 +279,30 @@
 <div id="連殺字"></div><div id="命中標"></div>
 <div id="錯">這個瀏覽器不能顯示 3D<br>請換用手機的 Chrome 或 Safari 打開</div>
 <script src="./self圖.js"></script>
-<script type="module" src="./play.js?v=sky-01"></script>
-<script>setTimeout(() => { const 頁 = document.getElementById("畫面頁"); if (頁) 頁.classList.remove("載入"); }, 6000);</script>
+<script type="module">
+  const url = new URL(location.href);
+  const menu = document.getElementById('畫面頁');
+  function loadMenu() {
+    setTimeout(() => menu.classList.remove('載入'), 6000);
+    return import('./play.js?v=sky-02');
+  }
+  // Direct entry needs neither the 3D renderer nor the lobby. Only a tap can request the camera.
+  if (url.searchParams.get('mode') === 'sky' && !url.searchParams.has('r') && !url.searchParams.has('房')) {
+    function backToMenu() {
+      url.searchParams.delete('mode');
+      history.replaceState(history.state, '', url.href);
+      return loadMenu();
+    }
+    try {
+      const {openSky} = await import('./sky-test.js?v=1');
+      openSky().addEventListener('close', backToMenu, {once:true});
+    } catch (error) {
+      console.warn('實景防空載入失敗', error);
+      backToMenu();
+    }
+  } else {
+    loadMenu();
+  }
+</script>
 </body>
 </html>

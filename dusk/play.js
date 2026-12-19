@@ -197,18 +197,15 @@ $('存名').onclick = () => { if (這局救 < 0) return; 收藏 = 改名(收藏,
 $('難度選').onclick = e => { const b = e.target.closest('button'); if (b) { 難度 = +b.dataset.d; 畫選單(); } };
 
 // 測試共用原選單入口，只有點擊才載入。組隊與正式戰局不受影響。
-const 測試列 = document.createElement('div');
-測試列.className = '餘光入口';
+const 測試列 = $('試玩列');
 測試列.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;max-width:100%';
 const 測試樣式 = document.createElement('style');
 測試樣式.textContent = 'body.來加入 #畫面頁 .餘光入口,body.組隊結算 #畫面頁 .餘光入口{display:none!important}';
 document.head.append(測試樣式);
-$('更多').before(測試列);
 let 測試視窗 = null;
-function 加入測試(label, accent, load) {
-  const b = document.createElement('button');
+function 加入測試(label, accent, load, b = document.createElement('button')) {
   b.type = 'button'; b.textContent = label;
-  b.style.cssText = 'font:inherit;font-size:14px;font-weight:600;color:'+accent+';background:#141d25;border:1px solid '+accent+'99;border-radius:24px;padding:10px 11px;min-height:44px;cursor:pointer';
+  if (accent) b.style.cssText = 'font:inherit;font-size:14px;font-weight:600;color:'+accent+';background:#141d25;border:1px solid '+accent+'99;border-radius:24px;padding:10px 11px;min-height:44px;cursor:pointer';
   測試列.append(b);
   b.onclick = async () => {
     if (測試視窗?.open || !測試列.getClientRects().length) return;
@@ -225,7 +222,7 @@ function 加入測試(label, accent, load) {
     } finally { b.disabled = false; }
   };
 }
-加入測試('實景防空', '#82dcff', async () => (await import('./sky-test.js?v=1')).openSky);
+加入測試('實景防空', null, async () => (await import('./sky-test.js?v=1')).openSky, $('實景入口'));
 加入測試('活屍立體測試', '#ffc37a', async () => (await import('./orbit-test.js?v=2')).openOrbit);
 加入測試('餘光盲測', '#a4f4df', async () => (await import('./vision-test.js')).openVision);
 
