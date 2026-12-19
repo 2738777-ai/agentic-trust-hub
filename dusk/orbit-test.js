@@ -29,7 +29,13 @@ function buildActor(detailed) {
           if((bone===3||bone===4)&&back){tx=u+ur*sx;v=min(384,v);}
           if(bone===2 && y>=80 && y<96 && back){v=81;}
           const shade=(ri===0?.98:1)*(.86+.16*max(0,sz*.6-sx*.8)+.105*abs(sz));
-          points.push({x:px,y,z:pz,u:tx,v,bone,shade});
+          const cap=kind==='helmet'||kind==='rib', jacket=kind==='jacket';
+          // Continuous overhead mapping across the front/back texture seam.
+          const blend=cap?ramp((59-y)/9):jacket?ramp((113-y)/14):0;
+          const topU=cap?100+px*.72:496-px*.84;
+          const topV=cap?47+(pz-30)*.31:127+(pz-12)*.65;
+          const light=cap?(1.02-.18*px/19-.16*sz*abs(sz)+.12*(kind==='rib')):1-.16*sx;
+          points.push({x:px,y,z:pz,u:tx,v,bone,shade:mix(shade,light,blend),blend,topU,topV});
           if(ri&&j){
             const l=start+ri*(half+1)+j;
             faces.push(l-half-2,l-half-1,l,l-half-2,l,l-1);
@@ -45,7 +51,7 @@ function buildActor(detailed) {
     [144,0,4,43,28,100,39,96,35],[163,0,2,39,25,100,37,96,34],
     [184,0,1,39,24,100,37,96,35],[201,0,0,42,26,100,40,96,38,199],
     [210,0,0,42,25,100,39,96,38,202],[211,0,0,1,1,100,1,96,1,204]];
-  loft(trunk,1);
+  loft(trunk,1,N,'jacket');
   loft([[196,0,0,37,22,100,34,96,34],[223,0,-1,41,25,100,38,96,37],
     [238,0,-2,37,22,100,36,96,35],[246,0,0,3,3,100,2,96,2,235]],0);
   loft([[70,0,23,12,14,100,11,96,11],[90,0,19,15,16,100,14,96,13],[110,0,13,19,18,100,15,96,16]],1);
@@ -57,11 +63,11 @@ function buildActor(detailed) {
   loft([[36,0,29,.3,.3,100,.2,95,.2,38],[38,0,29,9,12,100,7,95,7,40],
     [43,0,29,15,17,100,13,95,12,44],[52,0,29,18,21,100,16,95,16],
     [58,0,30,19,22,100,18,95,17,57],[60,0,33,21,27,100,19,95,18,59],
-    [62,0,33,21,27,100,18,95,17,61],[63,0,31,16,18,100,14,95,14,62]],2,detailed?24:12);
+    [62,0,33,21,27,100,18,95,17,61],[63,0,31,16,18,100,14,95,14,62]],2,detailed?24:12,'helmet');
   if(detailed) for(const x of [-7,0,7]) {
     const dy=x?1.8:0;
     loft([[35+dy,x,30,.4,4,100,1,95,1,40],[37+dy,x,30,1.65,9,100,1,95,1,42],
-      [44+dy,x,30,1.6,17.5,100,1,95,1,46],[56,x,31,1.1,21,100,1,95,1,53]],2,6);
+      [44+dy,x,30,1.6,17.5,100,1,95,1,46],[56,x,31,1.1,21,100,1,95,1,53]],2,6,'rib');
   }
   for(const side of [-1,1]){
     const limb=side<0?3:4,arm=limb+2;
@@ -174,7 +180,7 @@ function painter(atlas){
     for(let i=0;i<points.length;i++){
       const p=points[i],p2=coords[i];
       pose(p,phase,tmp);project(tmp[0],tmp[1],tmp[2],p2);
-      const k=1/p2[2];p2[2]=k;p2[3]=p.u*k;p2[4]=p.v*k;p2[5]=p.shade;
+      const k=1/p2[2];p2[2]=k;p2[3]=p.u*k;p2[4]=p.v*k;p2[5]=p.shade;p2[6]=p.blend;p2[7]=p.topU;p2[8]=p.topV;
       x0=min(x0,p2[0]);x1=max(x1,p2[0]);y0=min(y0,p2[1]);y1=max(y1,p2[1]);
     }
     x0=max(0,Math.floor(x0)-1);y0=max(0,Math.floor(y0)-1);x1=min(w,Math.ceil(x1)+1);y1=min(h,Math.ceil(y1)+1);
@@ -183,6 +189,7 @@ function painter(atlas){
     for(let i=0;i<faces.length;i+=3){
       const A=coords[faces[i]],B=coords[faces[i+1]],C=coords[faces[i+2]];
       const ax=A[0],ay=A[1],bx=B[0]-ax,by=B[1]-ay,cx=C[0]-ax,cy=C[1]-ay;
+      const topMap=A[6]+B[6]+C[6]>0;
       const det=bx*cy-by*cx;
       if(abs(det)<.00001)continue;
       const left=max(0,Math.ceil(min(ax,B[0],C[0]))),right=min(w-1,Math.floor(max(ax,B[0],C[0]))),
@@ -200,6 +207,12 @@ function painter(atlas){
           const lit=(a*A[5]+b*B[5]+c*C[5])*1.13;
           depth[q]=k;
           col[4*q]=pixels[src]*lit;col[4*q+1]=pixels[src+1]*lit;col[4*q+2]=pixels[src+2]*lit;
+          if(topMap){
+            const opacity=a*A[6]+b*B[6]+c*C[6];
+            const tu=round(a*A[7]+b*B[7]+c*C[7]),tv=round(a*A[8]+b*B[8]+c*C[8]);
+            const ix2=(tv*600+tu)*4;
+            for(let j=0;j<3;j++)col[4*q+j]=mix(col[4*q+j],pixels[ix2+j]*lit,opacity);
+          }
           col[4*q+3]=255;
         }
       }

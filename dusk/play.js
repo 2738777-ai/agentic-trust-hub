@@ -225,7 +225,7 @@ function 加入測試(label, accent, load) {
     } finally { b.disabled = false; }
   };
 }
-加入測試('活屍立體測試', '#ffc37a', async () => (await import('./orbit-test.js?v=1')).openOrbit);
+加入測試('活屍立體測試', '#ffc37a', async () => (await import('./orbit-test.js?v=2')).openOrbit);
 加入測試('餘光盲測', '#a4f4df', async () => (await import('./vision-test.js')).openVision);
 
 // ── 三維 ──
