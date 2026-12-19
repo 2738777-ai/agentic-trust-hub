@@ -83,6 +83,7 @@ export function openVision() {
     if (!modal.open) return;
     if (!atlas || atlas.width !== 1600 || atlas.height !== 2000)
       return message('屍潮圖載入失敗','<p>確認網路後再試一次。</p>','重新載入',load);
+    cacheSprites();
     ready = true;
     setup(false);
     paint(0, null);
@@ -93,6 +94,22 @@ export function openVision() {
     example.width=100; example.height=200; example.style.cssText='float:right;width:50px;height:100px;margin:0 0 4px 10px';
     example.getContext('2d').drawImage(atlas,800,1600,200,400,0,0,100,200);
     card.querySelector('p').prepend(example);
+  }
+  // Decode and resample the WebP once. Avoid scaling a 3.2 MP source per zombie.
+  const sprites = new Map();
+  function cacheSprites() {
+    for (const row of [0,3,4]) for (let col=0;col<8;col++) {
+      if(row===4 && col!==4)continue;
+      const levels=[48,128,256,400].map(size=>{
+        const tile=document.createElement('canvas');
+        tile.width=size/2;tile.height=size;
+        const g=tile.getContext('2d');
+        g.imageSmoothingQuality='high';
+        g.drawImage(atlas,200*col,400*row,200,400,0,0,tile.width,tile.height);
+        return tile;
+      });
+      sprites.set(row*8+col, levels);
+    }
   }
   function setup(reduced) {
     const scale = Math.min(2, devicePixelRatio || 1);
@@ -125,6 +142,12 @@ export function openVision() {
     }
     let seed=391;
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+    if(reduced) {
+      const half=document.createElement('canvas');
+      half.width=w/2;half.height=h/2;
+      half.getContext('2d').drawImage(ground,0,0,w/2,h/2);
+      ground.half=half;
+    }
     crowd=Array.from({length:128},(_,i)=>({x:rand(),z:rand(),phase:rand()*6.28,col:i%8,row:i%3?0:3}));
   }
   function paint(t, target) {
@@ -132,12 +155,15 @@ export function openVision() {
     crowd.sort((a,b)=>a.d-b.d);
     function layer(canvas,x0,y0,s) {
       const g=canvas.getContext('2d');
+      g.setTransform(1,0,0,1,0,0);
+      g.drawImage(s===1?ground:ground.half,-x0,-y0);
       g.setTransform(s,0,0,s,-x0,-y0);
-      g.drawImage(ground,0,0);
       function draw(x,y,height,col,row) {
         if(x0 && (x+height/4<cx||x-height/4>w-cx||y<cy||y-height>h-cy)) return;
         g.fillStyle='#06091470';g.beginPath();g.ellipse(x,y,height*.19,height*.036,0,0,Math.PI*2);g.fill();
-        g.drawImage(atlas,200*col,400*row,200,400,x-height/4,y-height,height/2,height);
+        const size=height*s;
+        const tile=sprites.get(row*8+col)[size<=48?0:size<=128?1:size<=256?2:3];
+        g.drawImage(tile,x-height/4,y-height,height/2,height);
       }
       const unit=Math.min(w*1.65,h);
       for(const z of crowd) {
