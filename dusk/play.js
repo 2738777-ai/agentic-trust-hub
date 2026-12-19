@@ -196,7 +196,7 @@ function 結算救人(座名) {
 $('存名').onclick = () => { if (這局救 < 0) return; 收藏 = 改名(收藏, 這局救, $('取名').value); if (我的隊().length < 3 && !我的隊().includes(這局救)) 設隊([...我的隊(), 這局救]); else 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); $('取名').value = 收藏.救到[這局救].名; $('存名').textContent = `好了，叫「${收藏.救到[這局救].名}」`; 畫伴選(); };
 $('難度選').onclick = e => { const b = e.target.closest('button'); if (b) { 難度 = +b.dataset.d; 畫選單(); } };
 
-// 兩個測試共用原選單入口，只有點擊才載入。組隊與正式戰局不受影響。
+// 測試共用原選單入口，只有點擊才載入。組隊與正式戰局不受影響。
 const 測試列 = document.createElement('div');
 測試列.className = '餘光入口';
 測試列.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;max-width:100%';
@@ -208,7 +208,7 @@ let 測試視窗 = null;
 function 加入測試(label, accent, load) {
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = label;
-  b.style.cssText = 'font:inherit;font-size:15px;font-weight:600;color:'+accent+';background:#141d25;border:1px solid '+accent+'99;border-radius:24px;padding:10px 15px;min-height:44px;cursor:pointer';
+  b.style.cssText = 'font:inherit;font-size:14px;font-weight:600;color:'+accent+';background:#141d25;border:1px solid '+accent+'99;border-radius:24px;padding:10px 11px;min-height:44px;cursor:pointer';
   測試列.append(b);
   b.onclick = async () => {
     if (測試視窗?.open || !測試列.getClientRects().length) return;
@@ -225,6 +225,7 @@ function 加入測試(label, accent, load) {
     } finally { b.disabled = false; }
   };
 }
+加入測試('實景防空', '#82dcff', async () => (await import('./sky-test.js?v=1')).openSky);
 加入測試('活屍立體測試', '#ffc37a', async () => (await import('./orbit-test.js?v=2')).openOrbit);
 加入測試('餘光盲測', '#a4f4df', async () => (await import('./vision-test.js')).openVision);
 
@@ -233,7 +234,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); }
 catch (e) {
   Object.assign($('錯').style, {display:'flex', flexDirection:'column', gap:'12px'});
-  $('錯').append(測試列); // 兩種測試都支援沒有 WebGL 的環境。
+  $('錯').append(測試列); // 測試都支援沒有 WebGL 的環境。
   throw e;
 }
 let 解析 = 1.2; const 設解析 = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, 解析)); renderer.setSize(innerWidth, innerHeight); };
