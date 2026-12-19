@@ -196,10 +196,40 @@ function 結算救人(座名) {
 $('存名').onclick = () => { if (這局救 < 0) return; 收藏 = 改名(收藏, 這局救, $('取名').value); if (我的隊().length < 3 && !我的隊().includes(這局救)) 設隊([...我的隊(), 這局救]); else 存收藏(); 房間?.改伴(伴名(), 帶技(), 帶階(), 帶勤()); $('取名').value = 收藏.救到[這局救].名; $('存名').textContent = `好了，叫「${收藏.救到[這局救].名}」`; 畫伴選(); };
 $('難度選').onclick = e => { const b = e.target.closest('button'); if (b) { 難度 = +b.dataset.d; 畫選單(); } };
 
+// 從原選單啟動獨立盲測，未開啟時不下載或繪製測試場景。
+const 餘光鈕 = document.createElement('button');
+餘光鈕.type = 'button';
+餘光鈕.textContent = '餘光盲測 · 兩輪各 10 秒';
+餘光鈕.style.cssText = 'font:inherit;font-size:15px;color:#a4f4df;background:#112c2a;border:1px solid #55b69d;border-radius:24px;padding:10px 22px;cursor:pointer';
+餘光鈕.className = '餘光入口';
+const 盲測樣式 = document.createElement('style');
+盲測樣式.textContent = 'body.來加入 #畫面頁 .餘光入口,body.組隊結算 #畫面頁 .餘光入口{display:none}';
+document.head.append(盲測樣式);
+$('更多').before(餘光鈕);
+let 盲測視窗 = null;
+餘光鈕.onclick = async () => {
+  if (盲測視窗?.open) return;
+  餘光鈕.disabled = true;
+  try {
+    const { openVision } = await import('./vision-test.js');
+    if (餘光鈕.getClientRects().length && !document.querySelector('dialog[open]')) {
+      盲測視窗 = openVision();
+      盲測視窗.addEventListener('close', () => { 盲測視窗 = null; }, { once:true });
+    }
+  } catch (error) {
+    console.warn('餘光盲測載入失敗', error);
+    餘光鈕.textContent = '盲測載入失敗，請重新整理';
+  } finally { 餘光鈕.disabled = false; }
+};
+
 // ── 三維 ──
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); }
-catch (e) { $('錯').style.display = 'flex'; throw e; }
+catch (e) {
+  Object.assign($('錯').style, {display:'flex', flexDirection:'column', gap:'12px'});
+  $('錯').append(餘光鈕); // 盲測只用 Canvas 2D，無 WebGL 仍可測。
+  throw e;
+}
 let 解析 = 1.2; const 設解析 = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, 解析)); renderer.setSize(innerWidth, innerHeight); };
 設解析(); renderer.domElement.style.touchAction = 'none'; document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), 霧色 = new THREE.Color(0x9a6e78); scene.fog = new THREE.FogExp2(霧色, 0.0045);
@@ -1072,6 +1102,8 @@ function 夾鏡頭(h) {   // 平滑移動中途也不准穿牆：從頭拉線到
   return d;
 }
 function 畫(now) {
+  // 只暫停選單背後的渲染，不干預進行中的戰局與連線。
+  if (盲測視窗?.open && !房間 && (!局 || 局.結束)) { 上次 = 幀起 = now; 幀 = 0; return; }
   const dt = Math.min(0.1, (now - 上次) / 1000); 上次 = now;
   if (房間) 組隊每畫面(dt);
   else if (局 && !局.結束) {
