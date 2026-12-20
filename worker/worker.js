@@ -20,6 +20,9 @@
 //  8. 真正的花費上限放在 Otari 帳戶本身（帳戶餘額＝硬上限）。這裡的次數限制是第二道。
 //  9. 上限設定（DAILY_CAP、PER_IP_DAILY）必須是 0 或正整數（0＝今天不給免費額度）；打錯（像「1500次」、空白、負數、小數）就關門（503），不會變成沒有上限。
 // 10. 計數器回應的「超過」只能是 null、「全站」、「每IP」三種；其他（空的、拼錯、不是 JSON）一律關門（503）。
+// 11. 誘餌陷阱一進門先問（規矩在 worker/陷阱法典.js，測試 tests/陷阱.mjs）：掃描程式翻 .env、.git、備份檔、
+//     密碼設定檔時回假檔和每次不同的假鑰匙並記下來；假鑰匙被拿回來用就認出來、回 401、不叫模型、不計額度。
+//     沒設祕密 HONEY_SALT 時陷阱整個關著，一切照舊。
 //
 // 老實話：靜態網頁藏不住任何祕密，所以「瀏覽器拿得到的通行證，腳本也拿得到」。
 // 這裡不假裝能分辨人和腳本；擋濫用靠第 4 條（提示和工具由伺服器定，只付本站代理的錢）＋第 5 條（原子額度）＋第 8 條（帳戶餘額）。
@@ -27,6 +30,7 @@
 
 import { 版本 } from "./版本.js";
 import { 固定代理們 } from "./fixed-prompts.js";
+import { 陷阱關卡, 陷阱表SQL, 陷阱帳 } from "./陷阱.js";
 
 export const 規矩 = {
   模型們: ["alibaba/qwen3.8-flash"],
@@ -129,8 +133,10 @@ export class HubLimits {
   constructor(state) {
     this.sql = state.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS 計數 (鍵 TEXT PRIMARY KEY, 數 INTEGER NOT NULL, 日 TEXT NOT NULL)");
+    this.sql.exec(陷阱表SQL);
   }
   async fetch(請求) {
+    if (new URL(請求.url).pathname === "/trap") return Response.json(陷阱帳(this.sql, await 請求.json()));   // 規矩 11
     const { 日, ip, 全站, 每IP } = await 請求.json();
     this.sql.exec("DELETE FROM 計數 WHERE 日 <> ?", 日);   // 舊的日子清掉，表不會長大
     const 存 = {
@@ -143,6 +149,8 @@ export class HubLimits {
 
 export default {
   async fetch(請求, env, _ctx, 對外fetch = fetch) {
+    const 陷阱回應 = await 陷阱關卡(請求, env, _ctx);   // 規矩 11
+    if (陷阱回應) return 陷阱回應;
     const 網址 = new URL(請求.url);
     const 來源 = 請求.headers.get("Origin");
     const 標頭 = CORS(來源, env);

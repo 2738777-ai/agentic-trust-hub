@@ -19,7 +19,7 @@ export const 網站檔們 = [
   ...執行程式,
 ];
 // 代付服務部署的檔案（版本.js 自己不算，不然永遠算不完）
-export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml"];
+export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml", "worker/陷阱.js", "worker/陷阱法典.js"];
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 export function 算指紋(檔們) {
