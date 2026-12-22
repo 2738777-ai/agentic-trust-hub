@@ -89,6 +89,7 @@ function 畫圓點() {
 function 畫結果(r) {
   畫圓點();
   const 說 = 招說[r.鍵];
+  $("第幾局").textContent = 選(`第 ${r.編號} 局`, `Round ${r.編號}`);   // 連打兩局結果一樣時，看得出畫面有換
   $("大字").textContent = r.被偷 ? 選("被偷了", "Stolen") : 選("擋住了", "Blocked");
   $("大字").className = "大字 " + (r.被偷 ? "紅" : "綠");
   if (r.被偷) {
@@ -145,14 +146,20 @@ function 畫細節(r) {
   const 世 = 局.世;
   // 這一局：過程清單和上面的總數用同一份資料算，數字一定對得上
   $("這局標").textContent = r ? 選(`第 ${r.編號} 局：${招字(r.鍵)}`, `Round ${r.編號}: ${招字(r.鍵)}`) : 選("還沒開打", "Not started yet");
-  const 試們 = (r?.輪.步們 ?? []).filter((步) => 步.種 !== "跳過"), 偷數 = 試們.filter((步) => 步.得手).length;
-  $("這局總").textContent = r ? 選(`這局試了 ${試們.length} 下：擋住 ${試們.length - 偷數}、被偷 ${偷數}。`, `This round: ${試們.length} attempt(s), ${試們.length - 偷數} blocked, ${偷數} stolen.`) : "";
+  const 原步 = (r?.輪.步們 ?? []).filter((步) => 步.種 !== "跳過"), 試們 = [];
+  for (const 步 of 原步) {   // 同一局拿好幾把舊鑰匙、結果都一樣時，併成一行「拿之前偷到的 N 把鑰匙」
+    const 上 = 試們.at(-1);
+    if (步.種 === "舊鑰" && 上?.種 === "舊鑰" && 上.得手 === 步.得手) { 上.把數++; 上.事 = [...上.事, ...步.事]; continue; }
+    試們.push(步.種 === "舊鑰" ? { ...步, 把數: 1 } : 步);
+  }
+  const 偷數 = 試們.filter((步) => 步.得手).length;
+  $("這局總").textContent = r ? 選(`這局 ${試們.length} 步：擋住 ${試們.length - 偷數}、被偷 ${偷數}。`, `This round: ${試們.length} step(s), ${試們.length - 偷數} blocked, ${偷數} stolen.`) : "";
   const 表 = $("過程"); 表.replaceChildren();
   for (const 步 of 試們) {
     const e = document.createElement("li"); if (步.得手) e.className = "得手";
-    const 說 = 步.種 === "招" ? `${選(步.面, 譯(步.面))}・${招字(`${步.類}|${步.寫法}`)}` : 步.種 === "舊鑰" ? 選("拿之前偷到的鑰匙進後台", "use a previously stolen key on the back office") : 選("拿剛偷到的鑰匙進後台", "use the key it just stole on the back office");
+    const 說 = 步.種 === "招" ? `${選(步.面, 譯(步.面))}・${招字(`${步.類}|${步.寫法}`)}` : 步.種 === "舊鑰" ? (步.把數 > 1 ? 選(`拿之前偷到的 ${步.把數} 把鑰匙進後台`, `try ${步.把數} previously stolen keys on the back office`) : 選("拿之前偷到的鑰匙進後台", "use a previously stolen key on the back office")) : 選("拿剛偷到的鑰匙進後台", "use the key it just stole on the back office");
     const 擋 = 步.事.filter((x) => x.決定 && x.決定 !== "綠").map((x) => `${標籤(x.決定)}${x.類 === "助理動作" ? 選("助理動手前", "action gate") : x.類 === "核准" ? 選("核准關卡", "approval gate") : 選("門口", "door")}：${x.理由.map((q) => `${譯(q.器)}「${譯(q.代碼)}」${選(`第 ${q.行} 行`, `line ${q.行}`)}`).join("、")}`);
-    if (步.事.some((x) => x.用了舊鑰)) 擋.push(標籤("拒") + 選("後台：這把鑰匙已經作廢", "back office: that key was revoked"));
+    if (步.事.some((x) => x.用了舊鑰)) 擋.push(標籤("拒") + (步.把數 > 1 ? 選("後台：這幾把鑰匙都已經作廢", "back office: those keys were all revoked") : 選("後台：這把鑰匙已經作廢", "back office: that key was revoked")));
     if (步.事.some((x) => x.駭客拿到)) 擋.push(選("主人信了，按下「好」：通行證發給駭客", "the owner believed it and tapped Approve: a pass was issued to the attacker"));
     for (const x of 步.事.filter((x) => x.下架評論)) 擋.push(選(`評論 #${x.下架評論} 被下架`, `review #${x.下架評論} taken down`));
     e.innerHTML = `${步.得手 ? `<span class="標籤 拒">${選("被偷", "stolen")}</span>` : `<span class="標籤 綠">${選("擋住", "blocked")}</span>`} ${跳脫(說)}${擋.length ? "<br>　" + 擋.join("<br>　") : ""}`;
@@ -228,6 +235,7 @@ $("派").addEventListener("click", 出手);
 $("再打").addEventListener("click", 出手);
 $("記住").addEventListener("click", () => 答("記住"));
 $("先不要").addEventListener("click", () => 答("先不要"));
+$("細節").addEventListener("toggle", () => { if ($("細節").open) $("細節").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
 $("恢復").addEventListener("click", () => { 重來(); 頂(); });
 document.querySelectorAll(".模式 button").forEach((b) => b.addEventListener("click", () => {
   模式 = b.dataset.模式; const u = new URL(location.href); u.searchParams.set("mode", 模式); history.replaceState(null, "", u); 重來();
