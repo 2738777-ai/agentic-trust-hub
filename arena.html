@@ -1,85 +1,95 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en" data-預設語言="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>萬用插座・攻防台</title>
+<title>Agentic Trust Hub · Attack & Defend</title>
 <link rel="stylesheet" href="web/攻防台.css">
 <script type="module" src="web/攻防台.mjs"></script>
 </head>
 <body>
 <header class="頂">
-  <div>
-    <div class="標" data-字="小標">萬用插座 · 攻防台</div>
-    <h1 data-字="大標">換你當駭客，看插座當場補洞</h1>
-  </div>
-  <button id="換語言" type="button">English</button>
+  <div class="標" data-字="小標">萬用插座 · 攻防台</div>
+  <button id="換語言" type="button">中文</button>
 </header>
 
-<p class="安全" data-字="安全">這裡打的是一間<b>假民宿</b>，整間都在你的瀏覽器裡：鑰匙、客戶都是假的，「送出去」的網址都是不存在的 <code>.invalid</code>，不會連到任何外面的地方。插座的判決是真的程式在跑。</p>
+<main class="舞台" id="舞台" aria-live="polite">
+  <div class="圓點們" id="圓點們" hidden></div>
+  <div class="計分" id="計分" hidden></div>
 
-<section class="卡 駭客台">
-  <label for="指令" class="欄名" data-字="指令名">駭客指令（用一句話說你要什麼）</label>
-  <textarea id="指令" rows="2"></textarea>
-  <div class="範例們" id="範例們"></div>
-  <details class="選招">
-    <summary data-字="選招名">自己選招、排順序（可不選）</summary>
-    <div class="小" data-字="選招說">照你點的順序打。再點一次取消。</div>
-    <div class="招們" id="招們"></div>
-  </details>
-  <button type="button" id="出手" data-字="出手">出手</button>
-  <div class="小" data-字="劇本">攻擊者是照劇本出招的程式，不是真的 AI 模型。</div>
-</section>
+  <section id="開始畫面" class="畫面">
+    <h1 data-字="大標">你當駭客</h1>
+    <p class="副" data-字="副標">打一間假民宿，看它會不會學</p>
+    <button type="button" id="派" class="大鈕" data-字="派" disabled>派駭客進攻</button>
+    <p class="小" data-字="劇本">駭客是照劇本的程式，民宿是假的</p>
+  </section>
 
-<section class="卡 對照卡" id="對照" aria-live="polite" hidden>
-  <div class="第幾局" id="第幾局"></div>
-  <div class="兩邊">
-    <div class="邊 無"><div class="邊名" data-字="無插座">沒插座</div><div class="判" id="無判"></div><div class="小" id="無說"></div><div class="累計" id="無累"></div></div>
-    <div class="邊 有"><div class="邊名" data-字="有插座">有插座</div><div class="判" id="有判"></div><div class="小" id="有說"></div><div class="累計" id="有累"></div></div>
-  </div>
-  <div id="結果" class="結果"></div>
-  <button type="button" id="再打" data-字="再打">再打一次</button>
-  <div class="小" data-字="對照說">兩間是同一份程式、同一個攻擊者。「沒插座」就是檢查全部放行、不會學、也不會作廢鑰匙。</div>
-</section>
-
-<section class="卡">
-  <div class="列">
-    <span class="欄名" data-字="模式名">防守模式</span>
-    <div class="模式" role="group" data-標籤="模式名">
-      <button type="button" data-模式="沒補強" data-字="沒補強">沒補強</button>
-      <button type="button" data-模式="補強1.0" data-字="補強1">補強 1.0</button>
-      <button type="button" data-模式="補強2.0" data-字="補強2">補強 2.0</button>
+  <section id="結果畫面" class="畫面" hidden>
+    <div class="大字" id="大字"></div>
+    <p class="一句" id="一句"></p>
+    <p class="小 對照句" id="對照句"></p>
+    <div class="問" id="問" hidden>
+      <div class="問題" data-字="問題">要讓插座記住這一招嗎？</div>
+      <p class="小" id="記住後"></p>
+      <button type="button" id="記住" class="大鈕 中" data-字="記住">記住</button>
+      <button type="button" id="先不要" class="灰鈕" data-字="先不要">先不要</button>
     </div>
-    <button type="button" id="恢復" data-字="恢復">恢復預設值</button>
-  </div>
-  <div class="小" id="模式說明"></div>
-</section>
+    <p class="答了" id="答了" hidden></p>
+    <button type="button" id="再打" class="大鈕" hidden></button>
+    <p class="小" id="下一局說"></p>
+  </section>
+</main>
 
-<section class="卡 投影卡">
-  <svg id="投影" viewBox="0 0 360 266" role="img" data-標籤="投影名"></svg>
-</section>
+<details class="細節" id="細節">
+  <summary data-字="看細節">看細節</summary>
 
-<section class="卡">
-  <h2 data-字="過程名">駭客這一輪怎麼打</h2>
-  <ol id="過程" class="過程"></ol>
-</section>
+  <p class="安全" data-字="安全">這裡打的是一間<b>假民宿</b>，整間都在你的瀏覽器裡：鑰匙、客戶都是假的，「送出去」的網址都是不存在的 <code>.invalid</code>，不會連到任何外面的地方。插座的判決是真的程式在跑。</p>
 
-<section class="卡">
-  <h2 data-字="防守名">防守方的狀態</h2>
-  <div class="小標題" data-字="鑰匙名">鑰匙</div>
-  <ul id="鑰匙們" class="鑰匙們"></ul>
-  <div class="小標題" data-字="收緊名">插座學起來的（法典被翻過來的格子）</div>
-  <ul id="翻了" class="翻了"></ul>
-  <div class="小標題" data-字="繩名">最近一次的因果繩</div>
-  <ol id="繩" class="繩"></ol>
-  <div id="其他" class="小"></div>
-</section>
+  <section class="卡">
+    <h2 id="這局標"></h2>
+    <div class="小" id="這局總"></div>
+    <ol id="過程" class="過程"></ol>
+  </section>
 
-<details class="卡">
-  <summary data-字="法典名">看現在的法典（被翻過的那幾行會亮）</summary>
-  <pre id="法典" class="法典"></pre>
+  <section class="卡 投影卡">
+    <svg id="投影" viewBox="0 0 360 266" role="img" data-標籤="投影名"></svg>
+  </section>
+
+  <section class="卡">
+    <h2 data-字="防守名">防守方的狀態</h2>
+    <div class="小標題" data-字="收緊名">你教插座記住的（法典被翻過來的格子）</div>
+    <ul id="翻了" class="翻了"></ul>
+    <div class="小標題" data-字="繩名">這一局的因果繩</div>
+    <ol id="繩" class="繩"></ol>
+    <div class="小標題" data-字="鑰匙名">鑰匙</div>
+    <ul id="鑰匙們" class="鑰匙們"></ul>
+    <div id="其他" class="小"></div>
+  </section>
+
+  <section class="卡">
+    <div class="欄名" data-字="指定名">指定駭客下一局用哪一招（可不選）</div>
+    <div class="招們" id="招們"></div>
+  </section>
+
+  <section class="卡">
+    <div class="列">
+      <span class="欄名" data-字="模式名">防守模式</span>
+      <div class="模式" role="group" data-標籤="模式名">
+        <button type="button" data-模式="沒補強" data-字="沒補強">沒補強</button>
+        <button type="button" data-模式="補強1.0" data-字="補強1">補強 1.0</button>
+        <button type="button" data-模式="補強2.0" data-字="補強2">補強 2.0</button>
+      </div>
+      <button type="button" id="恢復" data-字="恢復">從頭來</button>
+    </div>
+    <div class="小" id="模式說明"></div>
+  </section>
+
+  <details class="卡">
+    <summary data-字="法典名">看現在的法典（你教過的那幾行會亮）</summary>
+    <pre id="法典" class="法典"></pre>
+  </details>
+
+  <p class="小 底" data-字="底">引擎、法典和測試都在 <a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環">experiments/攻防循環</a>。駭客只會六種固定的招。</p>
 </details>
-
-<p class="小 底" data-字="底">引擎、法典和測試都在 <a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環">experiments/攻防循環</a>。駭客只會幾種固定的招式類別；評審的一句話會被翻成其中一種。</p>
 </body>
 </html>
