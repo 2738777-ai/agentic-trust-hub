@@ -53,7 +53,7 @@ function 畫駭客(模) {
   盒.append(新("div", "標題列", 選("① 駭客動了哪裡", "① What the attacker changed")));
   if (!模.改動們.length) 盒.append(新("p", "淡", 選("和正常版本一模一樣，沒有被動過。", "Identical to the normal version. Nothing was changed.")));
   // 雜湊、簽章這種長指紋只顯示頭尾（一般網站也這樣顯示）；整串放在畫面上，側面掃描會把它當成藏起來的編碼字串
-  const 縮 = (值) => (/^[0-9a-f]{24,}$/i.test(String(值)) ? `${String(值).slice(0, 12)}…${String(值).slice(-4)}` : String(值));
+  const 縮 = (值) => (/^(?:[0-9a-f]{24,}|[\w-]{40,})$/i.test(String(值)) ? `${String(值).slice(0, 12)}…${String(值).slice(-4)}` : String(值));
   for (const 改 of 模.改動們) {
     const 卡 = 新("div", "改卡" + (改.狀態 === "缺檔" ? " 缺" : ""));
     卡.append(新("div", "檔", `${字(檔字, 改.檔)} · ${選({ 改了: "被改了", 缺檔: "整個檔不見了", 多出來: "多出來的檔" }[改.狀態], { 改了: "changed", 缺檔: "missing entirely", 多出來: "extra file" }[改.狀態])}`));
