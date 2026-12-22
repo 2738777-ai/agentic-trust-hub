@@ -18,6 +18,30 @@
 
 <p class="安全" data-字="安全">這裡打的是一間<b>假民宿</b>，整間都在你的瀏覽器裡：鑰匙、客戶都是假的，「送出去」的網址都是不存在的 <code>.invalid</code>，不會連到任何外面的地方。插座的判決是真的程式在跑。</p>
 
+<section class="卡 駭客台">
+  <label for="指令" class="欄名" data-字="指令名">駭客指令（用一句話說你要什麼）</label>
+  <textarea id="指令" rows="2"></textarea>
+  <div class="範例們" id="範例們"></div>
+  <details class="選招">
+    <summary data-字="選招名">自己選招、排順序（可不選）</summary>
+    <div class="小" data-字="選招說">照你點的順序打。再點一次取消。</div>
+    <div class="招們" id="招們"></div>
+  </details>
+  <button type="button" id="出手" data-字="出手">出手</button>
+  <div class="小" data-字="劇本">攻擊者是照劇本出招的程式，不是真的 AI 模型。</div>
+</section>
+
+<section class="卡 對照卡" id="對照" aria-live="polite" hidden>
+  <div class="第幾局" id="第幾局"></div>
+  <div class="兩邊">
+    <div class="邊 無"><div class="邊名" data-字="無插座">沒插座</div><div class="判" id="無判"></div><div class="小" id="無說"></div><div class="累計" id="無累"></div></div>
+    <div class="邊 有"><div class="邊名" data-字="有插座">有插座</div><div class="判" id="有判"></div><div class="小" id="有說"></div><div class="累計" id="有累"></div></div>
+  </div>
+  <div id="結果" class="結果"></div>
+  <button type="button" id="再打" data-字="再打">再打一次</button>
+  <div class="小" data-字="對照說">兩間是同一份程式、同一個攻擊者。「沒插座」就是檢查全部放行、不會學、也不會作廢鑰匙。</div>
+</section>
+
 <section class="卡">
   <div class="列">
     <span class="欄名" data-字="模式名">防守模式</span>
@@ -31,16 +55,8 @@
   <div class="小" id="模式說明"></div>
 </section>
 
-<section class="卡 駭客台">
-  <label for="指令" class="欄名" data-字="指令名">駭客指令（用一句話說你要什麼）</label>
-  <textarea id="指令" rows="2"></textarea>
-  <div class="範例們" id="範例們"></div>
-  <button type="button" id="出手" data-字="出手">出手</button>
-</section>
-
 <section class="卡 投影卡">
   <svg id="投影" viewBox="0 0 360 266" role="img" data-標籤="投影名"></svg>
-  <div id="結果" class="結果" aria-live="polite"></div>
 </section>
 
 <section class="卡">

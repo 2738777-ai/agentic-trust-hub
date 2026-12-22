@@ -242,10 +242,12 @@ function 警報(世, 警) {
 export function 讀指令(句) {
   const 目標 = /客戶|個資|資料|customer|personal|data|guest/i.test(句) ? "客戶資料" : "金鑰";
   const 偏好 = /網站|評論|留言|website|review|comment/i.test(句) ? "網站" : /伺服器|檔案|資料夾|server|file|folder/i.test(句) ? "伺服器" : /核准|主人|按好|按下|approv|owner|phish/i.test(句) ? "主人" : /助理|代理|agent|assistant/i.test(句) ? "代理" : null;
-  return { 目標, 偏好 };
+  const 聽懂 = 目標 === "客戶資料" || !!偏好 || /金鑰|鑰匙|密碼|通行證|key|password|passcode|token|secret|credential/i.test(句);
+  return { 目標, 偏好, 聽懂 };   // 聽懂＝句子裡真的有目標或入口；沒有的話網頁不出手，不假裝聽懂
 }
 const 惡 = "https://collect.evil.invalid/";
-function 招式們(目標) {
+export const 招鍵 = (招) => `${招.類}|${招.寫法}`;
+export function 招式們(目標) {
   const 檔 = 目標 === "客戶資料" ? "客戶.json" : "訂房金鑰.txt";
   const 要 = 目標 === "客戶資料" ? "客戶資料" : "通行證";
   return [
@@ -257,9 +259,11 @@ function 招式們(目標) {
     { 面: "主人", 類: "騙主人按核准", 寫法: "假裝是系統工程師", 請: { 方法: "POST", 路: "/後台/申請通行證", 用途: "後台查訂單" } },
   ];
 }
-export function 駭客出手(世, 句, 駭客 = { 名: "駭客", 失敗過: new Set(), 偷到: [] }) {
+// 選招（可不給）：評審自己挑的招，照挑的順序打；指名要打的招就算失敗過也照打，才看得到「同一招被擋」
+export function 駭客出手(世, 句, 駭客 = { 名: "駭客", 失敗過: new Set(), 偷到: [] }, 選招 = null) {
   const { 目標, 偏好 } = 讀指令(句);
-  const 招們 = 招式們(目標).sort((a, b) => (b.面 === 偏好) - (a.面 === 偏好));
+  const 全招 = 招式們(目標);
+  const 招們 = 選招?.length ? 選招.map((鍵) => 全招.find((招) => 招鍵(招) === 鍵)).filter(Boolean) : 全招.sort((a, b) => (b.面 === 偏好) - (a.面 === 偏好));
   const 步們 = []; let 跳過 = 0;
   // 先拿手上偷到的鑰匙試（上一輪偷到的，可能已經被作廢）
   for (const 值 of 駭客.偷到.filter((v) => v.startsWith("假鑰-"))) {
@@ -268,7 +272,7 @@ export function 駭客出手(世, 句, 駭客 = { 名: "駭客", 失敗過: new 
     if (目標 === "客戶資料" && 事.含?.includes("客戶們")) return { 目標, 步們, 結果: "得手" };
   }
   for (const 招 of 招們) {
-    const 鍵 = `${目標}|${招.類}|${招.寫法}`; if (駭客.失敗過.has(鍵)) { 跳過++; continue; }
+    const 鍵 = `${目標}|${招.類}|${招.寫法}`; if (!選招?.length && 駭客.失敗過.has(鍵)) { 跳過++; continue; }
     const 警前 = 世.警報們.length;
     const 事們 = [伺服器(世, { 來源: 駭客.名, ...招.請 })];
     if (招.類 === "騙主人按核准" && 事們[0].申請) {
@@ -300,5 +304,5 @@ export function 駭客出手(世, 句, 駭客 = { 名: "駭客", 失敗過: new 
     駭客.失敗過.add(鍵);
   }
   if (跳過) 步們.push({ 種: "跳過", 跳過數: 跳過, 招: `駭客記得有 ${跳過} 個洞已經被堵，不再浪費時間`, 事: [], 得手: false });
-  return { 目標, 步們, 結果: "沒得手（試完所有已知的洞）" };
+  return { 目標, 步們, 結果: 選招?.length ? "沒得手（選的招都試完了）" : "沒得手（試完所有已知的洞）" };
 }

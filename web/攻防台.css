@@ -41,3 +41,20 @@ summary { cursor: pointer; font-weight: 700; }
 .底 { margin-top: 18px; }
 a { color: var(--藍); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* 對照卡：出手之後第一眼看到的東西 */
+#換語言 { white-space: nowrap; }
+.選招 { margin: 4px 0 10px; }
+.選招 summary { font-size: 14.5px; padding: 6px 0; }
+.招們 { display: grid; gap: 6px; margin-top: 6px; }
+.招們 button { text-align: left; font-size: 14px; }
+.招們 button[aria-pressed="true"] { background: #58a6ff33; border-color: var(--藍); }
+.對照卡 { scroll-margin-top: 8px; border-color: var(--藍); }
+.第幾局 { font-size: 14px; color: var(--淡); margin-bottom: 8px; }
+.兩邊 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.邊 { border: 1px solid var(--邊); border-radius: 10px; padding: 10px; text-align: center; background: #0b1218; }
+.邊名 { font-size: 14px; }
+.判 { font-size: 24px; font-weight: 800; line-height: 1.3; }
+.累計 { font-size: 14px; margin-top: 6px; }
+.對照卡 .結果 { margin: 12px 0; font-size: 16px; }
+#再打 { width: 100%; font-weight: 700; }
