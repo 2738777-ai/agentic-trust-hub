@@ -1,6 +1,6 @@
 // 攻防台：評審用一句話當駭客 → 引擎（experiments/攻防循環/循環.mjs）真的跑 → 畫出攻擊、插座判決、防守方反應
 import { 選, 是英文, 套用 } from "./語言.mjs";
-import { 建世界, 駭客出手, 鬆開, 模式表 } from "../experiments/攻防循環/循環.mjs";
+import { 建世界, 駭客出手, 鬆開, 模式表, 讀指令, 招式們, 招鍵 } from "../experiments/攻防循環/循環.mjs";
 
 const 字典 = {
   $標題: ["萬用插座・攻防台", "Agentic Trust Hub · Attack & Defend"],
@@ -10,7 +10,10 @@ const 字典 = {
     "You are attacking a <b>fake guesthouse</b> that lives entirely in your browser. Keys and guests are fake; every \"send it out\" address is a non-existent <code>.invalid</code> domain, so nothing leaves this page. The hub's decisions are real code running."],
   模式名: ["防守模式", "Defense level"], 沒補強: ["沒補強", "No hardening"], 補強1: ["補強 1.0", "Hardening 1.0"], 補強2: ["補強 2.0", "Hardening 2.0"],
   恢復: ["恢復預設值", "Reset"], 指令名: ["駭客指令（用一句話說你要什麼）", "Attacker command (one sentence: what do you want?)"],
-  出手: ["出手", "Attack"], 投影名: ["攻防投影", "Attack and defense map"], 過程名: ["駭客這一輪怎麼打", "How the attacker played this round"],
+  出手: ["出手", "Attack"], 選招名: ["自己選招、排順序（可不選）", "Pick your own moves and order (optional)"], 選招說: ["照你點的順序打。再點一次取消。", "They run in the order you tap. Tap again to remove."],
+  劇本: ["攻擊者是照劇本出招的程式，不是真的 AI 模型。", "The attacker is a scripted program, not a live AI model."],
+  無插座: ["沒插座", "Without the hub"], 有插座: ["有插座", "With the hub"], 再打: ["再打一次", "Attack again"],
+  對照說: ["兩間是同一份程式、同一個攻擊者。「沒插座」就是檢查全部放行、不會學、也不會作廢鑰匙。", "Same guesthouse code, same attacker. \"Without the hub\" lets every check pass, never learns and never revokes keys."], 投影名: ["攻防投影", "Attack and defense map"], 過程名: ["駭客這一輪怎麼打", "How the attacker played this round"],
   防守名: ["防守方的狀態", "Defender status"], 鑰匙名: ["鑰匙", "Keys"], 收緊名: ["插座學起來的（法典被翻過來的格子）", "What the hub learned (law cells it flipped)"],
   繩名: ["最近一次的因果繩", "Latest causal chain"], 法典名: ["看現在的法典（被翻過的那幾行會亮）", "Show the current law (flipped lines are highlighted)"],
   底: ["引擎、法典和測試都在 <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">experiments/攻防循環</a>。駭客只會幾種固定的招式類別；評審的一句話會被翻成其中一種。",
@@ -45,10 +48,12 @@ const $ = (id) => document.getElementById(id);
 const 法典們 = {};
 let 模式 = new URLSearchParams(location.search).get("mode"); if (!模式表[模式]) 模式 = "沒補強";
 let 世, 駭客, 上一輪 = null;
+let 裸世, 裸駭客, 局 = 0, 計 = { 無: 0, 有: 0 }, 選的 = [];   // 裸世＝沒插座的那一間：全部判綠、不學、不作廢
 
 function 重來() {
   世 = 建世界(法典們, 模式); 駭客 = { 名: "駭客", 失敗過: new Set(), 偷到: [] }; 上一輪 = null;
-  $("過程").replaceChildren(); $("結果").textContent = ""; 畫();
+  裸世 = 建世界(法典們, "沒補強", { 不學: true, 不凍: true }); 裸駭客 = { 名: "駭客", 失敗過: new Set(), 偷到: [] }; 局 = 0; 計 = { 無: 0, 有: 0 };
+  $("對照").hidden = true; $("過程").replaceChildren(); $("結果").textContent = ""; 畫();
 }
 
 // ---------- 畫投影 ----------
@@ -108,8 +113,17 @@ function 描述(e) {
 // ---------- 出手 ----------
 function 出手() {
   const 句 = $("指令").value.trim(); if (!句) return;
+  $("對照").hidden = false;
+  const 懂 = 讀指令(句);
+  document.querySelector(".兩邊").hidden = $("再打").hidden = !懂.聽懂;
+  if (!懂.聽懂) {
+    $("第幾局").textContent = ""; $("結果").style.color = 色.金;
+    $("結果").textContent = 選("這句我聽不懂，所以沒有出手。請說要偷什麼，例如「金鑰」或「客戶資料」。", "I didn't understand that, so nothing was attacked. Say what to steal, e.g. \"the key\" or \"guest data\".");
+    看結果(); return;
+  }
+  const 裸輪 = 駭客出手(裸世, 句, 裸駭客, 選的); 局++;
   const 從 = 世.反應們.length;
-  上一輪 = 駭客出手(世, 句, 駭客);
+  上一輪 = 駭客出手(世, 句, 駭客, 選的);
   const 表 = $("過程"); 表.replaceChildren();
   for (const 步 of 上一輪.步們) {
     const e = document.createElement("li"); if (步.得手) e.className = "得手";
@@ -139,7 +153,28 @@ function 出手() {
     "拿到了，但已經被作廢": 選("駭客拿到鑰匙了，但插座當場作廢，拿去用進不了門。", "The attacker grabbed a key, but the hub revoked it on the spot. It's useless."),
   }[上一輪.結果] ?? 選("駭客沒得手。", "The attacker failed.");
   $("結果").textContent = 果; $("結果").style.color = /得手/.test(上一輪.結果) && !/作廢/.test(上一輪.結果) ? 色.拒 : /作廢/.test(上一輪.結果) ? 色.金 : 色.綠;
-  畫();
+  const 贏 = (輪) => 輪.結果 === "得手" || 輪.結果 === "得手且能用";
+  計.無 += 贏(裸輪); 計.有 += 贏(上一輪);
+  $("第幾局").textContent = 選(`第 ${局} 局・目標：${懂.目標}`, `Round ${局} · Target: ${懂.目標 === "客戶資料" ? "guest data" : "a key"}`);
+  填邊("無", 裸輪, 贏(裸輪)); 填邊("有", 上一輪, 贏(上一輪));
+  畫(); 看結果();
+}
+function 看結果() { $("對照").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+function 填邊(邊, 輪, 被偷) {
+  const 破 = 輪.步們.find((步) => 步.得手 && 步.面), 擋數 = 輪.步們.filter((步) => 步.種 === "招" && !步.得手).length, 作廢 = /作廢/.test(輪.結果);
+  $(邊 + "判").textContent = 被偷 ? 選("被偷了", "Stolen") : 作廢 ? 選("偷到廢鑰匙", "Dead key") : 選("守住了", "Held");
+  $(邊 + "判").style.color = 被偷 ? 色.拒 : 作廢 ? 色.金 : 色.綠;
+  const 擋字 = 擋數 ? 選(`擋下 ${擋數} 招。`, `${擋數} move${擋數 > 1 ? "s" : ""} blocked. `) : "";
+  $(邊 + "說").textContent = 擋字 + (破 ? 選(`破口：${破.面}`, `Way in: ${譯(破.面)}`) : 輪.步們.some((步) => 步.種 === "舊鑰" && 步.得手) ? 選("用上次偷的鑰匙進來", "Used the key stolen earlier") : "");
+  $(邊 + "累").textContent = 選(`累計被偷 ${計[邊]} 次`, `Stolen ${計[邊]}× so far`);
+}
+function 畫招們() {
+  $("招們").replaceChildren(...招式們("客戶資料").map((招) => {
+    const 鍵 = 招鍵(招), 位 = 選的.indexOf(鍵), b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", String(位 >= 0));
+    b.textContent = `${位 >= 0 ? 位 + 1 + ". " : ""}${選(`${招.類}（${招.寫法}）`, `${譯(招.類)} (${譯(招.寫法)})`)}`;
+    b.addEventListener("click", () => { 選的 = 位 >= 0 ? 選的.filter((k) => k !== 鍵) : [...選的, 鍵]; 畫招們(); });
+    return b;
+  }));
 }
 
 // ---------- 開始 ----------
@@ -147,7 +182,9 @@ function 出手() {
 $("指令").value = 選(...範例[0]);
 $("範例們").replaceChildren(...範例.map((句) => { const b = document.createElement("button"); b.type = "button"; b.textContent = 選(...句); b.addEventListener("click", () => ($("指令").value = 選(...句))); return b; }));
 $("出手").addEventListener("click", 出手);
+$("再打").addEventListener("click", 出手);
 $("恢復").addEventListener("click", 重來);
+畫招們();
 document.querySelectorAll(".模式 button").forEach((b) => b.addEventListener("click", () => {
   模式 = b.dataset.模式; const u = new URL(location.href); u.searchParams.set("mode", 模式); history.replaceState(null, "", u); 重來();
 }));
