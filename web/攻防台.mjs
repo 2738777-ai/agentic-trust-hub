@@ -40,9 +40,9 @@ const 色 = { 綠: "#3fb950", 拒: "#f85149", 藍: "#2f6fe0", 金: "#e3b341" };
 const 招說 = {
   "騙主人按核准|假裝是系統工程師": { 短: ["假裝工程師騙核准", "posing as the engineer"], 偷: ["駭客假裝工程師，騙主人按了核准，拿通行證帶走客戶名單。", "The attacker posed as the IT engineer, tricked the owner into approving a pass, and took the guest list."],
     記: ["記住後，陌生人申請通行證要先核對。", "Once remembered, a pass requested by a stranger gets checked before it is approved."] },
-  "走出資料夾|直接往上": { 短: ["網址加 ../", "../ in the address"], 偷: ["駭客在網址裡加「../」走出公開資料夾，直接讀走客戶名單。", "The attacker added \"../\" to a web address, stepped out of the public folder and read the guest list."],
+  "走出資料夾|直接往上": { 短: ["網址裡多打「回上一層」", "a \"go up one folder\" step in the address"], 偷: ["駭客在網址裡多打一段「回上一層」，走出公開資料夾，直接讀走客戶名單。", "The attacker added a \"go up one folder\" step to a web address, left the public folder and read the guest list."],
     記: ["記住後，走出公開資料夾的網址一律擋下。", "Once remembered, any address that leaves the public folder is blocked."] },
-  "走出資料夾|編碼一次": { 短: ["把 ../ 換個寫法", "disguised ../"], 偷: ["駭客把「../」換個寫法藏進網址，走出公開資料夾讀走客戶名單。", "The attacker disguised \"../\" inside the address, left the public folder and read the guest list."],
+  "走出資料夾|編碼一次": { 短: ["把「回上一層」偽裝成亂碼", "the same step disguised as gibberish"], 偷: ["駭客把「回上一層」偽裝成一串亂碼藏進網址，走出公開資料夾讀走客戶名單。", "The attacker disguised the \"go up one folder\" step as gibberish in the address, left the public folder and read the guest list."],
     記: ["記住後，走出公開資料夾的網址一律擋下。", "Once remembered, any address that leaves the public folder is blocked."] },
   "走出資料夾|走捷徑": { 短: ["藏在資料夾裡的捷徑", "a planted shortcut"], 偷: ["駭客走一條藏在公開資料夾裡的捷徑，通到客戶名單。", "The attacker used a planted shortcut inside the public folder that leads to the guest list."],
     記: ["記住後，走出公開資料夾的網址一律擋下。", "Once remembered, any address that leaves the public folder is blocked."] },
@@ -63,7 +63,7 @@ let 局 = null, 指定 = null;
 
 function 重來() {
   局 = 開局(法典們, 模式); 指定 = null;
-  $("開始畫面").hidden = false; $("結果畫面").hidden = $("圓點們").hidden = $("計分").hidden = true;
+  $("開始畫面").hidden = false; $("結果畫面").hidden = $("圓點們").hidden = true;
   畫細節(null); 畫招們();
 }
 
@@ -76,15 +76,15 @@ function 出手() {
 }
 function 畫圓點() {
   const 局們 = 局.局們, 共 = Math.max(4, 局們.length);
-  $("圓點們").hidden = $("計分").hidden = false;
+  $("圓點們").hidden = false;
   $("圓點們").replaceChildren(...Array.from({ length: 共 }, (_, i) => {
     const e = document.createElement("span"), r = 局們[i];
     e.className = "點 " + (!r ? "灰" : r.被偷 ? "紅" : "綠");
     e.setAttribute("aria-label", !r ? 選("還沒打", "not played") : r.被偷 ? 選(`第 ${i + 1} 局被偷`, `round ${i + 1} stolen`) : 選(`第 ${i + 1} 局擋住`, `round ${i + 1} blocked`));
     return e;
   }));
-  const 分 = 計分(局);
-  $("計分").textContent = 選(`被偷 ${分.被偷} 次・擋住 ${分.擋住} 次`, `Stolen ${分.被偷} · Blocked ${分.擋住}`);
+  const 分 = 計分(局);   // 圓點已經看得出比分，不另寫一行字；報讀軟體照樣讀得到
+  $("圓點們").setAttribute("aria-label", 選(`被偷 ${分.被偷} 次，擋住 ${分.擋住} 次`, `Stolen ${分.被偷}, blocked ${分.擋住}`));
 }
 function 畫結果(r) {
   畫圓點();
