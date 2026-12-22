@@ -83,5 +83,10 @@ try {
   const [新包, 舊包] = await Promise.all([readFile(暫, "utf8"), readFile(path.join(根, "web", "核心包.js"), "utf8")]);
   驗(新包 === 舊包, "網頁核心包是最新的（不是的話：node tools/打包.mjs）");
 } catch (e) { console.log("跳過 核心包比對（沒裝 esbuild？" + String(e.message).slice(0, 60) + "）"); }
+// 7 簽章快到期就先失敗，不要等評審打開才發現「正常網站」變待審
+for (const 夾 of ["examples/A_normal", "examples/B_injected", "examples/C_self_signed", "examples/D_steps_changed", "worker/partners/harbor_notice_board", "worker/partners/harbor_mirror"]) {
+  const 章 = JSON.parse(await readFile(path.join(根, 夾, "agent-facts.signed.json"), "utf8")), 剩 = Math.floor((Date.parse(章.claims.expires_at) - Date.now()) / 864e5);
+  驗(剩 >= 14, `${夾} 的簽章還有 ${剩} 天（少於 14 天就要重簽：tools/做示範版本.mjs、tools/做夥伴網站.mjs）`);
+}
 console.log(`\n合計：${過}/${過 + 錯} 通過`);
 process.exit(錯 ? 1 : 0);

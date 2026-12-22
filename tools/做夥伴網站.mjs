@@ -63,7 +63,7 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     const 夾 = path.join(出, 夾名);
     await mkdir(夾, { recursive: true });
     const 描述內容 = 描述(網);
-    const 章 = await signAgentFacts({ siteOrigin: `${夥伴來源}/${夾名}`, publisherName: 發布者, manifest: 描述內容, network: 網路內容, ...鑰 });
+    const 章 = await signAgentFacts({ siteOrigin: `${夥伴來源}/${夾名}`, publisherName: 發布者, manifest: 描述內容, network: 網路內容, ttlHours: 24 * 90, ...鑰 });
     await writeFile(path.join(夾, `${網}.network.json`), JSON.stringify(網路內容, null, 2) + "\n");
     await writeFile(path.join(夾, "agent-manifest.json"), JSON.stringify(描述內容, null, 2) + "\n");
     await writeFile(path.join(夾, "agent-facts.signed.json"), JSON.stringify(章, null, 2) + "\n");
