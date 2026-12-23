@@ -1,0 +1,45 @@
+// 插座防護測試：node tests/防護.mjs
+// 法典部分一定跑；真的開瀏覽器的實測在 tools/防護實測.mjs（GitHub Actions：插座防護實測）。
+import { readFile, mkdtemp } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import os from "node:os";
+import path from "node:path";
+import * as 法 from "../core/防護法典.mjs";
+import { 規則們 } from "../core/側面法典.mjs";
+
+const 根 = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+let 過 = 0, 錯 = 0;
+const 驗 = (c, 名) => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失敗 ") + 名); };
+
+驗(法.檢查防護法典(規則們.map((r) => r.碼)).length === 0, `防護法典自我檢查：0 個問題（${JSON.stringify(法.檢查防護法典(規則們.map((r) => r.碼)))}）`);
+// 窮舉：每個跡象 × 每個動作都有答案，而且只有三種
+{ let 數 = 0, 壞 = 0;
+  for (const x of [...法.跡象們.map((y) => y.碼), "沒見過的跡象"]) for (const a of [...法.動作們.map((y) => y.名), "沒見過的動作"]) {
+    數++; if (!法.處置們.includes(法.判處置(x, a).處置)) 壞++; }
+  驗(壞 === 0, `窮舉 ${數} 種（跡象×動作），沒有答案的 ${壞} 種`); }
+驗(法.判處置("沒見過的跡象", "敏感").處置 === "鎖住", "咬人：表上沒有的跡象 → 照壞代理，敏感動作鎖住");
+驗(法.判處置("沒有跡象", "沒見過的動作").處置 === "放行", "人做表上沒有的動作 → 照敏感，但人永遠放行（不誤擋真人）");
+驗(法.判處置("自動化旗子", "敏感").處置 === "停車牌" && 法.判處置("自動化旗子", "一般").處置 === "放行", "自動化：付款前停車牌，加購物車照常");
+驗(法.判處置("報上名字", "讀").處置 === "放行", "報上名字的代理可以讀（不擋好代理看網頁）");
+驗(法.判處置("踩到誘餌", "一般").處置 === "鎖住", "踩過誘餌：連一般表單都鎖");
+// 咬人：把壞代理改得比自動化寬，自我檢查要抓到
+{ const 原 = 法.處置表.壞代理.敏感; 法.處置表.壞代理.敏感 = "放行";
+  驗(法.檢查防護法典().some((p) => p.includes("壞代理比自動化寬")), "咬人：壞代理比自動化寬 → 自我檢查抓到"); 法.處置表.壞代理.敏感 = 原; }
+驗(法.檢查防護法典([...規則們.map((r) => r.碼), "新招"]).some((p) => p.includes("新招")), "咬人：側面法典加了新的碼卻沒寫清法 → 自我檢查抓到");
+// 認敏感動作：按鈕字的形狀
+驗(["Pay NT$450", "Checkout", "Delete my account", "立即付款", "刪除帳號", "Place order"].every((t) => 法.敏感字.test(t)), "認得付款、刪帳號這類按鈕");
+驗(法.敏感字.test("付款方式說明") === true, "誠實記下：標題「付款方式說明」單看字會被認成敏感，所以引擎只看按鈕和表單上的字，不看標題");
+驗(!["Add to cart", "Search", "加入購物車", "Read more"].some((t) => 法.敏感字.test(t)), "加入購物車、搜尋不算敏感");
+// 示範小店：裝和沒裝只差一行
+{ const [沒, 有] = await Promise.all(["plain_shop", "plain_shop_guarded"].map((d) => readFile(path.join(根, "examples", d, "index.html"), "utf8")));
+  const 差 = 有.split("\n").filter((l) => !沒.split("\n").includes(l));
+  驗(差.length === 1 && 差[0].includes("guard.js"), `示範小店：裝了插座防護的版本只多一行（${差.join(" ")}）`); }
+// guard.js 是最新的（沒裝 esbuild 就跳過）
+try {
+  const 暫 = path.join(await mkdtemp(path.join(os.tmpdir(), "防護_")), "guard.js");
+  execFileSync(process.execPath, [path.join(根, "tools", "打包防護.mjs"), 暫], { stdio: "pipe" });
+  驗((await readFile(暫, "utf8")) === (await readFile(path.join(根, "guard.js"), "utf8")), "guard.js 是最新的（不是的話：node tools/打包防護.mjs）");
+} catch (e) { console.log("跳過 guard.js 比對（沒裝 esbuild？" + String(e.message).slice(0, 60) + "）"); }
+
+console.log(`\n合計：${過}/${過 + 錯} 通過`);
+process.exit(錯 ? 1 : 0);
