@@ -58,7 +58,7 @@ File and folder names are in Chinese because the author works in Chinese. What e
 | `gate/` | The one-line gate for other sites (built file) |
 | `hook/`, `mcp/` | Claude Code hook, MCP server |
 | `examples/` | The six demo copies |
-| `worker/` | Capped free-model service and the two demo partner sites |
+| `worker/` | Capped free-model service and the two demo partner sites. The free model (alibaba/qwen3.8-flash) is reached through Otari's model router: Otari decides who may use the model, the hub decides which partner sites the agents may call and what they may send out |
 | `experiments/` | Attack-and-defend loop, consent state machine, server-door test |
 | `dusk/` | An unrelated game by the same author. Not part of this entry |
 
@@ -148,7 +148,7 @@ C：只看簽章會被騙。F：只看指令會被騙。兩個接在一起才補
 試打台最下面多了一個助手：比賽官方的瀏覽器執行程式（`runtime/`，原封不動）跑一個雙代理網路 `trust_hub`（前台 `trust_hub_assistant`＋內部代理 `law_auditor`），工具就是插座本來的功能，全部只判斷、不動手：`get_hub_overview`、`check_demo_site`、`compare_law_change`。判定用的是和試打台同一份引擎、同一張法典，測試證明助手和命令列對五個示範網站判得一模一樣。
 
 - 網路網址（給別的代理網站叫）：`https://2738777-ai.github.io/agentic-trust-hub/trust_hub`
-- 模型費用：`worker/worker.js` 是本站代付服務（Cloudflare Worker），訪客不用金鑰；也可以在設定填自己的金鑰。
+- 模型費用：`worker/worker.js` 是本站代付服務（Cloudflare Worker），訪客不用金鑰；也可以在設定填自己的金鑰。免費模型（alibaba/qwen3.8-flash）經 Otari 的模型總機接：Otari 管誰能用模型，萬用插座管代理能呼叫哪些夥伴網站、能送什麼出去。
 - 第一關七項驗收做到哪裡：[代理網站法典.md](代理網站法典.md)
 
 ### 怎麼用

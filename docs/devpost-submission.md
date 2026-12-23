@@ -24,7 +24,7 @@ Each attack is caught by the other checker. Someone has to make them decide toge
 
 ## How we built it
 
-We write the law first. A checker then goes through every combination of results and confirms that the decision is always the worst one. The engine only follows the law. The site runs on the official browser runtime, unmodified, with the gate in front of partner calls. The free model is a capped Cloudflare Worker with fixed prompts, and visitors can bring their own key. Agent Customs (Apache 2.0) and NandaSeal (MIT) are the two checkers wired in.
+We write the law first. A checker then goes through every combination of results and confirms that the decision is always the worst one. The engine only follows the law. The site runs on the official browser runtime, unmodified, with the gate in front of partner calls. The free model is a capped Cloudflare Worker with fixed prompts, and visitors can bring their own key. The Worker reaches the model (alibaba/qwen3.8-flash) through Otari's model router. The two do different jobs: Otari decides who may use the model, and the hub decides which partner sites the agents may call and what they may send out. Agent Customs (Apache 2.0) and NandaSeal (MIT) are the two checkers wired in.
 
 ## Challenges
 
