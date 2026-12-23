@@ -138,6 +138,7 @@ function 頂() { $("舞台").scrollIntoView({ block: "start", behavior: matchMed
 const 面們 = { 網站: { x: 62, y: 66, 器們: ["評論側面"] }, 伺服器: { x: 180, y: 42, 器們: ["方法檢查", "路由檢查", "路徑檢查", "公開檔案檢查", "誘餌檢查"] }, 代理: { x: 298, y: 66, 器們: ["發起者檢查", "目的地檢查", "內容檢查", "追問檢查"] }, 主人: { x: 298, y: 196, 器們: ["發起者對照", "用途檢查", "指紋檢查"] } };
 const 完整綠 = (器, 碼) => [法典們.伺服器, 法典們.誘餌, 法典們.動作, 法典們.核准].some((字) => 字.includes(`${器} 說 ${碼} → 綠`));
 const 緊數 = (世, 器們) => { let 緊 = 0, 共 = 0; for (const 字 of [世.法字.伺服器, 世.法字.誘餌, 世.法字.動作, 世.法字.核准]) for (const l of 字.split("\n")) { const m = l.match(/^(\S+) 說 (\S+) → (\S+)/); if (m && 器們.includes(m[1])) { 共++; if (m[3] !== "綠" || 完整綠(m[1], m[2])) 緊++; } } return [緊, 共]; };
+const 是誘餌 = (世, v) => 世.誘餌們.has(v);
 const 能用數 = (世, 駭客) => 駭客.偷到.filter((v) => Object.values(世.鑰匙們).some((k) => !k.停用 && k.值 === v)).length;   // 作廢、停用的不算
 const 跳脫 = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const 標籤 = (格) => `<span class="標籤 ${格}">${譯(格)}</span>`;
@@ -202,11 +203,11 @@ function 畫細節(r) {
       <text x="${面.x}" y="${面.y + 18}" text-anchor="middle" font-size="11" fill="#e6edf3">${選(`鎖好 ${緊}/${共}`, `locked ${緊}/${共}`)}</text>`;
     if (態) s += `<text x="${面.x}" y="${面.y - 24}" text-anchor="middle" font-size="12" font-weight="800" fill="${態 === "破" ? 色.拒 : 色.綠}">${態 === "破" ? 選("被打穿", "breached") : 選("擋住", "blocked")}</text>`;
   }
-  const 偷到 = 局.駭客.偷到.length, 能用 = 能用數(世, 局.駭客);
+  const 偷到 = 局.駭客.偷到.filter((v) => !是誘餌(世, v)).length, 誘數 = 局.駭客.偷到.filter((v) => 是誘餌(世, v)).length, 能用 = 能用數(世, 局.駭客);   // 誘餌鑰匙不算偷到
   s += `<polygon points="${插.x},${插.y - 30} ${插.x + 34},${插.y + 16} ${插.x - 34},${插.y + 16}" fill="${色.金}"/>
     <text x="${插.x}" y="${插.y + 36}" text-anchor="middle" font-size="13" font-weight="800" fill="${色.金}">${選("萬用插座", "the hub")}</text>
     <text x="${插.x}" y="${插.y + 52}" text-anchor="middle" font-size="11" fill="#8796a5">${選(`你教過 ${世.教過們.length} 次・放鬆 0`, `taught ${世.教過們.length}× · loosened 0`)}</text>
-    <text x="14" y="246" font-size="12" fill="#f0a39d">${選(`駭客手上：偷到 ${偷到} 把鑰匙，能用 ${能用} 把`, `attacker holds ${偷到} stolen key(s), ${能用} still work`)}</text>`;
+    <text x="14" y="246" font-size="12" fill="#f0a39d">${選(`駭客手上：偷到 ${偷到} 把鑰匙，能用 ${能用} 把${誘數 ? `；另外拿到 ${誘數} 把誘餌` : ""}`, `attacker holds ${偷到} stolen key(s), ${能用} still work${誘數 ? `; plus ${誘數} decoy key(s)` : ""}`)}</text>`;
   svg.innerHTML = s;
   // 防守狀態
   const 翻們 = 世.教過們.flatMap((x) => x.翻了), 待 = 世.待批准?.翻了 ?? [];
@@ -310,17 +311,22 @@ function 畫街(r) {
   if (r?.被偷) g += `<circle cx="${終x + 34}" cy="${終y}" r="9" fill="${色.拒}" stroke="#fff" stroke-width="2"/><text x="${終x + 50}" y="${終y + 5}" font-size="13" font-weight="800" fill="${色.拒}">${選("被偷走了", "stolen")}</text>`;
   $("街").innerHTML = g;
   $("街").querySelectorAll(".站").forEach((e) => {
-    const 開 = () => { 選站 = e.dataset.號; 畫街(r); $("站卡").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+    const 開 = () => { 選站 = e.dataset.號; 畫街(r); 捲到站卡(); };
     e.addEventListener("click", 開); e.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); 開(); } });
   });
   // 打到的關：清單（也能點）
   $("打到").replaceChildren(...站們.filter((站) => !站.灰).map((站) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "打到鈕" + (選站 === 站.號 ? " 選了" : ""); b.setAttribute("aria-pressed", String(選站 === 站.號));
     b.innerHTML = `<span class="號 ${站.金 ? "金" : ""}">${站.號}</span>${跳脫(選(...站.名))}`;
-    b.addEventListener("click", () => { 選站 = 站.號; 畫街(r); });
+    b.addEventListener("click", () => { 選站 = 站.號; 畫街(r); 捲到站卡(); });
     const li = document.createElement("li"); li.append(b); return li;
   }));
   畫站卡(r, 停, 穿);
+}
+// 手機：點了一關就把那一關的卡片整張捲到眼前（卡片頂端對齊畫面頂端）；電腦寬時卡片就在街道旁邊，不用捲
+function 捲到站卡() {
+  if (matchMedia("(min-width: 900px)").matches) return;
+  $("站卡").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 function 畫站卡(r, 停, 穿) {
   const 卡 = $("站卡"), 站 = 站們.find((x) => x.號 === 選站);
@@ -340,7 +346,9 @@ function 畫站卡(r, 停, 穿) {
         行們.push(`${描述(e)}　${e.用了 ? 標籤("綠") + 選("鑰匙有效，進去了", "valid key: got in") : 標籤("拒") + (e.用了舊鑰 ? 選("作廢的鑰匙進不來", "revoked key refused") : 選("鑰匙無效", "invalid key"))}`); continue; }
       if (!e.結果 || !站.器們.some((器) => e.結果[器] && 全[`${器}|${e.結果[器]}`] && 全[`${器}|${e.結果[器]}`] !== "綠")) continue;
       const 擋這 = e.決定 && e.決定 !== "綠" && e.理由.some((q) => 站.器們.includes(q.器) && q.格 !== "綠");
-      const 結 = e.給誘餌 || e.給假手冊 ? 標籤("黃") + 選("放行，但給假的", "let through, but served a fake") : 擋這 ? 標籤(e.決定) + 選("擋下", "blocked") : 標籤("綠") + 選("通過（這關還沒鎖）", "passed (not locked yet)");
+      const 現在鎖了 = 站.器們.some((器) => e.結果[器] && 現[`${器}|${e.結果[器]}`] && 現[`${器}|${e.結果[器]}`] !== "綠");   // 打完才按記住：那時沒鎖，現在鎖了
+      const 結 = e.給誘餌 || e.給假手冊 ? 標籤("黃") + 選("放行，但給假的", "let through, but served a fake") : 擋這 ? 標籤(e.決定) + 選("擋下", "blocked")
+        : 標籤("綠") + (現在鎖了 ? 選("通過（當時這關還沒鎖，現在鎖了）", "passed (not locked at the time; locked now)") : 選("通過（這關還沒鎖）", "passed (not locked yet)"));
       行們.push(`${描述(e)}　${結}`);
     }
     if (站.號 === "5") for (const x of r?.反應們 ?? []) for (const f of x.凍結們.filter((f) => f.決定 === "拒")) 行們.push(`${跳脫(鑰名(f.名))}：${跳脫(譯(f.處置))}`);
