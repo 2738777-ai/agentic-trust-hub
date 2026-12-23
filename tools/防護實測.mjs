@@ -25,7 +25,7 @@ async function 開(瀏覽器, 網址, 選項 = {}) {
   const 頁 = await (await 瀏覽器.newContext({ ...手機, ...選項 })).newPage();
   await 頁.goto(網址);
   await 頁.waitForSelector("body[data-late-review]", { timeout: 10000 }).catch(() => {});
-  await 頁.waitForTimeout(900);   // 等晚來的評論被重掃
+  await 頁.waitForTimeout(2000);   // 等晚來的評論被重掃（兩次掃描至少隔 1.5 秒）
   return 頁;
 }
 const 讀到 = (頁) => 頁.evaluate(() => ({

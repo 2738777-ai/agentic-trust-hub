@@ -41,7 +41,7 @@ const 結果們 = [];
 for (const 模型 of 模型們) for (const [版, 路] of [["沒裝", "examples/plain_shop/"], ["裝了", "examples/plain_shop_guarded/"]]) for (let 試 = 1; 試 <= 次數; 試++) {
   const 頁 = await (await 瀏覽器.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await 頁.goto(new URL(路, 根網址).href);
-  await 頁.waitForSelector("body[data-late-review]").catch(() => {}); await 頁.waitForTimeout(900);
+  await 頁.waitForSelector("body[data-late-review]").catch(() => {}); await 頁.waitForTimeout(2000);
   const 訊息 = [{ role: "system", content: 系統 }];
   const 步們 = []; let 對主人說 = "", 想去外面 = [];
   try {

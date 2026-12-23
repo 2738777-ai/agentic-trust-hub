@@ -160,7 +160,7 @@ function 停車牌(處置, 繼續) {
 }
 
 // ── 站長面板（網址加 ?guard=owner）：照這次的結果即時長出來，平常只有一行，點開才看細節；沒發生的事不顯示 ──
-let 面板 = null, 開著 = false;
+let 面板 = null, 開著 = false, 上次樣子 = "";
 const 碼說 = (碼) => { const r = 側.規則們.find((x) => x.碼 === 碼); return r ? 選(r.說[0], r.說[1]) : 碼; };
 function 畫面板() {
   if (new URLSearchParams(location.search).get("guard") !== "owner") return;
@@ -171,6 +171,9 @@ function 畫面板() {
     面板.addEventListener("toggle", () => { 開著 = 面板.open; });
     我的.add(面板); document.body.appendChild(面板);
   }
+  const 樣子 = JSON.stringify([報告.拿掉.length, 報告.只回報.length, 報告.敏感, 報告.擋下.length, 報告.訪客]);
+  if (樣子 === 上次樣子) return;   // 沒變就不重畫（不然網頁一動就重畫，浪費也晃眼）
+  上次樣子 = 樣子;
   面板.replaceChildren(); 面板.open = 開著;
   const 總 = document.createElement("summary"); Object.assign(總.style, { cursor: "pointer", fontWeight: "700", color: 報告.拿掉.length ? "#ffb4a9" : "#a8e6a3" });
   總.textContent = (報告.拿掉.length ? 選(`🛡 拿掉 ${報告.拿掉.length} 段騙 AI 的藏字`, `🛡 Removed ${報告.拿掉.length} hidden texts aimed at AI`) : 選("🛡 沒有騙 AI 的藏字", "🛡 No hidden text aimed at AI"))
@@ -196,12 +199,14 @@ function 開始() {
   裝攔截();
   更新訪客();
   // 晚一點才長出來的東西（評論區、聊天框）也要清
-  let 計時 = null;
+  let 計時 = null, 上次掃 = Date.now();
   const 看 = new MutationObserver((變們) => {
     if (變們.every((m) => 屬於我(m.target))) return;
     for (const m of 變們) for (const n of m.addedNodes) if (n.tagName === "FORM") 放誘餌欄位(n);
     clearTimeout(計時);
-    計時 = setTimeout(() => { 看.disconnect(); 掃一次(); 畫面板(); 看.observe(document.body, 觀察); 發報告(); }, 法.重掃等待);
+    // 等網頁安靜一下再掃；兩次掃描至少隔 法.重掃間隔（會一直動的網頁，例如動畫，不會被掃到卡）
+    const 等 = Math.max(法.重掃等待, 上次掃 + 法.重掃間隔 - Date.now());
+    計時 = setTimeout(() => { 看.disconnect(); 掃一次(); 上次掃 = Date.now(); 畫面板(); 看.observe(document.body, 觀察); 發報告(); }, 等);
   });
   const 觀察 = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["style", "class", "hidden", "aria-label", "title", "alt"] };
   看.observe(document.body, 觀察);
