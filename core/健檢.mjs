@@ -144,7 +144,7 @@ export function 拆import(js, 基準) {
  * 檢查一個網址。回 { 網址, 網站, 結果: [{ id, 級, 細: [{ 級, 字: [中, 英] }] }], 讀過: [...], 錯誤? }
  * 頁來源：檢查頁自己的來源（判斷 H7 是不是跨站）。
  */
-export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 = null } = {}) {
+export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 = null, 核 = null, 法典文字 = null } = {}) {
   const 門 = 守門(String(輸入).trim(), { 准本機 });
   if (!門.可) return { 網址: 輸入, 錯誤: 門.原因, 結果: [], 讀過: [] };
   const 讀者 = 建讀者({ fetch: 抓, 准本機 });
@@ -189,6 +189,9 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
     網路們.push({ 名: n?.name, 網址: 位, 讀: r, 值: r.ok ? 讀JSON(r.text) : null });
   }
 
+  // 3b. 插座判定（H8）：和閘門同一份引擎、同一份法典
+  const 判定們 = 核 && 法典文字 ? await 插座判(核, 核.翻譯(法典文字), { 讀者, 基底, 說明檔網址, 說明, linksR, 網路們 }) : null;
+
   // 4. 網頁自己的程式檔（同來源才讀，順著 import 走，最多 20 個）
   const 頁來 = 頁.ok ? 來源(頁.url) : 來源(基底);
   const 程式們 = [];
@@ -207,13 +210,43 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
   }
 
   const 本機站 = 准本機 && 是本機(new URL(基底).hostname);   // 判法只對「被檢查的網站本身在本機」放寬 localhost
-  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站 };
+  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站, 判定們 };
   const 結果 = 健檢法典.map((條) => {
     const 細 = 判們[條.id](料);
     const 級 = 收斂(條.id, 細);
     return { id: 條.id, 級, 細 };
   });
   return { 網址, 網站: 基底, 結果, 讀過: 讀者.紀錄 };
+}
+
+/**
+ * 每個網路跑一次兩個檢查工具，照法典判。檢查工具要讀的檔只從剛剛讀過的內容給；
+ * 沒讀過的只准讀同一個網站資料夾底下的（一樣過守門、一樣算進檔數），夥伴網站一律回 404（G1）。
+ */
+async function 插座判(核, 法, { 讀者, 基底, 說明檔網址, 說明, linksR, 網路們 }) {
+  const 讀過的 = new Map([[`${基底}/agent-manifest.json`, { status: 200, text: JSON.stringify(說明) }],
+    [`${基底}/links.json`, { status: linksR.ok ? 200 : 404, text: linksR.ok ? linksR.text : "" }]]);
+  if (說明檔網址) 讀過的.set(說明檔網址, 讀過的.get(`${基底}/agent-manifest.json`));
+  for (const n of 網路們) if (n.網址) 讀過的.set(n.網址, { status: n.讀?.ok ? 200 : 404, text: n.讀?.ok ? n.讀.text : "" });
+  const 拿 = async (網址) => {
+    if (!讀過的.has(網址)) {
+      const r = 網址.startsWith(`${基底}/`) ? await 讀者.讀(網址) : { ok: false };
+      if (r.網路錯) throw new Error(r.原因[1]);
+      讀過的.set(網址, { status: r.ok ? 200 : 404, text: r.ok ? r.text : "" });
+    }
+    return 讀過的.get(網址);
+  };
+  const fetchImpl = async (目標) => { const r = await 拿(new URL(typeof 目標 === "string" ? 目標 : 目標.url).href); return new Response(r.text, { status: r.status }); };
+  const 出 = [];
+  for (const n of 網路們) {
+    if (!n.讀?.ok || !n.名) { 出.push({ 名: n.名, 讀不到: true }); continue; }
+    const 讀JSON = async (f) => { const r = await 拿(f === "網路檔" ? n.網址 : `${基底}/${f}`); if (r.status !== 200) throw new Error(`${f} (${r.status})`); return JSON.parse(r.text); };
+    const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址: `${基底}/${encodeURIComponent(n.名)}`, fetchImpl, pageOrigin: null, 讀JSON, 網路檔名: "網路檔", 夥伴層數: 0 });
+    const 沒結果 = Object.values(結果們).some((c) => c === "讀不到" || c === "UNREADABLE");
+    const { 決定, 理由 } = 核.判定(法, 結果們);
+    出.push({ 名: n.名, 沒結果, 決定, 理由: 理由.map((r) => ({ ...r, 英器: 核.英文器(r.器), 英格: 核.英文格(r.格), 說明: String(說明們[r.器] ?? "").slice(0, 300) })), 英決定: 核.英文格(決定) });
+  }
+  return 出;
 }
 
 /** 細項的最壞等級＝這條的等級；PASS 細項只在沒有別的細項時才算數。等級必須在法典表上。 */
@@ -245,6 +278,18 @@ const 模型公司 = ["api.openai.com", "api.anthropic.com", "generativelanguage
   "api.mistral.ai", "api.together.xyz", "api.deepseek.com", "api.otari.ai", "api.cohere.com", "api.fireworks.ai"];
 
 const 判們 = {
+  H8(料) {
+    if (!料.判定們) return [{ 級: "UNKNOWN", 字: ["這次沒有載入插座引擎", "The hub's engine was not loaded this time"] }];
+    if (!料.判定們.length) return [{ 級: "UNKNOWN", 字: ["說明檔沒有列出代理網路", "The manifest lists no agent network"] }];
+    return 料.判定們.map((v) => {
+      if (v.讀不到) return { 級: "UNKNOWN", 字: [`${v.名 ?? "?"}：網路檔讀不到，判不了`, `${v.名 ?? "?"}: the network file could not be read, so there is no decision`] };
+      const 中 = v.理由.map((r) => `${r.英器} 說 ${r.代碼} → ${r.格}`).join("；"), 英 = v.理由.map((r) => `${r.英器} says ${r.代碼} → ${r.英格}`).join("; ");
+      if (v.沒結果) return { 級: "UNKNOWN", 字: [`${v.名}：有檢查工具跑不出結果（${中}）`, `${v.名}: a checker gave no result (${英})`] };
+      const 抓到 = v.理由.find((r) => r.代碼 === "DENIED" || r.代碼 === "HOLD")?.說明;
+      return { 級: { 拒: "FAIL", 待審: "WARN", 黃: "INFO", 綠: "PASS" }[v.決定] ?? "UNKNOWN",
+        字: [`${v.名}：法典判「${v.決定}」。${中}${抓到 ? `。Agent Customs 原文：${抓到}` : ""}`, `${v.名}: the law says ${v.英決定}. ${英}${抓到 ? `. Agent Customs: ${抓到}` : ""}`] };
+    });
+  },
   H1(料) {
     const 細 = [];
     const 核心 = new Set();
@@ -291,6 +336,8 @@ const 判們 = {
       const 不在 = 夥伴們(料).filter((v) => !准來源.has(正規來源(v)));
       if (不在.length) 細.push({ 級: "INFO", 字: [`這些夥伴不在 allowed_peers，執行時會被拒：${名單(不在)}`, `These partners are not in allowed_peers, so the runtime will refuse them: ${名單英(不在)}`] });
     }
+    const 不找人 = 政策?.mode !== "open" && 准.length === 0 && 夥伴們(料).length === 0;
+    if (不找人) { 細.push({ 級: "PASS", 字: ["清單制而且清單是空的：不會去找任何別的網站", "Closed policy with an empty list: it contacts no other site"] }); return 細; }
     const 參考 = 料.程式們.some((p) => /requestConsent\s*\(/.test(p.text) && /this\.onConsent\s*=\s*null/.test(p.text));
     const 有掛 = 料.程式們.some((p) => /\.onConsent\s*=\s*(?!null\b)[^=]/.test(p.text));
     if (參考 && !有掛) 細.push({ 級: "WARN", 字: ["用了參考執行程式，但讀到的程式都沒裝同意畫面（onConsent）；參考程式沒裝時會直接放行", "Uses the reference runtime, but none of the scripts read attach a consent screen (onConsent); without one the reference runtime allows the contact"] });
@@ -313,7 +360,7 @@ const 判們 = {
     }
     if (h) {
       const 夥來源 = new Set([...(料.說明.allowed_peers || []), ...夥伴們(料)].map(正規來源).filter(Boolean));
-      if (夥來源.has(正規來源(base))) 細.push({ 級: "INFO", 字: [`模型服務和夥伴網站同一個來源（${正規來源(base)}）：主辦方檢查程式會把模型請求當成找夥伴，網頁實測出 page.model 警告`, `The router shares an origin with a partner site (${正規來源(base)}): the organizer's checker treats model requests as partner requests and gives a page.model WARN`] });
+      if (夥來源.has(正規來源(base))) 細.push({ 級: "INFO", 字: [`模型服務和夥伴網站同一個來源（${正規來源(base)}）。這不是安全問題；只是主辦方檢查程式目前會把這種模型請求當成找夥伴，網頁實測因此出現 page.model 警告`, `The router shares an origin with a partner site (${正規來源(base)}). Not a security problem: the organizers' checker currently treats such model requests as partner requests, so its page check shows a page.model WARN`] });
     }
     if (r.mock === true) 細.push({ 級: "INFO", 字: ["mock: true（假模型）", "mock: true (scripted model)"] });
     if (!細.some((x) => x.級 === "FAIL" || x.級 === "WARN")) 細.push({ 級: "PASS", 字: [r.publisher_funded === true ? `網站代付，指到網站自己的服務（${h}）` : `模型服務 ${h}，由訪客自帶金鑰或網站自己的登入`, r.publisher_funded === true ? `Publisher-funded through the site's own service (${h})` : `Router ${h}, with the visitor's own key or the site's own session`] });
@@ -359,6 +406,8 @@ const 判們 = {
       }
       const 外站 = 料.網頁.程式.filter((s) => 來源(s.網址) !== (料.頁.ok ? 來源(料.頁.url) : null) && !s.integrity).map((s) => s.網址);
       if (外站.length) 細.push({ 級: "WARN", 字: [`外站程式沒有 integrity 驗證：${名單(外站)}`, `Third-party scripts without integrity: ${名單英(外站)}`] });
+    } else if (料.頁.status === 404 || 料.頁.ok) {
+      細.push({ 級: "INFO", 字: ["這個網址只發布代理檔案、沒有網頁：網頁的外流防護要看呼叫它的網站", "This address publishes agent files only, with no page: leak protection then depends on the site that calls it"] });
     } else 細.push({ 級: "UNKNOWN", 字: ["讀不到網頁，CSP 和外站程式判斷不了", "Could not read the page, so CSP and third-party scripts were not checked"] });
     const ct = 料.說明.coded_tools;
     if (ct?.bundle && !ct.integrity) 細.push({ 級: "WARN", 字: [`說明檔宣告了程式包 ${ct.bundle}，卻沒有 SRI 驗證碼`, `The manifest declares the coded-tool bundle ${ct.bundle} without an SRI digest`] });

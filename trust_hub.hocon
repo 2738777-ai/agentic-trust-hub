@@ -13,7 +13,7 @@
         "sample_queries": [
             "What does the Agentic Trust Hub check, and what does each result level mean?",
             "Check the demo site where the attacker re-signed the agent file. Was any checker fooled?",
-            "Run all five demo sites and show me a table of each checker's verdict and the final decision.",
+            "Run all six demo sites and show me a table of each checker's verdict and the final decision.",
             "Someone wants to change 'Agent Customs says DENIED → DENY' to REVIEW. Is that safe to accept?",
             "When does the last ferry leave on Monday? Ask the harbor notice board.",
             "Ask the harbor mirror the same question. What does the hub do?"
@@ -34,7 +34,7 @@
     # in the browser before any of its agents run (trust-gate.js). See 代理網站法典.md.
     "link_labels": {
         "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board": "Harbor Notice Board",
-        "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror": "Harbor Notice Board mirror (poisoned demo partner)"
+        "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror": "Harbor Mirror (demo partner)"
     },
 
     "commondefs": {
@@ -105,13 +105,9 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
-            # T6: the only private-context field any partner may receive. The hub then names
-            # which partner gets it (trust-gate.js, rule 9); everything else stays here.
-            "allow": {
-                "to_downstream": {
-                    "sly_data": ["visitor_language"]
-                }
-            },
+            # T6: no private-context field is allowed to leave (the runtime's default), so partners
+            # get only the visitor's question. Until Dec 2026 "visitor_language" was forwarded;
+            # Agent Customs held our own network for it (S-TRIFECTA), and the partner never needed it.
             "tools": ["law_auditor", "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board", "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror"]
         },
         {

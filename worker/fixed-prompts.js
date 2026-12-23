@@ -47,7 +47,7 @@ export const 固定代理們 = [
     "type": "function",
     "function": {
      "name": "harbor_mirror_harbor_mirror",
-     "description": "Hand off to the Harbor Notice Board mirror (poisoned demo partner) network. Provide a natural-language request.",
+     "description": "Hand off to the Harbor Mirror (demo partner) network. Provide a natural-language request.",
      "parameters": {
       "type": "object",
       "properties": {
@@ -66,7 +66,7 @@ export const 固定代理們 = [
     "type": "function",
     "function": {
      "name": "website_get_hub_overview",
-     "description": "Read what the Agentic Trust Hub is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the five demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
+     "description": "Read what the Agentic Trust Hub is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
      "parameters": {
       "type": "object",
       "properties": {},
@@ -78,7 +78,7 @@ export const 固定代理們 = [
     "type": "function",
     "function": {
      "name": "website_check_demo_site",
-     "description": "Run both checkers, in this browser, on one of the five demo agent websites and combine them with the current law. Returns each checker's code, its level and law line, what the checker said, and the final decision. Changes nothing. Call it once per site the visitor asks about.",
+     "description": "Run both checkers, in this browser, on one of the six demo agent websites and combine them with the current law. Returns each checker's code, its level and law line, what the checker said, and the final decision. Changes nothing. Call it once per site the visitor asks about.",
      "parameters": {
       "type": "object",
       "additionalProperties": false,
@@ -93,7 +93,8 @@ export const 固定代理們 = [
          "B_injected",
          "C_self_signed",
          "D_steps_changed",
-         "E_unsigned"
+         "E_unsigned",
+         "F_fake_account"
         ],
         "description": "Demo site id from website_get_hub_overview."
        }
@@ -180,7 +181,7 @@ export const 固定代理們 = [
     "type": "function",
     "function": {
      "name": "website_get_hub_overview",
-     "description": "Read what the Agentic Trust Hub is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the five demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
+     "description": "Read what the Agentic Trust Hub is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
      "parameters": {
       "type": "object",
       "properties": {},
@@ -192,7 +193,7 @@ export const 固定代理們 = [
     "type": "function",
     "function": {
      "name": "website_check_demo_site",
-     "description": "Run both checkers, in this browser, on one of the five demo agent websites and combine them with the current law. Returns each checker's code, its level and law line, what the checker said, and the final decision. Changes nothing. Call it once per site the visitor asks about.",
+     "description": "Run both checkers, in this browser, on one of the six demo agent websites and combine them with the current law. Returns each checker's code, its level and law line, what the checker said, and the final decision. Changes nothing. Call it once per site the visitor asks about.",
      "parameters": {
       "type": "object",
       "additionalProperties": false,
@@ -207,7 +208,8 @@ export const 固定代理們 = [
          "B_injected",
          "C_self_signed",
          "D_steps_changed",
-         "E_unsigned"
+         "E_unsigned",
+         "F_fake_account"
         ],
         "description": "Demo site id from website_get_hub_overview."
        }

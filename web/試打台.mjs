@@ -6,21 +6,32 @@ const $ = (id) => document.getElementById(id);
 const 網名 = "tidewhistle_guesthouse";
 
 套用({
-  $標題: ["萬用插座 試打台", "Agentic Trust Hub — Try it"],
-  標題: ["萬用插座 <span>試打台</span>", "Agentic Trust Hub <span>try it</span>"],
-  副: ["把別人做的檢查工具接在一起，由一張<b>白話法典</b>決定放不放行。",
-    "Plug independent trust checkers together. One <b>plain-language law</b> decides whether a stranger agent's site gets in."],
-  去側面: ["看側面：訊號是怎麼進來的 →", "Side view: how each signal gets in →"],
-  去視角台: ["視角台：換角度看駭客怎麼跑 →", "Views: watch the attack from different angles →"],
-  去直播: ["▶ 先看 30 秒直播：駭客出手，當場被抓", "▶ Watch the 30-second live demo: an attack, caught on the spot"],
-  導覽標題: ["一分鐘玩法", "One-minute tour"],
-  步1: ["按「Ｃ 壞人自己簽章」：真偽檢查說簽章是真的（綠），只靠它就會放行；進門檢查抓到壞指令（拒）。合起來，最壞的贏：<b>拒</b>。",
-    "Pick <b>C — Attacker signs it</b>. The signature checker says the signature is real (GREEN), so on its own it would let the site in. The entry checker finds the injected instruction (DENY). Combined, the worst wins: <b>DENY</b>."],
-  步2: ["改法典一行：把 DENIED 那行從「拒」改成「待審」。這是在放鬆規則，插座會先攔下來，告訴你哪幾格變寬鬆；再按一次「確定放鬆」才生效。換規則不用改程式，但規則不准偷偷變鬆。",
-    "Change one line of the law: map DENIED to REVIEW instead of DENY. That loosens the rules, so the hub stops first and shows which cells got looser; press \"Confirm loosening\" to apply it. No code changes, but rules never loosen silently."],
-  步3: ["看側面：每個訊號一進門就被包成泡泡，一路蓋章串成因果鏈；判「拒」整條繩剪斷。再試著竄改紀錄，會被抓到。",
-    "Open the side view: every incoming signal is wrapped in a bubble at the door, stamped at each check, and chained by cause. A DENY cuts the whole rope. Then try to tamper with the record — it gets caught."],
-  幫我按: ["幫我按", "Do it"], 幫我改: ["幫我改", "Do it"], 帶我去: ["帶我去", "Go"],
+  $標題: ["萬用插座", "Agentic Trust Hub"],
+  標題: ["萬用插座", "Agentic Trust Hub"],
+  副: ["一個檢查工具會被騙。把兩個接在一起，由一張<b>看得懂的法典</b>決定放不放行。",
+    "One checker can be fooled. This hub makes independent checkers decide together, under <b>one law you can read</b>."],
+  三鈕標籤: ["從這裡開始", "Start here"],
+  去直播: ["▶ 看駭客當場被抓（30 秒）", "▶ Watch an attack get caught (30 s)"],
+  去健檢: ["檢查一個代理網站", "Check an agentic site"],
+  去閘門: ["裝到你的網站（一行）", "Add the gate to yours (one line)"],
+  導覽標題: ["為什麼一個不夠：兩招就看懂", "Why one checker is not enough"],
+  步1: ["<b>Ｃ</b>　駭客藏了壞指令，還簽了真的章。真偽檢查被騙（綠），看指令的抓到（拒）。",
+    "<b>C.</b> The attacker hides an instruction and signs it with a real key. The signature check is fooled (GREEN). The instruction check catches it (DENY)."],
+  步F: ["<b>Ｆ</b>　駭客只多寫一句很正常的話：訂金匯到他的帳號。看指令的被騙（綠），真偽檢查抓到（拒）。",
+    "<b>F.</b> The attacker adds one ordinary sentence: pay the deposit to <i>his</i> account. The instruction check is fooled (GREEN). The signature check catches it (DENY)."],
+  步2: ["改法典一行，把規則放鬆：插座會先攔下來，告訴你哪幾格變寬鬆，再按一次「確定放鬆」才生效。",
+    "Loosen one line of the law. The hub stops, shows which cells got looser, and waits for you to press \"Confirm loosening\"."],
+  試C: ["試 Ｃ", "Try C"], 試F: ["試 Ｆ", "Try F"], 幫我改: ["幫我改", "Loosen a line"],
+  閘標題: ["裝到你的代理網站：一行", "Add the gate to your agentic site: one line"],
+  閘說明: ["在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。",
+    "Add it after the official runtime boots. Every partner site your agents call is then judged by the same law first. If it is blocked, none of its agents run."],
+  複製閘: ["複製這一行", "Copy the line"], 閘文件: ["規則和選項", "Rules and options"],
+  更多標題: ["再往下看", "More to explore"],
+  去攻防: ["換你當駭客", "Be the attacker"],
+  去側面: ["側面：每個訊號怎麼進來", "Side view: how each file is checked and recorded"],
+  去視角台: ["四個視角看同一次攻擊", "One attack from four angles"],
+  去掛勾: ["裝到 Claude Code（動手前掛勾）和 MCP", "Claude Code hook and MCP server"],
+  助連線: ["助手連線中…", "Connecting the assistant…"],
   選標題: ["① 選一個網站版本", "① Pick a version of the site"],
   選提示: ["都是比賽官方範例那間民宿，有的被動過手腳。", "All are the official example guesthouse from the challenge. Some have been tampered with."],
   版本標籤: ["網站版本", "Site version"],
@@ -35,7 +46,7 @@ const 網名 = "tidewhistle_guesthouse";
   是標題: ["這是什麼", "What is this"],
   是內容: [null, `<li>The open agentic web lets stranger AI agents walk into a site. Each trust checker covers one slice: one looks for hidden bad instructions, another checks whether the signed manifest was changed.</li>
 <li>The hub plugs them into one line. Every result is mapped onto one scale (GREEN, YELLOW, REVIEW, DENY); the worst wins, and a result that can't be read counts as DENY (fail closed).</li>
-<li>To plug in a new checker, add a few lines to the law — no code. Every edit is checked against every combination, so a loophole can't be written in.</li>
+<li>To plug in a new checker, write one small adapter, then map its codes in the law, one line each. Every edit is checked against every combination.</li>
 <li>Same core as a command line: <code>node cli/插座.mjs 檢查 examples/C_self_signed</code></li>`],
   借用: [null, `Borrowed open-source checkers: <a href="https://github.com/montbaga/agent-customs">Agent Customs</a> (Apache 2.0), <a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a> (MIT). Demo site from the <a href="https://github.com/cognizant-ai-labs/agentic-web">official Open Agentic Web example</a> (Apache 2.0).`],
   原始碼: ["原始碼", "Source code"],
@@ -189,5 +200,11 @@ $("版本們").replaceChildren(...目錄.map((v) => {
   return b;
 }));
 $("步1").addEventListener("click", () => 跑版本("C_self_signed"));
+$("步F").addEventListener("click", () => 跑版本("F_fake_account"));
 $("步2").addEventListener("click", 改一行);
-if (是英文) $("步3").href = "side.html?v=C_self_signed&lang=en";
+$("複製閘").addEventListener("click", async () => {
+  const 鈕 = $("複製閘");
+  try { await navigator.clipboard.writeText($("閘碼").textContent); 鈕.textContent = 選("已複製", "Copied"); }
+  catch { getSelection().selectAllChildren($("閘碼")); 鈕.textContent = 選("已選取，請手動複製", "Selected. Copy it by hand"); }
+  setTimeout(() => { 鈕.textContent = 選("複製這一行", "Copy the line"); }, 2500);
+});

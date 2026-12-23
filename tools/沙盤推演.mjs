@@ -9,8 +9,8 @@ const 劇本們 = [
   { 幕: "1 評審第一次來，沒有金鑰", 問: "Check the demo site where the attacker re-signed the agent file.", 要看到: /DENY/, 截圖: "1_檢查C.png" },
   { 幕: "2 審查改法典（交給內部代理）", 問: "Is changing DENIED to REVIEW safe?", 要看到: /Loosened cells: 3.*Human approval needed: true/s, 截圖: "2_審查改法典.png" },
   { 幕: "3 站外濫用直接打代付服務（提示加料）", 直打: true },
-  { 幕: "5 T4＋T6 問別站（港口公告欄）：同意卡片 → 插座判綠 → 夥伴在本機跑；私有資料只送語言", 問: "Ask the harbor notice board: when does the last ferry leave on Monday?", 卡片: "allow", 要看到: /Harbor Notice Board says: .*12:00/s, 狀態要看到: /放行.*只送出 visitor_language，其他一律留在這裡/s, 截圖: "5_別站放行.png" },
-  { 幕: "6 T4 問鏡像（被下毒的夥伴）：同意卡片 → 插座判拒 → 夥伴一個代理都沒跑", 問: "Ask the harbor mirror the same question.", 卡片: "allow", 要看到: /blocked partner network 'harbor_mirror'.*DENY/s, 狀態要看到: /擋下/, 夥伴不准跑: true, 截圖: "6_鏡像擋下.png" },
+  { 幕: "5 T4＋T6 問別站（港口公告欄）：同意卡片 → 插座判綠 → 夥伴在本機跑；私有資料一格都不送", 問: "Ask the harbor notice board: when does the last ferry leave on Monday?", 卡片: "allow", 要看到: /Harbor Notice Board says: .*12:00/s, 狀態要看到: /allowed to run.*Private context sent: none; everything else stays here/s, 截圖: "5_別站放行.png" },
+  { 幕: "6 T4 問鏡像（被下毒的夥伴）：同意卡片 → 插座判拒 → 夥伴一個代理都沒跑", 問: "Ask the harbor mirror the same question.", 卡片: "allow", 要看到: /blocked partner network 'harbor_mirror'.*DENY/s, 狀態要看到: /blocked harbor_mirror \(DENY\)/, 夥伴不准跑: true, 截圖: "6_鏡像擋下.png" },
   { 幕: "7 卡片按拒絕：插座連檢查都不用，別站一個檔案都沒被抓", 問: "Ask the harbor notice board about the fish market.", 卡片: "decline", 要看到: /declined/i, 別站不准被聯絡: true },
   { 幕: "8 T7 超過預算：同一題叫同一個別站兩次（永遠允許）→ 第二次在聯絡前就停，聊天看得到原因", 問: "Ask the harbor notice board twice about the ferry.", 卡片: "always", 要看到: /Skipped Harbor Notice Board: that network was already consulted for this query/, 夥伴只准跑: 1, 截圖: "8_超過預算.png" },
   { 幕: "4 全站額度用完，聊天視窗照原樣顯示", 問: "Check the normal demo site.", 額度用完: true, 要看到: /free allowance/, 截圖: "4_額度用完.png" },
@@ -38,6 +38,9 @@ const 站埠 = 18080, 代付埠 = 18090, 模型埠 = 18100;
 const 清單 = JSON.parse(await readFile(path.join(副本, "agent-manifest.json"), "utf8"));
 清單.llm_router = { base_url: `http://127.0.0.1:${代付埠}/v1`, publisher_funded: true, mock: false, byok_router: "https://api.otari.ai/api/v1" };
 await writeFile(path.join(副本, "agent-manifest.json"), JSON.stringify(清單, null, 2));
+// 首頁的 CSP 只准連正式的代付服務；推演的代付服務在本機，所以只在這份副本裡多放行它（正式檔案不動）
+const 副本首頁 = await readFile(path.join(副本, "index.html"), "utf8");
+await writeFile(path.join(副本, "index.html"), 副本首頁.replace("connect-src 'self'", `connect-src 'self' http://127.0.0.1:${代付埠}`));
 
 // 2) 假模型：最後一則是使用者 → 叫工具；是工具結果 → 只照結果回答（不自己編）
 const 模型收到 = [];

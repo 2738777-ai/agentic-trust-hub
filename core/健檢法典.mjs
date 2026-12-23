@@ -19,6 +19,18 @@ export const 等級們 = ["PASS", "INFO", "WARN", "FAIL", "UNKNOWN"];
 
 export const 健檢法典 = [
   {
+    id: "H8", 名: ["代理檔案有沒有被下毒或偷改（插座判定）", "Poisoned or tampered agent files (the hub's decision)"],
+    讀: "說明檔列出的每個網路檔、說明檔、簽章檔 agent-facts.signed.json。用閘門同一份引擎和白話法典（core/法典.en.txt）判；不順著夥伴讀下去（G1）",
+    判: [
+      ["FAIL", "法典判「拒」：藏了壞指令、簽章對不上或是假的（裝了插座閘門的網站會擋下它）"],
+      ["WARN", "法典判「待審」：有工具要人看過再說（閘門也會擋下）"],
+      ["INFO", "法典判「黃」：沒看到壞東西，但少一樣證明，常見是沒有簽章"],
+      ["PASS", "法典判「綠」：兩個檢查工具都沒有反對（不等於這是好網站）"],
+      ["UNKNOWN", "檔案讀不到，或檢查工具跑不出結果"],
+    ],
+    規格: ["§3.2、§5 夥伴的回答和檔案都不可信", "§3.2, §5 Partner files and replies are untrusted"],
+  },
+  {
     id: "H1", 名: ["全程 https", "HTTPS everywhere"],
     讀: "說明檔、links.json、網路檔裡的每個網址",
     判: [
@@ -45,7 +57,7 @@ export const 健檢法典 = [
       ["WARN", "peer_policy 是 open（任何網站都能被叫來），或 allowed_peers 有萬用字元"],
       ["WARN", "用了參考執行程式，但讀到的程式都沒裝同意畫面（參考程式沒裝時會直接放行）"],
       ["INFO", "links.json 或網路檔指到的夥伴不在 allowed_peers（執行時會被拒）"],
-      ["PASS", "清單制，而且看得到同意畫面"],
+      ["PASS", "清單制，而且看得到同意畫面；或清單是空的、根本不找別的網站"],
       ["UNKNOWN", "沒用參考執行程式，同意畫面要實際操作才看得到"],
     ],
     規格: ["§3.2 Consent、§5 Consent before contact", "§3.2 Consent, §5 Consent before contact"],
@@ -57,7 +69,7 @@ export const 健檢法典 = [
       ["FAIL", "模型服務網址是內網、本機或不是 https"],
       ["WARN", "網站代付（publisher_funded）卻直接指到模型公司的網址：金鑰只能放在瀏覽器裡"],
       ["WARN", "說明檔沒有 llm_router"],
-      ["INFO", "模型服務和夥伴網站同一個來源（主辦方檢查程式會把它當夥伴，網頁實測出 page.model 警告）"],
+      ["INFO", "模型服務和夥伴網站同一個來源（不是安全問題；主辦方檢查程式目前會把它當夥伴，網頁實測出 page.model 警告）"],
       ["INFO", "mock: true（假模型）"],
       ["PASS", "https、指到網站自己控制的服務，或讓訪客自帶金鑰"],
     ],
@@ -83,6 +95,7 @@ export const 健檢法典 = [
       ["WARN", "載入外站程式卻沒有 integrity 驗證"],
       ["WARN", "說明檔宣告了程式包卻沒有 SRI 驗證碼"],
       ["INFO", "網路檔把私密欄位（sly_data）轉給別的網路：列出欄位名"],
+      ["INFO", "這個網址只發布代理檔案、沒有網頁（外流防護要看呼叫它的網站）"],
       ["PASS", "CSP 有限制、外站程式都有驗證"],
       ["UNKNOWN", "網頁沒寫 CSP 標籤（可能用 HTTP 標頭送，瀏覽器跨站讀不到）"],
     ],

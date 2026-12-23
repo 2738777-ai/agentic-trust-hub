@@ -64,9 +64,11 @@ before(async () => {
 after(() => { 夥伴站?.close(); 路由?.close(); globalThis.fetch = 原fetch; });
 
 /** 我方站＋訪客自己的金鑰（BYOK），跑一輪：叫公告欄 */
-async function 跑一輪({ 白名單 = { [公告欄]: ["visitor_language"] }, 不裝閘門 = false, 腳本 } = {}) {
+async function 跑一輪({ 白名單 = { [公告欄]: ["visitor_language"] }, 不裝閘門 = false, 腳本, 代理准 = ["visitor_language"] } = {}) {
   const 我們 = "http://localhost:9";
   const 網路檔 = JSON.parse(await readFile(path.join(根, "trust_hub.network.json"), "utf8"));
+  // 正式站現在什麼都不准送；要測「點名才送」時，由測試替代理加上點名（代理准 = null 就用正式站原樣）
+  if (代理准) 網路檔.tools[0].allow = { to_downstream: { sly_data: 代理准 } };
   const 清單 = JSON.parse(await readFile(path.join(根, "agent-manifest.json"), "utf8"));
   const e = new Engine({ originUrl: 我們, byokKey: 訪客金鑰 });
   const network = new AgentNetwork(網路檔, "trust_hub");
@@ -128,6 +130,12 @@ test("T5 改不了路由：別站描述檔把 llm_router 指向壞人的網址�
     安裝閘門(e2, { 載入核心: async () => 核, 讀法典: async () => 法典, pageOrigin: 我們 });
     await assert.rejects(e2.resolveRemote(`${敵來源}/harbor_notice_board/harbor_notice_board`, [], null), /Agentic Trust Hub blocked/);
   } finally { 敵意.close(); }
+});
+
+test("T6 正式站原樣：沒有點名任何欄位，別站什麼私有資料都拿不到", async () => {
+  await 跑一輪({ 代理准: null, 白名單: {} });
+  assert.deepEqual(別站拿到的私有資料, [{}]);
+  assert.ok(!路由收到.some((x) => x.全文.includes("demo-customer-token-123")));
 });
 
 test("T6 私有資料：預設不送；只有點名的欄位、而且只送給點名的目的地", async () => {

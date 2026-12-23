@@ -1,6 +1,6 @@
 // 安全健康檢查頁：把 core/健檢.mjs 的結果畫出來。
 // 網站來的字一律用 textContent 放（網站內容是別人寫的，不能當 HTML）。
-import { 套用, 選 } from "./語言.mjs";
+import { 套用, 選, 載入核心 } from "./語言.mjs";
 import { 健檢法典, 標章字 } from "../core/健檢法典.mjs";
 import { 健檢, 做標章, 計數 } from "../core/健檢.mjs";
 import { 是本機 } from "../core/內網位址.mjs";
@@ -8,15 +8,15 @@ import { 是本機 } from "../core/內網位址.mjs";
 套用({
   $標題: ["萬用插座 · 安全健康檢查", "Agentic Trust Hub · Security health check"],
   小標: ["萬用插座 · 安全健康檢查", "Agentic Trust Hub · Security health check"],
-  大標: ["你的代理網站有沒有常見的安全破口？", "Does your agentic website have common security holes?"],
+  大標: ["這個代理網站安全嗎？有沒有常見的破口？", "Is this agentic website poisoned, tampered with, or leaking?"],
   副標: ["貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不存任何東西、不呼叫模型。",
     "Paste the URL of an open agentic website. It reads only the files the site already publishes, runs in your own browser, stores nothing and calls no model."],
   網址標: ["網站網址", "Site URL"],
   跑: ["檢查", "Check"],
   試我們的: ["試試我們自己的網站：", "Try it on our own sites:"],
   試正式: ["正式站", "Live site"],
-  試示範: ["測試站（示範民宿）", "Test site (demo guesthouse)"],
-  試夥伴: ["測試站（示範夥伴）", "Test site (demo partner)"],
+  試示範: ["正常的示範民宿", "Normal demo guesthouse"],
+  試夥伴: ["被下毒的示範夥伴", "Poisoned demo partner"],
   讀過標: ["這次讀了哪些檔", "Files read this time"],
   標章標: ["插座守護標章（自我檢查）", "Socket Guard badge (self-check)"],
   標章說明: [`${標章字.聲明[0]}標章不連回任何紀錄，因為我們什麼都不存。`, `${標章字.聲明[1]} The badge links to no record, because nothing is stored.`],
@@ -42,6 +42,15 @@ const 級字 = { PASS: ["沒問題", "PASS"], INFO: ["值得知道", "INFO"], WA
 const 元素 = (標籤, 類, 字) => { const e = document.createElement(標籤); if (類) e.className = 類; if (字 != null) e.textContent = 字; return e; };
 const 准本機 = 是本機(location.hostname);
 let 標章SVG = "", 標章站 = "";
+const 引擎法典 = async () => { const r = await fetch("core/法典.en.txt", { cache: "no-store" }); if (!r.ok) throw new Error(`core/法典.en.txt (${r.status})`); return r.text(); };
+// 最上面一句話：先講插座會不會讓它進來，再看細項
+const 判語 = {
+  FAIL: ["插座會擋下這個網站的代理。原因看第一條。", "The hub would block this site's agents. See the first check for why."],
+  WARN: ["插座會先擋下來，等人看過。原因看第一條。", "The hub would hold this site's agents for a human. See the first check for why."],
+  INFO: ["插座會放行，但少一樣證明（看第一條）。", "The hub would let its agents run, with one proof missing (see the first check)."],
+  PASS: ["插座會放行：兩個檢查工具都沒有反對。這不等於保證安全。", "The hub would let its agents run: neither checker objected. That is not a guarantee."],
+  UNKNOWN: ["插座判不了這個網站的代理檔案。", "The hub could not decide on this site's agent files."],
+};
 
 function 狀態(字, 錯 = false) { const s = $("狀態"); s.hidden = !字; s.className = 錯 ? "狀態 錯" : "狀態"; s.textContent = 字 || ""; }
 
@@ -49,7 +58,8 @@ async function 跑(網址) {
   $("跑").disabled = true; $("結果").hidden = true;
   狀態(選("讀公開檔案中…", "Reading public files…"));
   try {
-    const r = await 健檢(網址, { fetch: (u, o) => fetch(u, o), 准本機, 頁來源: location.origin });
+    const [核, 法典文字] = await Promise.all([載入核心(), 引擎法典()]);
+    const r = await 健檢(網址, { fetch: (u, o) => fetch(u, o), 准本機, 頁來源: location.origin, 核, 法典文字 });
     畫(r);
   } catch (e) {
     狀態(選(`檢查中斷：${e.message}`, `The check stopped: ${e.message}`), true);
@@ -65,6 +75,8 @@ function 畫(r) {
   總.append(元素("div", null, 選(
     `${n.PASS} 沒問題、${n.INFO} 值得知道、${n.WARN} 建議修、${n.FAIL} 有破口、${n.UNKNOWN} 判斷不了（${new Date().toISOString().slice(0, 10)}）`,
     `${n.PASS} pass, ${n.INFO} info, ${n.WARN} warn, ${n.FAIL} fail, ${n.UNKNOWN} unknown (${new Date().toISOString().slice(0, 10)})`)));
+  const 插 = r.結果.find((x) => x.id === "H8");
+  if (插) 總.prepend(元素("div", `判語 ${插.級}`, 選(...判語[插.級])));
   const 單 = $("清單"); 單.textContent = "";
   for (const 項 of r.結果) {
     const 條 = 健檢法典.find((x) => x.id === 項.id);

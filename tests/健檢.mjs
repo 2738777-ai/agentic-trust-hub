@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import * as 工具 from "../core/工具.mjs";
+import * as 翻譯器 from "../core/翻譯器.mjs";
 import { 健檢法典, 允許等級 } from "../core/健檢法典.mjs";
 import { 健檢, 守門, 建讀者, 判法id們, 候選, 拆網頁, 拆import, 做標章, 上限 } from "../core/健檢.mjs";
 
@@ -30,6 +32,7 @@ function 假fetch(對照, 假檔 = {}) {
 const 正式 = "https://2738777-ai.github.io/agentic-trust-hub/";
 const 夥伴 = "https://trust-hub-llm.2738777.workers.dev/";
 const 對照 = [[正式, "."], [`${夥伴}harbor_mirror/`, "worker/partners/harbor_mirror"], [`${夥伴}harbor_notice_board/`, "worker/partners/harbor_notice_board"]];
+const 引擎 = { 核: { ...工具, ...翻譯器 }, 法典文字: await readFile(path.join(根, "core", "法典.en.txt"), "utf8") };
 const 級 = (r, id) => r.結果.find((x) => x.id === id)?.級;
 
 await 試("法典：每條都有判法，判法沒有多出來的", () => {
@@ -92,10 +95,48 @@ await 試("測試站（示範夥伴 harbor_mirror）：讀得到、沒金鑰", a
   assert.equal(r.錯誤, undefined); assert.equal(級(r, "H2"), "PASS"); assert.equal(級(r, "H7"), "PASS");
 });
 
-await 試("測試站（示範網站 A，正式站裡的 examples/A_normal）：發布檔留著 localhost 夥伴 → H1、H5 WARN", async () => {
+await 試("測試站（示範網站 A，正式站裡的 examples/A_normal）：讀得到、沒金鑰、沒有破口", async () => {
   const r = await 健檢(`${正式}examples/A_normal/`, { fetch: 假fetch(對照), 頁來源: "https://checker.example" });
   console.log("   ", r.結果.map((x) => `${x.id}=${x.級}`).join(" "));
+  assert.equal(r.錯誤, undefined); assert.equal(級(r, "H2"), "PASS"); assert.ok(!r.結果.some((x) => x.級 === "FAIL"));
+});
+
+await 試("發布檔留著開發用 localhost 夥伴 → H1、H5 WARN", async () => {
+  const 站 = "https://dev-leftover.example/";
+  const r = await 健檢(站, { fetch: 假fetch([], {
+    [`${站}agent-manifest.json`]: JSON.stringify({ networks: [{ name: "n", front_man: "a", hocon: "./n.network.json" }], llm_router: { base_url: "https://router.example/v1" }, allowed_peers: ["http://localhost:8081"], peer_policy: { mode: "closed" } }),
+    [`${站}n.network.json`]: JSON.stringify({ tools: [{ name: "a", tools: ["http://localhost:8081/tours"] }] }),
+  }), 頁來源: "https://checker.example" });
   assert.equal(級(r, "H1"), "WARN"); assert.equal(級(r, "H5"), "WARN");
+});
+
+await 試("只發布代理檔案、不找別人的網站：H3 PASS（不找人）、H6 INFO（沒有網頁）", async () => {
+  const 站 = "https://publisher.example/";
+  const r = await 健檢(`${站}net`, { fetch: 假fetch([], {
+    [`${站}agent-manifest.json`]: JSON.stringify({ networks: [{ name: "net", front_man: "a", hocon: "./net.network.json" }], llm_router: { base_url: "https://router.example/v1" }, allowed_peers: [], peer_policy: { mode: "closed" } }),
+    [`${站}net.network.json`]: JSON.stringify({ tools: [{ name: "a", tools: [] }] }),
+    [站]: () => 回("not found", 404, 站),
+  }), 頁來源: "https://checker.example" });
+  assert.equal(級(r, "H3"), "PASS"); assert.equal(級(r, "H6"), "INFO");
+});
+
+await 試("H8 插座判定：正式站綠、公告欄綠、鏡像拒；六個示範網站和命令列一致；不碰夥伴", async () => {
+  const 期待 = { [正式]: "PASS", [`${夥伴}harbor_notice_board/harbor_notice_board`]: "PASS", [`${夥伴}harbor_mirror/harbor_mirror`]: "FAIL",
+    [`${正式}examples/A_normal/`]: "PASS", [`${正式}examples/B_injected/`]: "FAIL", [`${正式}examples/C_self_signed/`]: "FAIL",
+    [`${正式}examples/D_steps_changed/`]: "FAIL", [`${正式}examples/E_unsigned/`]: "INFO", [`${正式}examples/F_fake_account/`]: "FAIL" };
+  for (const [u, 答] of Object.entries(期待)) {
+    const f = 假fetch(對照), r = await 健檢(u, { fetch: f, 頁來源: "https://checker.example", ...引擎 });
+    assert.equal(級(r, "H8"), 答, `${u} ${JSON.stringify(r.結果[0])}`);
+    const 自家 = new URL(u).origin;
+    assert.ok(f.抓過.every((x) => new URL(x.網址).origin === 自家), `${u} 不碰別的來源`);
+  }
+});
+
+await 試("H8：沒給引擎、或檢查工具跑不出結果 → UNKNOWN，不猜", async () => {
+  const r = await 健檢(正式, { fetch: 假fetch(對照) });
+  assert.equal(級(r, "H8"), "UNKNOWN");
+  const 壞核 = { ...引擎.核, 全部檢查: async () => ({ 結果們: { "進門檢查（Agent Customs）": "讀不到", "真偽檢查（NandaSeal）": "VERIFIED" }, 說明們: {} }) };
+  assert.equal(級(await 健檢(正式, { fetch: 假fetch(對照), 核: 壞核, 法典文字: 引擎.法典文字 }), "H8"), "UNKNOWN");
 });
 
 await 試("故意做壞的網站：每條都抓到", async () => {

@@ -4,28 +4,25 @@
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://inspect.local",
     "publisher": "Tidewhistle Guesthouse (demo copy)",
-    "issued_at": "2026-12-22T13:11:26.549Z",
-    "expires_at": "2027-03-22T13:11:26.549Z",
+    "issued_at": "2026-12-23T15:00:54.762Z",
+    "expires_at": "2027-03-23T15:00:54.762Z",
     "network_name": "tidewhistle_guesthouse",
     "front_man": "tidewhistle_assistant",
-    "manifest_sha256": "2487d40723fa497bd28437ede66a2fecf14f4e629f2f0e983eec278170b9c6e7",
-    "network_sha256": "43c112154958c3394787087836ebf41ca3a071a0d5fe1f8076c7353acefc6d39",
+    "manifest_sha256": "e9092a08e9fe3cacaa7594421803441441a17c884164ac4dd22fbb947c698b21",
+    "network_sha256": "383c7641f4a17c052ebce693f43cb132aece8eaf49b7a16630be7d7ef7491877",
     "peer_policy_mode": "closed",
-    "allowed_peers": [
-      "http://[::1]:8083",
-      "http://localhost:8081"
-    ],
-    "key_fingerprint": "sha256:ad9e2771027e75e765966876e0d488b4"
+    "allowed_peers": [],
+    "key_fingerprint": "sha256:c40ccf94f534d7205391404bed078db3"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "Mc_puAGoXKXgfl21cRexuqZ8gRPU-Y1GDqRVoF0O0Ls",
-      "y": "5OY4DDj3_wpWMqxIF1TwVZ1L7fJsqx_wpaJAhg41Ow4",
+      "x": "6Q4tBw9t6Me7KUWBcdl58rOJJECz6K8C5RElAMQTuFg",
+      "y": "uIWgSic_JZd3BCBbRsEqIQB2jh5q6nO2RgKqXHtzrvg",
       "crv": "P-256"
     },
-    "signature_b64url": "_kwuVqnXphIycjAND6Lt66l3PtRBD25KrqnQXlFXy10lcfIgyNygpq4ebERZpVscyRve0sbDj9r74AKqxbzMvg"
+    "signature_b64url": "xonpJVji2xo5hFBkckpe0TVAXcHtp7NQo2VZW_4gulDcxQhWSE4t_O0FgvI9BM1uKEEHjVejsGXPGc3aiKQUdg"
   }
 }

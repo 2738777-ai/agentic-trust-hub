@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>萬用插座 試打台</title>
+<!-- CSP：被塞指令時，模型輸出裡的圖片或連線網址不能把資料帶去別的網站（規格 §4 Threat boundary）。connect-src 只開本站代付服務（也放兩個示範夥伴）和自帶金鑰支援的模型公司；style 允許內嵌是因為執行程式會畫內嵌樣式。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://trust-hub-llm.2738777.workers.dev https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.groq.com; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>萬用插座</title>
 <meta name="description" content="Agentic Trust Hub: plug independent trust checkers for the open agentic web into one plain-language law. 把別人做的代理網站檢查工具接在一起，由一張白話法典決定放不放行。">
 <link rel="stylesheet" href="web/樣式.css">
 <link rel="modulepreload" href="web/核心包.js">
@@ -13,23 +15,36 @@
 <body>
 <main class="頁">
   <header>
-    <div class="頂列"><h1 data-字="標題">萬用插座 <span>試打台</span></h1><button id="換語言" class="換語言" type="button">English</button></div>
-    <p class="副" data-字="副">把別人做的檢查工具接在一起，由一張<b>白話法典</b>決定放不放行。</p>
-    <p class="副"><a href="side.html" data-字="去側面">看側面：訊號是怎麼進來的 →</a><br><a href="views.html" data-字="去視角台">視角台：換角度看駭客怎麼跑 →</a></p>
+    <div class="頂列"><h1 data-字="標題">萬用插座</h1><button id="換語言" class="換語言" type="button">English</button></div>
+    <p class="大話" data-字="副">一個檢查工具會被騙。把兩個接在一起，由一張<b>看得懂的法典</b>決定放不放行。</p>
   </header>
 
-  <a class="直播鈕" href="show.html" data-字="去直播">▶ 先看 30 秒直播：駭客出手，當場被抓</a>
+  <nav class="三鈕" data-標籤="三鈕標籤" aria-label="從這裡開始">
+    <a class="大鈕 主" href="show.html" data-帶語言 data-字="去直播">▶ 看駭客當場被抓（30 秒）</a>
+    <a class="大鈕" href="health.html" data-帶語言 data-字="去健檢">檢查一個代理網站</a>
+    <a class="大鈕" href="#gate" data-字="去閘門">裝到你的網站（一行）</a>
+  </nav>
 
   <section class="導覽" aria-labelledby="導覽標題">
-    <h2 id="導覽標題" data-字="導覽標題">一分鐘玩法</h2>
+    <h2 id="導覽標題" data-字="導覽標題">為什麼一個不夠：兩招就看懂</h2>
     <ol class="步驟">
-      <li><span data-字="步1">按「Ｃ 壞人自己簽章」：真偽檢查說簽章是真的（綠），只靠它就會放行；進門檢查抓到壞指令（拒）。合起來，最壞的贏：<b>拒</b>。</span>
-        <button id="步1" type="button" class="小鈕" data-字="幫我按">幫我按</button></li>
-      <li><span data-字="步2">改法典一行：把 DENIED 那行從「拒」改成「待審」，同一個網站就變成「待審」。換規則不用改程式；寫錯了，翻譯器會停下來說第幾行。</span>
+      <li><span data-字="步1">駭客藏了壞指令，還簽了真的章。簽章檢查被騙（綠），看指令的抓到（拒）。</span>
+        <button id="步1" type="button" class="小鈕" data-字="試C">試這一招</button></li>
+      <li><span data-字="步F">駭客只多寫一句很正常的話：訂金匯到他的帳號。看指令的被騙（綠），簽章檢查抓到（拒）。</span>
+        <button id="步F" type="button" class="小鈕" data-字="試F">試這一招</button></li>
+      <li><span data-字="步2">改法典一行，把規則放鬆：插座會先攔下來，告訴你哪幾格變寬鬆。</span>
         <button id="步2" type="button" class="小鈕" data-字="幫我改">幫我改</button></li>
-      <li><span data-字="步3">看側面：每個訊號一進門就被包成泡泡，一路蓋章串成因果鏈；判「拒」整條繩剪斷。再試著竄改紀錄，會被抓到。</span>
-        <a id="步3" class="小鈕" href="side.html?v=C_self_signed" data-字="帶我去">帶我去</a></li>
     </ol>
+  </section>
+
+  <section id="gate" aria-labelledby="閘標題">
+    <h2 id="閘標題" data-字="閘標題">裝到你的代理網站：一行</h2>
+    <p class="提示" data-字="閘說明">在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。</p>
+    <pre class="一行"><code id="閘碼">(await import(&quot;https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js&quot;)).install(booted.engine);</code></pre>
+    <div class="按鈕列">
+      <button id="複製閘" type="button" class="主" data-字="複製閘">複製這一行</button>
+      <a class="鈕樣" href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/gate/README.md" data-字="閘文件">規則和選項</a>
+    </div>
   </section>
 
   <section aria-labelledby="選標題">
@@ -60,7 +75,7 @@
     <h2 id="assistant-heading" data-字="助標題">④ 問插座的助手（代理網站）</h2>
     <p data-字="助說明">這一頁本身也是開放代理網站：助手在你的瀏覽器裡跑，用的就是上面同一份引擎和法典。可以請它檢查示範網站、解釋法典，或審查別人想改的規則安不安全。</p>
     <p class="assistant-note" data-字="助注意">你打的字和這一頁的資料會送到你在下方設定選的 AI 服務。助手只能判斷，不能改任何東西。</p>
-    <p id="assistant-status" role="status">Connecting the assistant… 助手連線中…</p>
+    <p id="assistant-status" role="status" data-字="助連線">助手連線中…</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div class="assistant-panels">
@@ -76,8 +91,18 @@
     <ul data-字="是內容">
       <li>代理網站讓陌生的 AI 走進來，每個檢查工具只管一段：有人管「指令裡有沒有藏壞東西」，有人管「描述檔是不是被偷改」。</li>
       <li>萬用插座把它們接成一條：各自的結果換到同一把尺（綠、黃、待審、拒），最壞的那一格贏，讀不到結果一律當「拒」。</li>
-      <li>要接新工具，只要在法典多寫幾行，不用寫程式；每次改法典都會自動窮舉所有組合，證明沒有寫出漏洞。</li>
+      <li>要接新工具：寫一小段轉接程式，再把它的代碼一行一行寫進法典；每次改法典都會自動窮舉所有組合，證明沒有寫出漏洞。</li>
       <li>同一份核心也有命令列版：<code>node cli/插座.mjs 檢查 examples/C_self_signed</code></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="更多標題" class="說明">
+    <h2 id="更多標題" data-字="更多標題">再往下看</h2>
+    <ul>
+      <li><a href="arena.html" data-帶語言 data-字="去攻防">換你當駭客</a></li>
+      <li><a href="side.html?v=C_self_signed" data-帶語言 data-字="去側面">側面：每個訊號怎麼進來</a></li>
+      <li><a href="views.html" data-帶語言 data-字="去視角台">四個視角看同一次攻擊</a></li>
+      <li><a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/hook" data-字="去掛勾">裝到 Claude Code（動手前掛勾）和 MCP</a></li>
     </ul>
   </section>
 

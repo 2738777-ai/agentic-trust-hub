@@ -36,3 +36,7 @@ button.連 { background: transparent; color: #9ad7ff; border: 1px solid #2b3550;
 .說明 summary, .讀過 summary { cursor: pointer; color: #9ad7ff; }
 a { color: #9ad7ff; }
 .尾 { margin-top: 24px; }
+
+/* 最上面的一句話判語 */
+.判語 { font-weight: 700; font-size: 17px; margin: -2px 0 8px; padding: 10px 12px; border-radius: 8px; }
+.判語.FAIL { background: #5b1a1a; } .判語.WARN { background: #5a3a08; } .判語.INFO { background: #1d3f63; } .判語.PASS { background: #14522f; } .判語.UNKNOWN { background: #3a4450; }
