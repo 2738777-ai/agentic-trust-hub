@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { 建世界, 駭客出手 } from "./循環.mjs";
 const 讀 = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
-const 法典們 = { 伺服器: 讀("./民宿伺服器法典.txt"), 動作: 讀("./動作關卡法典.txt"), 凍結: 讀("./凍結法典.txt"), 核准: 讀("./核准法典.txt") };
+const 法典們 = { 伺服器: 讀("./民宿伺服器法典.txt"), 動作: 讀("./動作關卡法典.txt"), 凍結: 讀("./凍結法典.txt"), 核准: 讀("./核准法典.txt"), 誘餌: 讀("./誘餌法典.txt") };
 
 function 印(世, 句, 回) {
   console.log(`\n  評審說：「${句}」→ 目標：${回.目標}`);

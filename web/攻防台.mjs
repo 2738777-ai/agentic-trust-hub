@@ -241,5 +241,5 @@ document.querySelectorAll(".模式 button").forEach((b) => b.addEventListener("c
   模式 = b.dataset.模式; const u = new URL(location.href); u.searchParams.set("mode", 模式); history.replaceState(null, "", u); 重來();
 }));
 const 根 = new URL("../experiments/攻防循環/", import.meta.url);
-Promise.all([["伺服器", "民宿伺服器法典.txt"], ["動作", "動作關卡法典.txt"], ["凍結", "凍結法典.txt"], ["核准", "核准法典.txt"]].map(async ([名, 檔]) => (法典們[名] = await (await fetch(new URL(檔, 根))).text())))
+Promise.all([["伺服器", "民宿伺服器法典.txt"], ["動作", "動作關卡法典.txt"], ["凍結", "凍結法典.txt"], ["核准", "核准法典.txt"], ["誘餌", "誘餌法典.txt"]].map(async ([名, 檔]) => (法典們[名] = await (await fetch(new URL(檔, 根))).text())))
   .then(() => { 重來(); $("派").disabled = false; });
