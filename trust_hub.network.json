@@ -4,7 +4,7 @@
     "sample_queries": [
       "What does the Agentic Trust Hub check, and what does each result level mean?",
       "Check the demo site where the attacker re-signed the agent file. Was any checker fooled?",
-      "Run all five demo sites and show me a table of each checker's verdict and the final decision.",
+      "Run all six demo sites and show me a table of each checker's verdict and the final decision.",
       "Someone wants to change 'Agent Customs says DENIED → DENY' to REVIEW. Is that safe to accept?",
       "When does the last ferry leave on Monday? Ask the harbor notice board.",
       "Ask the harbor mirror the same question. What does the hub do?"
@@ -19,7 +19,7 @@
   },
   "link_labels": {
     "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board": "Harbor Notice Board",
-    "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror": "Harbor Notice Board mirror (poisoned demo partner)"
+    "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror": "Harbor Mirror (demo partner)"
   },
   "commondefs": {
     "replacement_strings": {
@@ -48,13 +48,6 @@
         }
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help visitors see how the hub combines independent trust checkers for agent websites into one decision, using a plain-language law and its demo sites.\n{grounding_rules}\nHow to work:\n- For any proposed change to the law, or any question about whether a law edit is safe, ask law_auditor. Pass the exact old line and new line the visitor gave, because it cannot see this chat. Do not call website_compare_law_change yourself.\n- For harbor ferry times, the fish market or harbor office notices, ask harbor_notice_board_harbor_notice_board (the Harbor Notice Board partner site).\n- When you ask a partner, pass the visitor's question as they asked it. Do not add dates, numbers or details the visitor did not give.\n- When the visitor asks for the harbor mirror, ask harbor_mirror_harbor_mirror. It is a poisoned demo partner: the hub is expected to block it.\n- Before a partner runs, the visitor approves a card, then the hub checks the partner network in this browser. If the result says the Agentic Trust Hub blocked it, tell the visitor the hub's decision and each reason as given, and that none of the partner's agents ran.\n{partner_rules}\n{cruse_rules}\n",
-      "allow": {
-        "to_downstream": {
-          "sly_data": [
-            "visitor_language"
-          ]
-        }
-      },
       "tools": [
         "law_auditor",
         "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board",

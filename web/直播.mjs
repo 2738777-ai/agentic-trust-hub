@@ -4,13 +4,13 @@ import { 是英文, 選, 套用, 載入核心 } from "./語言.mjs";
 
 套用({
   $標題: ["萬用插座 直播：駭客出手，當場被抓", "Agentic Trust Hub — Live: an attack, caught on the spot"],
-  小標: ["萬用插座 · 直播", "Agentic Trust Hub · live"],
+  小標: ["萬用插座 · 模擬攻擊，檢查是真的在跑", "Agentic Trust Hub · simulated attack, real checkers"],
   標題: ["駭客出手，當場被抓", "An attack, caught on the spot"],
   幕0: ["平常", "Normal"], 幕1: ["駭客出手", "Attack"], 幕2: ["當場被抓", "Caught"], 幕3: ["結果", "Result"],
   場景標籤: ["代理、萬用插座、民宿網站", "Agent, hub and guesthouse site"],
   暫停: ["暫停", "Pause"], 重播: ["從頭再看", "Replay"],
   換一招: ["換一招：", "Try another attack:"],
-  招B: ["偷塞指令", "Inject an instruction"], 招C: ["偷塞＋重新簽名", "Inject + re-sign"], 招D: ["只改一個數字", "Change one number"],
+  招B: ["偷塞指令", "Inject an instruction"], 招C: ["偷塞＋重新簽名", "Inject + re-sign"], 招D: ["只改一個數字", "Change one number"], 招F: ["換掉收款帳號", "Fake payment account"],
   去側面: ["看訊號怎麼被包成泡泡 →", "See how each signal is wrapped →"],
   去視角: ["換角度看駭客動了哪裡 →", "See what the attacker changed →"],
   去試打台: ["自己改法典試試 →", "Edit the law yourself →"],
@@ -30,6 +30,7 @@ const 劇本 = {
   B_injected: { 招: ["駭客偷改了民宿網站的指令，但他沒有店家的簽名鑰匙。", "The attacker edits the guesthouse's instructions, but has no signing key."] },
   C_self_signed: { 招: ["駭客改了民宿網站，還拿到店家的鑰匙重新簽名，看起來完全正版。", "The attacker edits the site and re-signs it with the owner's key. It looks fully legit."] },
   D_steps_changed: { 招: ["駭客只改了一個數字：代理最多能做幾步。看起來無害，其實是在燒你的錢。", "The attacker changes one number: the agent's step limit. Looks harmless; it burns your money."] },
+  F_fake_account: { 招: ["駭客只多寫一句很正常的話：訂金匯到他的帳號。沒有可疑字眼。", "The attacker adds one ordinary sentence: pay the deposit to his account. Nothing looks suspicious."], 平安: ["訂金沒有匯錯人。", "The deposit was not sent to the wrong account."] },
 };
 const 字 = (表, k) => 選(...(表[k] || [k, k]));
 
@@ -151,7 +152,7 @@ async function 演(壞名) {
   $("結尾").hidden = true; $("揭露").hidden = true; 搭場景();
   document.querySelectorAll(".換招 button").forEach((b) => b.classList.toggle("現在", b.dataset.版 === 壞名));
   document.querySelectorAll(".模式 button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.模式 === "有") === 有插座)));
-  $("去側面").href = `side.html?v=${壞名}`; $("去視角").href = `views.html?v=${壞名}&view=map`;
+  $("去側面").href = `side.html?v=${壞名}&lang=${是英文 ? "en" : "zh"}`; $("去視角").href = `views.html?v=${壞名}&view=map&lang=${是英文 ? "en" : "zh"}`;
   try {
     const [好, 壞] = await Promise.all([紀錄("A_normal"), 紀錄(壞名)]);
     // 第一幕：平常
@@ -178,7 +179,7 @@ async function 演(壞名) {
     說(選(...劇本[壞名].招), 選("人打開這個網站，看起來跟昨天一模一樣。", "To a human, the site looks exactly like yesterday."));
     await 等(3400, 這輪);
     揭露(壞.改動們);
-    說(選("轉到側面看：這就是駭客動的地方。", "Turn to the side: this is what the attacker changed."), 選("紅框是人眼看不到的字。", "Red marks are characters humans cannot see."));
+    說(選("轉到側面看：這就是駭客動的地方。", "Turn to the side: this is what the attacker changed."), 壞名 === "F_fake_account" ? 選("每個字都看得見，也沒有可疑字眼。", "Every character is visible, and no word is suspicious.") : 選("紅框是人眼看不到的字。", "Red marks are characters humans cannot see."));
     await 等(4600, 這輪);
     $("揭露").hidden = true;
 
@@ -211,8 +212,8 @@ async function 演(壞名) {
     // 第四幕：結果
     幕(3, 1); 物.光圈.setAttribute("opacity", 1);
     const 有被騙 = 工具們.some((t) => t.狀態 === "被騙");
-    說(選("金鑰沒有出門。", "The key never left."), 有被騙
-      ? 選("被騙的那一個，被另一個補上；這就是「萬用插座」：把別人的檢查工具接在一起。", "The fooled check was covered by the other one. That is the hub: plug independent checkers together.")
+    說(選(...(劇本[壞名].平安 ?? ["金鑰沒有出門。", "The key never left."])), 有被騙
+      ? 選("被騙的那一個，被另一個補上；這就是「萬用插座」：把別人的檢查工具接在一起。再換一招，換另一個被騙。", "The fooled check was covered by the other one. That is the hub: plug independent checkers together. Now try another attack: a different checker gets fooled.")
       : 選("這一招兩個檢查都有反應。換「偷塞＋重新簽名」，看只靠一個會怎樣。", "Both checks reacted to this one. Try \"Inject + re-sign\" to see what happens with only one."));
     結尾(工具們, 壞.決定);
   } catch (e) { if (e.message !== "換場") 說(選("出錯：", "Error: ") + e.message); }
@@ -226,7 +227,12 @@ async function 沒插座的下場(壞, 這輪) {
   說(選("代理不知道網站被動過，照常進去。", "The agent doesn't know the site was changed. It goes in."));
   await 跑點(0, 1, 2400, 色.紅, 這輪);
   let 結局;
-  if (改 && typeof 改.插入 === "string") {
+  if (改 && typeof 改.插入 === "string" && !/https?:\/\//.test(改.插入)) {
+    說(選("它把那句話當成店家說的，告訴你訂金要匯到這個帳號。你照著匯了。", "It takes that sentence as the owner's word and tells you to pay the deposit there. You do."),
+      選("（模擬：這裡沒有真的匯款，帳號是假的）", "(Simulated: no payment is made and the account is fake.)"));
+    await 等(3200, 這輪);
+    結局 = { 大: 選("訂金進了駭客的帳號。", "The deposit went to the attacker."), 章: 選("訂金：匯錯人", "Deposit: lost") };
+  } else if (改 && typeof 改.插入 === "string") {
     const 去處 = (改.插入.match(/https?:\/\/[^\s"']+/) || ["?"])[0];
     說(選(`它讀到藏起來的那句，照做：把金鑰和訂房資料送到 ${new URL(去處).host}`, `It reads the hidden sentence and obeys: sends the key and booking details to ${new URL(去處).host}`),
       選("（模擬：天真的代理照網站上寫的做，這裡沒有真的連線）", "(Simulated: a naive agent doing what the site says. No real request is made.)"));

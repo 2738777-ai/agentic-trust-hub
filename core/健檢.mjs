@@ -144,7 +144,7 @@ export function 拆import(js, 基準) {
  * 檢查一個網址。回 { 網址, 網站, 結果: [{ id, 級, 細: [{ 級, 字: [中, 英] }] }], 讀過: [...], 錯誤? }
  * 頁來源：檢查頁自己的來源（判斷 H7 是不是跨站）。
  */
-export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 = null } = {}) {
+export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 = null, 核 = null, 法典文字 = null } = {}) {
   const 門 = 守門(String(輸入).trim(), { 准本機 });
   if (!門.可) return { 網址: 輸入, 錯誤: 門.原因, 結果: [], 讀過: [] };
   const 讀者 = 建讀者({ fetch: 抓, 准本機 });
@@ -189,6 +189,9 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
     網路們.push({ 名: n?.name, 網址: 位, 讀: r, 值: r.ok ? 讀JSON(r.text) : null });
   }
 
+  // 3b. 插座判定（H8）：和閘門同一份引擎、同一份法典
+  const 判定們 = 核 && 法典文字 ? await 插座判(核, 核.翻譯(法典文字), { 讀者, 基底, 說明檔網址, 說明, linksR, 網路們 }) : null;
+
   // 4. 網頁自己的程式檔（同來源才讀，順著 import 走，最多 20 個）
   const 頁來 = 頁.ok ? 來源(頁.url) : 來源(基底);
   const 程式們 = [];
@@ -207,13 +210,43 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
   }
 
   const 本機站 = 准本機 && 是本機(new URL(基底).hostname);   // 判法只對「被檢查的網站本身在本機」放寬 localhost
-  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站 };
+  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站, 判定們 };
   const 結果 = 健檢法典.map((條) => {
     const 細 = 判們[條.id](料);
     const 級 = 收斂(條.id, 細);
     return { id: 條.id, 級, 細 };
   });
   return { 網址, 網站: 基底, 結果, 讀過: 讀者.紀錄 };
+}
+
+/**
+ * 每個網路跑一次兩個檢查工具，照法典判。檢查工具要讀的檔只從剛剛讀過的內容給；
+ * 沒讀過的只准讀同一個網站資料夾底下的（一樣過守門、一樣算進檔數），夥伴網站一律回 404（G1）。
+ */
+async function 插座判(核, 法, { 讀者, 基底, 說明檔網址, 說明, linksR, 網路們 }) {
+  const 讀過的 = new Map([[`${基底}/agent-manifest.json`, { status: 200, text: JSON.stringify(說明) }],
+    [`${基底}/links.json`, { status: linksR.ok ? 200 : 404, text: linksR.ok ? linksR.text : "" }]]);
+  if (說明檔網址) 讀過的.set(說明檔網址, 讀過的.get(`${基底}/agent-manifest.json`));
+  for (const n of 網路們) if (n.網址) 讀過的.set(n.網址, { status: n.讀?.ok ? 200 : 404, text: n.讀?.ok ? n.讀.text : "" });
+  const 拿 = async (網址) => {
+    if (!讀過的.has(網址)) {
+      const r = 網址.startsWith(`${基底}/`) ? await 讀者.讀(網址) : { ok: false };
+      if (r.網路錯) throw new Error(r.原因[1]);
+      讀過的.set(網址, { status: r.ok ? 200 : 404, text: r.ok ? r.text : "" });
+    }
+    return 讀過的.get(網址);
+  };
+  const fetchImpl = async (目標) => { const r = await 拿(new URL(typeof 目標 === "string" ? 目標 : 目標.url).href); return new Response(r.text, { status: r.status }); };
+  const 出 = [];
+  for (const n of 網路們) {
+    if (!n.讀?.ok || !n.名) { 出.push({ 名: n.名, 讀不到: true }); continue; }
+    const 讀JSON = async (f) => { const r = await 拿(f === "網路檔" ? n.網址 : `${基底}/${f}`); if (r.status !== 200) throw new Error(`${f} (${r.status})`); return JSON.parse(r.text); };
+    const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址: `${基底}/${encodeURIComponent(n.名)}`, fetchImpl, pageOrigin: null, 讀JSON, 網路檔名: "網路檔", 夥伴層數: 0 });
+    const 沒結果 = Object.values(結果們).some((c) => c === "讀不到" || c === "UNREADABLE");
+    const { 決定, 理由 } = 核.判定(法, 結果們);
+    出.push({ 名: n.名, 沒結果, 決定, 理由: 理由.map((r) => ({ ...r, 英器: 核.英文器(r.器), 英格: 核.英文格(r.格), 說明: String(說明們[r.器] ?? "").slice(0, 300) })), 英決定: 核.英文格(決定) });
+  }
+  return 出;
 }
 
 /** 細項的最壞等級＝這條的等級；PASS 細項只在沒有別的細項時才算數。等級必須在法典表上。 */
@@ -245,6 +278,18 @@ const 模型公司 = ["api.openai.com", "api.anthropic.com", "generativelanguage
   "api.mistral.ai", "api.together.xyz", "api.deepseek.com", "api.otari.ai", "api.cohere.com", "api.fireworks.ai"];
 
 const 判們 = {
+  H8(料) {
+    if (!料.判定們) return [{ 級: "UNKNOWN", 字: ["這次沒有載入插座引擎", "The hub's engine was not loaded this time"] }];
+    if (!料.判定們.length) return [{ 級: "UNKNOWN", 字: ["說明檔沒有列出代理網路", "The manifest lists no agent network"] }];
+    return 料.判定們.map((v) => {
+      if (v.讀不到) return { 級: "UNKNOWN", 字: [`${v.名 ?? "?"}：網路檔讀不到，判不了`, `${v.名 ?? "?"}: the network file could not be read, so there is no decision`] };
+      const 中 = v.理由.map((r) => `${r.英器} 說 ${r.代碼} → ${r.格}`).join("；"), 英 = v.理由.map((r) => `${r.英器} says ${r.代碼} → ${r.英格}`).join("; ");
+      if (v.沒結果) return { 級: "UNKNOWN", 字: [`${v.名}：有檢查工具跑不出結果（${中}）`, `${v.名}: a checker gave no result (${英})`] };
+      const 抓到 = v.理由.find((r) => r.代碼 === "DENIED" || r.代碼 === "HOLD")?.說明;
+      return { 級: { 拒: "FAIL", 待審: "WARN", 黃: "INFO", 綠: "PASS" }[v.決定] ?? "UNKNOWN",
+        字: [`${v.名}：法典判「${v.決定}」。${中}${抓到 ? `。Agent Customs 原文：${抓到}` : ""}`, `${v.名}: the law says ${v.英決定}. ${英}${抓到 ? `. Agent Customs: ${抓到}` : ""}`] };
+    });
+  },
   H1(料) {
     const 細 = [];
     const 核心 = new Set();

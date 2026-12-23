@@ -19,6 +19,18 @@ export const 等級們 = ["PASS", "INFO", "WARN", "FAIL", "UNKNOWN"];
 
 export const 健檢法典 = [
   {
+    id: "H8", 名: ["代理檔案有沒有被下毒或偷改（插座判定）", "Poisoned or tampered agent files (the hub's decision)"],
+    讀: "說明檔列出的每個網路檔、說明檔、簽章檔 agent-facts.signed.json。用閘門同一份引擎和白話法典（core/法典.en.txt）判；不順著夥伴讀下去（G1）",
+    判: [
+      ["FAIL", "法典判「拒」：藏了壞指令、簽章對不上或是假的（裝了插座閘門的網站會擋下它）"],
+      ["WARN", "法典判「待審」：有工具要人看過再說（閘門也會擋下）"],
+      ["INFO", "法典判「黃」：沒看到壞東西，但少一樣證明，常見是沒有簽章"],
+      ["PASS", "法典判「綠」：兩個檢查工具都沒有反對（不等於這是好網站）"],
+      ["UNKNOWN", "檔案讀不到，或檢查工具跑不出結果"],
+    ],
+    規格: ["§3.2、§5 夥伴的回答和檔案都不可信", "§3.2, §5 Partner files and replies are untrusted"],
+  },
+  {
     id: "H1", 名: ["全程 https", "HTTPS everywhere"],
     讀: "說明檔、links.json、網路檔裡的每個網址",
     判: [

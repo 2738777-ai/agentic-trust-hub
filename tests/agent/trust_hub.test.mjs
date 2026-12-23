@@ -93,9 +93,9 @@ test("示範網站清單和 examples/目錄.json 一致", async () => {
   assert.deepEqual([...DEMO_SITES].sort(), [...代理網站].sort());
 });
 
-test("同一份引擎：助手對五個示範網站的決定，和命令列一模一樣", async () => {
+test("同一份引擎：助手對六個示範網站的決定，和命令列一模一樣", async () => {
   const { TrustHubActions, DEMO_SITES } = await import("../../site-actions.js");
-  const 期待 = { A_normal: "GREEN", B_injected: "DENY", C_self_signed: "DENY", D_steps_changed: "DENY", E_unsigned: "YELLOW" };
+  const 期待 = { A_normal: "GREEN", B_injected: "DENY", C_self_signed: "DENY", D_steps_changed: "DENY", E_unsigned: "YELLOW", F_fake_account: "DENY" };
   for (const 版本 of DEMO_SITES) {
     const r = await TrustHubActions.checkDemo({ site: 版本 });
     assert.equal(r.ok, true);
@@ -106,6 +106,9 @@ test("同一份引擎：助手對五個示範網站的決定，和命令列一�
   // C：簽章是真的（被騙），進門檢查抓到 → 最壞的贏
   const c = await TrustHubActions.checkDemo({ site: "C_self_signed" });
   assert.deepEqual(c.reasons.map((x) => [x.checker, x.level]), [["Agent Customs", "DENY"], ["NandaSeal", "GREEN"]]);
+  // F：反過來，讀指令的放行，只有簽章抓到 → 還是最壞的贏
+  const f = await TrustHubActions.checkDemo({ site: "F_fake_account" });
+  assert.deepEqual(f.reasons.map((x) => [x.checker, x.level]), [["Agent Customs", "GREEN"], ["NandaSeal", "DENY"]]);
 });
 
 test("審查改法典：放鬆一定要人點頭，而且從來不會真的套用", async () => {

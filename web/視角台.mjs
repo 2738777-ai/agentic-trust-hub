@@ -170,7 +170,7 @@ function 畫地圖(模) {
   return 盒;
 }
 
-// ---------- 矩陣視角：五個版本 × 每個工具 × 合起來 ----------
+// ---------- 矩陣視角：六個版本 × 每個工具 × 合起來 ----------
 function 畫矩陣(模) {
   const 器們 = 模.列們[0].格們.map((g) => g.器);
   const 表 = 新("table", "矩");
@@ -255,7 +255,7 @@ function 重畫() {
   const 條 = 核?.視角表.find((v) => v.名 === 選視);
   $("視角問題").textContent = 條 ? 選(...條.問題) : "";
   if (!核 || !選版 || !紀錄們[選版]) return;
-  if (條.範圍 === "全部" && 目錄.some((v) => !紀錄們[v.名])) { $("畫布").replaceChildren(新("p", "淡", 選("等五個版本都跑完…", "Waiting for all five versions to finish…"))); return; }
+  if (條.範圍 === "全部" && 目錄.some((v) => !紀錄們[v.名])) { $("畫布").replaceChildren(新("p", "淡", 選("等六個版本都跑完…", "Waiting for all six versions to finish…"))); return; }
   try {
     const 模 = 條.範圍 === "全部" ? 核.看(選視, 目錄.map((v) => 紀錄們[v.名])) : 核.看(選視, 紀錄們[選版]);
     const 決 = 條.範圍 === "全部" ? null : 模.決定;
@@ -264,7 +264,7 @@ function 重畫() {
   } catch (e) { $("畫布").replaceChildren(新("p", null, 選("停下來了：", "Stopped: ") + e.message)); }
 }
 
-// 先畫按鈕；檢查工具在背景下載，下載完把五個版本各跑一次（矩陣要全部）
+// 先畫按鈕；檢查工具在背景下載，下載完把六個版本各跑一次（矩陣要全部）
 目錄 = await (await fetch("examples/目錄.json", { cache: "no-store" })).json();
 選版 = 目錄.find((v) => v.名 === 參.get("v"))?.名 || "C_self_signed";
 $("版本們").replaceChildren(...目錄.map((v) => {

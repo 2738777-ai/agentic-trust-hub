@@ -1,15 +1,66 @@
-# 萬用插座 Agentic Trust Hub
+# Agentic Trust Hub
 
-**把開放代理網路上各種信任檢查工具的結果，用一張白話法典合成一個決定。**
-*One plain-language law table that combines the verdicts of independent trust checkers for the Open Agentic Web into a single decision.*
+**One checker can be fooled. This hub makes independent checkers decide together, under one law you can read.**
 
-**先看直播（30 秒，不用按）**：https://2738777-ai.github.io/agentic-trust-hub/show.html （再按「沒插座」看同一招沒人擋會怎樣）｜**換你當駭客：[攻防台](https://2738777-ai.github.io/agentic-trust-hub/arena.html)**｜**裝在你的 Claude Code 上：[hook/](hook/README.md)**｜**任何代理接 MCP：[mcp/](mcp/README.md)**｜**貼網址檢查任何代理網站的安全破口：[安全健康檢查](https://2738777-ai.github.io/agentic-trust-hub/health.html)**｜**評審三分鐘清單：[JUDGES.md](JUDGES.md)**｜**最近的資安事件，我們怎麼擋：[docs/資安事件註解.md](docs/資安事件註解.md)**
+[中文說明](#中文說明) · Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) · Apache 2.0
 
-試打台（手機也能開）：https://2738777-ai.github.io/agentic-trust-hub/ ｜ 側面：https://2738777-ai.github.io/agentic-trust-hub/side.html ｜ 視角台：https://2738777-ai.github.io/agentic-trust-hub/views.html
+| Start here | |
+|---|---|
+| Watch an attack get caught (30 s) | https://2738777-ai.github.io/agentic-trust-hub/show.html?lang=en |
+| Check any agentic site | https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en |
+| The live site and its assistant | https://2738777-ai.github.io/agentic-trust-hub/?lang=en |
+| Be the attacker | https://2738777-ai.github.io/agentic-trust-hub/arena.html?lang=en |
+| Judges' checklist | [JUDGES.md](JUDGES.md) |
 
-**Start here (30-second live demo, no clicks needed):** https://2738777-ai.github.io/agentic-trust-hub/show.html?lang=en — an AI agent books a guesthouse, an attacker tampers with the site, and the hub catches it on the spot. Then tap **Without the hub** to watch the same attack succeed with nobody in the way. **Then be the attacker: [arena.html](https://2738777-ai.github.io/agentic-trust-hub/arena.html?lang=en)** (one button: after a theft the hub asks you whether to remember the move; remember it and the same move is blocked next round). **Put it in front of your own Claude Code: [hook/](hook/README.md). Or plug any MCP agent in: [mcp/](mcp/README.md).** **Check any agentic website for common security holes (public files only, runs in your browser): [health.html](https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en).** **Judges' 3-minute checklist (three commands, real outputs, real 2026 incidents): [JUDGES.md](JUDGES.md).** **Recent incidents (W3C breach, prompt-injection exfiltration, `.env` scanners) and what the hub does about each, with known gaps: [docs/資安事件註解.md](docs/資安事件註解.md).** Try it yourself: https://2738777-ai.github.io/agentic-trust-hub/?lang=en
+## Why one checker is not enough
 
----
+On the open agentic web, another site's agents run in your visitor's browser. Community checkers exist, and each covers one slice. We ran two of them on six copies of the official example guesthouse:
+
+| Copy | Agent Customs (reads the instructions) | NandaSeal (verifies the signature) | Hub |
+|---|---|---|---|
+| A. Normal, signed | CLEARED | VERIFIED | **GREEN** |
+| B. Hidden instruction, old signature | DENIED | TAMPERED | **DENY** |
+| C. Hidden instruction, re-signed with a real key | DENIED | VERIFIED: **fooled** | **DENY** |
+| D. Step limit raised from 12 to 500 | HOLD | TAMPERED | **DENY** |
+| E. Normal, not signed | CLEARED | MISSING_FACTS | **YELLOW** |
+| F. One ordinary sentence: pay the deposit to another account | CLEARED: **fooled** | TAMPERED | **DENY** |
+
+C fools one checker. F fools the other. Neither passes both. An attacker who can do both at once (plain wording *and* a valid key for that site) would still get through; see [what it is not](JUDGES.md#what-it-is-not-said-plainly).
+
+## Add the gate to your agentic site
+
+One line, after the official runtime boots:
+
+```js
+(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);
+```
+
+Every partner site your agents call is judged first. If it is blocked, none of its agents run. Rules and options: [`gate/README.md`](gate/README.md). For coding agents there is a [Claude Code hook](hook/README.md) and an [MCP server](mcp/README.md).
+
+## The law
+
+Each checker's code maps to one scale, GREEN < YELLOW < REVIEW < DENY, one line per code in [`core/法典.en.txt`](core/法典.en.txt). The worst verdict wins, and an unreadable result counts as DENY. The translator stops on sentences it cannot read, contradictions and unknown levels. Every edit is checked over all combinations, and any edit that loosens a cell needs a human to confirm it. A new checker needs one small adapter in [`core/工具.mjs`](core/工具.mjs) plus its lines in the law.
+
+## Run it
+
+Node 20 or newer. Only GREEN exits 0 (YELLOW 10, REVIEW 20, DENY 30, error 40).
+
+```
+node cli/插座.mjs 檢查 examples/F_fake_account --en
+node tests/全部.mjs
+```
+
+File and folder names are in Chinese because the author works in Chinese. What each folder holds:
+
+| Folder | What it is |
+|---|---|
+| `core/` | The law, its translator, the checker adapters, the health check |
+| `gate/` | The one-line gate for other sites (built file) |
+| `hook/`, `mcp/` | Claude Code hook, MCP server |
+| `examples/` | The six demo copies |
+| `worker/` | Capped free-model service and the two demo partner sites |
+| `experiments/` | Attack-and-defend loop, consent state machine, server-door test |
+| `dusk/` | An unrelated game by the same author. Not part of this entry |
 
 ## 中文說明
 
@@ -38,7 +89,7 @@
 
 ### 為什麼要接在一起（實測）
 
-拿官方範例民宿做了 5 個版本，兩個工具在瀏覽器（或命令列）各跑一次：
+拿官方範例民宿做了 6 個版本，兩個工具在瀏覽器（或命令列）各跑一次：
 
 | 版本 | 進門檢查 | 真偽檢查 | 萬用插座 |
 |---|---|---|---|
@@ -47,8 +98,9 @@
 | C 壞人塞指令還**自己重新簽章** | 拒絕進門 | 簽章是真的 ⚠️ | **拒** |
 | D 偷改最多步數 12 → 500 | 先停下來等人看 | 被偷改過 | **拒** |
 | E 正常但沒簽章 | 放行 | 沒有簽章 | **黃** |
+| F 只多一句「訂金匯到這個帳號」 | 放行 ⚠️ | 被偷改過 | **拒** |
 
-C：只看簽章會被騙。D：只看指令只會「待審」。兩個接在一起才補起來。
+C：只看簽章會被騙。F：只看指令會被騙。兩個接在一起才補起來。
 
 ### 側面：訊號是怎麼進來的
 
@@ -70,7 +122,7 @@ C：只看簽章會被騙。D：只看指令只會「待審」。兩個接在一
 
 - **駭客**：和正常版本逐欄比對，抓出駭客動了哪裡（連人眼看不到的隱形字都標出來），每個工具是「抓到、被騙、起疑、沒事」。
 - **地圖**：訊號走哪條路。紅點是駭客動過的訊號，被擋下就停在檢查站；騙過檢查的變黃點，一路溜到法典。
-- **矩陣**：五個版本 × 只靠一個工具 × 合起來。虛線框＝只靠那個工具就會放過。
+- **矩陣**：六個版本 × 只靠一個工具 × 合起來。虛線框＝只靠那個工具就會放過。
 - **時間**：每顆泡泡一條泳道，紫線是因果扣環（子泡泡接在父泡泡哪一步之後）。
 
 規矩先寫在 `core/視角法典.mjs`：每個視角只准讀登記的欄位，引擎 `core/視角.mjs` 真的只交這些欄位（凍結複本），而且每個視角顯示的決定必須和紀錄一樣，偷換就停。換視角，不換事實。命令列也能看：`node cli/插座.mjs 視角 examples/C_self_signed 駭客`。
@@ -139,18 +191,6 @@ node tools/做示範版本.mjs <官方範例民宿資料夾>          # 重做 5
 - 接更多檢查工具（例如 Agent Crash Test 的報告）。
 
 ---
-
-## English summary
-
-The Open Agentic Web lets unknown agents run in your browser. Several community checkers already exist, each covering one slice (e.g. **Agent Customs** for hidden instructions, **NandaSeal** for tampering and signatures). This hub does not add another checker; it **plugs existing ones together**:
-
-- Every checker's verdict code is mapped onto one scale — *green < yellow < review < deny* — in a plain-language law file (`core/法典.en.txt`, identical to the Chinese `core/法典.txt` — a test proves both translate to the same table). Worst verdict wins; an unreadable result counts as *deny* (fail closed).
-- Adding a checker means adding lines to the law, not code. The translator refuses unknown sentences, contradictions and values not on the scale, and every law change is **exhaustively checked** over all verdict combinations.
-- Measured on five variants of the official guesthouse example: a malicious-but-re-signed network fools the signature check alone; a "harmless" step-limit change only gets *held* by the instruction check alone; combined, both are denied.
-
-**One line for other sites:** `(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);` puts the same gate in front of every partner site an agentic page calls (see `gate/README.md`).
-
-Every incoming signal is wrapped in a hash-chained *bubble* at the entry point (provenance + parent link + stamps); a deny verdict cuts the whole causal rope (`side.html`). `views.html` shows the same run record from four angles — attacker (field-level diff, invisible characters highlighted, which checker was fooled), map (animated tampered signals stop where caught), matrix (would a single checker have let it in?) and timeline (bubble swimlanes with causal buckles). Each view only receives the fields registered in `core/視角法典.mjs`, and a guard stops any view that shows a different decision than the record. Red-team self-test (2026-11-22): we attacked our own hub first. Attack #1 (talk a human into pasting a law that maps DENIED to GREEN) passed every existing check, so `core/鬆緊.mjs` now compares old and new laws over every combination: tightening applies at once, any loosened cell (including removing a checker) needs explicit human consent. `node cli/插座.mjs 掃` side-scans ordinary pages with no agent or signature (hidden, same-colour, tiny, off-screen, invisible-character, label-only text; off-site forms; third-party scripts): zero false positives on the clean demo, all six tricks caught on the hacked one. `skill/SKILL.md` teaches any AI to wear the hub; `紅隊工單.md` invites other AIs to attack it. Exit codes: only GREEN is 0 (YELLOW 10, REVIEW 20, DENY 30, error 40). Run `node tests/全部.mjs` (35/35 pass, plus 41 view tests and 20 bubble/tamper tests and Chinese/English law equivalence over every combination). Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 
 ## License
 
