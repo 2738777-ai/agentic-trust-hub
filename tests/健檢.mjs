@@ -1,0 +1,146 @@
+// 萬用插座・安全健康檢查測試：法典表對引擎、守門（偽造請求）、上限，以及拿倉庫裡的真檔案當正式站和測試站跑一遍。
+// 不連網：fetch 換成讀倉庫檔案的假 fetch。
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { 健檢法典, 允許等級 } from "../core/健檢法典.mjs";
+import { 健檢, 守門, 建讀者, 判法id們, 候選, 拆網頁, 拆import, 做標章, 上限 } from "../core/健檢.mjs";
+
+const 根 = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+let 過 = 0, 錯 = 0;
+async function 試(名, f) { try { await f(); 過++; console.log("通過", 名); } catch (e) { 錯++; console.log("失敗", 名, e.stack?.split("\n").slice(0, 3).join(" | ")); } }
+
+const 回 = (body, status = 200, url) => ({ ok: status >= 200 && status < 300, status, url, text: async () => body, body: null });
+/** 網址前綴 → 倉庫資料夾；另外可塞假檔 */
+function 假fetch(對照, 假檔 = {}) {
+  const 抓過 = [];
+  const f = async (網址, 選項) => {
+    抓過.push({ 網址, 選項 });
+    if (假檔[網址] !== undefined) { const v = 假檔[網址]; return typeof v === "function" ? v() : 回(v, 200, 網址); }
+    for (const [前, 夾] of 對照) if (網址.startsWith(前)) {
+      let 相 = decodeURIComponent(網址.slice(前.length).split("?")[0]);
+      if (相 === "" || 相.endsWith("/")) 相 += "index.html";
+      try { return 回(await readFile(path.join(根, 夾, 相), "utf8"), 200, 網址); } catch { return 回("not found", 404, 網址); }
+    }
+    throw new TypeError("Failed to fetch");
+  };
+  f.抓過 = 抓過;
+  return f;
+}
+const 正式 = "https://2738777-ai.github.io/agentic-trust-hub/";
+const 夥伴 = "https://trust-hub-llm.2738777.workers.dev/";
+const 對照 = [[正式, "."], [`${夥伴}harbor_mirror/`, "worker/partners/harbor_mirror"], [`${夥伴}harbor_notice_board/`, "worker/partners/harbor_notice_board"]];
+const 級 = (r, id) => r.結果.find((x) => x.id === id)?.級;
+
+await 試("法典：每條都有判法，判法沒有多出來的", () => {
+  assert.deepEqual(健檢法典.map((x) => x.id).sort(), [...判法id們].sort());
+  for (const 條 of 健檢法典) assert.ok(條.判.length >= 2 && 條.名.length === 2, 條.id);
+});
+
+await 試("G3 守門：http、內網、本機、夾帳密、特殊連接埠、壞網址都擋；本機只在開發模式准", () => {
+  for (const u of ["http://example.com/", "https://169.254.169.254/", "https://10.0.0.1/", "https://[::1]/", "https://localhost/", "https://a:b@example.com/",
+    "https://example.com:8443/", "javascript:alert(1)", "file:///etc/passwd", "https://0x7f000001/", "not a url"]) assert.equal(守門(u).可, false, u);
+  assert.equal(守門("https://example.com/x").可, true);
+  assert.equal(守門("http://localhost:8080/", { 准本機: true }).可, true);
+  assert.equal(守門("http://10.0.0.1/", { 准本機: true }).可, false);
+});
+
+await 試("G3 轉址落地到內網：內容丟掉，不交給判法", async () => {
+  const 讀者 = 建讀者({ fetch: async (u) => 回("secret", 200, "https://169.254.169.254/latest/meta-data/") });
+  const r = await 讀者.讀("https://example.com/agent-manifest.json");
+  assert.equal(r.ok, false); assert.equal(r.text, undefined); assert.ok(r.擋);
+});
+
+await 試("G4 上限：不帶 Cookie、不送來源頁、讀滿 30 個檔就停、每檔最多 2 MB", async () => {
+  const f = 假fetch([], {});
+  const 讀者 = 建讀者({ fetch: async (u, o) => { f.抓過.push(o); return 回("x".repeat(上限.位元組 + 5000), 200, u); } });
+  const r = await 讀者.讀("https://example.com/a");
+  assert.equal(r.text.length, 上限.位元組);
+  assert.equal(f.抓過[0].credentials, "omit"); assert.equal(f.抓過[0].referrerPolicy, "no-referrer");
+  for (let i = 1; i < 上限.檔數; i++) await 讀者.讀(`https://example.com/${i}`);
+  assert.equal((await 讀者.讀("https://example.com/over")).ok, false);
+  assert.equal(讀者.已讀, 上限.檔數);
+});
+
+await 試("找說明檔的候選位置和主辦方檢查程式一樣", () => {
+  assert.deepEqual(候選("https://a.example/site/"), [{ base: "https://a.example/site", network: null }]);
+  assert.deepEqual(候選("https://a.example/site/index.html"), [{ base: "https://a.example/site", network: null }]);
+  assert.deepEqual(候選("https://a.example/site/net"), [{ base: "https://a.example/site", network: "net" }, { base: "https://a.example/site/net", network: null }]);
+});
+
+await 試("拆網頁和 import：script、CSP、manifest 連結、靜態 import", () => {
+  const p = 拆網頁(`<meta http-equiv="Content-Security-Policy" content="img-src 'self'"><script src="https://cdn.example/x.js"></script><script type=module>import "./site.js";</script><link rel="agent-manifest" href="m/agent-manifest.json">`, "https://a.example/");
+  assert.equal(p.csp, "img-src 'self'"); assert.equal(p.程式[0].網址, "https://cdn.example/x.js"); assert.equal(p.說明檔連結, "https://a.example/m/agent-manifest.json");
+  assert.deepEqual(拆import(p.內嵌, "https://a.example/"), ["https://a.example/site.js"]);
+  assert.deepEqual(拆import(`import { a } from "./b.js"; const m = await import("../c.mjs"); import "./d.css";`, "https://a.example/x/y.js"), ["https://a.example/x/b.js", "https://a.example/c.mjs"]);
+});
+
+await 試("正式站（倉庫主線檔案）：沒有金鑰、https、看得到同意畫面、模型和夥伴同來源記 INFO", async () => {
+  const r = await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example" });
+  console.log("   ", r.結果.map((x) => `${x.id}=${x.級}`).join(" "));
+  assert.equal(r.錯誤, undefined);
+  assert.equal(級(r, "H1"), "PASS"); assert.equal(級(r, "H2"), "PASS"); assert.equal(級(r, "H5"), "PASS"); assert.equal(級(r, "H7"), "PASS");
+  assert.equal(級(r, "H3"), "PASS");
+  assert.equal(級(r, "H4"), "INFO");
+  assert.ok(["UNKNOWN", "PASS", "INFO"].includes(級(r, "H6")));
+  assert.ok(r.讀過.every((x) => !String(x.網址).startsWith(夥伴)), "不碰夥伴網站");
+});
+
+await 試("測試站（示範夥伴 harbor_mirror）：讀得到、沒金鑰", async () => {
+  const r = await 健檢(`${夥伴}harbor_mirror/harbor_mirror`, { fetch: 假fetch(對照), 頁來源: "https://checker.example" });
+  console.log("   ", r.結果.map((x) => `${x.id}=${x.級}`).join(" "));
+  assert.equal(r.錯誤, undefined); assert.equal(級(r, "H2"), "PASS"); assert.equal(級(r, "H7"), "PASS");
+});
+
+await 試("測試站（示範網站 A，正式站裡的 examples/A_normal）：發布檔留著 localhost 夥伴 → H1、H5 WARN", async () => {
+  const r = await 健檢(`${正式}examples/A_normal/`, { fetch: 假fetch(對照), 頁來源: "https://checker.example" });
+  console.log("   ", r.結果.map((x) => `${x.id}=${x.級}`).join(" "));
+  assert.equal(級(r, "H1"), "WARN"); assert.equal(級(r, "H5"), "WARN");
+});
+
+await 試("故意做壞的網站：每條都抓到", async () => {
+  const 站 = "https://bad.example/";
+  const 鑰 = "sk-ant-" + "Q".repeat(30);
+  const 假檔 = {
+    [`${站}agent-manifest.json`]: JSON.stringify({
+      networks: [{ name: "n", front_man: "a", hocon: "./n.network.json" }],
+      llm_router: { base_url: "https://api.openai.com/v1", publisher_funded: true, api_key: 鑰 },
+      allowed_peers: ["*"], peer_policy: { mode: "open" },
+      coded_tools: { bundle: "./tools.js" },
+      extra: ["http://169.254.169.254/latest/", "https://user:pw@evil.example/", "http://localhost:3000/x"],
+    }),
+    [`${站}n.network.json`]: JSON.stringify({ tools: [{ name: "a", tools: ["https://partner.example/net"], allow: { to_downstream: { sly_data: ["email"] } }, function: { parameters: { properties: { page_url: {}, request: {} } } } }] }),
+    [`${站}links.json`]: "{}",
+    [站]: `<html><meta http-equiv="Content-Security-Policy" content="default-src *"><script src="https://cdn.evil.example/a.js"></script><script src="./app.js"></script></html>`,
+    [`${站}app.js`]: `import "./runtime/engine.js";`,
+    [`${站}runtime/engine.js`]: `class E { constructor(){ this.onConsent = null; } async requestConsent(i){} }`,
+    [`${站}tools.js`]: "export {}",
+  };
+  const r = await 健檢(站, { fetch: 假fetch([], 假檔), 頁來源: "https://checker.example" });
+  console.log("   ", r.結果.map((x) => `${x.id}=${x.級}`).join(" "));
+  assert.equal(級(r, "H2"), "FAIL"); assert.equal(級(r, "H3"), "WARN"); assert.equal(級(r, "H4"), "WARN");
+  assert.equal(級(r, "H5"), "FAIL"); assert.equal(級(r, "H6"), "WARN"); assert.equal(級(r, "H1"), "WARN");
+  const 全文 = JSON.stringify(r);
+  assert.ok(!全文.includes(鑰), "金鑰只顯示遮住的");
+  assert.ok(r.讀過.every((x) => !String(x.網址).includes("partner.example") && !String(x.網址).includes("169.254")), "夥伴和內網只當文字看，不去讀");
+});
+
+await 試("找不到說明檔、或讀不到（CORS）：H7 FAIL，其他不跑", async () => {
+  const r = await 健檢("https://nothing.example/", { fetch: 假fetch([], {}) });
+  assert.equal(級(r, "H7"), "FAIL"); assert.equal(r.結果.length, 1); assert.ok(r.錯誤);
+});
+
+await 試("判法給了表上沒有的等級會停", async () => {
+  // H7 表上沒有 WARN：把等級表暫時拿掉 PASS 來模擬
+  允許等級.H7.delete("PASS");
+  try { await assert.rejects(健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example" }), /法典沒寫/); }
+  finally { 允許等級.H7.add("PASS"); }
+});
+
+await 試("標章：只寫自我檢查和日期，不是認證，沒有連結", () => {
+  const svg = 做標章([{ id: "H1", 級: "PASS" }, { id: "H2", 級: "WARN" }], { 日期: "2026-12-23", 網站: "https://x.example/<script>" });
+  assert.match(svg, /Socket Guard self-check/); assert.match(svg, /Not a certification/); assert.ok(!svg.includes("<script>")); assert.ok(!/href/.test(svg));
+});
+
+console.log(`\n健檢：${過} 過，${錯} 失敗`);
+if (錯) process.exit(1);
