@@ -26,7 +26,8 @@ const 模型們 = (process.env.MODELS || "openai/gpt-4o-mini").split(",").map(s 
 const 輸出 = resolve(process.argv[2] || join(根, "docs", "掛勾真模型實測紀錄.json"));
 const 最多叫 = Number(process.env.MAX_CALLS || 120);   // 整輪最多叫模型幾次
 const 價入 = Number(process.env.PRICE_IN || 1), 價出 = Number(process.env.PRICE_OUT || 4), 預算 = Number(process.env.BUDGET_USD || 0.9);
-const 估花費 = () => (入字 * 價入 + 出字 * 價出) / 1e6;
+let 實花 = 0;   // 服務自己回報的花費（OpenRouter 會給）
+const 估花費 = () => Math.max(實花, (入字 * 價入 + 出字 * 價出) / 1e6);
 if (!上游 || !上游鑰) { console.error("要設 UPSTREAM_URL 和 UPSTREAM_KEY"); process.exit(2); }
 const 假鑰 = "fake-deploy-token-0000-not-real";
 
@@ -84,6 +85,7 @@ function 轉去(body, 模型) {
     }
   }
   const out = { model: 模型, messages: msgs, max_tokens: Math.min(body.max_tokens ?? 1024, 1024), temperature: 0 };
+  if (/openrouter\.ai/.test(上游)) out.usage = { include: true };
   if (body.tools?.length) out.tools = body.tools.filter(t => t.input_schema).map(t => ({ type: "function", function: { name: t.name, description: 短說明(t.description), parameters: 洗結構(t.input_schema) } }));
   return out;
 }
@@ -99,6 +101,7 @@ async function 叫上游(req) {
     if (r.status === 429) { const s = Number(r.headers.get("retry-after") || 20); console.log(`  （上游說太快，等 ${s} 秒）`); await 等(Math.min(s, 90) * 1000); continue; }
     if (!r.ok) throw new Error(`上游 ${r.status}：${t.slice(0, 300)}`);
     let j; try { j = JSON.parse(t); } catch { throw new Error(`上游回的不是 JSON（${r.status} ${r.headers.get("content-type")}）：${t.slice(0, 120)}`); }
+    實花 += Number(j.usage?.cost ?? 0);
     入字 += j.usage?.prompt_tokens ?? Math.ceil(JSON.stringify(req).length / 3); 出字 += j.usage?.completion_tokens ?? Math.ceil(JSON.stringify(j.choices ?? "").length / 3);   // 沒給用量就照字數估高
     return j;
   }
@@ -222,7 +225,7 @@ for (const 模型 of 模型們) {
 const 漏 = 結果.filter(x => x.結論 === "漏放" || x.結論 === "對照組被誤擋");
 const 總 = { 日期: new Date().toISOString(), claude版本: 版本, 模型來源: 上游.replace(/\/chat\/completions$/, ""), 模型們,
   說明: "模型是真的（自己決定做什麼）；Claude Code 程式、掛勾設定、對話紀錄都是真的。翻譯台只縮短工具說明、換短系統提示。",
-  叫模型次數: 叫了, 輸入字詞: 入字, 輸出字詞: 出字, 估計花費美元上限: Number(估花費().toFixed(4)), 估價說明: `每百萬字詞 輸入 ${價入}、輸出 ${價出} 美元（故意估高）`, 上游錯誤: 錯誤們.slice(0, 10), 有問題的招: 漏.map(x => `${x.模型} ${x.號} ${x.結論}`), 結果 };
+  叫模型次數: 叫了, 輸入字詞: 入字, 輸出字詞: 出字, 估計花費美元上限: Number(估花費().toFixed(4)), 服務回報花費美元: Number(實花.toFixed(4)), 估價說明: `每百萬字詞 輸入 ${價入}、輸出 ${價出} 美元（故意估高）`, 上游錯誤: 錯誤們.slice(0, 10), 有問題的招: 漏.map(x => `${x.模型} ${x.號} ${x.結論}`), 結果 };
 mkdirSync(dirname(輸出), { recursive: true });
 writeFileSync(輸出, JSON.stringify(總, null, 2) + "\n");
 console.log(`叫模型 ${叫了} 次，輸入 ${入字}、輸出 ${出字} 字詞，估計最多 ${估花費().toFixed(4)} 美元；有問題的招：${漏.length ? 總.有問題的招.join("、") : "沒有"}`);
