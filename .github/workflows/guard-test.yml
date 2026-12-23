@@ -23,6 +23,10 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: 法典測試
         run: node tests/防護.mjs
+      - name: 側面掃描和 MCP 測試（側面掃描器這次有改，用真 Chrome 確定原本的用法沒壞）
+        run: |
+          CHROME_PATH="$(command -v google-chrome)" node tests/側面.mjs
+          CHROME_PATH="$(command -v google-chrome)" node tests/mcp.mjs
       - name: 開本機網站並實測
         run: |
           mkdir -p "$RUNNER_TEMP/站" "$RUNNER_TEMP/截圖"
