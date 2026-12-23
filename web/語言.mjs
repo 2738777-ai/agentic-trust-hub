@@ -26,6 +26,8 @@ export function 套用(字典) {
     const v = 字典[e.dataset.標籤];
     if (v) e.setAttribute("aria-label", 選(...v));
   }
+  // 站內連結帶著現在的語言走，分享出去的網址也不會變回另一種語言
+  for (const a of document.querySelectorAll("a[data-帶語言]")) { const u = new URL(a.getAttribute("href"), location.href); u.searchParams.set("lang", 語); a.href = u.href; }
   const 鈕 = document.getElementById("換語言");
   if (鈕) {
     鈕.textContent = 是英文 ? "中文" : "English";

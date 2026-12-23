@@ -1,0 +1,37 @@
+# 安全健康檢查頁的真機實測：在 GitHub 的機器上開真的 Chrome，用這個分支的 health.html 檢查自己的正式站和測試站，留下手機寬截圖。
+# 只查我們自己的網站（正式站、示範民宿、示範夥伴）。怎麼跑：Actions → 安全健康檢查實測 → Run workflow。
+name: 安全健康檢查實測
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/health-check-1223]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 開本機網站並實測
+        run: |
+          mkdir -p "$RUNNER_TEMP/截圖"
+          python3 -m http.server 8099 >/dev/null 2>&1 &
+          sleep 1
+          node tools/健檢實測.mjs "$(command -v google-chrome)" http://localhost:8099/health.html "$RUNNER_TEMP/截圖" \
+            https://2738777-ai.github.io/agentic-trust-hub/ \
+            https://2738777-ai.github.io/agentic-trust-hub/examples/A_normal/ \
+            https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror \
+            https://169.254.169.254/latest/meta-data/ 2>&1 | tee "$RUNNER_TEMP/截圖/結果.txt"
+      - name: 留下截圖
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 健檢實測截圖
+          path: ${{ runner.temp }}/截圖

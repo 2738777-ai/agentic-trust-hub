@@ -16,7 +16,15 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can run the hub's checkers on the five demo agent websites, explain the law, and audit a proposed law change. 我可以檢查五個示範網站、解釋法典、審查改法典安不安全。";
+  static GREETING = {
+    en: "I can run the hub's checkers on the six demo agent websites, ask two partner sites for you, explain the law, and audit a proposed law change.",
+    zh: "我可以檢查六個示範網站、幫你問兩個夥伴網站、解釋法典、審查改法典安不安全。",
+  };
+
+  /** 畫面是哪種語言就講哪種（web/語言.mjs 會設好 <html lang>），不要中英混在一起。 */
+  static say(zh, en) {
+    return typeof document !== "undefined" && document.documentElement?.lang === "en" ? en : zh;
+  }
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -51,11 +59,11 @@ export class AssistantMount {
       try {
         const 閘門 = await import("./gate/trust-hub-gate.js");
         閘門.install(booted.engine, {
-          // T6：私有資料按目的地點名。只有港口公告欄可以收到訪客的語言；鏡像什麼都拿不到（它也會被擋下）。
-          privateContext: { "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board": ["visitor_language"] },
+          // T6：沒有點名任何欄位，所以夥伴只收得到訪客問的那句話，私有資料一格都不送。
+          privateContext: {},
           onReport: AssistantMount.gateReport,
         });
-        // T6 示範用的私有資料：訪客瀏覽器的語言（官方介面本來就帶 backend_token 這個不准外送的示範欄位）
+        // T6 示範用的私有資料：訪客瀏覽器的語言放在這裡，證明它不會跟著出去（官方介面本來也帶 backend_token 這個示範欄位）
         const 原stream = booted.engine.streamTurn.bind(booted.engine);
         booted.engine.streamTurn = (text, 選項 = {}) => 原stream(text, {
           ...選項, slyData: { ...(選項.slyData || {}), visitor_language: navigator.language || "" },
@@ -69,15 +77,15 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
-        ? "助手需要 AI 金鑰：在下方「AI model settings」填入。The assistant needs your AI provider key. Add it in AI model settings below."
-        : "助手已連上這一頁。Assistant connected to this page.";
+        ? AssistantMount.say("助手需要 AI 金鑰：在下方「AI model settings」填入。", "The assistant needs your AI provider key. Add it in AI model settings below.")
+        : AssistantMount.say("助手已連上這一頁。", "Assistant connected to this page.");
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "助手載入失敗，頁面其他功能照常可用。The assistant could not load. You can still use the page directly.";
+      status.textContent = AssistantMount.say("助手載入失敗，頁面其他功能照常可用。", "The assistant could not load. You can still use the page directly.");
       console.error("Assistant startup failed", error);
       return null;
     }
@@ -90,7 +98,7 @@ export class AssistantMount {
   static greet() {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) {
-      first.textContent = AssistantMount.GREETING;
+      first.textContent = AssistantMount.say(AssistantMount.GREETING.zh, AssistantMount.GREETING.en);
     }
   }
 
@@ -165,16 +173,19 @@ export class AssistantMount {
   static gateReport(x) {
     const status = document.querySelector("#assistant-status");
     if (!status) return;
-    const 私 = x.privateContextSent
-      ? ` 私有資料：只送出 ${x.privateContextSent.join("、") || "（無）"}，其他一律留在這裡。Private context sent: ${x.privateContextSent.join(", ") || "none"}; everything else stays here.`
+    const 話 = AssistantMount.say;
+    const 送 = x.privateContextSent;
+    const 私 = 送
+      ? 話(`私有資料：只送出 ${送.join("、") || "（無）"}，其他一律留在這裡。`, ` Private context sent: ${送.join(", ") || "none"}; everything else stays here.`)
       : "";
+    status.dataset.decision = x.allowed ? "allowed" : "blocked";
     status.textContent = x.allowed
-      ? `萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，放行。Trust hub: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.${私}`
+      ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，放行。`, `Trust hub: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.`) + 私
       : x.reason === "bait-and-switch"
-        ? `萬用插座：夥伴 ${x.partner}（${x.host}）檢查的和要跑的不一樣（掉包），擋下。Trust hub blocked ${x.partner}: bait-and-switch.`
+        ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）檢查的和要跑的不一樣（掉包），擋下。`, `Trust hub blocked ${x.partner}: bait-and-switch.`)
         : x.reason === "unreadable"
-          ? `萬用插座：讀不到夥伴 ${x.partner}（${x.host}），擋下。Trust hub could not check ${x.partner}, so it was blocked.`
-          : `萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，擋下，它的代理一個都沒跑。Trust hub blocked ${x.partner} (${x.decision}); none of its agents ran.`;
+          ? 話(`萬用插座：讀不到夥伴 ${x.partner}（${x.host}），擋下。`, `Trust hub could not check ${x.partner}, so it was blocked.`)
+          : 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，擋下，它的代理一個都沒跑。`, `Trust hub blocked ${x.partner} (${x.decision}); none of its agents ran.`);
   }
 
 

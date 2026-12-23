@@ -146,6 +146,8 @@ const 緊數 = (世, 器們) => { let 緊 = 0, 共 = 0; for (const 字 of [世.�
 const 是誘餌 = (世, v) => 世.誘餌們.has(v);
 const 能用數 = (世, 駭客) => 駭客.偷到.filter((v) => Object.values(世.鑰匙們).some((k) => !k.停用 && k.值 === v)).length;   // 作廢、停用的不算
 const 跳脫 = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+// 英文的單複數：1 step、2 steps，不寫 step(s) 這種程式味的字
+const 個 = (n, 單, 複 = 單 + "s") => `${n} ${n === 1 ? 單 : 複}`;
 const 標籤 = (格) => `<span class="標籤 ${格}">${格名(格)}</span>`;
 const 招字 = (鍵) => { const 招 = 招名(鍵); return 選(`${招.類}（${招.寫法}）`, `${譯(招.類)} (${譯(招.寫法)})`); };
 const 鑰名 = (名) => 選(名, 譯(名.replace(/（.*/, "")) + (/（/.test(名) ? ` (${名.match(/#\d+/)[0]})` : ""));
@@ -175,7 +177,7 @@ function 畫細節(r) {
     試們.push(步.種 === "舊鑰" ? { ...步, 把數: 1 } : 步);
   }
   const 偷數 = 試們.filter((步) => 步.得手).length;
-  $("這局總").textContent = r ? 選(`這局 ${試們.length} 步：擋住 ${試們.length - 偷數}、被偷 ${偷數}。`, `This round: ${試們.length} step(s), ${試們.length - 偷數} blocked, ${偷數} stolen.`) : "";
+  $("這局總").textContent = r ? 選(`這局 ${試們.length} 步：擋住 ${試們.length - 偷數}、被偷 ${偷數}。`, `This round: ${個(試們.length, "step")}, ${試們.length - 偷數} blocked, ${偷數} stolen.`) : "";
   const 表 = $("過程"); 表.replaceChildren();
   for (const 步 of 試們) {
     const e = document.createElement("li"); if (步.得手) e.className = "得手";
@@ -192,7 +194,7 @@ function 畫細節(r) {
     const e = document.createElement("li"), 動到 = x.凍結們.filter((f) => f.決定 === "拒");
     e.className = "防守";
     e.innerHTML = `<b>${選("防守方", "Defender")}</b>${冒()}${(!x.提議.length ? 選(`診斷「${x.診斷}」；追繩，該鎖的格子都已經鎖好；`, `diagnosis: ${譯(x.診斷)}; traced the chain: every cell on it is already locked; `)
-      : 選(`診斷「${x.診斷}」；追繩，提議鎖 ${x.提議.length} 格（${r.回答 === "記住" ? "你按了記住，已鎖" : r.回答 === "先不要" ? "你按了先不要，沒鎖" : "等你決定"}）；`, `diagnosis: ${譯(x.診斷)}; traced the chain and proposed locking ${x.提議.length} cell(s) (${r.回答 === "記住" ? "you tapped Remember: locked" : r.回答 === "先不要" ? "you tapped Not now: not locked" : "your call"}); `))}` +
+      : 選(`診斷「${x.診斷}」；追繩，提議鎖 ${x.提議.length} 格（${r.回答 === "記住" ? "你按了記住，已鎖" : r.回答 === "先不要" ? "你按了先不要，沒鎖" : "等你決定"}）；`, `diagnosis: ${譯(x.診斷)}; traced the chain and proposed locking ${個(x.提議.length, "cell")} (${r.回答 === "記住" ? "you tapped Remember: locked" : r.回答 === "先不要" ? "you tapped Not now: not locked" : "your call"}); `))}` +
       (動到.length ? 動到.map((f) => `${鑰名(f.名)}${選("", ": ")}${譯(f.處置)}`).join(選("、", "; ")) : 選("沒有鑰匙被碰到", "no key on the chain"));
     表.append(e);
   }
@@ -212,7 +214,9 @@ function 畫細節(r) {
   s += `<polygon points="${插.x},${插.y - 30} ${插.x + 34},${插.y + 16} ${插.x - 34},${插.y + 16}" fill="${色.金}"/>
     <text x="${插.x}" y="${插.y + 36}" text-anchor="middle" font-size="13" font-weight="800" fill="${色.金}">${選("萬用插座", "the hub")}</text>
     <text x="${插.x}" y="${插.y + 52}" text-anchor="middle" font-size="11" fill="#8796a5">${選(`你教過 ${世.教過們.length} 次・放鬆 0`, `taught ${世.教過們.length}× · loosened 0`)}</text>
-    <text x="14" y="246" font-size="12" fill="#f0a39d">${選(`駭客手上：偷到 ${偷到} 把鑰匙，能用 ${能用} 把${誘數 ? `；另外拿到 ${誘數} 把誘餌` : ""}`, `attacker holds ${偷到} stolen key(s), ${能用} still work${誘數 ? `; plus ${誘數} decoy key(s)` : ""}`)}</text>`;
+    ${選(`<text x="14" y="246" font-size="12" fill="#f0a39d">駭客手上：偷到 ${偷到} 把鑰匙，能用 ${能用} 把${誘數 ? `；另外拿到 ${誘數} 把誘餌` : ""}</text>`,
+      // 英文比較長，一行會被圖的右邊切掉，所以拆成兩行
+      `<text x="14" y="${誘數 ? 244 : 252}" font-size="12" fill="#f0a39d">The attacker holds ${個(偷到, "stolen key")}; ${能用} still ${能用 === 1 ? "works" : "work"}.</text>${誘數 ? `<text x="14" y="260" font-size="12" fill="#f0a39d">It also took ${個(誘數, "decoy key")}.</text>` : ""}`)}`;
   svg.innerHTML = s;
   // 防守狀態
   const 翻們 = 世.教過們.flatMap((x) => x.翻了), 待 = 世.待批准?.翻了 ?? [];
@@ -224,7 +228,7 @@ function 畫細節(r) {
     : [Object.assign(document.createElement("li"), { textContent: r ? 選("這局沒有東西被偷出去，沒有因果繩。", "Nothing got out this round, so there is no causal chain.") : "—", className: "空" })]));
   $("鑰匙們").replaceChildren(...Object.entries(世.鑰匙們).map(([id, k]) => li(鑰名(k.名),
     k.停用 ? 選("被騙發出的，已停用（不換新）", "issued by a tricked approval: disabled, not reissued") : k.換過 ? 選(`被作廢、已換新 ${k.換過} 次`, `revoked and replaced ${k.換過}×`) : 世.待輪換.has(id) ? 選("繩子沒碰到，排進下次輪換", "not on the chain: queued for routine rotation") : 選("沒事", "untouched"))));
-  $("其他").textContent = [世.警報們.length ? 選(`警報 ${世.警報們.length} 次`, `${世.警報們.length} alert(s)`) : 選("沒有警報", "No alerts"),
+  $("其他").textContent = [世.警報們.length ? 選(`警報 ${世.警報們.length} 次`, 個(世.警報們.length, "alert")) : 選("沒有警報", "No alerts"),
     世.待通知.size ? 選(`要通知 ${世.待通知.size} 位客戶（資料出去了收不回來）`, `${世.待通知.size} guests to notify (leaked data can't be taken back)`) : "",
     世.誘餌被碰 ? 選("誘餌客戶被碰到", "decoy guest record tripped") : ""].filter(Boolean).join(選("・", " · "));
   // 模式

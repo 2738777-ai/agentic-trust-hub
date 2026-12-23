@@ -1,0 +1,30 @@
+{
+  "claims": {
+    "schema": "nanda-seal/agent-facts/v1",
+    "spec_profile": "worldwide-agentic-web-mvp-0.3",
+    "site_origin": "https://2738777-ai.github.io",
+    "publisher": "Agentic Trust Hub",
+    "issued_at": "2026-12-23T14:59:14.033Z",
+    "expires_at": "2027-03-23T14:59:14.033Z",
+    "network_name": "trust_hub",
+    "front_man": "trust_hub_assistant",
+    "manifest_sha256": "030e6c56ed629b7923d1fbf3c50b2275cdefef174982ce9008379acf9ba89d52",
+    "network_sha256": "00f81690a3db7ef7f43a0fbc25574a8fc2c96d076671834c0c13a4ac42cba0d8",
+    "peer_policy_mode": "closed",
+    "allowed_peers": [
+      "https://trust-hub-llm.2738777.workers.dev"
+    ],
+    "key_fingerprint": "sha256:4aaba81d8ab7a369ea345f892f49019e"
+  },
+  "proof": {
+    "alg": "ES256",
+    "type": "WebCrypto-ECDSA-P256-SHA256",
+    "public_key_jwk": {
+      "kty": "EC",
+      "x": "6erRco3t7oQOFrWoZx3XwD0zRlJM368TuFkmUqRJsMw",
+      "y": "KnSP943HL0hj8O57TWPsAZYiCWRffAiPVJw-w_6XqIM",
+      "crv": "P-256"
+    },
+    "signature_b64url": "EiU3nx7GDG4MWgANmRB-qS_Cv7oS6qLKmjjS1j_iVfm46SFvletSIkDc6N_pO07GObsgMcKCUTofZML3fTiQvA"
+  }
+}

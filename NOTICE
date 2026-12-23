@@ -24,3 +24,7 @@ Copyright 2026 2738777-ai
 6. 開放代理網路瀏覽器執行程式 — runtime/（原封不動，不准手改）
    來源：https://github.com/cognizant-ai-labs/agentic-web skills/agentify-website/runtime/ （commit d67755e762545de983e38a395ec45d89b77c9311）
    Apache License 2.0（runtime/LICENSE.txt）。web/assistant.css、site.js、tests/agent/stub_*.mjs、tests/agent/scripted_model.mjs、tools/serve_site.mjs 取自同一處的範本，有改寫。
+
+7. 主辦方檢查程式的金鑰掃描 — vendor/agentic-web/secret_scan.mjs（原封不動，只在開頭加兩行來源註解）
+   來源：https://github.com/cognizant-ai-labs/agentic-web conformance/secret_scan.mjs （commit 6d14439）
+   Apache License 2.0（vendor/agentic-web/LICENSE.txt）。安全健康檢查頁（health.html）用它找公開檔案裡的金鑰。

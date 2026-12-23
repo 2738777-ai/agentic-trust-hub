@@ -1,5 +1,5 @@
 // 萬用插座・跨站閘門測試（T4）：真的官方引擎（runtime/engine.js 的 resolveRemote）＋兩個不同的本機來源。
-// 「我們的站」在 localhost，「別站」在 127.0.0.1（不同來源）。別站的五個示範版本照原樣提供；
+// 「我們的站」在 localhost，「別站」在 127.0.0.1（不同來源）。別站的六個示範版本照原樣提供；
 // 另外有一個「掉包站」：第一次給好的網路，之後給壞的。
 import assert from "node:assert/strict";
 import http from "node:http";
@@ -62,8 +62,8 @@ test("規矩 1：卡片只准三種答案，其他一律當拒絕", () => {
   for (const 怪 of [undefined, null, "", "deny", "Allow", "yes", true, 1]) assert.equal(卡片答案(怪), "decline", String(怪));
 });
 
-test("五個示範網站當別站：A 綠、E 黃放行；B、C、D 擋下，別站的網路沒有被執行程式抓、也不在快取", async () => {
-  const 期待 = { A_normal: false, B_injected: true, C_self_signed: true, D_steps_changed: true, E_unsigned: false };
+test("六個示範網站當別站：A 綠、E 黃放行；B、C、D、F 擋下，別站的網路沒有被執行程式抓、也不在快取", async () => {
+  const 期待 = { A_normal: false, B_injected: true, C_self_signed: true, D_steps_changed: true, E_unsigned: false, F_fake_account: true };
   for (const [版本, 該擋] of Object.entries(期待)) {
     const 回報們 = [];
     const e = await 做引擎(回報們);

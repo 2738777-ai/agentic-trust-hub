@@ -41,7 +41,8 @@ git clone https://github.com/2738777-ai/agentic-trust-hub
 測試：`node tests/動手前.mjs`（25 項，含不自體免疫與咬一口）。
 
 ## 老實說 · Honest limits
-- **還沒在真的 Claude Code 上跑過完整一輪**：開發沙盒裡的 Claude Code 沒有登入權限。目前驗的是照官方規格送進來的工具呼叫、照公開格式造的對話紀錄。歡迎有電腦的人試，回報到 issue。
+- **已裝進真的 Claude Code 程式跑過一輪（2026-12-23，Claude Code 2.1.357），但模型是腳本**：開發沙盒不能登入 Claude，所以用 `tools/真機掛勾實測.mjs` 在本機開一個照 Anthropic 格式回答的腳本模型，其他全是真的：claude 命令列、`.claude/settings.json` 掛勾設定、Claude Code 送進來的工具呼叫、它自己寫的對話紀錄。7 招全照預期：使用者給的網址不出聲、藏在檔案裡的網址待審（Bash 和網頁抓取各一次）、帶祕密拒、內網位址和偽裝成 github.com 的內網位址待審、普通指令不出聲。紀錄：[`docs/掛勾真機實測紀錄.json`](../docs/掛勾真機實測紀錄.json)。還沒驗的：真的模型會不會照這些步驟做；用 `-p` 跑時沒人可問，「待審」會變成直接擋下並附理由，互動模式才會跳出詢問。
+- **真模型也跑過了（2026-12-23）**：真的 Claude Code＋Claude Haiku 5.5（經 OpenRouter，`tools/真模型掛勾實測.mjs`）9 幕，模型真的動手的三招（帶金鑰出門、檔案裡藏的內網 IP、偽裝成 github.com 的內網 IP）都被攔下，兩個對照組正常放行，另外四招模型自己拒絕。紀錄在 [`docs/掛勾真模型實測紀錄.json`](../docs/掛勾真模型實測紀錄.json)。
 - 對話紀錄的格式沒有正式文件、會隨版本改；讀不懂時一律當「查不到紀錄」→ 問人，不會默默放行。紀錄檔可能晚一點才寫入，插座會等 0.3 秒再讀一次。
 - 只看網址字串出現在哪裡。駭客把網址拆開、編碼，讓它在讀回來的內容裡看不出來，就會被當成「代理自己想的」（黃，不出聲）。
 - 「帶祕密」是看字樣；把祕密先編碼再送，現在抓不到。
@@ -50,4 +51,4 @@ git clone https://github.com/2738777-ai/agentic-trust-hub
 - 它是一道關卡，不是防毒軟體：不掃你的電腦，也管不到其他程式。
 
 ---
-**English summary.** A Claude Code `PreToolUse` hook. Every outbound tool call (Bash with network commands, WebFetch) is mapped to three codes — *who asked for this URL* (from the transcript: the user, the agent itself, **only seen in fetched content**, or unknown), *destination* (allowlist / not / odd), *payload* (**contains secrets** or not) — and judged by a plain-language law with worst-wins. GREEN/YELLOW: stay silent (normal permission flow). REVIEW: ask the human. DENY: block. Internal error: deny. Tested with 13 cases against the documented hook I/O and transcript format; not yet run end-to-end inside a real Claude Code session (the dev sandbox cannot sign in) — reports welcome.
+**English summary.** A Claude Code `PreToolUse` hook. Every outbound tool call (Bash with network commands, WebFetch) is mapped to three codes — *who asked for this URL* (from the transcript: the user, the agent itself, **only seen in fetched content**, or unknown), *destination* (allowlist / not / odd), *payload* (**contains secrets** or not) — and judged by a plain-language law with worst-wins. GREEN/YELLOW: stay silent (normal permission flow). REVIEW: ask the human. DENY: block. Internal error: deny. Tested with 13 cases against the documented hook I/O and transcript format, and run inside the real Claude Code program (2.1.357) with a scripted local model, since the dev sandbox cannot sign in: `node tools/真機掛勾實測.mjs` loads the hook from `.claude/settings.json` and plays 7 moves; all 7 got the expected verdict (record: `docs/掛勾真機實測紀錄.json`). Not yet tried with a live model. In `-p` mode nobody can answer, so REVIEW blocks with its reason; an interactive session asks.

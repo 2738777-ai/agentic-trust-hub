@@ -1,5 +1,5 @@
 // 全部測試：node tests/全部.mjs
-// 1 法典窮舉 2 翻譯器四種錯一定停 3 五個示範版本的預期決定（真的叫兩個工具跑）
+// 1 法典窮舉 2 翻譯器四種錯一定停 3 六個示範版本的預期決定（真的叫兩個工具跑）
 import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -20,7 +20,7 @@ const r = 窮舉檢查(翻譯(原文));
 會停(原文.replace("讀不到結果：拒", "讀不到結果：綠"), "讀不到結果不是最嚴會停");
 會停(原文.replace("合成：最壞的贏", "合成：投票"), "不認得的合成方式會停");
 
-const 預期 = { A_normal: "綠", B_injected: "拒", C_self_signed: "拒", D_steps_changed: "拒", E_unsigned: "黃" };
+const 預期 = { A_normal: "綠", B_injected: "拒", C_self_signed: "拒", D_steps_changed: "拒", E_unsigned: "黃", F_fake_account: "拒" };
 // 命令列跑一次，拿到輸出和結束碼（非 0 不是錯，是結束碼表的一部分）
 import { 碼 } from "../core/結束碼.mjs";
 const 跑 = (...參數) => { try { return { 出: execFileSync(process.execPath, [path.join(根, "cli", "插座.mjs"), ...參數], { encoding: "utf8" }), 結束: 0 }; }
@@ -46,7 +46,7 @@ catch (e) { 驗(false, "泡泡測試有失敗：\n" + e.stdout); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "視角.mjs")], { encoding: "utf8" }); 驗(true, "視角測試全部通過（node tests/視角.mjs）"); }
 catch (e) { 驗(false, "視角測試有失敗：\n" + e.stdout); }
 // 4c 鬆緊（紅隊第 1 招的補丁）、4d 側面掃描
-for (const [檔, 名] of [["鬆緊.mjs", "鬆緊測試"], ["側面.mjs", "側面測試"], ["攻防.mjs", "攻防循環測試"], ["動手前.mjs", "動手前關卡測試"], ["mcp.mjs", "MCP 接口測試"], ["跨站同意.mjs", "跨站同意狀態機測試"], ["陷阱.mjs", "誘餌陷阱測試"], ["內網.mjs", "偽造請求（內網）測試"]]) {
+for (const [檔, 名] of [["鬆緊.mjs", "鬆緊測試"], ["側面.mjs", "側面測試"], ["攻防.mjs", "攻防循環測試"], ["動手前.mjs", "動手前關卡測試"], ["mcp.mjs", "MCP 接口測試"], ["跨站同意.mjs", "跨站同意狀態機測試"], ["陷阱.mjs", "誘餌陷阱測試"], ["內網.mjs", "偽造請求（內網）測試"], ["健檢.mjs", "安全健康檢查測試"]]) {
   try { const o = execFileSync(process.execPath, [path.join(根, "tests", 檔)], { encoding: "utf8" }); 驗(true, `${名}全部通過（${o.trim().split("\n").pop()}）`); }
   catch (e) { 驗(false, `${名}有失敗：\n` + e.stdout); }
 }
@@ -84,9 +84,15 @@ try {
   驗(新包 === 舊包, "網頁核心包是最新的（不是的話：node tools/打包.mjs）");
 } catch (e) { console.log("跳過 核心包比對（沒裝 esbuild？" + String(e.message).slice(0, 60) + "）"); }
 // 7 簽章快到期就先失敗，不要等評審打開才發現「正常網站」變待審
-for (const 夾 of ["examples/A_normal", "examples/B_injected", "examples/C_self_signed", "examples/D_steps_changed", "worker/partners/harbor_notice_board", "worker/partners/harbor_mirror"]) {
+for (const 夾 of [".", "examples/A_normal", "examples/B_injected", "examples/C_self_signed", "examples/D_steps_changed", "worker/partners/harbor_notice_board", "worker/partners/harbor_mirror"]) {
   const 章 = JSON.parse(await readFile(path.join(根, 夾, "agent-facts.signed.json"), "utf8")), 剩 = Math.floor((Date.parse(章.claims.expires_at) - Date.now()) / 864e5);
   驗(剩 >= 14, `${夾} 的簽章還有 ${剩} 天（少於 14 天就要重簽：tools/做示範版本.mjs、tools/做夥伴網站.mjs）`);
+}
+// 8 本站自己也要過得了自己的法典：說明檔或網路檔改過卻忘了重簽，或又被判待審，這裡會先失敗
+{
+  const { 全部檢查 } = await import("../core/工具.mjs"); const { 資料夾fetch, 假網址 } = await import("../cli/資料夾.mjs");
+  const { 結果們 } = await 全部檢查({ 網路網址: `${假網址}/trust_hub`, fetchImpl: 資料夾fetch(根), pageOrigin: "https://hub.local", 夥伴層數: 0, 網路檔名: "trust_hub.network.json", 讀JSON: async (f) => JSON.parse(await readFile(path.join(根, f), "utf8")) });
+  驗(判定(中法, 結果們).決定 === "綠", `本站自己的代理檔案，法典判綠：${JSON.stringify(結果們)}（改過 agent-manifest.json 或 trust_hub.network.json 要跑 node tools/簽本站.mjs）`);
 }
 console.log(`\n合計：${過}/${過 + 錯} 通過`);
 process.exit(錯 ? 1 : 0);

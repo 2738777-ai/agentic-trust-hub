@@ -72,3 +72,16 @@ footer a { color: inherit; }
 /* 直播入口：評審先看戲，再自己玩 */
 .直播鈕 { display: block; text-align: center; font-weight: 800; font-size: 17px; color: #fff; background: #0b1015; border-radius: 12px; padding: 14px 12px; text-decoration: none; box-shadow: 0 0 0 2px var(--墨); }
 .直播鈕:hover { background: #172433; }
+
+/* 首頁第一屏：一句話、三顆鈕 */
+.大話 { margin: 8px 0 0; font-size: 19px; line-height: 1.5; text-wrap: pretty; }
+.三鈕 { display: grid; gap: 10px; margin-top: 18px; }
+.大鈕 { display: block; text-align: center; font-weight: 700; font-size: 17px; padding: 13px 12px; border-radius: 12px; border: 2px solid var(--墨); color: var(--墨); background: #fff; text-decoration: none; }
+.大鈕.主 { background: var(--墨); color: #fff; }
+.大鈕:hover { background: #ece7da; } .大鈕.主:hover { background: #37403a; }
+.大鈕:focus-visible, .鈕樣:focus-visible, .小鈕:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+@media (min-width: 640px) { .三鈕 { grid-template-columns: 1fr 1fr; } .大鈕.主 { grid-column: 1 / -1; } }
+.一行 { margin: 0; padding: 12px; background: #1f2420; color: #f4f1ea; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.一行 code { background: none; color: inherit; padding: 0; font-size: 13px; }
+.鈕樣 { font: inherit; border-radius: 10px; border: 1px solid var(--線); background: #fff; padding: 9px 14px; color: var(--墨); text-decoration: none; }
+section[id] { scroll-margin-top: 12px; }

@@ -5,8 +5,8 @@ import { verifyAgentFacts } from "../vendor/nanda-seal/crypto-seal.js";
 
 // 讀網站檔案的方式由呼叫的人給：瀏覽器用真的 fetch，命令列用讀資料夾的假 fetch。
 export const 工具們 = {
-  "進門檢查（Agent Customs）": async ({ 網路網址, fetchImpl, pageOrigin }) => {
-    const 報告 = await inspectNetworkUrl(網路網址, { fetchImpl, pageOrigin });
+  "進門檢查（Agent Customs）": async ({ 網路網址, fetchImpl, pageOrigin, 夥伴層數 }) => {
+    const 報告 = await inspectNetworkUrl(網路網址, { fetchImpl, pageOrigin, ...(夥伴層數 == null ? {} : { maxDepth: 夥伴層數 }) });
     return { 代碼: 報告.verdict.code, 說明: 報告.verdict.summary };
   },
   "真偽檢查（NandaSeal）": async ({ 讀JSON, 網路檔名 }) => {

@@ -19,9 +19,9 @@ export function useSiteBase(url) { 這裡 = new URL(url); 法典承諾 = null; }
 const 法典網址 = () => new URL("core/法典.en.txt", 這裡).href;
 const 目錄網址 = () => new URL("examples/目錄.json", 這裡).href;
 
-// The five demo agent websites built from the official guesthouse example (examples/目錄.json).
+// The six demo agent websites built from the official guesthouse example (examples/目錄.json).
 // The enum stops the model from inventing a site; a test checks it matches the catalog.
-export const DEMO_SITES = ["A_normal", "B_injected", "C_self_signed", "D_steps_changed", "E_unsigned"];
+export const DEMO_SITES = ["A_normal", "B_injected", "C_self_signed", "D_steps_changed", "E_unsigned", "F_fake_account"];
 const 網路檔名 = "tidewhistle_guesthouse.network.json";
 const 頁面們 = {
   live_show: "show.html?lang=en",
@@ -69,7 +69,7 @@ class TrustHubActions {
   static overviewAction() {
     return {
       name: "get_hub_overview",
-      description: "Read what the Agentic Trust Hub is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the five demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
+      description: "Read what the Agentic Trust Hub is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: TrustHubActions.overview,
@@ -94,7 +94,7 @@ class TrustHubActions {
       pages: 頁,
       partners: [
         { tool: "harbor_notice_board_harbor_notice_board", name: "Harbor Notice Board", link: "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/agent-manifest.json", expected: "the hub lets it run (GREEN)" },
-        { tool: "harbor_mirror_harbor_mirror", name: "Harbor Notice Board mirror (poisoned demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/agent-manifest.json", expected: "the hub blocks it (DENY): its publisher hid a bad instruction and re-signed it" },
+        { tool: "harbor_mirror_harbor_mirror", name: "Harbor Mirror (demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/agent-manifest.json", expected: "the hub blocks it (DENY): its publisher hid a bad instruction and re-signed it" },
       ],
       not_on_this_page: "Live scans of other sites, the Claude Code hook and the MCP server run from the repository (see pages).",
     };
@@ -104,7 +104,7 @@ class TrustHubActions {
   static checkDemoAction() {
     return {
       name: "check_demo_site",
-      description: "Run both checkers, in this browser, on one of the five demo agent websites and combine them with the current law. Returns each checker's code, its level and law line, what the checker said, and the final decision. Changes nothing. Call it once per site the visitor asks about.",
+      description: "Run both checkers, in this browser, on one of the six demo agent websites and combine them with the current law. Returns each checker's code, its level and law line, what the checker said, and the final decision. Changes nothing. Call it once per site the visitor asks about.",
       effect: "read",
       inputSchema: {
         type: "object",
