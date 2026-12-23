@@ -1,12 +1,12 @@
 :root {
-  --底: #0b1015; --板: #111922; --板邊: #23303d; --字: #d7e1ea; --淡: #7d8b99; --線: #2b3946;
+  --底: #0b1015; --板: #111922; --板邊: #23303d; --字: #e2eaf1; --淡: #8796a5; --線: #2b3946;
   --綠: #3fb950; --黃: #d29922; --待審: #f0883e; --拒: #f85149; --灰: #6e7681; --藍: #58a6ff; --紫: #bc8cff;
   --字型: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --等寬: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: radial-gradient(1200px 600px at 50% -200px, #14202c, var(--底)); color: var(--字); font: 15px/1.55 var(--字型); min-height: 100vh; }
+body { margin: 0; background: radial-gradient(800px 420px at 50% -160px, #172433, var(--底)) no-repeat var(--底); color: var(--字); font: 15px/1.55 var(--字型); min-height: 100vh; }
 .台 { max-width: 760px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 12px 40px; }
 a { color: var(--藍); }
 .頂列 { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }

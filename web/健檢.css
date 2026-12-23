@@ -1,40 +1,45 @@
+@import url("底.css");   /* 全站同一套深色（攻防台那一套），要放在第一行才有效 */
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif; background: #0b1020; color: #e6ebf2; line-height: 1.55; }
-.頂 { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #121a30; border-bottom: 1px solid #2b3550; }
-.標 { font-weight: 600; color: #f5d76e; font-size: 15px; }
-#換語言 { background: transparent; color: #9ad7ff; border: 1px solid #2b3550; border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; color: #e2eaf1; line-height: 1.55; }
+.頂 { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 760px; margin: 0 auto; padding: 16px 16px 0; }
+.標 { font-weight: 600; color: #f0883e; font-size: 13px; letter-spacing: .1em; }
+#換語言 { flex: none; white-space: nowrap; background: #111922; color: #e2eaf1; border: 1px solid #23303d; border-radius: 8px; padding: 7px 12px; font-size: 15px; }
 main { max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
+h1 { text-wrap: balance; }
 h1 { font-size: 22px; margin: 6px 0 6px; }
 h2 { font-size: 17px; margin: 0 0 6px; }
-.副 { color: #b9c6da; margin: 0 0 16px; font-size: 15px; }
-.小 { color: #9aa8bd; font-size: 13px; }
-label { display: block; font-size: 14px; color: #9ad7ff; margin-bottom: 4px; }
+.副 { color: #b8c4cf; margin: 0 0 16px; font-size: 15px; }
+.小 { color: #8796a5; font-size: 13px; }
+label { display: block; font-size: 14px; color: #58a6ff; margin-bottom: 4px; }
 .列 { display: flex; gap: 8px; flex-wrap: wrap; }
-input[type=url] { flex: 1 1 240px; min-width: 0; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid #2b3550; background: #0f1628; color: #e6ebf2; }
-button { font-size: 15px; padding: 10px 16px; border-radius: 8px; border: 0; background: #54a0ff; color: #fff; cursor: pointer; }
+input[type=url] { flex: 1 1 240px; min-width: 0; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid #23303d; background: #0e151c; color: #e2eaf1; }
+button { font-size: 15px; padding: 10px 16px; border-radius: 8px; border: 0; background: #e3b341; color: #15120a; font-weight: 700; cursor: pointer; }
 button:disabled { opacity: .5; cursor: wait; }
-button.連 { background: transparent; color: #9ad7ff; border: 1px solid #2b3550; padding: 4px 10px; font-size: 13px; margin: 2px 2px; }
-.狀態 { margin: 14px 0; padding: 10px 12px; border-radius: 8px; background: #121a30; border: 1px solid #2b3550; font-size: 14px; }
+button.連 { background: transparent; color: #58a6ff; border: 1px solid #23303d; padding: 4px 10px; font-size: 13px; font-weight: 400; margin: 2px 2px; }
+.試站 { margin: 10px 0 0; }
+.試站 > summary { cursor: pointer; color: #8796a5; font-size: 14px; padding: 6px 0; }
+.試站[open] > summary { margin-bottom: 4px; }
+.狀態 { margin: 14px 0; padding: 10px 12px; border-radius: 8px; background: #111922; border: 1px solid #23303d; font-size: 14px; }
 .狀態.錯 { border-color: #ff4757; color: #ffb3bb; }
-.總結 { margin: 16px 0 8px; padding: 12px 14px; border-radius: 10px; background: #121a30; border: 1px solid #2b3550; font-size: 15px; overflow-wrap: anywhere; }
+.總結 { margin: 16px 0 8px; padding: 12px 14px; border-radius: 10px; background: #111922; border: 1px solid #23303d; font-size: 15px; overflow-wrap: anywhere; }
 .清單 { list-style: none; padding: 0; margin: 0; }
-.清單 > li { border: 1px solid #2b3550; border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: #121a30; }
+.清單 > li { border: 1px solid #23303d; border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: #111922; }
 .項頭 { display: flex; gap: 10px; align-items: baseline; }
 .級 { flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; letter-spacing: .03em; white-space: nowrap; }
 .級.PASS { background: #1e8449; } .級.INFO { background: #2e5c8a; } .級.WARN { background: #b9770e; } .級.FAIL { background: #c0392b; } .級.UNKNOWN { background: #566573; }
 .項名 { font-weight: 600; }
-.細 { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: #c9d3e3; }
+.細 { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: #b8c4cf; }
 .細 li { margin: 3px 0; overflow-wrap: anywhere; }
 .細 .小級 { font-size: 11px; font-weight: 700; margin-right: 6px; }
 .小級.FAIL { color: #ff6b6b; } .小級.WARN { color: #f5b041; } .小級.PASS { color: #58d68d; } .小級.INFO { color: #85c1e9; } .小級.UNKNOWN { color: #aab7b8; }
-.規格 { font-size: 12px; color: #7f8ea6; margin-top: 4px; }
-.讀過 { margin: 12px 0; font-size: 13px; color: #9aa8bd; }
+.規格 { font-size: 12px; color: #8796a5; margin-top: 4px; }
+.讀過 { margin: 12px 0; font-size: 13px; color: #8796a5; }
 .讀過 li { overflow-wrap: anywhere; }
-.標章區 { margin: 18px 0; padding: 12px 14px; border-radius: 10px; border: 1px dashed #2b3550; }
+.標章區 { margin: 18px 0; padding: 12px 14px; border-radius: 10px; border: 1px dashed #23303d; }
 #標章 { margin: 8px 0 10px; overflow-x: auto; }
-.說明 { margin-top: 22px; font-size: 14px; color: #c9d3e3; }
-.說明 summary, .讀過 summary { cursor: pointer; color: #9ad7ff; }
-a { color: #9ad7ff; }
+.說明 { margin-top: 22px; font-size: 14px; color: #b8c4cf; }
+.說明 summary, .讀過 summary { cursor: pointer; color: #58a6ff; }
+a { color: #58a6ff; }
 .尾 { margin-top: 24px; }
 
 /* 最上面的一句話判語 */

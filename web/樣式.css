@@ -1,13 +1,15 @@
 :root {
-  --底: #f4f1ea; --紙: #fffdf8; --墨: #1f2420; --淡: #5f655f; --線: #d9d3c6;
-  --綠: #1a7f37; --黃: #a87400; --待審: #d35400; --拒: #c62828; --灰: #6b7280;
-  --綠底: #e6f4ea; --黃底: #fff6d6; --待審底: #ffeadb; --拒底: #fde8e8; --灰底: #eceef1;
+  /* 全站同一套深色（跟攻防台一樣，值寫在 web/底.css） */
+  --底: #0b1015; --紙: #111922; --墨: #e2eaf1; --淡: #8796a5; --線: #23303d; --金: #e3b341; --藍: #58a6ff; --輸入: #0e151c;
+  --綠: #3fb950; --黃: #d29922; --待審: #f0883e; --拒: #f85149; --灰: #8b949e;
+  --綠底: #11261a; --黃底: #2a2110; --待審底: #2d1b0e; --拒底: #2e1316; --灰底: #1a222b;
   --字: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --等寬: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--底); color: var(--墨); font: 16px/1.6 var(--字); }
+html { -webkit-text-size-adjust: 100%; min-height: 100%; background: radial-gradient(800px 420px at 50% -160px, #172433, var(--底)) no-repeat var(--底); color-scheme: dark; }
+body { margin: 0; color: var(--墨); font: 16px/1.6 var(--字); }
+a { color: var(--藍); }
 .頁 { max-width: 680px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
 header { padding: 8px 0 4px; }
 h1 { font-size: 26px; margin: 0; letter-spacing: .04em; }
@@ -19,11 +21,11 @@ section { background: var(--紙); border: 1px solid var(--線); border-radius: 1
 section h2 { margin-top: 12px; }
 
 .版本們 { display: grid; gap: 8px; }
-.版本 { text-align: left; font: inherit; color: inherit; background: #fff; border: 2px solid var(--線); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.版本 { text-align: left; font: inherit; color: inherit; background: var(--輸入); border: 2px solid var(--線); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
 .版本 b { display: block; font-size: 16px; }
 .版本 small { display: block; color: var(--淡); font-size: 13.5px; line-height: 1.5; }
-.版本[aria-checked="true"] { border-color: var(--墨); box-shadow: 0 0 0 2px var(--墨) inset; }
-.版本:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.版本[aria-checked="true"] { border-color: var(--金); box-shadow: 0 0 0 1px var(--金) inset, 0 0 14px #e3b34133; }
+.版本:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--藍); outline-offset: 2px; }
 
 .章們 { display: grid; gap: 8px; }
 .章 { border-radius: 12px; padding: 10px 12px; border: 2px solid var(--色); background: var(--底色); }
@@ -39,10 +41,10 @@ section h2 { margin-top: 12px; }
 .決定 .大 { font-size: 34px; font-weight: 800; color: var(--色); letter-spacing: .1em; }
 .決定 .小 { color: var(--墨); font-size: 14.5px; }
 
-textarea { width: 100%; font: 13.5px/1.55 var(--等寬); background: #fbfaf6; color: var(--墨); border: 1px solid var(--線); border-radius: 10px; padding: 10px; resize: vertical; }
+textarea { width: 100%; font: 13.5px/1.55 var(--等寬); background: var(--輸入); color: var(--墨); border: 1px solid var(--線); border-radius: 10px; padding: 10px; resize: vertical; }
 .按鈕列 { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-button { font: inherit; border-radius: 10px; border: 1px solid var(--線); background: #fff; padding: 9px 14px; cursor: pointer; color: var(--墨); }
-button.主 { background: var(--墨); color: #fff; border-color: var(--墨); }
+button { font: inherit; border-radius: 10px; border: 1px solid var(--線); background: var(--輸入); padding: 9px 14px; cursor: pointer; color: var(--墨); }
+button.主 { background: var(--金); color: #15120a; border-color: var(--金); font-weight: 700; }
 .法狀態 { margin: 8px 0 0; font-size: 14px; }
 .法狀態.好 { color: var(--綠); }
 .法狀態.壞 { color: var(--拒); font-weight: 700; }
@@ -56,32 +58,39 @@ footer a { color: inherit; }
 
 /* 標題列：右上角中英切換 */
 .頂列 { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.換語言 { flex: none; font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--墨); background: #fff; color: var(--墨); cursor: pointer; margin-top: 2px; }
+.換語言 { flex: none; font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--線); background: var(--紙); color: var(--墨); cursor: pointer; margin-top: 2px; }
 .載入 { margin: 10px 0 0; font-size: 13.5px; color: var(--待審); }
 .載入[hidden] { display: none; }
 
 /* 一分鐘玩法 */
-.導覽 { border: 2px solid var(--墨); }
+.導覽 { border-color: #3a4654; }
 .步驟 { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 14.5px; }
 .步驟 li > span { display: block; }
-.小鈕 { display: inline-block; margin-top: 6px; font: inherit; font-size: 14px; padding: 5px 14px; border-radius: 999px; border: 0; background: var(--墨); color: #fff; text-decoration: none; cursor: pointer; }
+.小鈕 { display: inline-block; margin-top: 6px; font: inherit; font-size: 14px; padding: 5px 14px; border-radius: 999px; border: 1px solid #3a4654; background: #1b2632; color: var(--墨); text-decoration: none; cursor: pointer; }
 
 /* 法典放鬆：先攔下來，要再按一次 */
 .法狀態.警 { color: var(--待審); font-weight: 700; padding: 8px 10px; border: 1.5px solid var(--待審); border-radius: 8px; }
 
 /* 直播入口：評審先看戲，再自己玩 */
-.直播鈕 { display: block; text-align: center; font-weight: 800; font-size: 17px; color: #fff; background: #0b1015; border-radius: 12px; padding: 14px 12px; text-decoration: none; box-shadow: 0 0 0 2px var(--墨); }
-.直播鈕:hover { background: #172433; }
+.直播鈕 { display: block; text-align: center; font-weight: 800; font-size: 17px; color: #15120a; background: var(--金); border-radius: 12px; padding: 14px 12px; text-decoration: none; }
+.直播鈕:hover { filter: brightness(1.06); }
 
 /* 首頁第一屏：一句話、三顆鈕 */
 .大話 { margin: 8px 0 0; font-size: 19px; line-height: 1.5; text-wrap: pretty; }
 .三鈕 { display: grid; gap: 10px; margin-top: 18px; }
-.大鈕 { display: block; text-align: center; font-weight: 700; font-size: 17px; padding: 13px 12px; border-radius: 12px; border: 2px solid var(--墨); color: var(--墨); background: #fff; text-decoration: none; }
-.大鈕.主 { background: var(--墨); color: #fff; }
-.大鈕:hover { background: #ece7da; } .大鈕.主:hover { background: #37403a; }
-.大鈕:focus-visible, .鈕樣:focus-visible, .小鈕:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.大鈕 { display: block; text-align: center; font-weight: 700; font-size: 17px; padding: 13px 12px; border-radius: 12px; border: 1px solid var(--線); color: var(--墨); background: var(--紙); text-decoration: none; }
+.大鈕.主 { background: var(--金); color: #15120a; border-color: var(--金); }
+.大鈕:hover { border-color: #3a4654; background: #16202b; } .大鈕.主:hover { background: var(--金); filter: brightness(1.06); }
+.大鈕:focus-visible, .鈕樣:focus-visible, .小鈕:focus-visible { outline: 2px solid var(--藍); outline-offset: 2px; }
 @media (min-width: 640px) { .三鈕 { grid-template-columns: 1fr 1fr; } .大鈕.主 { grid-column: 1 / -1; } }
-.一行 { margin: 0; padding: 12px; background: #1f2420; color: #f4f1ea; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.一行 { margin: 0; padding: 12px; background: #070b10; color: var(--墨); border: 1px solid var(--線); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .一行 code { background: none; color: inherit; padding: 0; font-size: 13px; }
-.鈕樣 { font: inherit; border-radius: 10px; border: 1px solid var(--線); background: #fff; padding: 9px 14px; color: var(--墨); text-decoration: none; }
+.鈕樣 { font: inherit; border-radius: 10px; border: 1px solid var(--線); background: var(--輸入); padding: 9px 14px; color: var(--墨); text-decoration: none; }
 section[id] { scroll-margin-top: 12px; }
+
+/* 首頁：第一屏佔滿，下面的塊按了才長出來 */
+.首頁 .首屏 { padding: 0; }
+.首頁 .首屏 .頂列 { align-items: center; padding-top: 4px; }
+.去處 .三鈕 { margin-top: 0; }
+.去處 .大鈕.主 { background: transparent; color: var(--金); border-color: var(--金); }   /* 第一屏已經有一顆金鈕，長出來的鈕不再搶 */
+.首頁 > [data-長] { margin-top: 14px; }

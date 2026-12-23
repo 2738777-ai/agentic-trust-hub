@@ -1,0 +1,8 @@
+* { box-sizing: border-box; }
+/* 404 頁：跟首頁同一個第一屏，一句話、一顆鈕 */
+body { margin: 0; font: 16px/1.6 var(--全字型); }
+.頁 { max-width: 680px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
+.頂列 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.換語言 { flex: none; font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--全邊); background: var(--全板); color: var(--全字); cursor: pointer; }
+.大號 { font: 900 72px/1 var(--全字型); color: var(--全邊); margin: 0 0 10px; letter-spacing: .06em; }
+#址 code { color: var(--全次字); overflow-wrap: anywhere; }

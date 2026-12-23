@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { min-height: 100%; background: radial-gradient(800px 420px at 50% -160px, #172433, var(--底)) no-repeat var(--底); }   /* 背景放在整頁上，不會在內容結束的地方接一條淺色 */
-body { margin: 0 auto; max-width: 720px; padding: 16px 14px 40px; color: var(--字); font: 16px/1.55 system-ui, "Noto Sans CJK TC", sans-serif; }
+body { margin: 0 auto; max-width: 720px; padding: 16px 14px 40px; color: var(--字); font: 16px/1.55 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
 .頂 { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .標 { font-size: 13px; letter-spacing: .1em; color: var(--待審); }
 h1 { margin: 2px 0 8px; font-size: 22px; line-height: 1.3; }

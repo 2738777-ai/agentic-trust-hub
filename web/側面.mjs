@@ -60,7 +60,7 @@ function 畫泡泡(p) {
   return d;
 }
 
-async function 加站(名, 說, 泡泡們 = [], 環色 = "#6b7280") {
+async function 加站(名, 說, 泡泡們 = [], 環色 = "#6e7681") {
   const li = el("li", "站"); li.style.setProperty("--環", 環色);
   li.append(el("div", "站名", 名), el("div", "站說", 說));
   for (const p of 泡泡們) li.append(畫泡泡(p));
@@ -112,7 +112,7 @@ async function 走一遍(版本) {
   await 加站(選("進門扣環：包泡泡", "Door buckle: wrap in bubbles"),
     章檔 ? 選("三個訊號各包成一顆泡泡，後兩顆掛在第一顆的繩上。", "Each of the three signals is wrapped in its own bubble; the last two hang on the first one's rope.")
       : 選("只有兩個訊號（這個網站沒有簽章檔），各包成一顆泡泡。", "Only two signals (this site has no signature file); each is wrapped in a bubble."),
-    池.泡泡們.map((p) => ({ ...p, 章們: [...p.章們] })), "#2563eb");
+    池.泡泡們.map((p) => ({ ...p, 章們: [...p.章們] })), "#58a6ff");
 
   // 2 第一道檢查：進門檢查看代理網路描述檔
   const 門 = await 核.工具們["進門檢查（Agent Customs）"]({ 網路網址: new URL(網名, 基底).href, fetchImpl: fetch.bind(globalThis), pageOrigin: location.origin }).catch(() => ({ 代碼: "讀不到" }));
@@ -122,7 +122,7 @@ async function 走一遍(版本) {
   await 加站(選("第一道環：進門檢查（Agent Customs）", "Ring 1: entry check (Agent Customs)"),
     選(`讀 ${根.編號} 的指令有沒有藏壞東西 → ${意(門.代碼)}（${門.代碼}），法典換成「${門格}」，蓋在 ${根.編號} 上。`,
       `Reads ${號(根.編號)}'s instructions for hidden bad ones → ${意(門.代碼)} (${門.代碼}); the law maps it to ${格字(門格)}, stamped on ${號(根.編號)}.`),
-    [{ ...根, 章們: [...根.章們] }], "#7c3aed");
+    [{ ...根, 章們: [...根.章們] }], "#bc8cff");
 
   // 3 第二道檢查：真偽檢查看簽章檔（沒有簽章檔就蓋在繩頭上）
   const 真 = await 核.工具們["真偽檢查（NandaSeal）"]({ 讀JSON, 網路檔名: 版本.網路 }).catch(() => ({ 代碼: "讀不到" }));
@@ -133,7 +133,7 @@ async function 走一遍(版本) {
   await 加站(選("第二道環：真偽檢查（NandaSeal）", "Ring 2: signature check (NandaSeal)"),
     選(`比對 ${描.編號}、${根.編號} 和簽章 → ${意(真.代碼)}（${真.代碼}），法典換成「${真格}」，蓋在 ${蓋在.編號} 上。`,
       `Compares ${號(描.編號)}, ${號(根.編號)} and the signature → ${意(真.代碼)} (${真.代碼}); the law maps it to ${格字(真格)}, stamped on ${號(蓋在.編號)}.`),
-    [{ ...蓋在, 章們: [...蓋在.章們] }], "#7c3aed");
+    [{ ...蓋在, 章們: [...蓋在.章們] }], "#bc8cff");
 
   // 4 法典：整條繩上所有的章一起判，最壞的贏，判在繩頭上
   const { 決定 } = 核.判定(法, { "進門檢查（Agent Customs）": 門.代碼, "真偽檢查（NandaSeal）": 真.代碼 });
@@ -142,19 +142,19 @@ async function 走一遍(版本) {
   await 加站(選("法典環：合成決定", "Law ring: combine"),
     選(`整條繩上的章：「${門格}」和「${真格}」，最壞的贏 → 判「${決定}」，寫在繩頭 ${根.編號} 上。`,
       `Stamps on the rope: ${格字(門格)} and ${格字(真格)}. The worst wins → ${格字(決定)}, written on the rope head ${號(根.編號)}.`),
-    [{ ...根, 章們: [...根.章們] }], 決定 === "拒" ? "#c62828" : 決定 === "綠" ? "#1a7f37" : "#d35400");
+    [{ ...根, 章們: [...根.章們] }], 決定 === "拒" ? "#f85149" : 決定 === "綠" ? "#3fb950" : "#f0883e");
 
   // 5 出口
   if (決定 === "拒") {
     const 斷 = await 池.剪斷(根.編號, "法典判拒");
     await 加站(選("出口：整條繩剪斷", "Exit: the whole rope is cut"),
       選(`${斷.join("、")} 全部剪斷。之後這條繩上再進來的訊號，一進門就被擋。`, `${斷.map(號).join(", ")} are all cut. Any later signal on this rope is blocked at the door.`),
-      池.泡泡們.map((p) => ({ ...p })), "#c62828");
+      池.泡泡們.map((p) => ({ ...p })), "#f85149");
   } else {
     await 加站(選("出口：可以往下走", "Exit: may go on"),
       決定 === "綠" ? 選("放行。代理之後真的要動手做事時，還會再問你一次。", "Passed. When the agent actually wants to act, you will still be asked.")
         : 選(`判「${決定}」：放行前畫面會提醒你看一下。`, `${格字(決定)}: you get a warning before it passes.`),
-      池.泡泡們.map((p) => ({ ...p })), 決定 === "綠" ? "#1a7f37" : "#d35400");
+      池.泡泡們.map((p) => ({ ...p })), 決定 === "綠" ? "#3fb950" : "#f0883e");
   }
   if (這輪 !== 輪) return;
   畫鏈();
