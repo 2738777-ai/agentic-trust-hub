@@ -58,8 +58,8 @@ const 常 = Object.fromEntries(s.常見.map((x) => [x.id, x]));
 const 原 = s.攔下原因;
 for (const [題, 說, 修, 碼] of [
   [[`插座會先攔下 ${常.H8.站} 個網站（${百分(常.H8.站, n)}）`, `The hub would hold ${常.H8.站} sites (${百分(常.H8.站, n)})`],
-    [`最多的原因是同一個代理同時「讀別人的內容、碰私密資料、又能往外送」（${原.三合一} 個）；其次是私密資料可能被帶出去（${原.私密外流} 個）、要訪客給密碼或卡號（${原.要密碼} 個，有些是故意做的攻擊示範）。`,
-      `The top reason is one agent that reads untrusted content, touches private data and can send things out (${原.三合一} sites); next, private data that can cross a boundary (${原.私密外流}) and asking the visitor for passwords or card numbers (${原.要密碼}, some of them deliberate attack demos).`],
+    [`最多的原因是同一個代理同時「讀別人的內容、碰私密資料、又能往外送」（${原.三合一} 個）；其次是私密資料可能被帶出去（${原.私密外流} 個）、要訪客給密碼或卡號（${原.要密碼} 個，有些可能是故意做的攻擊示範）。`,
+      `The top reason is one agent that reads untrusted content, touches private data and can send things out (${原.三合一} sites); next, private data that can cross a boundary (${原.私密外流}) and asking the visitor for passwords or card numbers (${原.要密碼}, some possibly deliberate attack demos).`],
     ["把「會往外送」的工具拆到另一個代理，或送出前先跳同意畫面；再用 NandaSeal（MIT）簽章，簽好的檔放在說明檔旁邊（我們的做法在 tools/簽本站.mjs）：", "Split the tool that sends things out into its own agent, or ask the visitor first; then sign with NandaSeal (MIT) and publish the signed file next to the manifest (how we do it: tools/簽本站.mjs):"],
     "agent-manifest.json\nagent-facts.signed.json   ← NandaSeal"],
   [[`${常.H5.站} 個網站的說明檔有指到本機或自訂協定的網址（${百分(常.H5.站, n)}）`, `${常.H5.站} manifests point at localhost or a made-up scheme (${百分(常.H5.站, n)})`],
