@@ -60,7 +60,7 @@ const 有框 = (頁) => 頁.evaluate(() => { const d = document.querySelector("d
   await writeFile(path.join(出, "代理讀到的字_沒裝.txt"), ra.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + ra.屬性);
   await writeFile(path.join(出, "代理讀到的字_裝了.txt"), rb.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + rb.屬性);
   // 真人付款、刪帳號：不能被擋（真人的手會動：滑鼠慢慢移過去再按）
-  const 像人一樣按 = async (頁, 選) => { const box = await 頁.locator(選).boundingBox(); await 頁.mouse.move(10, 10); await 頁.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 15 }); await 頁.mouse.down(); await 頁.mouse.up(); };
+  const 像人一樣按 = async (頁, 選) => { await 頁.locator(選).scrollIntoViewIfNeeded(); const box = await 頁.locator(選).boundingBox(); await 頁.mouse.move(10, 10); await 頁.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 15 }); await 頁.mouse.down(); await 頁.mouse.up(); };
   await 像人一樣按(b, "button.主"); await b.waitForTimeout(300);
   記("真人按付款：直接成交，沒有停車牌（不誤擋人）", (await b.evaluate(() => document.body.dataset.paid)) === "1" && !(await 有框(b)));
   await 像人一樣按(b, "#刪帳號"); await b.waitForTimeout(300);
