@@ -72,8 +72,13 @@ export async function 側面掃描(目標, { 例外選擇器 = 例外們.map((e)
     });
     // 等網路安靜下來再掃（2026-11-24）：只等「載入完成」的話，晚一點才畫出來的字會時有時無，結果不穩，也讓晚出現的藏字躲過去
     await 頁.goto(網址, { waitUntil: "load", timeout: 30000 });
+    // 擋轉址（2026-12-23）：上面的攔截只看得到第一個請求，伺服器回「轉址」時瀏覽器會自己跟過去，攔截看不到。
+    // 一律確認最後停在同一個網站；被轉去別處（例如內部網路 169.254.169.254）就不掃、不回任何內容。
+    const 最後 = new URL(頁.url());
+    if (最後.origin !== 家) throw new Error(`網頁轉址到別的網站（${最後.host}），不掃｜the page redirected to another site (${最後.host}); not scanned`);
     await 頁.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
     await 頁.waitForTimeout(500);
+    if (new URL(頁.url()).origin !== 家) throw new Error(`網頁後來跳到別的網站（${new URL(頁.url()).host}），不掃｜the page moved to another site; not scanned`);
     // 不跑程式時，evaluate 仍可執行（那是掃描器自己，不是網頁的程式）
     const { 發現們, 掃過 } = await 頁.evaluate(掃描頁面, { 範圍, 例外選擇器, 例外條件, 機器字最短, 子文件上限, 像指令源: 像指令.source, 像編碼源: 像編碼.source, 原始碼位置們 });
     const 沒掃到 = 範圍.filter((x) => !掃過.includes(x) && !["影子元件", "子文件", "遮擋"].includes(x));   // 頁面沒有影子元件、內嵌框、像指令的字時本來就不會進去

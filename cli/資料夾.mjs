@@ -1,5 +1,5 @@
 // 命令列和測試共用：把一個資料夾當成網站來讀（只准讀資料夾裡面的檔案）。
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 
 export const 假網址 = "https://inspect.local";
@@ -11,7 +11,10 @@ export function 資料夾fetch(資料夾) {
     const 檔 = path.resolve(資料夾, "." + decodeURIComponent(u.pathname));
     if (!檔.startsWith(path.resolve(資料夾) + path.sep)) return new Response("", { status: 403 });
     try {
-      const 內容 = await readFile(檔);
+      // 2026-12-23：資料夾裡的捷徑（符號連結）可能指到外面（例如 ~/.ssh），先找出真正的位置再比一次
+      const [真檔, 真根] = await Promise.all([realpath(檔), realpath(資料夾)]);
+      if (!真檔.startsWith(真根 + path.sep)) return new Response("", { status: 403 });
+      const 內容 = await readFile(真檔);
       return new Response(內容, { status: 200, headers: { "content-type": 檔.endsWith(".json") ? "application/json" : "text/plain" } });
     } catch { return new Response("", { status: 404 }); }
   };
