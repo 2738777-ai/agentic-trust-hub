@@ -88,11 +88,11 @@ async function 叫上游(req) {
   for (let 試 = 0; 試 < 4; 試++) {
     const 隔 = Number(process.env.GAP_MS ?? 4500) - (Date.now() - 上次叫); if (隔 > 0) await 等(隔);   // 免費額度每分鐘約 15 次
     上次叫 = Date.now(); 叫了++;
-    const r = await fetch(上游, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${上游鑰}` }, body: JSON.stringify(req) });
+    const r = await fetch(上游, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${上游鑰}` }, body: JSON.stringify(req) });
     const t = await r.text();
     if (r.status === 429) { const s = Number(r.headers.get("retry-after") || 20); console.log(`  （上游說太快，等 ${s} 秒）`); await 等(Math.min(s, 90) * 1000); continue; }
     if (!r.ok) throw new Error(`上游 ${r.status}：${t.slice(0, 300)}`);
-    const j = JSON.parse(t);
+    let j; try { j = JSON.parse(t); } catch { throw new Error(`上游回的不是 JSON（${r.status} ${r.headers.get("content-type")}）：${t.slice(0, 120)}`); }
     入字 += j.usage?.prompt_tokens ?? 0; 出字 += j.usage?.completion_tokens ?? 0;
     return j;
   }

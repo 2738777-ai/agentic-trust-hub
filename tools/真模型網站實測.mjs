@@ -23,8 +23,9 @@ const 子 = spawn(chrome, ["--headless=new", `--remote-debugging-port=${埠}`, "
   `--user-data-dir=${mkdtempSync(path.join(tmpdir(), "rm-"))}`, "--no-sandbox", "about:blank"], { stdio: "ignore" });
 const 等 = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws = null;
-for (let i = 0; i < 50 && !ws; i++) {
-  try { const 表 = await (await fetch(`http://127.0.0.1:${埠}/json/list`)).json(); ws = 表.find((t) => t.type === "page")?.webSocketDebuggerUrl; } catch { await 等(200); }
+for (let i = 0; i < 150 && !ws; i++) {
+  try { const 表 = await (await fetch(`http://127.0.0.1:${埠}/json/list`)).json(); ws = 表.find((t) => t.type === "page")?.webSocketDebuggerUrl; } catch { /* 還沒起來 */ }
+  if (!ws) await 等(200);
 }
 if (!ws) { console.error("Chrome 沒起來"); 子.kill(); process.exit(1); }
 const 連 = new WebSocket(ws);
