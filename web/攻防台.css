@@ -91,3 +91,40 @@ body:has(#細節[open]) .舞台 { min-height: 0; }   /* 打開看細節時，不
   .舞台 .小, #下一局說, .對照句 { font-size: 17px; }
   .第幾局 { font-size: 16px; }
 }
+
+/* 看細節第一層：九道防線街道 */
+.街 { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px auto 4px; }
+.街 .站 { cursor: pointer; outline: none; }
+.街 .站:focus-visible circle { stroke: var(--藍); }
+.號 { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 50%; background: #f0883e; color: #15120a; font-size: 12.5px; font-weight: 800; margin-right: 8px; flex: none; }
+.號.金 { background: var(--金); } .號.灰 { background: #3a4654; color: #c3ccd5; }
+.圖例 { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; color: #b8c4cf; }
+.圖例 li { display: flex; align-items: center; margin: 4px 0; }
+.圖例 .號 { min-width: 16px; height: 16px; }
+.圖例 .號.圈 { background: transparent; box-shadow: inset 0 0 0 3px #3fb950; }
+.閘紅 { display: inline-block; width: 22px; height: 6px; background: var(--拒); margin: 0 8px 0 -3px; flex: none; }
+.打到 { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.打到鈕 { width: 100%; display: flex; align-items: center; text-align: left; font-size: 15px; }
+.打到鈕.選了 { border-color: var(--藍); background: #58a6ff22; }
+.站卡 { border: 1.5px solid #f0883e; }
+.站卡.金 { border-color: var(--金); } .站卡.灰 { border-color: var(--邊); }
+.站頭 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.站頭 h3 { margin: 0; font-size: 20px; display: flex; align-items: center; white-space: nowrap; }
+.站卡.金 .站頭 h3 { color: var(--金); }
+.章 { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; border: 1.5px solid; white-space: nowrap; }
+.章.綠 { color: #3fb950; border-color: #3fb950; } .章.紅 { color: #ff7b72; border-color: #ff7b72; }
+.站卡 p { margin: 2px 0 6px; }
+.格們, .紀錄, .擋過 { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+.格們 li, .紀錄 li { padding: 4px 0; border-bottom: 1px dashed var(--邊); }
+.格們 li.教過 { color: #fff; }
+.格們 .教 { display: block; color: var(--金); font-size: 13.5px; margin-top: 2px; }
+.淡 { color: var(--淡); font-size: 13.5px; margin-left: 6px; }
+p.淡 { margin-left: 0; }
+.擋過 li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.更多 { margin: 12px 0; }
+.更多 > summary { color: var(--淡); font-weight: 400; padding: 8px 0; text-align: center; }
+@media (min-width: 900px) {
+  .細節 { display: block; }
+  .街卡 h2 { font-size: 20px; }
+  .打到 { grid-template-columns: 1fr 1fr; }
+}
