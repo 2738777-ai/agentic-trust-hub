@@ -291,6 +291,8 @@ const 判們 = {
       const 不在 = 夥伴們(料).filter((v) => !准來源.has(正規來源(v)));
       if (不在.length) 細.push({ 級: "INFO", 字: [`這些夥伴不在 allowed_peers，執行時會被拒：${名單(不在)}`, `These partners are not in allowed_peers, so the runtime will refuse them: ${名單英(不在)}`] });
     }
+    const 不找人 = 政策?.mode !== "open" && 准.length === 0 && 夥伴們(料).length === 0;
+    if (不找人) { 細.push({ 級: "PASS", 字: ["清單制而且清單是空的：不會去找任何別的網站", "Closed policy with an empty list: it contacts no other site"] }); return 細; }
     const 參考 = 料.程式們.some((p) => /requestConsent\s*\(/.test(p.text) && /this\.onConsent\s*=\s*null/.test(p.text));
     const 有掛 = 料.程式們.some((p) => /\.onConsent\s*=\s*(?!null\b)[^=]/.test(p.text));
     if (參考 && !有掛) 細.push({ 級: "WARN", 字: ["用了參考執行程式，但讀到的程式都沒裝同意畫面（onConsent）；參考程式沒裝時會直接放行", "Uses the reference runtime, but none of the scripts read attach a consent screen (onConsent); without one the reference runtime allows the contact"] });
@@ -313,7 +315,7 @@ const 判們 = {
     }
     if (h) {
       const 夥來源 = new Set([...(料.說明.allowed_peers || []), ...夥伴們(料)].map(正規來源).filter(Boolean));
-      if (夥來源.has(正規來源(base))) 細.push({ 級: "INFO", 字: [`模型服務和夥伴網站同一個來源（${正規來源(base)}）：主辦方檢查程式會把模型請求當成找夥伴，網頁實測出 page.model 警告`, `The router shares an origin with a partner site (${正規來源(base)}): the organizer's checker treats model requests as partner requests and gives a page.model WARN`] });
+      if (夥來源.has(正規來源(base))) 細.push({ 級: "INFO", 字: [`模型服務和夥伴網站同一個來源（${正規來源(base)}）。這不是安全問題；只是主辦方檢查程式目前會把這種模型請求當成找夥伴，網頁實測因此出現 page.model 警告`, `The router shares an origin with a partner site (${正規來源(base)}). Not a security problem: the organizers' checker currently treats such model requests as partner requests, so its page check shows a page.model WARN`] });
     }
     if (r.mock === true) 細.push({ 級: "INFO", 字: ["mock: true（假模型）", "mock: true (scripted model)"] });
     if (!細.some((x) => x.級 === "FAIL" || x.級 === "WARN")) 細.push({ 級: "PASS", 字: [r.publisher_funded === true ? `網站代付，指到網站自己的服務（${h}）` : `模型服務 ${h}，由訪客自帶金鑰或網站自己的登入`, r.publisher_funded === true ? `Publisher-funded through the site's own service (${h})` : `Router ${h}, with the visitor's own key or the site's own session`] });
@@ -359,6 +361,8 @@ const 判們 = {
       }
       const 外站 = 料.網頁.程式.filter((s) => 來源(s.網址) !== (料.頁.ok ? 來源(料.頁.url) : null) && !s.integrity).map((s) => s.網址);
       if (外站.length) 細.push({ 級: "WARN", 字: [`外站程式沒有 integrity 驗證：${名單(外站)}`, `Third-party scripts without integrity: ${名單英(外站)}`] });
+    } else if (料.頁.status === 404 || 料.頁.ok) {
+      細.push({ 級: "INFO", 字: ["這個網址只發布代理檔案、沒有網頁：網頁的外流防護要看呼叫它的網站", "This address publishes agent files only, with no page: leak protection then depends on the site that calls it"] });
     } else 細.push({ 級: "UNKNOWN", 字: ["讀不到網頁，CSP 和外站程式判斷不了", "Could not read the page, so CSP and third-party scripts were not checked"] });
     const ct = 料.說明.coded_tools;
     if (ct?.bundle && !ct.integrity) 細.push({ 級: "WARN", 字: [`說明檔宣告了程式包 ${ct.bundle}，卻沒有 SRI 驗證碼`, `The manifest declares the coded-tool bundle ${ct.bundle} without an SRI digest`] });
