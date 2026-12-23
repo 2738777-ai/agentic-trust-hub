@@ -28,7 +28,7 @@
 <details class="細節">
 <summary data-字="細節標">What it does, and what it cannot do</summary>
 <div data-字="細節">
-<p><b>1. Removes hidden text that tricks agents.</b> It runs our side scan inside your own page: text people cannot see (white on white, pushed off screen, hidden, labels only machines read) that is phrased like an order to an AI is removed. Text people can see is never touched, so the page looks the same. Comments that load later are scanned too.</p>
+<p><b>1. Removes hidden text that tricks agents.</b> It runs our side scan inside your own page: text people cannot see (white on white, pushed off screen, hidden, labels only machines read) that is phrased like an order to an AI is removed. Text people can see is never touched; at most the blank space the hidden text took up closes. Comments that load later are scanned too.</p>
 <p><b>2. Agents stop before paying or deleting.</b> Pay, checkout, delete account and change password are found by their words and card fields, or you mark them with <code>data-guard="sensitive"</code>. If the visitor shows signs of automation, a plain notice says a person must press it. Clicks made by a script do not count.</p>
 <p><b>3. Decoys.</b> A link and a form field that people cannot see or reach. A visitor that opens or fills them is an agent going through everything, and pay or delete is locked in that tab.</p>
 <p><b>What it cannot do.</b> Code in a web page cannot reliably tell a person from an agent driving a real browser, so step 2 is a stop sign that well-behaved agents obey, not a wall. Agents that read your raw HTML without opening the page are not protected by step 1, so delete hidden text at its source too. For bots at the server, use your host's bot tools, such as Cloudflare's signed agents.</p>

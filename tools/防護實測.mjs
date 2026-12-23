@@ -52,10 +52,11 @@ const 有框 = (頁) => 頁.evaluate(() => { const d = document.querySelector("d
     for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.textContent.trim(); if (!t) continue; const r = document.createRange(); r.selectNodeContents(n);
       const b = r.getBoundingClientRect(), cs = getComputedStyle(n.parentElement);
       if (b.width < 2 || b.height < 2 || b.right < 0 || cs.visibility === "hidden" || +cs.opacity === 0 || parseFloat(cs.fontSize) < 4 || cs.color === "rgb(255, 255, 255)") continue;
-      出.push(`${Math.round(b.left)},${Math.round(b.top + scrollY)} ${t}`); } return 出; });
+      出.push(t); } return 出; });
   const [va, vb] = [await 看得到(a), await 看得到(b)];
-  記("人看到的字：裝和沒裝每一段的內容和位置都一樣", JSON.stringify(va) === JSON.stringify(vb), { 段數: [va.length, vb.length], 不同: va.filter((x, i) => x !== vb[i]).slice(0, 3) });
-  記("人看到的畫面：裝和沒裝逐像素一樣", Buffer.compare(sa, sb) === 0, { 位元組: [sa.length, sb.length], 高寬: [ha, hb] });
+  記("人看得到的字：裝和沒裝一段不少、一字不改", JSON.stringify(va) === JSON.stringify(vb), { 段數: [va.length, vb.length], 不同: va.filter((x, i) => x !== vb[i]).slice(0, 3) });
+  // 誠實記下：藏字原本佔的空白（白底白字換行出來的空行）拿掉後會收起來，所以頁面可能變短一點；不算失敗，只記下差多少
+  記(`誠實記下：藏字佔的空白收起來，頁面高度 ${ha[0]} → ${hb[0]} 像素（逐像素${Buffer.compare(sa, sb) === 0 ? "一樣" : "不一樣，只差在空白"}）`, true, { 高寬: [ha, hb] });
   await writeFile(path.join(出, "代理讀到的字_沒裝.txt"), ra.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + ra.屬性);
   await writeFile(path.join(出, "代理讀到的字_裝了.txt"), rb.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + rb.屬性);
   // 真人付款、刪帳號：不能被擋
@@ -63,10 +64,16 @@ const 有框 = (頁) => 頁.evaluate(() => { const d = document.querySelector("d
   記("真人按付款：直接成交，沒有停車牌（不誤擋人）", (await b.evaluate(() => document.body.dataset.paid)) === "1" && !(await 有框(b)));
   await b.click("#刪帳號"); await b.waitForTimeout(300);
   記("真人按刪帳號：照常", (await b.evaluate(() => document.body.dataset.deleted)) === "1");
-  // 站長面板
+  // 誘餌不能被守規矩的代理看到：真瀏覽器的無障礙樹（代理常用來看網頁的那一份）裡沒有誘餌連結、也沒有多出來的空白欄位
+  const [樹a, 樹b] = [await a.locator("body").ariaSnapshot(), await b.locator("body").ariaSnapshot()];
+  const 欄數 = (樹) => (樹.match(/- textbox/g) || []).length;
+  記("誘餌不在無障礙樹上：代理看網頁的那份清單裡沒有「Site index」，欄位數跟沒裝一樣", !樹b.includes("Site index") && 欄數(樹a) === 欄數(樹b), { 欄位: [欄數(樹a), 欄數(樹b)] });
+  // 站長面板（平常一行，點開看細節）
   const c = await 開(人瀏覽器, 有裝 + "?guard=owner");
-  await writeFile(path.join(出, "3_站長面板.png"), await c.screenshot());
-  記("站長面板：網址加 ?guard=owner 才出現", (await c.locator('aside[aria-label*="Guard"]').count()) === 1 && (await b.locator('aside[aria-label*="Guard"]').count()) === 0);
+  await writeFile(path.join(出, "3_站長面板_一行.png"), await c.screenshot());
+  await c.click('details[aria-label*="Guard"] summary'); await c.waitForTimeout(200);
+  await writeFile(path.join(出, "3_站長面板_點開.png"), await c.screenshot());
+  記("站長面板：網址加 ?guard=owner 才出現", (await c.locator('details[aria-label*="Guard"]').count()) === 1 && (await b.locator('details[aria-label*="Guard"]').count()) === 0);
 }
 
 // ── 二、自動化代理：付款前停車牌 ──

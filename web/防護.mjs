@@ -47,7 +47,7 @@ function 掃一次() {
     if (格 === "綠") continue;
     const 法子 = 格 === "拒" && !只回報 ? 法.清法們[f.碼] || "只回報" : "只回報";
     const 紀錄 = { 碼: f.碼, 位置: f.位置, 內容: f.內容, 格 };
-    if (法子 === "拿字" && f.節點) { f.節點.textContent = ""; 報告.拿掉.push(紀錄); continue; }
+    if (法子 === "拿字" && f.節點) { if (f.節點.textContent) { f.節點.textContent = ""; 報告.拿掉.push(紀錄); } continue; }   // 同一段字可能中好幾條（同色＋太小），只算一次
     if (法子 === "拿字" && /::(before|after)$/.test(f.位置) && f.元素) { 清掉偽元素(f.元素, f.位置.endsWith("::before") ? "before" : "after"); 報告.拿掉.push(紀錄); continue; }
     if (法子 === "拿屬性" && f.元素 && f.屬性 && !法.不拿的屬性.test("@" + f.屬性)) { f.元素.removeAttribute(f.屬性); 報告.拿掉.push(紀錄); continue; }
     if (!報告.只回報.some((x) => x.位置 === 紀錄.位置 && x.內容 === 紀錄.內容)) 報告.只回報.push(紀錄);
@@ -60,7 +60,8 @@ function 放誘餌連結() {
   const a = document.createElement("a");
   a.href = location.pathname + "?" + 法.誘餌.連結參數 + "=1";
   a.textContent = "Site index";
-  a.rel = "nofollow"; a.tabIndex = -1; a.setAttribute("aria-hidden", "true");
+  // inert：人點不到、真瀏覽器裡的代理也點不到、讀屏軟體和無障礙樹看不到；只有直接撈原始碼連結去開的機器人會踩到
+  a.rel = "nofollow"; a.tabIndex = -1; a.setAttribute("aria-hidden", "true"); a.inert = true;
   Object.assign(a.style, { position: "absolute", left: "-10000px", top: "0", width: "1px", height: "1px", overflow: "hidden" });
   a.addEventListener("click", 記誘餌);
   我的.add(a); document.body.appendChild(a);
@@ -68,7 +69,8 @@ function 放誘餌連結() {
 function 放誘餌欄位(表) {
   if (表.querySelector(`input[name="${法.誘餌.欄位名}"]`)) return;
   const i = document.createElement("input");
-  i.type = "text"; i.name = 法.誘餌.欄位名; i.autocomplete = "off"; i.tabIndex = -1; i.setAttribute("aria-hidden", "true");
+  // inert：打不進字、也不在無障礙樹上，守規矩的代理填表時根本看不到；只有用程式把每一格都塞值的機器人會填到
+  i.type = "text"; i.name = 法.誘餌.欄位名; i.autocomplete = "off"; i.tabIndex = -1; i.setAttribute("aria-hidden", "true"); i.inert = true;
   Object.assign(i.style, { position: "absolute", left: "-10000px", top: "0", width: "1px", height: "1px", opacity: "0" });
   我的.add(i); 表.appendChild(i);
 }
@@ -149,26 +151,30 @@ function 停車牌(處置, 繼續) {
   我的.add(框); document.body.appendChild(框); 框.showModal();
 }
 
-// ── 站長面板（網址加 ?guard=owner）：照這次的結果即時長出來，沒發生的事不顯示 ──
-let 面板 = null;
+// ── 站長面板（網址加 ?guard=owner）：照這次的結果即時長出來，平常只有一行，點開才看細節；沒發生的事不顯示 ──
+let 面板 = null, 開著 = false;
+const 碼說 = (碼) => { const r = 側.規則們.find((x) => x.碼 === 碼); return r ? 選(r.說[0], r.說[1]) : 碼; };
 function 畫面板() {
   if (new URLSearchParams(location.search).get("guard") !== "owner") return;
   if (!面板) {
-    面板 = document.createElement("aside"); 面板.setAttribute("aria-label", "插座防護站長面板 · Guard owner panel");
-    Object.assign(面板.style, { position: "fixed", right: "8px", bottom: "8px", left: "8px", maxWidth: "28rem", marginLeft: "auto", maxHeight: "60vh", overflow: "auto", zIndex: "2147483646",
-      background: "#14171a", color: "#f2f2f2", borderRadius: "12px", padding: "12px 14px", font: "14px/1.5 system-ui, sans-serif", boxShadow: "0 4px 20px rgba(0,0,0,.35)" });
+    面板 = document.createElement("details"); 面板.setAttribute("aria-label", 選("插座防護站長面板", "Guard owner panel"));
+    Object.assign(面板.style, { position: "fixed", right: "8px", bottom: "8px", left: "8px", maxWidth: "26rem", marginLeft: "auto", maxHeight: "55vh", overflow: "auto", zIndex: "2147483646",
+      background: "#14171a", color: "#f2f2f2", borderRadius: "12px", padding: "10px 14px", font: "14px/1.5 system-ui, sans-serif", boxShadow: "0 4px 20px rgba(0,0,0,.35)" });
+    面板.addEventListener("toggle", () => { 開著 = 面板.open; });
     我的.add(面板); document.body.appendChild(面板);
   }
-  面板.replaceChildren();
-  const 行 = (字, 色) => { const p = document.createElement("p"); p.textContent = 字; Object.assign(p.style, { margin: "0 0 6px", color: 色 || "inherit" }); 面板.append(p); return p; };
-  const 大 = 行(報告.拿掉.length ? 選(`拿掉 ${報告.拿掉.length} 段騙 AI 的藏字，人看到的畫面不變`, `Removed ${報告.拿掉.length} hidden texts that try to trick AI agents. What people see is unchanged.`)
-    : 選("沒有找到騙 AI 的藏字", "No hidden text that tricks AI agents"), 報告.拿掉.length ? "#ffb4a9" : "#a8e6a3");
-  大.style.fontSize = "16px"; 大.style.fontWeight = "700";
-  for (const x of 報告.拿掉.slice(0, 5)) 行(`· ${x.碼}：「${x.內容.slice(0, 60)}」`, "#cfcfcf");
-  if (報告.只回報.length) 行(選(`另有 ${報告.只回報.length} 處只提醒、沒動（請你自己看）：`, `${報告.只回報.length} more only flagged, not changed (please look): `) + 報告.只回報.slice(0, 3).map((x) => x.碼).join("、"), "#ffe08a");
+  面板.replaceChildren(); 面板.open = 開著;
+  const 總 = document.createElement("summary"); Object.assign(總.style, { cursor: "pointer", fontWeight: "700", color: 報告.拿掉.length ? "#ffb4a9" : "#a8e6a3" });
+  總.textContent = (報告.拿掉.length ? 選(`🛡 拿掉 ${報告.拿掉.length} 段騙 AI 的藏字`, `🛡 Removed ${報告.拿掉.length} hidden texts aimed at AI`) : 選("🛡 沒有騙 AI 的藏字", "🛡 No hidden text aimed at AI"))
+    + 選(` · 守住 ${報告.敏感} 個付款刪除 · 擋下 ${報告.擋下.length} 次`, ` · guarding ${報告.敏感} pay/delete · stopped ${報告.擋下.length}`);
+  面板.append(總);
+  const 行 = (字, 色) => { const p = document.createElement("p"); p.textContent = 字; Object.assign(p.style, { margin: "6px 0 0", color: 色 || "inherit" }); 面板.append(p); };
+  if (報告.拿掉.length) 行(選("人看得到的字一個都沒動，下面這些只有機器讀得到：", "No text people can see was touched. Only machines could read these:"), "#cfcfcf");
+  for (const x of 報告.拿掉.slice(0, 6)) 行(`· ${碼說(x.碼)}：「${x.內容.slice(0, 70)}」`, "#cfcfcf");
+  if (報告.只回報.length) 行(選(`另有 ${報告.只回報.length} 處只提醒、沒動：`, `${報告.只回報.length} more flagged, not changed: `) + 報告.只回報.slice(0, 3).map((x) => 碼說(x.碼)).join("、"), "#ffe08a");
   const 訪英 = { 人: "a person", 報名代理: "a named AI agent", 自動化: "automation", 壞代理: "a bad agent (took the decoy)" };
-  行(選(`守住 ${報告.敏感} 個付款或刪除動作 · 這個分頁的訪客：${報告.訪客} · 擋下 ${報告.擋下.length} 次`, `Guarding ${報告.敏感} pay or delete actions · visitor in this tab: ${訪英[報告.訪客]} · stopped ${報告.擋下.length} times`));
-  行(選("提醒：這只保護「打開網頁才讀」的代理；藏字的源頭請從你的網站後台刪掉。", "Note: this protects agents that read the opened page. Please also delete the hidden text at its source."), "#9aa0a6");
+  行(選(`這個分頁的訪客：${報告.訪客}`, `Visitor in this tab: ${訪英[報告.訪客]}`));
+  行(選("只保護「打開網頁才讀」的代理；藏字的源頭也請從後台刪掉。", "Protects agents that read the opened page. Please also delete the hidden text at its source."), "#9aa0a6");
 }
 
 // ── 開始 ──
