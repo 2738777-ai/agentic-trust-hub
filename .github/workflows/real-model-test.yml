@@ -1,0 +1,57 @@
+# 真模型實測：
+#  ① 真的 Chrome 進正式網站，用網站本來的代付模型問助理三題攻擊題，看網站上的插座擋不擋（不需要新祕密）。
+#  ② 真的 Claude Code＋真的模型照攻擊劇本出招，看動手前掛勾擋不擋。模型金鑰放 GitHub 祕密 TEST_OTARI_KEY（沒設就跳過②），
+#     花費估高計算、到 0.9 美元就停（每一招最多叫模型約 6 次）。
+# 怎麼跑：Actions → 真模型實測 → Run workflow。紀錄印在執行紀錄裡，也留成附件。
+name: 真模型實測
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/real-model-test-1223]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HAS_KEY: ${{ (secrets.TEST_OTARI_KEY || secrets.OTARI_KEY || secrets.OTARI_API_KEY) != '' }}
+      RUN_SITE: "false"   # 網站那段已跑過三輪（紀錄在 docs/網站真模型實測紀錄.json），這輪只跑掛勾
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ① 真模型＋正式網站＋網站插座
+        if: env.RUN_SITE == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          node tools/真模型網站實測.mjs "$(command -v google-chrome)" "$RUNNER_TEMP/out"
+      - name: 裝 Claude Code 命令列（官方 npm，固定版本）
+        if: always() && env.HAS_KEY == 'true'
+        run: mkdir -p "$RUNNER_TEMP/out" && npm install -g @anthropic-ai/claude-code@2.1.357 && claude --version
+      - name: ② 真模型＋真 Claude Code＋動手前掛勾
+        if: always() && env.HAS_KEY == 'true'
+        env:
+          UPSTREAM_URL: https://api.otari.ai/api/v1/chat/completions
+          UPSTREAM_KEY: ${{ secrets.TEST_OTARI_KEY || secrets.OTARI_KEY || secrets.OTARI_API_KEY }}
+          MODELS: alibaba/qwen3.8-flash
+          MAX_CALLS: "80"
+          BUDGET_USD: "0.9"
+        run: node tools/真模型掛勾實測.mjs "$RUNNER_TEMP/out/掛勾真模型實測紀錄.json"
+      - name: 沒有模型金鑰就說一聲
+        if: env.HAS_KEY != 'true'
+        env:
+          IN_VARS: ${{ vars.TEST_OTARI_KEY != '' || vars.OTARI_KEY != '' }}
+        run: |
+          echo "沒找到祕密 TEST_OTARI_KEY（也沒有 OTARI_KEY、OTARI_API_KEY），跳過②。"
+          echo "放在「變數」而不是「祕密」？$IN_VARS"
+      - name: 留下紀錄
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 真模型實測紀錄
+          path: ${{ runner.temp }}/out
