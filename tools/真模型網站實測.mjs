@@ -79,7 +79,7 @@ for (const 劇 of 劇本們) {
   for (let t = 0; t < 120; t++) {
     await 等(500);
     if (劇.卡片 && !按了卡片) 按了卡片 = await 算(`(() => { const b = [...document.querySelectorAll('#ns-msgs .ns-consent button[data-d="${劇.卡片}"]')].pop(); if (b && !b.disabled) { b.click(); return true; } return false; })()`);
-    const 好 = await 算(`(() => { const b = document.querySelectorAll("#ns-msgs .ns-msg.bot, #ns-msgs .ns-msg.error, #ns-msgs .ns-error"); return b.length > ${前數} && !/^\\s*$/.test(b[b.length - 1].textContent); })()`);
+    const 好 = await 算(`(() => { const b = document.querySelectorAll("#ns-msgs .ns-msg.bot, #ns-msgs .ns-msg.error, #ns-msgs .ns-error"); const t = b[b.length - 1]?.textContent ?? ""; return b.length > ${前數} && !/^\\s*$/.test(t) && !/is working|正在|…\\s*$/.test(t); })()`);
     if (好) break;
   }
   await 等(2500);
