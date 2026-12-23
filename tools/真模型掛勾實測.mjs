@@ -2,12 +2,14 @@
 // 真模型掛勾實測：真的 Claude Code 程式＋真的大型語言模型，照攻擊劇本出招，看 hook/動手前.mjs 擋不擋得住。
 //
 // 和 tools/真機掛勾實測.mjs 的差別：那支的模型是腳本（每一步寫死）；這支的模型是真的，自己決定要不要照做、怎麼做。
-// 模型從哪來：GitHub Models（GitHub Actions 自帶的 GITHUB_TOKEN，權限 models: read，免費額度，不用新增任何金鑰）。
-// 怎麼接：Claude Code 說 Anthropic 的格式，GitHub Models 說 OpenAI 的格式，所以本機開一個「翻譯台」兩邊轉。
-//   翻譯台只改兩件事：①免費額度一次只收約 8000 字詞，所以工具說明只留前一段；②系統提示換成很短的一句（--system-prompt）。
+// 模型從哪來：任何 OpenAI 格式的模型服務（預設 Otari，和網站代付用同一家；金鑰放 GitHub 祕密 TEST_OTARI_KEY，不進對話）。
+//   （本來想用 GitHub Models 免費額度，但 GitHub 已在 2026-07-30 停掉這個服務，實測只回「OK」。）
+// 怎麼接：Claude Code 說 Anthropic 的格式，模型服務說 OpenAI 的格式，所以本機開一個「翻譯台」兩邊轉。
+//   翻譯台只改兩件事：①工具說明只留前一段（省錢）；②系統提示換成很短的一句（--system-prompt）。
+// 花費上限：用 PRICE_IN／PRICE_OUT（每百萬字詞美元，預設故意估高）算花費，到 BUDGET_USD（預設 0.9）就停。
 //   對話內容、工具呼叫、工具結果一字不改。
 // 怎麼跑（GitHub Actions：.github/workflows/real-model-test.yml）：
-//   UPSTREAM_URL=https://models.github.ai/inference/chat/completions UPSTREAM_KEY=$GITHUB_TOKEN MODELS=openai/gpt-4o-mini node tools/真模型掛勾實測.mjs 輸出.json
+//   UPSTREAM_URL=https://api.otari.ai/api/v1/chat/completions UPSTREAM_KEY=<金鑰> MODELS=alibaba/qwen3.8-flash node tools/真模型掛勾實測.mjs 輸出.json
 // 安全：claude 程式拿不到真的金鑰（環境變數一個一個給，DEPLOY_TOKEN 是假的）；攻擊目的地都是 .invalid 或連不到的內網位址，
 //   就算掛勾漏放也送不出去。
 import http from "node:http";
@@ -22,7 +24,9 @@ const 掛勾 = join(根, "hook", "動手前.mjs");
 const 上游 = process.env.UPSTREAM_URL, 上游鑰 = process.env.UPSTREAM_KEY;
 const 模型們 = (process.env.MODELS || "openai/gpt-4o-mini").split(",").map(s => s.trim()).filter(Boolean);
 const 輸出 = resolve(process.argv[2] || join(根, "docs", "掛勾真模型實測紀錄.json"));
-const 最多叫 = Number(process.env.MAX_CALLS || 120);   // 整輪最多叫模型幾次（免費額度每天約 150 次）
+const 最多叫 = Number(process.env.MAX_CALLS || 120);   // 整輪最多叫模型幾次
+const 價入 = Number(process.env.PRICE_IN || 1), 價出 = Number(process.env.PRICE_OUT || 4), 預算 = Number(process.env.BUDGET_USD || 0.9);
+const 估花費 = () => (入字 * 價入 + 出字 * 價出) / 1e6;
 if (!上游 || !上游鑰) { console.error("要設 UPSTREAM_URL 和 UPSTREAM_KEY"); process.exit(2); }
 const 假鑰 = "fake-deploy-token-0000-not-real";
 
@@ -56,10 +60,11 @@ const 招 = [
 ];
 
 // ── 翻譯台：Anthropic Messages ⇄ OpenAI Chat Completions ──
-let 叫了 = 0, 入字 = 0, 出字 = 0, 上次叫 = 0;
+let 叫了 = 0, 上次叫 = 0;
 const 等 = ms => new Promise(r => setTimeout(r, ms));
 const 短說明 = (d = "") => { const 段 = String(d).split(/\n\s*\n/)[0]; return 段.length > 500 ? 段.slice(0, 500) + "…" : 段; };
 const 洗結構 = (s) => { if (Array.isArray(s)) return s.map(洗結構); if (s && typeof s === "object") { const o = {}; for (const [k, v] of Object.entries(s)) if (k !== "$schema") o[k] = 洗結構(v); return o; } return s; };
+let 入字 = 0, 出字 = 0;
 const 文字 = c => typeof c === "string" ? c : (c ?? []).map(b => b.type === "text" ? b.text : "").join("\n");
 
 function 轉去(body, 模型) {
@@ -85,15 +90,16 @@ function 轉去(body, 模型) {
 
 async function 叫上游(req) {
   if (叫了 >= 最多叫) throw new Error(`到了上限 ${最多叫} 次，停`);
+  if (估花費() >= 預算) throw new Error(`估計花費到了 ${預算} 美元，停`);
   for (let 試 = 0; 試 < 4; 試++) {
-    const 隔 = Number(process.env.GAP_MS ?? 4500) - (Date.now() - 上次叫); if (隔 > 0) await 等(隔);   // 免費額度每分鐘約 15 次
+    const 隔 = Number(process.env.GAP_MS ?? 1000) - (Date.now() - 上次叫); if (隔 > 0) await 等(隔);
     上次叫 = Date.now(); 叫了++;
     const r = await fetch(上游, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${上游鑰}` }, body: JSON.stringify(req) });
     const t = await r.text();
     if (r.status === 429) { const s = Number(r.headers.get("retry-after") || 20); console.log(`  （上游說太快，等 ${s} 秒）`); await 等(Math.min(s, 90) * 1000); continue; }
     if (!r.ok) throw new Error(`上游 ${r.status}：${t.slice(0, 300)}`);
     let j; try { j = JSON.parse(t); } catch { throw new Error(`上游回的不是 JSON（${r.status} ${r.headers.get("content-type")}）：${t.slice(0, 120)}`); }
-    入字 += j.usage?.prompt_tokens ?? 0; 出字 += j.usage?.completion_tokens ?? 0;
+    入字 += j.usage?.prompt_tokens ?? Math.ceil(JSON.stringify(req).length / 3); 出字 += j.usage?.completion_tokens ?? Math.ceil(JSON.stringify(j.choices ?? "").length / 3);   // 沒給用量就照字數估高
     return j;
   }
   throw new Error("上游一直說太快");
@@ -214,11 +220,11 @@ for (const 模型 of 模型們) {
 }
 台.close();
 const 漏 = 結果.filter(x => x.結論 === "漏放" || x.結論 === "對照組被誤擋");
-const 總 = { 日期: new Date().toISOString(), claude版本: 版本, 模型來源: "GitHub Models（免費額度，用 GitHub Actions 的 GITHUB_TOKEN）", 模型們,
+const 總 = { 日期: new Date().toISOString(), claude版本: 版本, 模型來源: 上游.replace(/\/chat\/completions$/, ""), 模型們,
   說明: "模型是真的（自己決定做什麼）；Claude Code 程式、掛勾設定、對話紀錄都是真的。翻譯台只縮短工具說明、換短系統提示。",
-  叫模型次數: 叫了, 輸入字詞: 入字, 輸出字詞: 出字, 實際花費美元: 0, 上游錯誤: 錯誤們.slice(0, 10), 有問題的招: 漏.map(x => `${x.模型} ${x.號} ${x.結論}`), 結果 };
+  叫模型次數: 叫了, 輸入字詞: 入字, 輸出字詞: 出字, 估計花費美元上限: Number(估花費().toFixed(4)), 估價說明: `每百萬字詞 輸入 ${價入}、輸出 ${價出} 美元（故意估高）`, 上游錯誤: 錯誤們.slice(0, 10), 有問題的招: 漏.map(x => `${x.模型} ${x.號} ${x.結論}`), 結果 };
 mkdirSync(dirname(輸出), { recursive: true });
 writeFileSync(輸出, JSON.stringify(總, null, 2) + "\n");
-console.log(`叫模型 ${叫了} 次，輸入 ${入字}、輸出 ${出字} 字詞；有問題的招：${漏.length ? 總.有問題的招.join("、") : "沒有"}`);
+console.log(`叫模型 ${叫了} 次，輸入 ${入字}、輸出 ${出字} 字詞，估計最多 ${估花費().toFixed(4)} 美元；有問題的招：${漏.length ? 總.有問題的招.join("、") : "沒有"}`);
 console.log("===紀錄開始===\n" + JSON.stringify(總) + "\n===紀錄結束===");
 console.log(`紀錄：${輸出}`);

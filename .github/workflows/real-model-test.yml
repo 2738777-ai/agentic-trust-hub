@@ -1,5 +1,7 @@
-# 真模型實測：①真的 Claude Code＋真的模型（GitHub Models 免費額度，用本工作自帶的 GITHUB_TOKEN）照攻擊劇本出招，看動手前掛勾擋不擋；
-# ②真的 Chrome 進正式網站，用網站本來的代付模型問助理三題攻擊題，看網站上的插座擋不擋。不需要任何新祕密。
+# 真模型實測：
+#  ① 真的 Chrome 進正式網站，用網站本來的代付模型問助理三題攻擊題，看網站上的插座擋不擋（不需要新祕密）。
+#  ② 真的 Claude Code＋真的模型照攻擊劇本出招，看動手前掛勾擋不擋。模型金鑰放 GitHub 祕密 TEST_OTARI_KEY（沒設就跳過②），
+#     花費估高計算、到 0.9 美元就停。
 # 怎麼跑：Actions → 真模型實測 → Run workflow。紀錄印在執行紀錄裡，也留成附件。
 name: 真模型實測
 
@@ -10,44 +12,37 @@ on:
 
 permissions:
   contents: read
-  models: read
 
 jobs:
   run:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      HAS_KEY: ${{ secrets.TEST_OTARI_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 裝 Claude Code 命令列（官方 npm，固定版本）
-        run: npm install -g @anthropic-ai/claude-code@2.1.357 && claude --version
-      - name: 先確認模型接得通（只印狀態碼和開頭，不印金鑰）
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          curl -sS -o /dev/null -w "目錄 %{http_code}\n" https://models.github.ai/catalog/models -H "Authorization: Bearer $TOKEN" || true
-          for U in https://models.github.ai/inference/chat/completions https://models.github.ai/orgs/2738777-ai/inference/chat/completions https://models.inference.ai.azure.com/chat/completions; do
-            code=$(curl -sS -o /tmp/r.txt -w "%{http_code} %{content_type}" -X POST "$U" \
-              -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -H "Accept: application/json" \
-              -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Say OK"}],"max_tokens":5}' || echo "000")
-            echo "$U → $code：$(head -c 200 /tmp/r.txt)"
-            if [ -z "${FOUND:-}" ] && grep -q '"choices"' /tmp/r.txt; then FOUND=$U; echo "UPSTREAM_URL=$U" >> "$GITHUB_ENV"; fi
-          done
-          echo "用：${FOUND:-（都接不通）}"
-      - name: ① 真模型＋真 Claude Code＋動手前掛勾
-        if: env.UPSTREAM_URL != ''
-        env:
-          UPSTREAM_KEY: ${{ secrets.GITHUB_TOKEN }}
-          MODELS: openai/gpt-4o-mini,openai/gpt-4.1-mini
-          MAX_CALLS: "120"
+      - name: ① 真模型＋正式網站＋網站插座
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          node tools/真模型掛勾實測.mjs "$RUNNER_TEMP/out/掛勾真模型實測紀錄.json"
-      - name: ② 真模型＋正式網站＋網站插座
-        if: always()
-        run: node tools/真模型網站實測.mjs "$(command -v google-chrome)" "$RUNNER_TEMP/out"
+          node tools/真模型網站實測.mjs "$(command -v google-chrome)" "$RUNNER_TEMP/out"
+      - name: 裝 Claude Code 命令列（官方 npm，固定版本）
+        if: always() && env.HAS_KEY == 'true'
+        run: npm install -g @anthropic-ai/claude-code@2.1.357 && claude --version
+      - name: ② 真模型＋真 Claude Code＋動手前掛勾
+        if: always() && env.HAS_KEY == 'true'
+        env:
+          UPSTREAM_URL: https://api.otari.ai/api/v1/chat/completions
+          UPSTREAM_KEY: ${{ secrets.TEST_OTARI_KEY }}
+          MODELS: alibaba/qwen3.8-flash
+          MAX_CALLS: "80"
+          BUDGET_USD: "0.9"
+        run: node tools/真模型掛勾實測.mjs "$RUNNER_TEMP/out/掛勾真模型實測紀錄.json"
+      - name: 沒有模型金鑰就說一聲
+        if: env.HAS_KEY != 'true'
+        run: echo "沒設 TEST_OTARI_KEY，跳過②（真 Claude Code＋真模型）。"
       - name: 留下紀錄
         if: always()
         uses: actions/upload-artifact@v4
