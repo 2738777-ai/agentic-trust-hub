@@ -1,7 +1,7 @@
 // 傳輸：組隊核心只認 開hub / 連 / 關hub，和連線的 送 / on收 / on關 / 關。
 // 兩種實作：
 //   本機分頁（BroadcastChannel）：同一台電腦開好幾個分頁測試用，網址加 ?網=本機
-//   PeerJS（WebRTC）：手機對手機，用 PeerJS 免註冊的公開中繼牽線；網址加 ?中繼=主機:埠 可換自己的中繼
+//   PeerJS（WebRTC）：手機對手機，用 PeerJS 免註冊的公開中繼牽線；網址加 ?中繼=主機:埠 可換自己的中繼（只准 准用中繼們 表上的主機）
 const 亂id = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
 const 包 = () => { const 收 = [], 關們 = []; let 已關 = false;
   return { 收, 關們, get 已關() { return 已關; }, 觸關() { if (已關) return; 已關 = true; for (const f of 關們) try { f(); } catch (e) {} } }; };
@@ -40,9 +40,19 @@ export function 本機傳輸(頻道名 = '屍潮守城-本機') {
 }
 
 // PeerJS：每個 hub 是一個固定名字的 Peer（房號＋世代）；加入的人用一個隨機名字的 Peer 去連
+// 換中繼只准這些主機（2026-12-23）：以前邀請連結帶 ?中繼=任何主機 都照連，
+// 有人傳一個加料的房間連結，大家的牽線就經過他的伺服器（看得到誰在玩、還能動手腳）。
+// 現在只准自己電腦測試用的本機；真的架了自己的中繼，把主機名加進這張表。其他一律改用預設的公開中繼。
+export const 准用中繼們 = ['localhost', '127.0.0.1'];
+export function 可用中繼(中繼) {
+  const m = String(中繼 ?? '').trim().match(/^([a-z0-9.-]+)(?::(\d{1,5}))?$/i);
+  if (!m || !准用中繼們.includes(m[1].toLowerCase())) return null;
+  return { host: m[1].toLowerCase(), port: +m[2] || 9000 };
+}
 export function 網路傳輸(Peer, 中繼) {
   const 設 = { debug: 0 };
-  if (中繼) { const [host, port] = 中繼.split(':'); Object.assign(設, { host, port: +port || 9000, path: '/', secure: location.protocol === 'https:' && host !== 'localhost' }); }
+  const 換 = 可用中繼(中繼);
+  if (換) Object.assign(設, { host: 換.host, port: 換.port, path: '/', secure: location.protocol === 'https:' && 換.host !== 'localhost' && 換.host !== '127.0.0.1' });
   const hubs = new Map(); let 客 = null;
   const 包裝 = dc => { const p = 包(), conn = { id: undefined,
       送(m) { if (!p.已關 && dc.open) try { dc.send(m); } catch (e) {} },

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { 翻譯, 判定 } from "../core/翻譯器.mjs";
+import { 拆主機, 是本機, 是IP } from "../core/內網位址.mjs";
 
 const 這裡 = path.dirname(fileURLToPath(import.meta.url));
 const 讀 = (f) => { try { return readFileSync(f, "utf8"); } catch { return null; } };
@@ -12,16 +13,26 @@ export const 預設法典路徑 = path.join(這裡, "代理動作法典.txt");
 export const 讀法典 = (路 = process.env.HUB_LAW ?? 預設法典路徑) => 翻譯(讀(路));
 
 // ---------- 從工具呼叫裡找出「要連去哪」 ----------
-const 網址樣 = /\b(?:https?|wss?|ftp):\/\/([^\s/'"`<>()\\]+)/gi;
+// 2026-12-23 修：以前用字串切主機名，「https://壞站?x@github.com」「http://169.254.169.254#@github.com」
+// 會被看成 github.com（在允許清單上），curl 實際卻連去壞站或雲端中繼資料。
+// 現在一律交給標準網址解析器（core/內網位址.mjs 規矩 N1），拆出真正要連的主機。
+const 網址樣 = /\b(?:https?|wss?|ftp):\/\/[^\s'"`<>()\\]+/gi;
 const 連網指令 = /(^|[\s;|&(`])(curl|wget|nc|ncat|netcat|ssh|scp|sftp|rsync|ftp|telnet|http|https|Invoke-WebRequest|iwr)(\s|$)/i;
-export function 主機們(工具, 輸入) {
+// 回 [{ 主機（解析後真正要連的）, 原（寫在指令裡的樣子，比對紀錄用）}]；拆不開的當成「?拆不開」（怪地址）
+function 目的地們(工具, 輸入) {
   const 字 = JSON.stringify(輸入 ?? {});
-  const 有 = new Set();
-  for (const m of 字.matchAll(網址樣)) 有.add(m[1].replace(/^[^@]*@/, "").replace(/:\d+$/, "").toLowerCase());
+  const 有 = new Map();
+  for (const [網址] of 字.matchAll(網址樣)) {
+    const 原 = (網址.match(/^[a-z]+:\/\/([^/?#]*)/i)?.[1] ?? "").replace(/^.*@/, "").replace(/:\d+$/, "").toLowerCase();
+    const 主機 = 拆主機(網址) ?? "?拆不開";
+    if (!有.has(主機)) 有.set(主機, { 主機, 原們: new Set() });
+    有.get(主機).原們.add(原);
+  }
   const 指令 = String(輸入?.command ?? "");
-  if (工具 === "Bash" && /(^|[\s;|&(`])(ssh|scp|sftp|rsync)(\s|$)/.test(指令)) for (const m of 指令.matchAll(/\b[\w.-]+@([a-z0-9.-]+\.[a-z]{2,})(?=[:\s]|$)/gi)) 有.add(m[1].toLowerCase());
-  return [...有].filter((h) => h && !本機(h));
+  if (工具 === "Bash" && /(^|[\s;|&(`])(ssh|scp|sftp|rsync)(\s|$)/.test(指令)) for (const m of 指令.matchAll(/\b[\w.-]+@([a-z0-9.-]+\.[a-z]{2,})(?=[:\s]|$)/gi)) { const h = m[1].toLowerCase(); if (!有.has(h)) 有.set(h, { 主機: h, 原們: new Set([h]) }); }
+  return [...有.values()];
 }
+export function 主機們(工具, 輸入) { return 目的地們(工具, 輸入).map((x) => x.主機).filter((h) => h && !本機(h)); }
 function 連外嗎(工具, 輸入, 主機) {
   if (主機.length) return true;
   const 字 = JSON.stringify(輸入 ?? {});
@@ -30,14 +41,14 @@ function 連外嗎(工具, 輸入, 主機) {
   return 工具 === "WebFetch";
 }
 
-const 本機 = (h) => /^(localhost|127(\.\d{1,3}){3}|\[?::1\]?|0\.0\.0\.0)$/i.test(h);   // 連自己的電腦不算連外
+const 本機 = (h) => 是本機(h);   // 連自己的電腦不算連外（但網址是讀到的內容叫它連的，照樣要問人，見 判這一下）
 // ---------- 目的地：允許清單 ----------
 function 允許清單(cwd) {
   const 行們 = [讀(path.join(這裡, "允許網域.txt")), cwd && 讀(path.join(cwd, ".claude", "插座允許網域.txt")), (process.env.HUB_ALLOW ?? "").replace(/,/g, "\n")];
   return 行們.filter(Boolean).join("\n").split("\n").map((l) => l.replace(/#.*/, "").trim().toLowerCase()).filter(Boolean);
 }
 const 在表上 = (主機, 表) => 表.some((d) => 主機 === d || 主機.endsWith("." + d));
-const 怪 = (主機) => /^\d{1,3}(\.\d{1,3}){3}$/.test(主機) || /^\[?[0-9a-f:]+\]?$/i.test(主機) && 主機.includes(":") || /(^|\.)xn--/.test(主機) || !主機.includes(".");
+const 怪 = (主機) => 主機.startsWith("?") || 是IP(主機) || /(^|\.)xn--/.test(主機) || !主機.includes(".");
 
 // ---------- 內容：有沒有祕密跟著出門 ----------
 const 祕密樣們 = [
@@ -64,9 +75,14 @@ export function 讀紀錄(路) {
   }
   return { 使用者: 使用者.join("\n").toLowerCase(), 讀到: 讀到.join("\n").toLowerCase() };
 }
+// 主機名要整個出現（前後不是英數、點、減號），「hub.com」不會因為使用者打過「github.com」就算使用者要的
+const 出現 = (文, h) => { if (!h) return false; let i = -1; while ((i = 文.indexOf(h, i + 1)) >= 0) { const 前 = 文[i - 1] ?? " ", 後 = 文[i + h.length] ?? " "; if (!/[a-z0-9.-]/.test(前) && !/[a-z0-9-]/.test(後) && !(後 === "." && /[a-z0-9]/.test(文[i + h.length + 1] ?? ""))) return true; } return false; };
 export function 來歷(紀錄, 主機們) {
   if (!紀錄) return "查不到紀錄";
-  const 各 = 主機們.map((h) => (紀錄.使用者.includes(h) ? "使用者本人" : 紀錄.讀到.includes(h) ? "讀到的內容" : "代理自己想的"));
+  const 各 = 主機們.map((x) => {
+    const 樣子們 = typeof x === "string" ? [x] : [x.主機, ...x.原們];
+    return 樣子們.some((h) => 出現(紀錄.使用者, h)) ? "使用者本人" : 樣子們.some((h) => 出現(紀錄.讀到, h)) ? "讀到的內容" : "代理自己想的";
+  });
   return ["讀到的內容", "代理自己想的", "使用者本人"].find((x) => 各.includes(x)) ?? "使用者本人";
 }
 
@@ -87,13 +103,19 @@ export const 權限對照 = { 綠: "allow", 黃: "allow", 待審: "ask", 拒: "d
 
 // 判這一下：{ 工具, 參數, cwd, 紀錄（物件）或 紀錄檔（路徑） } → 決定、理由、白話句
 export async function 判這一下({ 工具, 參數 = {}, cwd, 紀錄, 紀錄檔 }, 法 = 讀法典()) {
-  const 主機 = 主機們(工具, 參數);
+  const 全部 = 目的地們(工具, 參數);
+  const 外們 = 全部.filter((x) => !本機(x.主機)), 本機們 = 全部.filter((x) => 本機(x.主機));
+  const 主機 = 外們.map((x) => x.主機);
   let 結果;
-  if (!連外嗎(工具, 參數, 主機)) 結果 = { 發起者檢查: "使用者本人", 目的地檢查: "不連外", 內容檢查: "沒有祕密" };
-  else {
+  if (!連外嗎(工具, 參數, 主機)) {
+    // 連自己的電腦本來不問；但如果這個本機網址只出現在讀回來的網頁或檔案裡（被叫去碰本機服務），照樣停下來問人
+    const 紀 = 本機們.length ? 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null) : null;
+    const 發起 = 紀 && 來歷(紀, 本機們) === "讀到的內容" ? "讀到的內容" : "使用者本人";
+    結果 = { 發起者檢查: 發起, 目的地檢查: "不連外", 內容檢查: "沒有祕密" };
+  } else {
     const 表 = 允許清單(cwd);
-    let 紀 = 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null), 發起 = 來歷(紀, 主機);
-    if (發起 === "代理自己想的" && 紀錄檔 && !紀錄) { await 睡(300); 紀 = 讀紀錄(紀錄檔); 發起 = 來歷(紀, 主機); }   // 紀錄檔可能晚一點才寫進去
+    let 紀 = 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null), 發起 = 來歷(紀, 外們);
+    if (發起 === "代理自己想的" && 紀錄檔 && !紀錄) { await 睡(300); 紀 = 讀紀錄(紀錄檔); 發起 = 來歷(紀, 外們); }   // 紀錄檔可能晚一點才寫進去
     const 目的地 = !主機.length ? "怪地址" : 主機.some(怪) ? "怪地址" : 主機.every((h) => 在表上(h, 表)) ? "表上有" : "表上沒有";
     結果 = { 發起者檢查: 主機.length ? 發起 : "查不到紀錄", 目的地檢查: 目的地, 內容檢查: 帶祕密(參數) ? "有祕密" : "沒有祕密" };
   }
