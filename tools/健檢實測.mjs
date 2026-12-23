@@ -35,7 +35,7 @@ for (const [i, 網址] of 要查.entries()) {
     let 好 = false;
     for (let t = 0; t < 120 && !好; t++) { await 等(500); 好 = await 算(`!document.getElementById("結果")?.hidden || document.getElementById("狀態")?.classList.contains("錯")`); }
     await 等(500);
-    const 摘 = await 算(`[...document.querySelectorAll("#清單 > li")].map((li) => li.querySelector(".項名").textContent.split(" ")[0] + "=" + li.className + li.querySelector(".級").className.replace("級 ", "")).join(" ") || document.getElementById("狀態").textContent`);
+    const 摘 = await 算(`document.querySelector(".判語.不適用")?.textContent || [...document.querySelectorAll("#清單 > li")].map((li) => li.querySelector(".項名").textContent.split(" ")[0] + "=" + li.className + li.querySelector(".級").className.replace("級 ", "")).join(" ") || document.getElementById("狀態").textContent`);
     const 寬 = await 算("document.documentElement.scrollWidth");
     console.log(`${網址} [${語}] 寬 ${寬}：${好 ? 摘 : "逾時"}`);
     if (!好 || 寬 > 390) 有錯 = true;

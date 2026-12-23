@@ -1,7 +1,7 @@
 // 安全健康檢查頁：把 core/健檢.mjs 的結果畫出來。
 // 網站來的字一律用 textContent 放（網站內容是別人寫的，不能當 HTML）。
 import { 套用, 選, 載入核心 } from "./語言.mjs";
-import { 健檢法典, 標章字 } from "../core/健檢法典.mjs";
+import { 健檢法典, 標章字, 不適用法典 } from "../core/健檢法典.mjs";
 import { 健檢, 做標章, 計數 } from "../core/健檢.mjs";
 import { 是本機 } from "../core/內網位址.mjs";
 
@@ -66,7 +66,26 @@ async function 跑(網址) {
   } finally { $("跑").disabled = false; }
 }
 
+// G7 不適用：灰色一張卡，不畫七條檢查、不給標章
+function 畫不適用(r) {
+  狀態("");
+  const 法 = 不適用法典[r.不適用.種類];
+  const 總 = $("總結"); 總.textContent = "";
+  總.append(元素("div", "判語 不適用", 選(...法.標)));
+  總.append(元素("div", "項名", r.網址));
+  總.append(元素("p", "不適用說", 選(...法.說)));
+  總.append(元素("p", "小", 選(...不適用法典.想當代理網站)));
+  $("清單").textContent = "";
+  const 讀 = $("讀過"); 讀.textContent = "";
+  for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果} · ${x.網址}`));
+  標章SVG = ""; $("標章").textContent = "";
+  $("標章區").hidden = true;
+  $("結果").hidden = false;
+}
+
 function 畫(r) {
+  if (r.不適用) { 畫不適用(r); return; }
+  $("標章區").hidden = false;
   if (!r.結果.length && r.錯誤) { 狀態(選(r.錯誤[0], r.錯誤[1]), true); return; }
   狀態(r.錯誤 ? 選(r.錯誤[0], r.錯誤[1]) : "", Boolean(r.錯誤));
   const n = 計數(r.結果);

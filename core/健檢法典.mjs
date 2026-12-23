@@ -12,6 +12,8 @@
 //  G4 有上限：每次最多讀 30 個檔、每檔 2 MB、每檔等 15 秒；不帶 Cookie（credentials: omit）、不送來源頁（no-referrer）。
 //  G5 不存東西：不記錄貼上的網址和結果，不送回任何地方。結果只在這個分頁裡。
 //  G6 判斷不了就說判斷不了（UNKNOWN），不猜。
+//  G7 不是代理網站就說「不適用」，不打紅叉：這些檢查只對開放代理網站有意義。找不到說明檔時整份檢查不適用（灰色），
+//     不算失敗、不給標章（見下面的「不適用法典」）。但「網站說自己有說明檔」卻讀壞了、格式錯，仍算破口（H7 FAIL）。
 //
 // 等級：PASS 沒看到問題｜INFO 值得知道｜WARN 建議修｜FAIL 確定有破口｜UNKNOWN 從公開檔案判斷不了
 
@@ -107,11 +109,32 @@ export const 健檢法典 = [
     判: [
       ["PASS", "從這頁（另一個網站）讀得到"],
       ["INFO", "和檢查頁同一個來源，沒測到跨站"],
-      ["FAIL", "讀不到：通常是沒開 CORS（規格要求），或網站沒開"],
+      ["FAIL", "說明檔讀得到、網路檔讀不到；說明檔在但格式壞了（看起來是 JSON 卻拆不開，或不是一個物件）；網頁用 <link rel=agent-manifest> 宣告了說明檔，卻讀不到或格式壞了"],
     ],
     規格: ["§3.3、§3.4", "§3.3, §3.4"],
   },
 ];
+
+/**
+ * G7 不適用：找不到說明檔時，整份檢查的結果。不算失敗、不給標章、不畫七條檢查。
+ *  不是代理網站：試過的位置都有回應，但沒有說明檔（404、或回的是網頁不是 JSON），網頁也沒宣告說明檔。
+ *  讀不到：試過的位置都讀不到（多半沒開 CORS 或網站沒開），網頁也沒宣告說明檔。判斷不了它是不是代理網站。
+ * 「網頁宣告了說明檔卻讀不到」和「說明檔格式壞了」不在這裡，那是 H7 FAIL。
+ */
+export const 不適用法典 = {
+  不是代理網站: {
+    標: ["不適用：這不是開放代理網站", "Not applicable: this is not an open agentic website"],
+    說: ["這個網址沒有代理說明檔（agent-manifest.json），所以這頁的代理安全檢查不適用。這不是說它有問題，也不是說它安全，只是這頁查的東西它沒有。",
+      "This address publishes no agent manifest (agent-manifest.json), so these agent security checks do not apply. That does not mean it has a problem, and it does not mean it is safe: it just has none of the things this page checks."],
+  },
+  讀不到: {
+    標: ["判斷不了：讀不到這個網站的檔案", "Can't tell: this site's files could not be read"],
+    說: ["你的瀏覽器讀不到這個網址的檔案：多半是它不讓別的網站讀（沒開 CORS），或網站沒開。所以判斷不了它是不是代理網站。大部分普通網站都是這樣，這不算破口。如果它是代理網站，規格 §3.3 要求說明檔要讓別的網站讀得到。",
+      "Your browser could not read this address's files: usually it does not let other sites read them (no CORS), or the site is down. So there is no way to tell whether it is an agentic website. Most ordinary websites look like this, and it is not counted as a problem. If it is an agentic website, §3.3 of the spec requires its manifest to be readable by other sites."],
+  },
+  想當代理網站: ["如果你想讓它成為開放代理網站：在網址的資料夾放 agent-manifest.json，並讓別的網站讀得到（Access-Control-Allow-Origin: *）。",
+    "To make it an open agentic website: publish agent-manifest.json in the folder of the URL, readable by other sites (Access-Control-Allow-Origin: *)."],
+};
 
 /** 每條檢查允許出現的等級（引擎不准給表上沒寫的等級） */
 export const 允許等級 = Object.fromEntries(健檢法典.map((條) => [條.id, new Set(條.判.map(([級]) => 級))]));

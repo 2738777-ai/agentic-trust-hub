@@ -40,3 +40,7 @@ a { color: #9ad7ff; }
 /* 最上面的一句話判語 */
 .判語 { font-weight: 700; font-size: 17px; margin: -2px 0 8px; padding: 10px 12px; border-radius: 8px; }
 .判語.FAIL { background: #5b1a1a; } .判語.WARN { background: #5a3a08; } .判語.INFO { background: #1d3f63; } .判語.PASS { background: #14522f; } .判語.UNKNOWN { background: #3a4450; }
+
+/* G7 不適用：灰色，不是紅叉 */
+.判語.不適用 { background: #3a4450; color: #e6ebf2; }
+.不適用說 { margin: 8px 0 6px; color: #c9d3e3; font-size: 14.5px; }
