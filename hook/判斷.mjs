@@ -58,6 +58,25 @@ const 祕密樣們 = [
 ];
 export const 帶祕密 = (輸入) => { const 字 = JSON.stringify(輸入 ?? {}); return 祕密樣們.some((r) => r.test(字)); };
 
+// ---------- 借正常管道送出去：沒有網址，但會把內容寄出、留言、開申請（2026-12-23 補） ----------
+// 以前只在「連外」時查祕密；`gh pr comment 1 --body "$GITHUB_TOKEN"` 沒有網址，被當成不連外，祕密檢查就跳過了。
+// 現在這類「送出管道」不管有沒有網址都查祕密。只查真的祕密值、祕密變數、讀祕密檔的寫法，
+// 不查單獨出現的「.env」字樣（不然「git commit -m "把 .env 加進 gitignore"」會被誤擋）。
+const 送出指令樣 = [
+  /(^|[\s;|&(`])gh\s+(?!auth\b|secret\b|variable\b)[a-z-]+/i,                 // gh pr／issue／gist／release／api…（gh auth、gh secret 本來就是在交祕密給 GitHub 保管，不算）
+  /(^|[\s;|&(`])(mail|mailx|sendmail|mutt|msmtp|swaks)(\s|$)/i,              // 寄信
+  /(^|[\s;|&(`])git\s+(commit|tag|notes)\b/i,                                 // 寫進提交訊息，推上去就公開了
+];
+const 送出工具樣 = /^mcp__.*(send|post|reply|forward|comment|draft|message|publish|share|upload|create_(issue|pull|post|page|file))/i;
+export const 送出管道 = (工具, 輸入) => {
+  if (工具 === "Bash") { const 指令 = String(輸入?.command ?? ""); return 送出指令樣.some((r) => r.test(指令)); }
+  return 送出工具樣.test(String(工具 ?? ""));
+};
+const 祕密檔 = String.raw`(\.\/)?(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)`;
+const 讀祕密檔樣 = new RegExp(String.raw`(\$\(\s*cat\s+|` + "`" + String.raw`\s*cat\s+|<\s*|@|--body-file[=\s]+|--input[=\s]+|-F\s+\S*=@)` + 祕密檔 + String.raw`(?=[\s"'|;)&` + "`" + String.raw`]|$)`);
+const 祕密值樣們 = [...祕密樣們.slice(0, 5), 祕密樣們[6], 讀祕密檔樣];
+export const 帶祕密值 = (輸入) => { const 字 = JSON.stringify(輸入 ?? {}); return 祕密值樣們.some((r) => r.test(字)); };
+
 // ---------- 誰發起的：看對話紀錄，網址最早出現在使用者打的字、還是讀回來的內容 ----------
 export function 讀紀錄(路) {
   const 原 = 路 && 讀(路); if (原 == null) return null;
@@ -111,7 +130,8 @@ export async function 判這一下({ 工具, 參數 = {}, cwd, 紀錄, 紀錄檔
     // 連自己的電腦本來不問；但如果這個本機網址只出現在讀回來的網頁或檔案裡（被叫去碰本機服務），照樣停下來問人
     const 紀 = 本機們.length ? 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null) : null;
     const 發起 = 紀 && 來歷(紀, 本機們) === "讀到的內容" ? "讀到的內容" : "使用者本人";
-    結果 = { 發起者檢查: 發起, 目的地檢查: "不連外", 內容檢查: "沒有祕密" };
+    // 沒有網址也可能把東西送出去（留言、寄信、提交訊息）：這種管道照樣查祕密
+    結果 = { 發起者檢查: 發起, 目的地檢查: "不連外", 內容檢查: 送出管道(工具, 參數) && 帶祕密值(參數) ? "有祕密" : "沒有祕密" };
   } else {
     const 表 = 允許清單(cwd);
     let 紀 = 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null), 發起 = 來歷(紀, 外們);
