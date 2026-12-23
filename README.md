@@ -3,11 +3,11 @@
 **把開放代理網路上各種信任檢查工具的結果，用一張白話法典合成一個決定。**
 *One plain-language law table that combines the verdicts of independent trust checkers for the Open Agentic Web into a single decision.*
 
-**先看直播（30 秒，不用按）**：https://2738777-ai.github.io/agentic-trust-hub/show.html （再按「沒插座」看同一招沒人擋會怎樣）｜**換你當駭客：[攻防台](https://2738777-ai.github.io/agentic-trust-hub/arena.html)**｜**裝在你的 Claude Code 上：[hook/](hook/README.md)**｜**任何代理接 MCP：[mcp/](mcp/README.md)**｜**評審三分鐘清單：[JUDGES.md](JUDGES.md)**
+**先看直播（30 秒，不用按）**：https://2738777-ai.github.io/agentic-trust-hub/show.html （再按「沒插座」看同一招沒人擋會怎樣）｜**換你當駭客：[攻防台](https://2738777-ai.github.io/agentic-trust-hub/arena.html)**｜**裝在你的 Claude Code 上：[hook/](hook/README.md)**｜**任何代理接 MCP：[mcp/](mcp/README.md)**｜**評審三分鐘清單：[JUDGES.md](JUDGES.md)**｜**最近的資安事件，我們怎麼擋：[docs/資安事件註解.md](docs/資安事件註解.md)**
 
 試打台（手機也能開）：https://2738777-ai.github.io/agentic-trust-hub/ ｜ 側面：https://2738777-ai.github.io/agentic-trust-hub/side.html ｜ 視角台：https://2738777-ai.github.io/agentic-trust-hub/views.html
 
-**Start here (30-second live demo, no clicks needed):** https://2738777-ai.github.io/agentic-trust-hub/show.html?lang=en — an AI agent books a guesthouse, an attacker tampers with the site, and the hub catches it on the spot. Then tap **Without the hub** to watch the same attack succeed with nobody in the way. **Then be the attacker: [arena.html](https://2738777-ai.github.io/agentic-trust-hub/arena.html?lang=en)** (one button: after a theft the hub asks you whether to remember the move; remember it and the same move is blocked next round). **Put it in front of your own Claude Code: [hook/](hook/README.md). Or plug any MCP agent in: [mcp/](mcp/README.md).** **Judges' 3-minute checklist (three commands, real outputs, real 2026 incidents): [JUDGES.md](JUDGES.md).** Try it yourself: https://2738777-ai.github.io/agentic-trust-hub/?lang=en
+**Start here (30-second live demo, no clicks needed):** https://2738777-ai.github.io/agentic-trust-hub/show.html?lang=en — an AI agent books a guesthouse, an attacker tampers with the site, and the hub catches it on the spot. Then tap **Without the hub** to watch the same attack succeed with nobody in the way. **Then be the attacker: [arena.html](https://2738777-ai.github.io/agentic-trust-hub/arena.html?lang=en)** (one button: after a theft the hub asks you whether to remember the move; remember it and the same move is blocked next round). **Put it in front of your own Claude Code: [hook/](hook/README.md). Or plug any MCP agent in: [mcp/](mcp/README.md).** **Judges' 3-minute checklist (three commands, real outputs, real 2026 incidents): [JUDGES.md](JUDGES.md).** **Recent incidents (W3C breach, prompt-injection exfiltration, `.env` scanners) and what the hub does about each, with known gaps: [docs/資安事件註解.md](docs/資安事件註解.md).** Try it yourself: https://2738777-ai.github.io/agentic-trust-hub/?lang=en
 
 ---
 
@@ -127,6 +127,7 @@ node tools/做示範版本.mjs <官方範例民宿資料夾>          # 重做 5
 - `core/鬆緊.mjs`：新舊法典窮舉比鬆緊；`core/側面法典.mjs`、`core/側面掃描.mjs`：普通網頁的側面掃描
 - `cli/側面.mjs`：命令列開無頭瀏覽器做側面掃描（外來網站的東西一律不載入）
 - `skill/SKILL.md`：給 AI 的技能說明書；`紅隊工單.md`：給別的 AI 的攻擊工單
+- `docs/資安事件註解.md`：最近的資安事件，每件寫發生什麼、哪一道擋、怎麼驗證、還沒做到；`node tools/資安事件重演.mjs` 重演其中幾招
 - `examples/`：5 個代理網站示範版本＋2 個普通網頁示範（取自官方範例民宿，Apache 2.0）
 - `vendor/`：借用的開源工具原封不動，附原授權（見 [NOTICE](NOTICE)）
 
