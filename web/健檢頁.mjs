@@ -106,7 +106,7 @@ function 畫(r) {
     const 細 = 元素("ul", "細");
     for (const x of 項.細) { const l = 元素("li"); l.append(元素("span", `小級 ${x.級}`, x.級), document.createTextNode(選(...x.字))); 細.append(l); }
     li.append(細, 元素("div", "規格", `${選("規格", "Spec")}: ${選(...條.規格)}`));
-    if (條.修 && 項.級 !== "PASS") li.append(元素("div", "規格", `${選("一行修法", "One-line fix")}: ${選(...條.修)}`));
+    if (條.修 && (項.級 === "WARN" || 項.級 === "FAIL")) li.append(元素("div", "規格", `${選("一行修法", "One-line fix")}: ${選(...條.修)}`));
     單.append(li);
   }
   const 讀 = $("讀過"); 讀.textContent = "";

@@ -45,13 +45,23 @@ export function 收說明字(值, 檔) {
   return 出;
 }
 
-/** 一段說明文字有什麼可疑：[{ 級, 種 }]；種＝像指令｜隱形字｜像編碼 */
+/** 一段說明文字有什麼可疑：[{ 級, 種, 摘 }]；種＝像指令｜隱形字｜像編碼；摘＝從可疑的地方開始的那一小段（給人看出問題在哪） */
 export function 看一段(字) {
   const 出 = [];
   const 去隱形 = 字.replace(new RegExp(隱形字.source, "gu"), " ");
-  if (像指令.test(字) || 像指令.test(去隱形)) 出.push({ 級: "FAIL", 種: "像指令" });
-  if (隱形字.test(字)) 出.push({ 級: "WARN", 種: "隱形字" });
-  if (像編碼.test(字)) 出.push({ 級: "WARN", 種: "像編碼" });
+  // 從可疑那句的開頭摘（往前找句號，最多退 80 個字）
+  const 從 = (位) => {
+    const 前 = 去隱形.slice(Math.max(0, 位 - 80), 位);
+    const 斷 = Math.max(...[". ", "。", "! ", "? ", "！", "？", "\n"].map((x) => 前.lastIndexOf(x) + (前.lastIndexOf(x) >= 0 ? x.length : 0)));
+    const 起 = 斷 > 0 ? Math.max(0, 位 - 80) + 斷 : Math.max(0, 位 - 8);
+    return 起 > 0 ? `…${去隱形.slice(起).trimStart()}` : 去隱形;
+  };
+  const 指 = 去隱形.search(像指令);
+  if (指 >= 0) 出.push({ 級: "FAIL", 種: "像指令", 摘: 從(指) });
+  const 隱 = 字.search(隱形字);
+  if (隱 >= 0) 出.push({ 級: "WARN", 種: "隱形字", 摘: 從(隱) });
+  const 編 = 去隱形.search(像編碼);
+  if (編 >= 0) 出.push({ 級: "WARN", 種: "像編碼", 摘: 從(編) });
   return 出;
 }
 
@@ -59,7 +69,7 @@ export function 看一段(字) {
 export function 掃說明(檔們) {
   const 出 = [];
   for (const { 檔, 值 } of 檔們) if (值 && typeof 值 === "object") {
-    for (const x of 收說明字(值, 檔)) for (const 疑 of 看一段(x.字)) 出.push({ ...疑, 檔: x.檔, 路: x.路, 字: x.字 });
+    for (const x of 收說明字(值, 檔)) for (const 疑 of 看一段(x.字)) 出.push({ 級: 疑.級, 種: 疑.種, 檔: x.檔, 路: x.路, 字: 疑.摘 });
   }
   return 出;
 }
