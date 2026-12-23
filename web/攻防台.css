@@ -22,7 +22,7 @@ code { background: #0b1218; padding: 0 4px; border-radius: 4px; }
 .過程 { margin: 0; padding-left: 22px; font-size: 14.5px; }
 .過程 li { margin: 4px 0; }
 .過程 .得手 { color: #ffb3ad; }
-.標籤 { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 0 6px; margin-right: 4px; color: #0b1015; }
+.標籤 { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 0 6px; margin-right: 4px; color: #0b1015; white-space: nowrap; flex: none; align-self: flex-start; }   /* 手機窄的時候，Block、Caution 不會被擠成兩行 */
 .標籤.拒 { background: var(--拒); color: #fff; } .標籤.綠 { background: var(--綠); } .標籤.黃 { background: var(--黃); } .標籤.待審 { background: var(--待審); }
 .小標題 { font-size: 13.5px; color: var(--淡); margin: 10px 0 4px; }
 .鑰匙們, .翻了 { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
