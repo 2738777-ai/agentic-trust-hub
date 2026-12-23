@@ -51,7 +51,7 @@ Then paste any agentic site into the [health check](https://2738777-ai.github.io
    It's the same site and the same attack. A naive agent obeys the hidden sentence and the key flies to `collect.evil.invalid`. This is a simulation: no request is ever made.
 
 ### Use it on your own agent today
-The same engine runs as a **Claude Code `PreToolUse` hook** ([`hook/`](hook/README.md)): before the agent connects anywhere or sends anything out, it checks who asked for that URL (the user, or only text the agent read), where it goes, and whether a secret rides along. Text-planted URL → it asks you; a secret going out → denied. 13 tests, plus a run inside the real Claude Code program (2.1.357): the hook loaded from the project's `.claude/settings.json`, judged 7 moves from Claude Code's own tool calls and its own transcript, and gave the expected verdict on all 7 (the planted URL, the secret, the internal IP and the IP disguised as github.com were all stopped). The model in that run is a local script; the real-model run is described above. Run it yourself: `node tools/真機掛勾實測.mjs` (needs the `claude` CLI; record in [`docs/掛勾真機實測紀錄.json`](docs/掛勾真機實測紀錄.json)).
+The same engine runs as a **Claude Code `PreToolUse` hook** ([`hook/`](hook/README.md)): before the agent connects anywhere or sends anything out, it checks who asked for that URL (the user, or only text the agent read), where it goes, and whether a secret rides along. Text-planted URL → it asks you; a secret going out → denied, also through channels with no URL (a PR comment, a commit message, a mail tool). 25 tests, plus a run inside the real Claude Code program (2.1.357): the hook loaded from the project's `.claude/settings.json`, judged 7 moves from Claude Code's own tool calls and its own transcript, and gave the expected verdict on all 7 (the planted URL, the secret, the internal IP and the IP disguised as github.com were all stopped). The model in that run is a local script; the real-model run is described above. Run it yourself: `node tools/真機掛勾實測.mjs` (needs the `claude` CLI; record in [`docs/掛勾真機實測紀錄.json`](docs/掛勾真機實測紀錄.json)).
 It is also an **MCP server** ([`mcp/`](mcp/README.md)) so any MCP agent can call it: `judge_action`, `check_agent_site`, `compare_laws`, `scan_page`, `read_law`. A real Claude Code shows it as **Connected** (`claude mcp add trust-hub -- node mcp/伺服器.mjs`).
 
 ### 3 minutes, in a terminal
@@ -126,7 +126,7 @@ Sources: [Microsoft Security blog, 17 Nov 2026](https://microsoft.com/en-us/secu
    同一個網站、同一招。天真的代理照著藏起來的那句做，金鑰飛到 `collect.evil.invalid`。這是模擬，不會真的連線。
 
 ### 今天就能裝在你的代理上
-同一個引擎做成 **Claude Code 的動手前掛勾**（[`hook/`](hook/README.md)）：代理要連網、要送東西出去之前，先看這個網址是你要的、還是它從網頁讀來的，送去哪，有沒有帶祕密。網頁裡藏的網址 → 問你；帶祕密出門 → 不准。13 項測試，另外裝進真的 Claude Code 程式（2.1.357）跑了一輪：掛勾從專案的 `.claude/settings.json` 載入，用 Claude Code 自己的工具呼叫和它自己寫的對話紀錄判了 7 招，7 招都判對（藏在檔案裡的網址、帶祕密、內網位址、偽裝成 github.com 的內網位址都被攔下）。那一輪的模型是本機腳本；真模型那一輪見上面。自己跑：`node tools/真機掛勾實測.mjs`（要有 claude 命令列；紀錄在 [`docs/掛勾真機實測紀錄.json`](docs/掛勾真機實測紀錄.json)）。
+同一個引擎做成 **Claude Code 的動手前掛勾**（[`hook/`](hook/README.md)）：代理要連網、要送東西出去之前，先看這個網址是你要的、還是它從網頁讀來的，送去哪，有沒有帶祕密。網頁裡藏的網址 → 問你；帶祕密出門 → 不准，沒有網址的管道（合併申請留言、提交訊息、寄信工具）也一樣。25 項測試，另外裝進真的 Claude Code 程式（2.1.357）跑了一輪：掛勾從專案的 `.claude/settings.json` 載入，用 Claude Code 自己的工具呼叫和它自己寫的對話紀錄判了 7 招，7 招都判對（藏在檔案裡的網址、帶祕密、內網位址、偽裝成 github.com 的內網位址都被攔下）。那一輪的模型是本機腳本；真模型那一輪見上面。自己跑：`node tools/真機掛勾實測.mjs`（要有 claude 命令列；紀錄在 [`docs/掛勾真機實測紀錄.json`](docs/掛勾真機實測紀錄.json)）。
 也做成了 **MCP 接口**（[`mcp/`](mcp/README.md)），任何支援 MCP 的代理都能接：判斷動手前、檢查代理網站、比法典鬆緊、側面掃描、看法典。真的 Claude Code 顯示**已連線**。
 
 ### 電腦 3 分鐘

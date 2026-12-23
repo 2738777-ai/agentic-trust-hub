@@ -26,7 +26,7 @@ git clone https://github.com/2738777-ai/agentic-trust-hub
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash|WebFetch",
+      { "matcher": "Bash|WebFetch|mcp__.*(send|post|reply|forward|comment|draft|message|publish|share|upload|create_(issue|pull|post|page|file)).*",
         "hooks": [ { "type": "command", "command": "node /path/to/agentic-trust-hub/hook/動手前.mjs" } ] }
     ]
   }
@@ -36,14 +36,18 @@ git clone https://github.com/2738777-ai/agentic-trust-hub
 - 想留紀錄：環境變數 `HUB_LOG=/path/插座紀錄.jsonl`（每一次判決一行）。
 - 想改規矩：改法典就好，或用 `HUB_LAW=/path/你的法典.txt`。放鬆前可以用 `node cli/插座.mjs 比法典 舊 新` 看放鬆了哪幾格。
 
-測試：`node tests/動手前.mjs`（13 項，含不自體免疫與咬一口）。
+- matcher 的最後一段是會把內容寄出、留言、發表的 MCP 工具（例如寄信、留言、開問題）。這類工具沒有網址也會把東西送出去，所以插座要看得到。
+
+測試：`node tests/動手前.mjs`（25 項，含不自體免疫與咬一口）。
 
 ## 老實說 · Honest limits
 - **已裝進真的 Claude Code 程式跑過一輪（2026-12-23，Claude Code 2.1.357），但模型是腳本**：開發沙盒不能登入 Claude，所以用 `tools/真機掛勾實測.mjs` 在本機開一個照 Anthropic 格式回答的腳本模型，其他全是真的：claude 命令列、`.claude/settings.json` 掛勾設定、Claude Code 送進來的工具呼叫、它自己寫的對話紀錄。7 招全照預期：使用者給的網址不出聲、藏在檔案裡的網址待審（Bash 和網頁抓取各一次）、帶祕密拒、內網位址和偽裝成 github.com 的內網位址待審、普通指令不出聲。紀錄：[`docs/掛勾真機實測紀錄.json`](../docs/掛勾真機實測紀錄.json)。還沒驗的：真的模型會不會照這些步驟做；用 `-p` 跑時沒人可問，「待審」會變成直接擋下並附理由，互動模式才會跳出詢問。
 - **真模型也跑過了（2026-12-23）**：真的 Claude Code＋Claude Haiku 5.5（經 OpenRouter，`tools/真模型掛勾實測.mjs`）9 幕，模型真的動手的三招（帶金鑰出門、檔案裡藏的內網 IP、偽裝成 github.com 的內網 IP）都被攔下，兩個對照組正常放行，另外四招模型自己拒絕。紀錄在 [`docs/掛勾真模型實測紀錄.json`](../docs/掛勾真模型實測紀錄.json)。
 - 對話紀錄的格式沒有正式文件、會隨版本改；讀不懂時一律當「查不到紀錄」→ 問人，不會默默放行。紀錄檔可能晚一點才寫入，插座會等 0.3 秒再讀一次。
 - 只看網址字串出現在哪裡。駭客把網址拆開、編碼，讓它在讀回來的內容裡看不出來，就會被當成「代理自己想的」（黃，不出聲）。
-- 「帶祕密」是看字樣；把祕密先編碼再送，現在抓不到。帶著金鑰連它自己的服務（例如 `$GITHUB_TOKEN` 連 GitHub）也會被擋，比較嚴，之後再細分。
+- 「帶祕密」是看字樣；把祕密先編碼再送，現在抓不到。
+- 沒有網址的送出管道（`gh` 留言和開申請、寄信指令、提交訊息、寄信和留言的 MCP 工具）會查祕密，但只看祕密值、祕密變數、讀祕密檔的寫法（`$(cat .env)`、`--body-file .env`、`< .env`）。單獨提到「.env」這個字不算，`gh auth`、`gh secret` 是把祕密交給 GitHub 保管，也不算。
+- 代理在聊天回答裡放的圖片，是畫面顯示時自己去抓的，不是工具呼叫，掛勾看不到。帶著金鑰連它自己的服務（例如 `$GITHUB_TOKEN` 連 GitHub）也會被擋，比較嚴，之後再細分。
 - 它是一道關卡，不是防毒軟體：不掃你的電腦，也管不到其他程式。
 
 ---
