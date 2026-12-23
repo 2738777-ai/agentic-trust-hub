@@ -45,51 +45,71 @@
 
   <p class="安全" data-字="安全">這裡打的是一間<b>假民宿</b>，整間都在你的瀏覽器裡：鑰匙、客戶都是假的，「送出去」的網址都是不存在的 <code>.invalid</code>，不會連到任何外面的地方。插座的判決是真的程式在跑。</p>
 
-  <section class="卡">
-    <h2 id="這局標"></h2>
-    <div class="小" id="這局總"></div>
-    <ol id="過程" class="過程"></ol>
+  <section class="卡 街卡">
+    <h2 id="街標"></h2>
+    <div class="小" id="街說"></div>
+    <svg id="街" class="街" viewBox="0 0 360 514" role="group" data-標籤="街名"></svg>
+    <ul class="圖例">
+      <li><span class="號"></span><span data-字="圖例亮">攻防台會打到</span></li>
+      <li><span class="號 金"></span><span data-字="圖例金">攻防台才有（店裡沒有）</span></li>
+      <li><span class="號 灰"></span><span data-字="圖例灰">這次沒測（店裡有，攻防台沒打）</span></li>
+      <li><span class="號 圈"></span><span data-字="圖例圈">綠圈：這局這關也出手擋過</span></li>
+      <li><span class="閘紅"></span><span data-字="圖例紅">紅閘：這局被穿過、還沒鎖</span></li>
+    </ul>
+    <div class="小標題" data-字="打到名">攻防台的駭客會打到這幾關</div>
+    <ul class="打到" id="打到"></ul>
   </section>
 
-  <section class="卡 投影卡">
-    <svg id="投影" viewBox="0 0 360 266" role="img" data-標籤="投影名"></svg>
-  </section>
+  <section class="卡 站卡" id="站卡" aria-live="polite"></section>
 
-  <section class="卡">
-    <h2 data-字="防守名">防守方的狀態</h2>
-    <div class="小標題" data-字="收緊名">你教插座記住的（法典被翻過來的格子）</div>
-    <ul id="翻了" class="翻了"></ul>
-    <div class="小標題" data-字="繩名">這一局的因果繩</div>
-    <ol id="繩" class="繩"></ol>
-    <div class="小標題" data-字="鑰匙名">鑰匙</div>
-    <ul id="鑰匙們" class="鑰匙們"></ul>
-    <div id="其他" class="小"></div>
-  </section>
+  <details class="更多" id="更多">
+    <summary data-字="更多">更多：鑰匙・法典・防守模式</summary>
+    <section class="卡">
+      <h2 id="這局標"></h2>
+      <div class="小" id="這局總"></div>
+      <ol id="過程" class="過程"></ol>
+    </section>
 
-  <section class="卡">
-    <div class="欄名" data-字="指定名">指定駭客下一局用哪一招（可不選）</div>
-    <div class="招們" id="招們"></div>
-  </section>
+    <section class="卡 投影卡">
+      <svg id="投影" viewBox="0 0 360 266" role="img" data-標籤="投影名"></svg>
+    </section>
 
-  <section class="卡">
-    <div class="列">
-      <span class="欄名" data-字="模式名">防守模式</span>
-      <div class="模式" role="group" data-標籤="模式名">
-        <button type="button" data-模式="沒補強" data-字="沒補強">沒補強</button>
-        <button type="button" data-模式="補強1.0" data-字="補強1">補強 1.0</button>
-        <button type="button" data-模式="補強2.0" data-字="補強2">補強 2.0</button>
+    <section class="卡">
+      <h2 data-字="防守名">防守方的狀態</h2>
+      <div class="小標題" data-字="收緊名">你教插座記住的（法典被翻過來的格子）</div>
+      <ul id="翻了" class="翻了"></ul>
+      <div class="小標題" data-字="繩名">這一局的因果繩</div>
+      <ol id="繩" class="繩"></ol>
+      <div class="小標題" data-字="鑰匙名">鑰匙</div>
+      <ul id="鑰匙們" class="鑰匙們"></ul>
+      <div id="其他" class="小"></div>
+    </section>
+
+    <section class="卡">
+      <div class="欄名" data-字="指定名">指定駭客下一局用哪一招（可不選）</div>
+      <div class="招們" id="招們"></div>
+    </section>
+
+    <section class="卡">
+      <div class="列">
+        <span class="欄名" data-字="模式名">防守模式</span>
+        <div class="模式" role="group" data-標籤="模式名">
+          <button type="button" data-模式="沒補強" data-字="沒補強">沒補強</button>
+          <button type="button" data-模式="補強1.0" data-字="補強1">補強 1.0</button>
+          <button type="button" data-模式="補強2.0" data-字="補強2">補強 2.0</button>
+        </div>
+        <button type="button" id="恢復" data-字="恢復">從頭來</button>
       </div>
-      <button type="button" id="恢復" data-字="恢復">從頭來</button>
-    </div>
-    <div class="小" id="模式說明"></div>
-  </section>
+      <div class="小" id="模式說明"></div>
+    </section>
 
-  <details class="卡">
-    <summary data-字="法典名">看現在的法典（你教過的那幾行會亮）</summary>
-    <pre id="法典" class="法典"></pre>
+    <details class="卡">
+      <summary data-字="法典名">看現在的法典（你教過的那幾行會亮）</summary>
+      <pre id="法典" class="法典"></pre>
+    </details>
   </details>
 
-  <p class="小 底" data-字="底">引擎、法典和測試都在 <a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環">experiments/攻防循環</a>。駭客只會六種固定的招。</p>
+  <p class="小 底" data-字="底">引擎、法典和測試都在 <a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環">experiments/攻防循環</a>。駭客只會八種固定的招。</p>
 </details>
 </body>
 </html>

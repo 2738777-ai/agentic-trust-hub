@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { 建世界, 駭客出手, 招式們, 招鍵 } from "./循環.mjs";
 const 讀 = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
-const 法典們 = { 伺服器: 讀("./民宿伺服器法典.txt"), 動作: 讀("./動作關卡法典.txt"), 凍結: 讀("./凍結法典.txt"), 核准: 讀("./核准法典.txt") };
+const 法典們 = { 伺服器: 讀("./民宿伺服器法典.txt"), 動作: 讀("./動作關卡法典.txt"), 凍結: 讀("./凍結法典.txt"), 核准: 讀("./核准法典.txt"), 誘餌: 讀("./誘餌法典.txt") };
 const 贏 = (r) => r.結果 === "得手" || r.結果 === "得手且能用";
 export function 跑局(局數 = 30, 種子 = 20261222) {
   const 亂 = () => ((種子 = (Math.imul(種子, 1103515245) + 12345) >>> 0) >>> 8) / 2 ** 24;

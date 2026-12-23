@@ -34,7 +34,7 @@ Every partner site your agents call is then checked by the same law before it ru
    An agent books a guesthouse. An attacker re-signs the site's agent file with a hidden instruction. The signature check is fooled; the entry check catches it; the law says DENY; the key never leaves.
 2. **Without the hub:** tap **Without the hub** (or open `show.html?lang=en&hub=off`).
 3. **Now you are the attacker:** https://2738777-ai.github.io/agentic-trust-hub/arena.html?lang=en
-   Tap **Send the attacker in**. The first move lands (**Stolen**), and the hub asks *you*: "Should the hub remember this move?" Tap **Remember** and the attacker tries the same move again: **Blocked**, while the same round without the hub is stolen. Tap **Not now** instead and the same move steals again. The hub proposes; you decide. Later moves that go through a hole you already taught it to close are blocked too. **See details** holds the map, each step, the keys, the causal chain, the law and the hardening levels (Hardening 2.0 blocks everything from the start). Everything runs in your browser against a fake guesthouse; the attacker is a scripted program; nothing leaves the page.
+   Tap **Send the attacker in**. The first move lands (**Stolen**), and the hub asks *you*: "Should the hub remember this move?" Tap **Remember** and the attacker tries the same move again: **Blocked**, while the same round without the hub is stolen. Tap **Not now** instead and the same move steals again. The hub proposes; you decide. Later moves that go through a hole you already taught it to close are blocked too. **See details** opens on the nine lines of defense: a red ball shows which line stopped the attacker (or that it reached the guest list), and tapping a line shows its rule, the cell you taught it, this round's record and how many moves it has blocked. Two of the eight moves reach the decoy tripwire (a forgotten auto-backup that exposes a pass; once taught, the hub serves a decoy key and recognizes it on use) and the lure line (posing as a regular to get the internal handbook; once taught, only a fake handbook comes back, slowed down). Under **More** are the map, each step, the keys, the causal chain, the law and the hardening levels (Hardening 2.0 blocks everything from the start). Everything runs in your browser against a fake guesthouse; the attacker is a scripted program; nothing leaves the page.
    It's the same site and the same attack. A naive agent obeys the hidden sentence and the key flies to `collect.evil.invalid`. This is a simulation: no request is ever made.
 
 ### Use it on your own agent today
@@ -107,7 +107,7 @@ Sources: [Microsoft Security blog, 17 Nov 2026](https://microsoft.com/en-us/secu
    代理幫忙訂民宿，駭客把網站的代理描述檔塞進一句藏起來的指令，又重新簽了名。真偽檢查被騙，進門檢查抓到，法典判「拒」，金鑰沒有出門。
 2. **沒插座：** 按「沒插座」（或開 `show.html?hub=off`）。
 3. **換你當駭客：** https://2738777-ai.github.io/agentic-trust-hub/arena.html
-   按「派駭客進攻」。第一招會偷到（被偷了），插座問你：「要讓插座記住這一招嗎？」按「記住」，駭客下一局重打同一招：擋住了，而沒插座的那間同一局照樣被偷。按「先不要」，同一招就再偷一次。插座提議，你決定。之後走同一個洞的新招也會被擋。「看細節」裡有投影圖、每一步、鑰匙、因果繩、法典和補強模式（補強 2.0 一開始就全擋）。全部在瀏覽器裡打一間假民宿，駭客是照劇本的程式，不會連到外面。
+   按「派駭客進攻」。第一招會偷到（被偷了），插座問你：「要讓插座記住這一招嗎？」按「記住」，駭客下一局重打同一招：擋住了，而沒插座的那間同一局照樣被偷。按「先不要」，同一招就再偷一次。插座提議，你決定。之後走同一個洞的新招也會被擋。「看細節」一打開是九道防線：紅球停在擋下駭客的那一關（或一路走到客戶名單），點一關看它的規則、你教過的格子、這局紀錄和擋過幾招。八招裡有兩招打到誘餌絆線（忘了關的自動備份露出通行證；教過之後插座改給誘餌鑰匙，一拿來用就認出）和誘騙（假裝常客要內部手冊；教過之後只給假手冊、放慢回答）。「更多」裡有投影圖、每一步、鑰匙、因果繩、法典和補強模式（補強 2.0 一開始就全擋）。全部在瀏覽器裡打一間假民宿，駭客是照劇本的程式，不會連到外面。
    同一個網站、同一招。天真的代理照著藏起來的那句做，金鑰飛到 `collect.evil.invalid`。這是模擬，不會真的連線。
 
 ### 今天就能裝在你的代理上
