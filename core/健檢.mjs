@@ -4,6 +4,7 @@
 import { SecretScan } from "../vendor/agentic-web/secret_scan.mjs";
 import { 健檢法典, 允許等級 } from "./健檢法典.mjs";
 import { 是IP, 是內網IP, 是本機, 整理主機 } from "./內網位址.mjs";
+import { 補料, 新判們 } from "./健檢新六條.mjs";
 
 export const 上限 = { 檔數: 30, 位元組: 2_000_000, 毫秒: 15_000, 程式檔: 20, 網路檔: 5 };
 
@@ -154,7 +155,7 @@ export function 拆import(js, 基準) {
  * 檢查一個網址。回 { 網址, 網站, 結果: [{ id, 級, 細: [{ 級, 字: [中, 英] }] }], 讀過: [...], 錯誤? }
  * 頁來源：檢查頁自己的來源（判斷 H7 是不是跨站）。
  */
-export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 = null, 核 = null, 法典文字 = null } = {}) {
+export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 = null, 核 = null, 法典文字 = null, 追夥伴 = true, 夥伴間隔毫秒 } = {}) {
   const 門 = 守門(String(輸入).trim(), { 准本機 });
   if (!門.可) return { 網址: 輸入, 錯誤: 門.原因, 結果: [], 讀過: [] };
   const 讀者 = 建讀者({ fetch: 抓, 准本機 });
@@ -232,13 +233,17 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
   }
 
   const 本機站 = 准本機 && 是本機(new URL(基底).hostname);   // 判法只對「被檢查的網站本身在本機」放寬 localhost
-  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站, 判定們 };
+  // 5. H9～H14 要多讀的：動作清單（本站的公開檔）、夥伴鏈（H10，夥伴的說明檔和網路檔，另有上限）
+  const links夥伴 = links ? 挑網址(links, "links.json").map((x) => x.值).filter((v) => /^https?:\/\//i.test(v)) : [];
+  const 加 = await 補料({ 說明, 基底, 網路們, 程式們 }, { 讀者, 建讀者, 候選, 看說明檔, fetch: 抓, 准本機, 夥伴們: links夥伴, 等毫秒: 夥伴間隔毫秒, 追: 追夥伴 });
+  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站, 判定們, ...加 };
   const 結果 = 健檢法典.map((條) => {
     const 細 = 判們[條.id](料);
     const 級 = 收斂(條.id, 細);
     return { id: 條.id, 級, 細 };
   });
-  return { 網址, 網站: 基底, 結果, 讀過: 讀者.紀錄 };
+  const 讀過 = [...讀者.紀錄, ...(加.夥伴鏈?.讀過 ?? []).map((x) => ({ ...x, 夥伴: true }))];
+  return { 網址, 網站: 基底, 結果, 讀過, ...(加.夥伴鏈 ? { 夥伴鏈: { ...加.夥伴鏈, 讀過: undefined } } : {}) };
 }
 
 /**
@@ -451,6 +456,7 @@ const 判們 = {
   },
 };
 
+Object.assign(判們, 新判們);   // H9～H14 的判法在 core/健檢新六條.mjs
 export const 判法id們 = Object.keys(判們);
 
 /** 計數：{ PASS, INFO, WARN, FAIL, UNKNOWN } */

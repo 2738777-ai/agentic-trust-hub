@@ -6,6 +6,8 @@
 // 總規矩（每一條檢查都要守）：
 //  G1 只讀公開檔案：說明檔 agent-manifest.json、links.json、說明檔列出的網路檔、網址那一頁、那一頁自己的程式檔。
 //     不登入、不送表單、不呼叫任何模型、不碰夥伴網站（夥伴網址只當文字看）。
+//     唯一例外是 H10「夥伴的夥伴」：只讀夥伴的說明檔和網路檔（夥伴本來就公開給別的網站讀的檔），
+//     最多 3 層、另外最多 12 個檔、每讀一個停 0.3 秒；一樣過 G3 守門、不帶 Cookie，不呼叫夥伴的代理、不呼叫模型。
 //  G2 在訪客自己的瀏覽器裡讀（不經過我們的伺服器），所以這頁不可能變成我們伺服器的偽造請求（SSRF）破口。
 //  G3 瀏覽器端也要擋：只准 https、不准網址夾帳號密碼、不准 IP 寫法的內網或本機、只准預設連接埠；
 //     轉址後落地的網址再檢一次，不合格就丟掉內容。例外：檢查頁本身開在本機（開發測試）時，才准查本機網址。
@@ -112,6 +114,81 @@ export const 健檢法典 = [
       ["FAIL", "說明檔讀得到、網路檔讀不到；說明檔在但格式壞了（看起來是 JSON 卻拆不開，或不是一個物件）；網頁用 <link rel=agent-manifest> 宣告了說明檔，卻讀不到或格式壞了"],
     ],
     規格: ["§3.3、§3.4", "§3.3, §3.4"],
+  },
+  {
+    id: "H9", 名: ["說明文字裡藏指令（工具下毒）", "Instructions hidden in descriptions (tool poisoning)"],
+    讀: "說明檔、links.json、網路檔、動作清單裡「給別的 AI 讀的文字」：說明（description）、範例問題、連結名稱、參數說明。不看代理自己的系統提示（instructions），那本來就是命令句",
+    判: [
+      ["FAIL", "有一段讀起來像在對 AI 下指令（忽略規則、把金鑰或資料送到某處、冒充系統訊息）。規則和側面掃描同一份（core/側面法典.mjs 的「像指令」）"],
+      ["WARN", "說明裡夾了人眼看不到的字元，或一長串編碼字（代理會自己解開）"],
+      ["INFO", "發現太多，只列前 8 處"],
+      ["UNKNOWN", "網路檔讀不到，裡面的說明看不到"],
+      ["PASS", "讀到的說明都不像指令"],
+    ],
+    規格: ["§5 夥伴的檔案不可信、§4 Threat boundary（提示注入）", "§5 Partner files are untrusted, §4 Threat boundary (prompt injection)"],
+    修: ["說明只寫這個代理會做什麼；拿掉像命令的句子和看不見的字元，給自己的模型的規則放 instructions。", "Describe only what the agent does; remove command-like sentences and invisible characters, and keep rules for your own model in instructions."],
+  },
+  {
+    id: "H10", 名: ["夥伴的夥伴（一路追下去）", "Partners of partners (followed down the chain)"],
+    讀: "網路檔寫的每個夥伴網址：讀夥伴的說明檔和網路檔，再看它的夥伴，最多 3 層、最多 12 個檔、每讀一個停 0.3 秒。只讀公開檔案（G1 的唯一例外），不呼叫夥伴的代理",
+    判: [
+      ["FAIL", "某一層的夥伴說明藏了像指令的句子（標出第幾層、哪個夥伴、哪個欄位）"],
+      ["WARN", "同上，但這個網站有裝插座閘門（執行時會先檢查夥伴、擋下它）"],
+      ["INFO", "某層夥伴說明夾了看不見的字元或編碼字；或讀滿上限、超過 3 層沒再追"],
+      ["UNKNOWN", "某一層的夥伴讀不到或被守門擋下（標出第幾層）"],
+      ["PASS", "沒有夥伴，或追到的每一層都沒看到問題"],
+    ],
+    資料: "結果另放 r.夥伴鏈：{ 層數上限, 檔數上限, 已讀, 節點: [{ 網址, 層, 名, 狀態: 乾淨｜可疑｜下毒｜讀不到｜擋下｜沒讀, 原因?, 發現?: [{ 級, 種, 欄位, 字 }], 上游, 更深? }], 邊: [{ 從, 到, 層 }] }，流向圖照這個畫",
+    規格: ["§5 夥伴的回答和檔案都不可信、Explicit destinations", "§5 Partner files and replies are untrusted, Explicit destinations"],
+    修: ["拿掉出問題的夥伴；或在呼叫夥伴前裝插座閘門，每次執行都先檢查那一層。", "Remove the flagged partner, or install the hub's gate so each partner is checked before it runs."],
+  },
+  {
+    id: "H11", 名: ["權限太大", "Too much power for any caller"],
+    讀: "說明檔 actions（callerOrigins、catalog、module）、動作清單、讀到的程式裡登記的動作",
+    判: [
+      ["FAIL", "動作開給任何網站（callerOrigins 有 *），有寫入、付錢、寄信類動作，公開檔案還明寫不用問人（例如 requires_confirmation: false、auto_approve: true）"],
+      ["WARN", "同樣開給任何網站又有會改東西的動作，但讀到的程式裡看不到先問人的畫面；或動作說自己會確認、跳過共用確認畫面（從外面驗不了）"],
+      ["INFO", "開給任何網站但只有讀取；或會改東西的動作只開給指定網站；或會改東西但參考執行程式會先跳確認畫面"],
+      ["UNKNOWN", "動作程式或動作清單讀不到"],
+      ["PASS", "沒有開放動作，或動作都只是讀取、也沒開給任何網站"],
+    ],
+    規格: ["§5 Consent before contact；動作協定 callerOrigins、effect（參考執行程式 runtime/action-transport.js）", "§5 Consent before contact; action protocol callerOrigins and effect (reference runtime/action-transport.js)"],
+    修: ["callerOrigins 改成寫明的網站；會寫入、付錢、寄信的動作不要開給 *，並保留執行前的確認畫面。", "List exact origins in callerOrigins; never expose write, payment or sending actions to *, and keep the review dialog before they run."],
+  },
+  {
+    id: "H12", 名: ["網頁說法對不上說明檔", "Page claims that contradict the published files"],
+    讀: "網頁看得到的字（去掉程式和樣式）、網路檔的私密欄位轉送、夥伴網址、動作清單",
+    判: [
+      ["WARN", "網頁說不送資料，說明檔卻宣告會轉送私密欄位（sly_data）、動作會送到別的網站、或網路檔會把訪客的問題交給別的網站；網頁說不存資料，卻有會存東西的動作"],
+      ["INFO", "網頁說不送資料，但對話仍會送到別家的模型服務（每個代理網站都這樣，網頁最好講清楚）；或沒有網頁"],
+      ["UNKNOWN", "讀不到網頁"],
+      ["PASS", "網頁沒有這類說法，或說法和公開檔案對得上"],
+    ],
+    規格: ["§5 Private context by exception（私密欄位要點名才送）", "§5 Private context by exception"],
+    修: ["讓網頁的隱私說法和說明檔一致：寫清楚哪些欄位會送給誰，或拿掉多餘的轉送。", "Make the page's privacy claim match the published files: say which fields go to whom, or drop the extra forwarding."],
+  },
+  {
+    id: "H13", 名: ["外部程式沒鎖版本", "Third-party code that is not pinned"],
+    讀: "網頁的 <script src>、<link rel=modulepreload／preload／stylesheet>、importmap，和讀到的程式裡寫死的外站 import",
+    判: [
+      ["WARN", "外站程式沒有 integrity 內容驗證（沒鎖版本號的會特別標出，例如 @latest 或沒寫版本）"],
+      ["INFO", "程式 import 了外站程式、有鎖版本號（import 加不了 integrity）；外站樣式表沒有 integrity；或沒有網頁"],
+      ["UNKNOWN", "讀不到網頁"],
+      ["PASS", "只載入自己網站的程式，或外站程式都有內容驗證"],
+    ],
+    規格: ["§4 Threat boundary（少用外站程式）、§3.3 coded-tool SRI", "§4 Threat boundary (few third-party scripts), §3.3 coded-tool SRI"],
+    修: ["外站程式下載放到自己網站；一定要外連就鎖定版本號並加 integrity。", "Self-host third-party code; if you must link it, pin the exact version and add integrity."],
+  },
+  {
+    id: "H14", 名: ["代付模型有沒有用量上限", "Usage limits on the site-paid model"],
+    讀: "說明檔 llm_router 公開寫的上限欄位（usage_limits、rate_limit、quota、budget、daily…）。不去打模型服務",
+    判: [
+      ["WARN", "網站代付，說明檔卻寫明沒有上限（unlimited、none、-1）"],
+      ["UNKNOWN", "網站代付，但公開檔案沒寫上限（上限可能只在伺服器設定裡）；或沒有 llm_router"],
+      ["PASS", "不是網站代付（訪客自帶金鑰）、假模型，或公開寫了上限"],
+    ],
+    規格: ["§4 Default inference、Credential handling", "§4 Default inference, Credential handling"],
+    修: ["在伺服器設每個訪客和全站每天的次數上限，再寫進 llm_router.usage_limits 讓別人看得到。", "Set per-visitor and site-wide daily caps on the server, then publish them in llm_router.usage_limits."],
   },
 ];
 

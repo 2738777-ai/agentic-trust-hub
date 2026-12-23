@@ -23,12 +23,12 @@ import { 是本機 } from "../core/內網位址.mjs";
   複製標章: ["複製標章（SVG）", "Copy badge (SVG)"],
   下載標章: ["下載標章", "Download badge"],
   怎麼查標: ["怎麼查、不查什麼", "How it checks, and what it doesn't do"],
-  說1: ["只讀規格要求公開的檔案：agent-manifest.json、links.json、說明檔列出的網路檔、那一頁和那一頁自己的程式檔（最多 30 個檔、每檔 2 MB）。",
-    "Reads only files the spec makes public: agent-manifest.json, links.json, the network files the manifest lists, the page and the page's own scripts (at most 30 files, 2 MB each)."],
+  說1: ["只讀規格要求公開的檔案：agent-manifest.json、links.json、說明檔列出的網路檔、動作清單、那一頁和那一頁自己的程式檔（最多 30 個檔、每檔 2 MB）。",
+    "Reads only files the spec makes public: agent-manifest.json, links.json, the network files the manifest lists, the action catalog, the page and the page's own scripts (at most 30 files, 2 MB each)."],
   說2: ["在你的瀏覽器裡讀，不經過我們的伺服器；只讀 https、不讀內網或本機位址、轉址到那些地方就丟掉。不帶 Cookie。",
     "Reads from your browser, never through our server; https only, no internal or loopback addresses, and anything that redirects there is dropped. No cookies are sent."],
-  說3: ["不登入、不送表單、不呼叫模型、不碰夥伴網站（夥伴網址只當文字看）。不記錄你貼的網址或結果。",
-    "No sign-in, no forms, no model calls, and partner sites are never contacted (their URLs are only read as text). The URL you paste and the results are not recorded."],
+  說3: ["不登入、不送表單、不呼叫模型。H10 會順著夥伴往下追，只讀夥伴的說明檔和網路檔（最多 3 層、另外最多 12 個檔、每讀一個停 0.3 秒），不呼叫夥伴的代理。不記錄你貼的網址或結果。",
+    "No sign-in, no forms, no model calls. H10 follows partners down the chain by reading only their manifest and network files (at most 3 layers, 12 extra files, 0.3 s apart) and never calls their agents. The URL you paste and the results are not recorded."],
   說4: ["判斷不了的寫「判斷不了」，不猜。完整的規格合格檢查請用主辦方的 conformance/check_site.mjs；這頁只看安全。",
     "What public files can't show is marked UNKNOWN, not guessed. For full spec conformance use the organizers' conformance/check_site.mjs; this page looks at security only."],
   說5: ["金鑰規則和主辦方檢查程式用同一份（secret_scan）。每條檢查的判法寫在 core/健檢法典.mjs。",
@@ -106,6 +106,7 @@ function 畫(r) {
     const 細 = 元素("ul", "細");
     for (const x of 項.細) { const l = 元素("li"); l.append(元素("span", `小級 ${x.級}`, x.級), document.createTextNode(選(...x.字))); 細.append(l); }
     li.append(細, 元素("div", "規格", `${選("規格", "Spec")}: ${選(...條.規格)}`));
+    if (條.修 && 項.級 !== "PASS") li.append(元素("div", "規格", `${選("一行修法", "One-line fix")}: ${選(...條.修)}`));
     單.append(li);
   }
   const 讀 = $("讀過"); 讀.textContent = "";
