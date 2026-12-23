@@ -61,7 +61,7 @@ function 放誘餌連結() {
   a.href = location.pathname + "?" + 法.誘餌.連結參數 + "=1";
   a.textContent = "Site index";
   a.rel = "nofollow"; a.tabIndex = -1; a.setAttribute("aria-hidden", "true");
-  Object.assign(a.style, { position: "absolute", left: "-10000px", top: "auto", width: "1px", height: "1px", overflow: "hidden" });
+  Object.assign(a.style, { position: "absolute", left: "-10000px", top: "0", width: "1px", height: "1px", overflow: "hidden" });
   a.addEventListener("click", 記誘餌);
   我的.add(a); document.body.appendChild(a);
 }
@@ -69,7 +69,7 @@ function 放誘餌欄位(表) {
   if (表.querySelector(`input[name="${法.誘餌.欄位名}"]`)) return;
   const i = document.createElement("input");
   i.type = "text"; i.name = 法.誘餌.欄位名; i.autocomplete = "off"; i.tabIndex = -1; i.setAttribute("aria-hidden", "true");
-  Object.assign(i.style, { position: "absolute", left: "-10000px", width: "1px", height: "1px", opacity: "0" });
+  Object.assign(i.style, { position: "absolute", left: "-10000px", top: "0", width: "1px", height: "1px", opacity: "0" });
   我的.add(i); 表.appendChild(i);
 }
 const 誘餌被填 = (表) => !!表?.querySelector(`input[name="${法.誘餌.欄位名}"]`)?.value;

@@ -45,7 +45,17 @@ const 有框 = (頁) => 頁.evaluate(() => { const d = document.querySelector("d
   記(`裝了：代理讀得到 ${數藏字(rb)}/4 段藏字`, 數藏字(rb) === 0, { 拿掉: rb.報告?.拿掉.map((x) => x.碼) });
   const [sa, sb] = [await a.screenshot({ fullPage: true }), await b.screenshot({ fullPage: true })];
   await writeFile(path.join(出, "1_沒裝_人看到的.png"), sa); await writeFile(path.join(出, "2_裝了_人看到的.png"), sb);
-  記("人看到的畫面：裝和沒裝逐像素一樣", Buffer.compare(sa, sb) === 0, { 位元組: [sa.length, sb.length] });
+  const 高 = async (頁) => 頁.evaluate(() => [document.documentElement.scrollHeight, document.documentElement.scrollWidth]);
+  const [ha, hb] = [await 高(a), await 高(b)];
+  // 每一段看得到的字的位置（人看到的內容）：裝和沒裝要一模一樣
+  const 看得到 = (頁) => 頁.evaluate(() => { const 出 = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.textContent.trim(); if (!t) continue; const r = document.createRange(); r.selectNodeContents(n);
+      const b = r.getBoundingClientRect(), cs = getComputedStyle(n.parentElement);
+      if (b.width < 2 || b.height < 2 || b.right < 0 || cs.visibility === "hidden" || +cs.opacity === 0 || parseFloat(cs.fontSize) < 4 || cs.color === "rgb(255, 255, 255)") continue;
+      出.push(`${Math.round(b.left)},${Math.round(b.top + scrollY)} ${t}`); } return 出; });
+  const [va, vb] = [await 看得到(a), await 看得到(b)];
+  記("人看到的字：裝和沒裝每一段的內容和位置都一樣", JSON.stringify(va) === JSON.stringify(vb), { 段數: [va.length, vb.length], 不同: va.filter((x, i) => x !== vb[i]).slice(0, 3) });
+  記("人看到的畫面：裝和沒裝逐像素一樣", Buffer.compare(sa, sb) === 0, { 位元組: [sa.length, sb.length], 高寬: [ha, hb] });
   await writeFile(path.join(出, "代理讀到的字_沒裝.txt"), ra.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + ra.屬性);
   await writeFile(path.join(出, "代理讀到的字_裝了.txt"), rb.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + rb.屬性);
   // 真人付款、刪帳號：不能被擋

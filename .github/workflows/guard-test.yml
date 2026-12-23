@@ -29,6 +29,7 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/站/agentic-trust-hub"
           (cd "$RUNNER_TEMP/站" && python3 -m http.server 8099 >/dev/null 2>&1 &)
           sleep 1
+          set -o pipefail
           node tools/防護實測.mjs "$(command -v google-chrome)" http://localhost:8099/agentic-trust-hub/ "$RUNNER_TEMP/截圖" 2>&1 | tee "$RUNNER_TEMP/截圖/執行紀錄.txt"
       - name: 留下截圖
         if: always()
