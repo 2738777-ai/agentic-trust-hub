@@ -1,0 +1,400 @@
+// 萬用插座・安全健康檢查引擎：照 core/健檢法典.mjs 的表一條一條判。
+// 只讀公開檔案（G1）、在呼叫者給的 fetch 裡跑（瀏覽器就是訪客自己的瀏覽器，G2）、
+// 每個網址先過守門（G3）、有上限（G4）、不存東西（G5）、判斷不了就說 UNKNOWN（G6）。
+import { SecretScan } from "../vendor/agentic-web/secret_scan.mjs";
+import { 健檢法典, 允許等級 } from "./健檢法典.mjs";
+import { 是IP, 是內網IP, 是本機, 整理主機 } from "./內網位址.mjs";
+
+export const 上限 = { 檔數: 30, 位元組: 2_000_000, 毫秒: 15_000, 程式檔: 20, 網路檔: 5 };
+
+const 嚴重 = ["PASS", "INFO", "UNKNOWN", "WARN", "FAIL"];   // 越後面越嚴重
+const 最壞 = (級們) => 級們.reduce((a, b) => (嚴重.indexOf(b) > 嚴重.indexOf(a) ? b : a), "PASS");
+const 中繼資料 = (h) => /^169\.254\./.test(h) || h === "fd00:ec2::254" || h === "metadata.google.internal";
+
+// ───────────── G3 守門 ─────────────
+/**
+ * 一個網址能不能讓這頁去讀。回 { 可: true, url } 或 { 可: false, 原因: [中, 英] }。
+ * 准本機：檢查頁自己開在本機（開發測試）時才給 true。
+ */
+export function 守門(網址, { 准本機 = false } = {}) {
+  let u;
+  try { u = new URL(網址); } catch { return { 可: false, 原因: ["網址拆不開", "The URL cannot be parsed"] }; }
+  const h = 整理主機(u.hostname);
+  const 本機 = 是本機(h);
+  if (u.username || u.password) return { 可: false, 原因: ["網址裡不准夾帳號密碼", "Credentials inside the URL are not allowed"] };
+  if (本機 && !准本機) return { 可: false, 原因: [`不查本機位址（${h}）`, `This page does not read loopback addresses (${h})`] };
+  if (!本機 && 是內網IP(h)) return { 可: false, 原因: [`不查內網位址（${h}）`, `This page does not read internal addresses (${h})`] };
+  if (u.protocol !== "https:" && !(本機 && u.protocol === "http:")) return { 可: false, 原因: ["只讀 https 網址", "Only https URLs are read"] };
+  if (u.port && !本機) return { 可: false, 原因: [`只讀預設連接埠（${u.port}）`, `Only the default port is read (${u.port})`] };
+  u.hash = "";
+  return { 可: true, url: u };
+}
+
+// ───────────── G4 讀檔（有上限） ─────────────
+export function 建讀者({ fetch: 抓 = globalThis.fetch, 准本機 = false } = {}) {
+  let 已讀 = 0;
+  const 紀錄 = [];
+  async function 讀(網址) {
+    const 門 = 守門(網址, { 准本機 });
+    if (!門.可) { 紀錄.push({ 網址: String(網址), 結果: "擋下" }); return { ok: false, 擋: true, 原因: 門.原因 }; }
+    if (已讀 >= 上限.檔數) return { ok: false, 擋: true, 原因: [`已讀滿 ${上限.檔數} 個檔`, `Reached the ${上限.檔數}-file limit`] };
+    已讀++;
+    const 停 = new AbortController();
+    const 計時 = setTimeout(() => 停.abort(), 上限.毫秒);
+    try {
+      const r = await 抓(門.url.href, { credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "follow", mode: "cors", signal: 停.signal });
+      const 落地 = r.url || 門.url.href;
+      const 落地門 = 守門(落地, { 准本機 });
+      if (!落地門.可) { 紀錄.push({ 網址: 門.url.href, 結果: "轉址被擋" }); return { ok: false, 擋: true, 原因: [`轉址到不准讀的位址：${落地門.原因[0]}`, `Redirected to a blocked address: ${落地門.原因[1]}`] }; }
+      const text = await 讀文字(r);
+      紀錄.push({ 網址: 門.url.href, 結果: r.status });
+      return { ok: r.ok, status: r.status, url: 落地, text };
+    } catch (e) {
+      紀錄.push({ 網址: 門.url.href, 結果: "讀不到" });
+      return { ok: false, 網路錯: true, 原因: [停.signal.aborted ? "等太久" : "讀不到（常是沒開 CORS 或網站沒開）", 停.signal.aborted ? "Timed out" : "Could not read it (usually no CORS, or the site is down)"] };
+    } finally { clearTimeout(計時); }
+  }
+  return { 讀, 紀錄, get 已讀() { return 已讀; } };
+}
+
+async function 讀文字(r) {
+  if (!r.body?.getReader) { const t = await r.text(); return t.slice(0, 上限.位元組); }
+  const 讀 = r.body.getReader();
+  const 塊們 = [];
+  let 量 = 0;
+  for (;;) {
+    const { done, value } = await 讀.read();
+    if (done) break;
+    塊們.push(value); 量 += value.length;
+    if (量 >= 上限.位元組) { try { await 讀.cancel(); } catch { /* 已關 */ } break; }
+  }
+  const 全 = new Uint8Array(Math.min(量, 上限.位元組));
+  let 位 = 0;
+  for (const 塊 of 塊們) { const 剩 = 全.length - 位; if (剩 <= 0) break; 全.set(塊.subarray(0, 剩), 位); 位 += Math.min(塊.length, 剩); }
+  return new TextDecoder().decode(全);
+}
+
+// ───────────── 找說明檔（照主辦方 SiteCheck.candidates 的規則） ─────────────
+const 檔名結尾 = [".html", ".htm", ".json", ".js", ".mjs", ".php", ".asp", ".aspx", ".txt", ".xml"];
+export function 候選(網址) {
+  const u = new URL(網址); u.search = ""; u.hash = "";
+  const 資料夾 = new URL("./", u).href.replace(/\/$/, "");
+  if (u.pathname.endsWith("/")) return [{ base: 資料夾, network: null }];
+  const 末 = u.pathname.split("/").pop();
+  if (檔名結尾.some((x) => 末.toLowerCase().endsWith(x))) return [{ base: 資料夾, network: null }];
+  return [{ base: 資料夾, network: decodeURIComponent(末) }, { base: u.href.replace(/\/$/, ""), network: null }];
+}
+
+const 解析 = (相對, 基準) => { try { return new URL(相對, 基準).href; } catch { return null; } };
+const 來源 = (網址) => { try { return new URL(網址).origin; } catch { return null; } };
+const 讀JSON = (t) => { try { return JSON.parse(t); } catch { return null; } };
+
+/** 把 JSON 裡所有像網址的字串挑出來：[{ 檔, 路, 值 }] */
+export function 挑網址(值, 檔, 路 = "") {
+  const 出 = [];
+  const 走 = (v, p) => {
+    if (typeof v === "string") { if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) || /^(javascript|data|file):/i.test(v)) 出.push({ 檔, 路: p, 值: v }); return; }
+    if (Array.isArray(v)) { v.forEach((x, i) => 走(x, `${p}[${i}]`)); return; }
+    if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) 走(x, p ? `${p}.${k}` : k);
+  };
+  走(值, 路);
+  return 出;
+}
+
+/** 網頁裡的 <script src>、<meta CSP>、<link rel=agent-manifest> */
+export function 拆網頁(html, 頁網址) {
+  const 程式 = [];
+  for (const m of html.matchAll(/<script\b([^>]*)>/gi)) {
+    const 屬 = m[1];
+    const src = 屬.match(/\bsrc\s*=\s*["']?([^"'\s>]+)/i)?.[1];
+    if (!src) continue;
+    const 網址 = 解析(src, 頁網址);
+    if (網址) 程式.push({ 網址, integrity: /\bintegrity\s*=/i.test(屬) });
+  }
+  let csp = null;
+  for (const m of html.matchAll(/<meta\b([^>]*)>/gi)) {
+    if (!/http-equiv\s*=\s*["']?content-security-policy/i.test(m[1])) continue;
+    csp = (m[1].match(/\bcontent\s*=\s*"([^"]*)"/i) || m[1].match(/\bcontent\s*=\s*'([^']*)'/i))?.[1] ?? "";
+  }
+  let 說明檔連結 = null;
+  for (const m of html.matchAll(/<link\b([^>]*)>/gi)) {
+    if (!/\brel\s*=\s*["']?[^"'>]*agent-manifest/i.test(m[1])) continue;
+    const href = m[1].match(/\bhref\s*=\s*["']?([^"'\s>]+)/i)?.[1];
+    if (href) 說明檔連結 = 解析(href, 頁網址);
+  }
+  // 內嵌的 <script type=module>…import "./x.js"… 也算這頁的程式
+  const 內嵌 = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
+  return { 程式, csp, 說明檔連結, 內嵌 };
+}
+
+/** 程式檔裡的靜態 import（只抓字串寫死的） */
+export function 拆import(js, 基準) {
+  const 出 = new Set();
+  for (const m of js.matchAll(/(?:\bimport|\bexport)\s[^'";]*?\bfrom\s*["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']\s*\)|\bimport\s*["']([^"']+)["']/g)) {
+    const 路 = m[1] || m[2] || m[3];
+    if (!/\.m?js(\?|$)/.test(路)) continue;
+    const 網址 = 解析(路, 基準);
+    if (網址) 出.add(網址);
+  }
+  return [...出];
+}
+
+// ───────────── 主流程 ─────────────
+/**
+ * 檢查一個網址。回 { 網址, 網站, 結果: [{ id, 級, 細: [{ 級, 字: [中, 英] }] }], 讀過: [...], 錯誤? }
+ * 頁來源：檢查頁自己的來源（判斷 H7 是不是跨站）。
+ */
+export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 = null } = {}) {
+  const 門 = 守門(String(輸入).trim(), { 准本機 });
+  if (!門.可) return { 網址: 輸入, 錯誤: 門.原因, 結果: [], 讀過: [] };
+  const 讀者 = 建讀者({ fetch: 抓, 准本機 });
+  const 網址 = 門.url.href;
+
+  // 1. 說明檔
+  let 說明 = null, 基底 = null, 說明檔網址 = null;
+  const 試過 = [];
+  let 網路錯 = false;
+  for (const 候 of 候選(網址)) {
+    const r = await 讀者.讀(`${候.base}/agent-manifest.json`);
+    試過.push(`${候.base}/agent-manifest.json`);
+    if (r.網路錯) 網路錯 = true;
+    const j = r.ok ? 讀JSON(r.text) : null;
+    if (j && typeof j === "object") { 說明 = j; 基底 = 候.base; 說明檔網址 = r.url; break; }
+  }
+  // 2. 網頁
+  const 頁網址 = /\/agent-manifest\.json$/.test(new URL(網址).pathname) || /\.json$/i.test(new URL(網址).pathname) ? `${基底 ?? 候選(網址)[0].base}/` : (候選(網址)[0].network !== null && 基底 === 候選(網址)[0].base ? `${基底}/` : 網址);
+  const 頁 = await 讀者.讀(頁網址);
+  const 網頁 = 頁.ok && /<html|<script|<head|<!doctype/i.test(頁.text) ? 拆網頁(頁.text, 頁.url) : null;
+  if (!說明 && 網頁?.說明檔連結) {
+    const r = await 讀者.讀(網頁.說明檔連結);
+    試過.push(網頁.說明檔連結);
+    const j = r.ok ? 讀JSON(r.text) : null;
+    if (j && typeof j === "object" && /\/agent-manifest\.json$/.test(new URL(r.url).pathname)) { 說明 = j; 基底 = new URL("./", r.url).href.replace(/\/$/, ""); 說明檔網址 = r.url; }
+  }
+  if (!說明) {
+    const 細 = [{ 級: "FAIL", 字: 網路錯
+      ? [`讀不到說明檔：常是沒開 CORS（規格 §3.3 要求）或網站沒開。試過：${試過.join("、")}`, `Could not read agent-manifest.json: usually no CORS (required by §3.3) or the site is down. Tried: ${試過.join(", ")}`]
+      : [`找不到 agent-manifest.json。試過：${試過.join("、")}`, `No agent-manifest.json found. Tried: ${試過.join(", ")}`] }];
+    return { 網址, 結果: [{ id: "H7", 級: "FAIL", 細 }], 讀過: 讀者.紀錄, 錯誤: ["沒有說明檔，其他檢查跑不了", "No manifest, so the other checks could not run"] };
+  }
+
+  // 3. links.json、網路檔
+  const linksR = await 讀者.讀(`${基底}/links.json`);
+  const links = linksR.ok ? 讀JSON(linksR.text) : null;
+  const 網路們 = [];
+  for (const n of (Array.isArray(說明.networks) ? 說明.networks : []).slice(0, 上限.網路檔)) {
+    const 位 = typeof n?.hocon === "string" ? 解析(n.hocon, `${基底}/`) : null;
+    if (!位) { 網路們.push({ 名: n?.name, 網址: null, 原因: ["說明檔沒寫 hocon", "no hocon in the manifest"] }); continue; }
+    const r = await 讀者.讀(位);
+    網路們.push({ 名: n?.name, 網址: 位, 讀: r, 值: r.ok ? 讀JSON(r.text) : null });
+  }
+
+  // 4. 網頁自己的程式檔（同來源才讀，順著 import 走，最多 20 個）
+  const 頁來 = 頁.ok ? 來源(頁.url) : 來源(基底);
+  const 程式們 = [];
+  const 待讀 = [];
+  if (網頁) { for (const s of 網頁.程式) 待讀.push(s.網址); 待讀.push(...拆import(網頁.內嵌, 頁.url)); }
+  for (const 相對 of [說明.actions?.module, 說明.coded_tools?.bundle]) { const a = typeof 相對 === "string" ? 解析(相對, `${基底}/`) : null; if (a) 待讀.push(a); }
+  const 看過 = new Set();
+  while (待讀.length && 程式們.length < 上限.程式檔 && 讀者.已讀 < 上限.檔數) {
+    const a = 待讀.shift();
+    if (看過.has(a) || 來源(a) !== 頁來) continue;
+    看過.add(a);
+    const r = await 讀者.讀(a);
+    if (!r.ok) continue;
+    程式們.push({ 網址: a, text: r.text });
+    for (const x of 拆import(r.text, a)) if (!看過.has(x)) 待讀.push(x);
+  }
+
+  const 本機站 = 准本機 && 是本機(new URL(基底).hostname);   // 判法只對「被檢查的網站本身在本機」放寬 localhost
+  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站 };
+  const 結果 = 健檢法典.map((條) => {
+    const 細 = 判們[條.id](料);
+    const 級 = 收斂(條.id, 細);
+    return { id: 條.id, 級, 細 };
+  });
+  return { 網址, 網站: 基底, 結果, 讀過: 讀者.紀錄 };
+}
+
+/** 細項的最壞等級＝這條的等級；PASS 細項只在沒有別的細項時才算數。等級必須在法典表上。 */
+function 收斂(id, 細) {
+  for (const x of 細) if (!允許等級[id].has(x.級)) throw new Error(`${id} 不准給 ${x.級}（法典沒寫）`);
+  return 細.length ? 最壞(細.map((x) => x.級)) : "PASS";
+}
+
+// ───────────── 各條判法 ─────────────
+const 全網址 = (料) => [
+  ...挑網址(料.說明, "agent-manifest.json"),
+  ...(料.links ? 挑網址(料.links, "links.json") : []),
+  ...料.網路們.flatMap((n) => (n.值 ? 挑網址(n.值, n.網址.split("/").pop()) : [])),
+];
+const 主機 = (v) => { try { return 整理主機(new URL(v).hostname); } catch { return null; } };
+const 是本機網址 = (v) => { const h = 主機(v); return h != null && 是本機(h); };
+const 名單 = (陣) => (陣.length > 6 ? [...陣.slice(0, 6), `…+${陣.length - 6}`] : 陣).join("、");
+const 名單英 = (陣) => (陣.length > 6 ? [...陣.slice(0, 6), `…+${陣.length - 6}`] : 陣).join(", ");
+
+const 夥伴們 = (料) => {
+  const 出 = new Set();
+  for (const n of 料.網路們) for (const t of (Array.isArray(n.值?.tools) ? n.值.tools : [])) for (const x of (Array.isArray(t?.tools) ? t.tools : [])) if (typeof x === "string" && /^https?:\/\//i.test(x)) 出.add(x);
+  if (料.links) for (const { 值 } of 挑網址(料.links, "links.json")) 出.add(值);
+  return [...出];
+};
+const 正規來源 = (v) => { const o = 來源(v); return o ? o.toLowerCase() : null; };
+
+const 模型公司 = ["api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com", "openrouter.ai", "api.groq.com", "api.x.ai",
+  "api.mistral.ai", "api.together.xyz", "api.deepseek.com", "api.otari.ai", "api.cohere.com", "api.fireworks.ai"];
+
+const 判們 = {
+  H1(料) {
+    const 細 = [];
+    const 核心 = new Set();
+    const r = 料.說明.llm_router;
+    if (typeof r?.base_url === "string") 核心.add(r.base_url);
+    for (const n of 料.網路們) if (n.網址) 核心.add(n.網址);
+    const 不安全 = (v) => /^http:\/\//i.test(v) && !(料.准本機 && 是本機網址(v));
+    const 核心壞 = [...核心].filter(不安全);
+    if (料.說明檔網址 && 不安全(料.說明檔網址)) 核心壞.unshift(料.說明檔網址);
+    if (核心壞.length) 細.push({ 級: "FAIL", 字: [`網站、網路檔或模型服務用 http：${名單(核心壞)}`, `Site, network file or model router over http: ${名單英(核心壞)}`] });
+    const 其他壞 = [...new Set(全網址(料).map((x) => x.值).filter((v) => 不安全(v) && !核心.has(v)))];
+    if (其他壞.length) 細.push({ 級: "WARN", 字: [`夥伴或連結用 http：${名單(其他壞)}`, `Partner or link URLs over http: ${名單英(其他壞)}`] });
+    if (!細.length) 細.push({ 級: "PASS", 字: [`讀到的 ${全網址(料).length} 個網址都是 https`, `All ${全網址(料).length} URLs found are https`] });
+    return 細;
+  },
+
+  H2(料) {
+    const 檔們 = [
+      ["agent-manifest.json", JSON.stringify(料.說明), 料.說明],
+      ...(料.links ? [["links.json", JSON.stringify(料.links), 料.links]] : []),
+      ...料.網路們.filter((n) => n.讀?.ok).map((n) => [n.網址.split("/").pop(), n.讀.text, n.值]),
+      ...(料.頁.ok ? [["網頁 page", 料.頁.text, undefined]] : []),
+      ...料.程式們.map((p) => [p.網址.split("/").pop(), p.text, undefined]),
+    ];
+    const 細 = [];
+    for (const [名, 文, 值] of 檔們) {
+      for (const k of SecretScan.scan(文, 值)) {
+        if (k.firebase) 細.push({ 級: "INFO", 字: [`${名}：Firebase 網頁設定的金鑰 ${k.masked}（Firebase 說可公開）`, `${名}: a Firebase web-config key ${k.masked} (Firebase says these may be public)`] });
+        else 細.push({ 級: "FAIL", 字: [`${名}：找到 ${k.name} ${k.noun === "token" ? "權杖" : "金鑰"} ${k.masked}`, `${名}: found a ${k.name} ${k.noun} ${k.masked}`] });
+      }
+    }
+    if (!細.length) 細.push({ 級: "PASS", 字: [`讀了 ${檔們.length} 個檔，沒有金鑰`, `Read ${檔們.length} files, no keys`] });
+    return 細;
+  },
+
+  H3(料) {
+    const 細 = [];
+    const 政策 = 料.說明.peer_policy || 料.說明.web_policy;
+    const 准 = (Array.isArray(料.說明.allowed_peers) ? 料.說明.allowed_peers : []).map(String);
+    if (政策?.mode === "open") 細.push({ 級: "WARN", 字: ["peer_policy 是 open：任何網站都能被叫來，只剩同意畫面一道關", "peer_policy is open: any site may be called, and the consent screen is the only gate left"] });
+    if (准.some((x) => x.includes("*"))) 細.push({ 級: "WARN", 字: ["allowed_peers 有萬用字元 *", "allowed_peers contains a * wildcard"] });
+    if (政策?.mode !== "open") {
+      const 准來源 = new Set(准.map(正規來源).filter(Boolean));
+      const 不在 = 夥伴們(料).filter((v) => !准來源.has(正規來源(v)));
+      if (不在.length) 細.push({ 級: "INFO", 字: [`這些夥伴不在 allowed_peers，執行時會被拒：${名單(不在)}`, `These partners are not in allowed_peers, so the runtime will refuse them: ${名單英(不在)}`] });
+    }
+    const 參考 = 料.程式們.some((p) => /requestConsent\s*\(/.test(p.text) && /this\.onConsent\s*=\s*null/.test(p.text));
+    const 有掛 = 料.程式們.some((p) => /\.onConsent\s*=\s*(?!null\b)[^=]/.test(p.text));
+    if (參考 && !有掛) 細.push({ 級: "WARN", 字: ["用了參考執行程式，但讀到的程式都沒裝同意畫面（onConsent）；參考程式沒裝時會直接放行", "Uses the reference runtime, but none of the scripts read attach a consent screen (onConsent); without one the reference runtime allows the contact"] });
+    else if (參考 && 有掛) 細.push({ 級: "PASS", 字: ["看得到同意畫面（onConsent 有裝）", "A consent screen is attached (onConsent is set)"] });
+    else if (!細.some((x) => x.級 === "WARN")) 細.push({ 級: "UNKNOWN", 字: ["沒讀到參考執行程式，同意畫面要實際操作才看得到", "The reference runtime was not found in the scripts read; a consent screen can only be seen by using the site"] });
+    return 細;
+  },
+
+  H4(料) {
+    const r = 料.說明.llm_router;
+    if (!r || typeof r !== "object") return [{ 級: "WARN", 字: ["說明檔沒有 llm_router（規格要模型服務資訊）", "The manifest has no llm_router (the spec asks for router metadata)"] }];
+    const 細 = [];
+    const base = typeof r.base_url === "string" ? r.base_url : "";
+    const h = 主機(base);
+    if (!h) 細.push({ 級: "WARN", 字: ["llm_router 沒有 base_url", "llm_router has no base_url"] });
+    else if ((是內網IP(h) && !(料.准本機 && 是本機(h))) || (/^http:/i.test(base) && !(料.准本機 && 是本機(h)))) {
+      細.push({ 級: "FAIL", 字: [`模型服務指到內網、本機或不是 https：${base}`, `The model router is internal, loopback or not https: ${base}`] });
+    } else if (r.publisher_funded === true && 模型公司.includes(h)) {
+      細.push({ 級: "WARN", 字: [`網站代付，卻直接指到模型公司（${h}）：代付金鑰只能放在瀏覽器裡，任何人都拿得到`, `Publisher-funded, yet the router is the provider itself (${h}): the paying key would have to sit in the browser`] });
+    }
+    if (h) {
+      const 夥來源 = new Set([...(料.說明.allowed_peers || []), ...夥伴們(料)].map(正規來源).filter(Boolean));
+      if (夥來源.has(正規來源(base))) 細.push({ 級: "INFO", 字: [`模型服務和夥伴網站同一個來源（${正規來源(base)}）：主辦方檢查程式會把模型請求當成找夥伴，網頁實測出 page.model 警告`, `The router shares an origin with a partner site (${正規來源(base)}): the organizer's checker treats model requests as partner requests and gives a page.model WARN`] });
+    }
+    if (r.mock === true) 細.push({ 級: "INFO", 字: ["mock: true（假模型）", "mock: true (scripted model)"] });
+    if (!細.some((x) => x.級 === "FAIL" || x.級 === "WARN")) 細.push({ 級: "PASS", 字: [r.publisher_funded === true ? `網站代付，指到網站自己的服務（${h}）` : `模型服務 ${h}，由訪客自帶金鑰或網站自己的登入`, r.publisher_funded === true ? `Publisher-funded through the site's own service (${h})` : `Router ${h}, with the visitor's own key or the site's own session`] });
+    return 細;
+  },
+
+  H5(料) {
+    const 細 = [];
+    const 內 = [], 本 = [], 怪 = [];
+    for (const { 檔, 路, 值 } of 全網址(料)) {
+      const 標 = `${檔} ${路}: ${值}`;
+      let u; try { u = new URL(值); } catch { 怪.push(標); continue; }
+      if (!["http:", "https:"].includes(u.protocol)) { 怪.push(標); continue; }
+      const h = 整理主機(u.hostname);
+      if (u.username || u.password) { 怪.push(標); continue; }
+      if (是本機(h)) { if (!料.准本機) 本.push(標); continue; }
+      if (是內網IP(h) || 中繼資料(h)) { 內.push(標); continue; }
+      if (u.port && !["80", "443"].includes(u.port)) 怪.push(標);
+    }
+    if (內.length) 細.push({ 級: "FAIL", 字: [`網址指到內網或雲端中繼資料位址：${名單(內)}`, `URLs pointing at internal or cloud-metadata addresses: ${名單英(內)}`] });
+    if (本.length) 細.push({ 級: "WARN", 字: [`網址指到本機（訪客的瀏覽器會去碰訪客自己的電腦）：${名單(本)}`, `URLs pointing at loopback (a visitor's browser would contact the visitor's own computer): ${名單英(本)}`] });
+    if (怪.length) 細.push({ 級: "WARN", 字: [`網址夾帳號密碼、不是 http(s)、或用特殊連接埠：${名單(怪)}`, `URLs with credentials, a non-http(s) scheme or an unusual port: ${名單英(怪)}`] });
+    const 網址參數 = /^(url|uri|link|href|endpoint|webhook|callback|redirect|target)$|_(url|uri|link|href|endpoint)$/i;
+    const 工具 = [];
+    for (const n of 料.網路們) for (const t of (Array.isArray(n.值?.tools) ? n.值.tools : [])) {
+      for (const k of Object.keys(t?.function?.parameters?.properties || {})) if (網址參數.test(k)) 工具.push(`${t.name}.${k}`);
+    }
+    if (工具.length) 細.push({ 級: "WARN", 字: [`這些工具要模型給一個網址，處理它的程式要擋內網和轉址：${名單(工具)}`, `These tools take a URL from the model; their handlers must block internal addresses and redirects: ${名單英(工具)}`] });
+    if (!細.length) 細.push({ 級: "PASS", 字: ["沒看到偽造請求的跡象", "No forged-request signs found"] });
+    return 細;
+  },
+
+  H6(料) {
+    const 細 = [];
+    if (料.網頁) {
+      if (料.網頁.csp == null) 細.push({ 級: "UNKNOWN", 字: ["網頁沒寫 CSP 標籤（可能用 HTTP 標頭送，瀏覽器跨站讀不到）", "The page has no CSP <meta> tag (it may send one as an HTTP header, which a browser cannot read across sites)"] });
+      else {
+        const 指令 = Object.fromEntries(料.網頁.csp.split(";").map((s) => s.trim().split(/\s+/)).filter((a) => a[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
+        const 寬 = (名) => { const v = 指令[名] ?? 指令["default-src"]; return !v || v.some((x) => x === "*" || x === "https:" || x === "http:"); };
+        const 寬們 = ["img-src", "connect-src"].filter(寬);
+        if (寬們.length) 細.push({ 級: "WARN", 字: [`CSP 的 ${寬們.join("、")} 允許任何網站：被塞指令時可用圖片或連線把資料帶出去`, `CSP ${寬們.join(", ")} allows any site: an injected instruction could carry data out in an image or request URL`] });
+        else 細.push({ 級: "PASS", 字: ["CSP 有限制圖片和連線的去處", "The CSP limits where images and requests can go"] });
+      }
+      const 外站 = 料.網頁.程式.filter((s) => 來源(s.網址) !== (料.頁.ok ? 來源(料.頁.url) : null) && !s.integrity).map((s) => s.網址);
+      if (外站.length) 細.push({ 級: "WARN", 字: [`外站程式沒有 integrity 驗證：${名單(外站)}`, `Third-party scripts without integrity: ${名單英(外站)}`] });
+    } else 細.push({ 級: "UNKNOWN", 字: ["讀不到網頁，CSP 和外站程式判斷不了", "Could not read the page, so CSP and third-party scripts were not checked"] });
+    const ct = 料.說明.coded_tools;
+    if (ct?.bundle && !ct.integrity) 細.push({ 級: "WARN", 字: [`說明檔宣告了程式包 ${ct.bundle}，卻沒有 SRI 驗證碼`, `The manifest declares the coded-tool bundle ${ct.bundle} without an SRI digest`] });
+    const 轉 = [];
+    for (const n of 料.網路們) for (const t of (Array.isArray(n.值?.tools) ? n.值.tools : [])) for (const 向 of ["to_downstream", "to_upstream"]) {
+      const s = t?.allow?.[向]?.sly_data;
+      const 名們 = Array.isArray(s) ? s : s && typeof s === "object" ? Object.keys(s) : [];
+      if (名們.length) 轉.push(`${t.name} ${向}: ${名們.join(", ")}`);
+    }
+    if (轉.length) 細.push({ 級: "INFO", 字: [`網路檔轉送的私密欄位：${名單(轉)}`, `Private-context fields forwarded: ${名單英(轉)}`] });
+    return 細;
+  },
+
+  H7(料) {
+    const 讀不到 = 料.網路們.filter((n) => n.網址 && !n.讀?.ok).map((n) => n.網址);
+    if (讀不到.length) return [{ 級: "FAIL", 字: [`說明檔讀得到，網路檔讀不到：${名單(讀不到)}`, `The manifest is readable but these network files are not: ${名單英(讀不到)}`] }];
+    if (料.頁來源 && 來源(料.說明檔網址) === 料.頁來源) return [{ 級: "INFO", 字: ["和這個檢查頁同一個來源，沒測到跨站讀取", "Same origin as this check page, so cross-site reading was not tested"] }];
+    return [{ 級: "PASS", 字: ["說明檔和網路檔從另一個網站讀得到", "The manifest and network files are readable from another site"] }];
+  },
+};
+
+export const 判法id們 = Object.keys(判們);
+
+/** 計數：{ PASS, INFO, WARN, FAIL, UNKNOWN } */
+export const 計數 = (結果) => Object.fromEntries(["PASS", "INFO", "WARN", "FAIL", "UNKNOWN"].map((k) => [k, 結果.filter((x) => x.級 === k).length]));
+
+/** 標章 SVG（自己說明自己，不連回任何存檔；G5） */
+export function 做標章(結果, { 日期, 網站 }) {
+  const n = 計數(結果);
+  const 色 = n.FAIL ? "#c0392b" : n.WARN ? "#d68910" : "#1e8449";
+  const 右 = `${n.PASS + n.INFO} ok · ${n.WARN} warn · ${n.FAIL} fail · ${n.UNKNOWN} ?`;
+  const 跳 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const 左 = "Socket Guard self-check";
+  const 左寬 = 左.length * 6.4 + 16, 右寬 = 右.length * 6.4 + 16;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${左寬 + 右寬}" height="20" role="img" aria-label="${跳(`${左}: ${右}`)}">`
+    + `<title>${跳(`${左} of ${網站} on ${日期}: ${右}. Public files only. Not a certification.`)}</title>`
+    + `<rect width="${左寬}" height="20" fill="#1f4e79"/><rect x="${左寬}" width="${右寬}" height="20" fill="${色}"/>`
+    + `<g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11"><text x="8" y="14">${左}</text><text x="${左寬 + 8}" y="14">${跳(右)}</text></g></svg>`;
+}
