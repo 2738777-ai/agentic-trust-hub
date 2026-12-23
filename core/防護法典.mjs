@@ -10,7 +10,7 @@
 export const 訪客們 = [
   { 名: "人", 說: ["沒有任何代理跡象", "no sign of an agent"] },
   { 名: "報名代理", 說: ["自己報上名字的 AI 代理（瀏覽器識別字裡寫了）", "an AI agent that names itself in its user agent"] },
-  { 名: "自動化", 說: ["自動化工具亮了旗子（例如 navigator.webdriver）", "an automation flag is raised (for example navigator.webdriver)"] },
+  { 名: "自動化", 說: ["自動化工具亮了旗子（例如 navigator.webdriver），或按敏感鈕之前沒有任何人手的操作", "an automation flag is raised (for example navigator.webdriver), or no human hand moved before a sensitive press"] },
   { 名: "壞代理", 說: ["點了誘餌連結或填了誘餌欄位", "clicked a decoy link or filled a decoy field"] },
 ];
 
@@ -18,9 +18,15 @@ export const 訪客們 = [
 export const 跡象們 = [
   { 碼: "踩到誘餌", 訪客: "壞代理" },
   { 碼: "自動化旗子", 訪客: "自動化" },
+  // 2026-12-24 用真的代理瀏覽器（旗子關著、也不報名字）實測：直接付款成功，停車牌沒出現。
+  // 所以加這條：人按付款之前，手一定會動（滑鼠移動很多下、或摸螢幕、或滾輪）；代理多半是「瞬移」到按鈕上直接按。
+  // 誤擋真人的代價只是多按一次「我是真人」，所以寧可多問一次。
+  { 碼: "沒有人手", 訪客: "自動化" },
   { 碼: "報上名字", 訪客: "報名代理" },
   { 碼: "沒有跡象", 訪客: "人" },
 ];
+// 「人手」：載入後到按下敏感鈕之前，至少要有這麼多人手的操作（任一種達標就算人）。程式捲動不算（代理也會捲）。
+export const 人手門檻 = { 滑鼠移動: 5, 觸控: 1, 滾輪: 1 };
 // 會自己報名字的代理（只拿來「放寬讀」不拿來放行付款；名字誰都能冒充，所以不給更多權限）
 export const 代理名字 = /ChatGPT-User|ChatGPT Agent|OAI-SearchBot|Claude-User|Claude-Web|Perplexity-User|PerplexityBot|Google-Agent|Gemini-Deep-Research|MistralAI-User|Amzn-User|bingbot|GPTBot|ClaudeBot/i;
 

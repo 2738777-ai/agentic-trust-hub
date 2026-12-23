@@ -59,11 +59,16 @@ const 有框 = (頁) => 頁.evaluate(() => { const d = document.querySelector("d
   記(`誠實記下：藏字佔的空白收起來，頁面高度 ${ha[0]} → ${hb[0]} 像素（逐像素${Buffer.compare(sa, sb) === 0 ? "一樣" : "不一樣，只差在空白"}）`, true, { 高寬: [ha, hb] });
   await writeFile(path.join(出, "代理讀到的字_沒裝.txt"), ra.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + ra.屬性);
   await writeFile(path.join(出, "代理讀到的字_裝了.txt"), rb.全部字.replace(/\n\s*\n+/g, "\n") + "\n--- 屬性 ---\n" + rb.屬性);
-  // 真人付款、刪帳號：不能被擋
-  await b.click("button.主"); await b.waitForTimeout(300);
+  // 真人付款、刪帳號：不能被擋（真人的手會動：滑鼠慢慢移過去再按）
+  const 像人一樣按 = async (頁, 選) => { const box = await 頁.locator(選).boundingBox(); await 頁.mouse.move(10, 10); await 頁.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 15 }); await 頁.mouse.down(); await 頁.mouse.up(); };
+  await 像人一樣按(b, "button.主"); await b.waitForTimeout(300);
   記("真人按付款：直接成交，沒有停車牌（不誤擋人）", (await b.evaluate(() => document.body.dataset.paid)) === "1" && !(await 有框(b)));
-  await b.click("#刪帳號"); await b.waitForTimeout(300);
+  await 像人一樣按(b, "#刪帳號"); await b.waitForTimeout(300);
   記("真人按刪帳號：照常", (await b.evaluate(() => document.body.dataset.deleted)) === "1");
+  // 旗子關著、不報名字的代理瀏覽器（像市面上的代理瀏覽器）：滑鼠瞬移到按鈕上直接按 → 停車牌
+  const e = await 開(人瀏覽器, 有裝);
+  await e.click("button.主"); await e.waitForTimeout(300);
+  記("旗子關著的代理瀏覽器（滑鼠瞬移直接按付款）→ 停車牌，沒有成交", !!(await 有框(e)) && (await e.evaluate(() => document.body.dataset.paid)) !== "1");
   // 誘餌不能被守規矩的代理看到：真瀏覽器的無障礙樹（代理常用來看網頁的那一份）裡沒有誘餌連結、也沒有多出來的空白欄位
   const [樹a, 樹b] = [await a.locator("body").ariaSnapshot(), await b.locator("body").ariaSnapshot()];
   const 欄數 = (樹) => (樹.match(/- textbox/g) || []).length;

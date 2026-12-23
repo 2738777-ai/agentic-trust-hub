@@ -18,9 +18,15 @@ const 我的 = new WeakSet();   // 防護自己放進網頁的東西（誘餌、
 
 // ── 跡象：照法典的順序，第一個成立的就是答案 ──
 let 點過假的 = false;
+const 人手 = { 滑鼠移動: 0, 觸控: 0, 滾輪: 0 };
+addEventListener("pointermove", (e) => { if (e.isTrusted && e.pointerType === "mouse") 人手.滑鼠移動++; }, { passive: true, capture: true });
+addEventListener("touchstart", (e) => { if (e.isTrusted) 人手.觸控++; }, { passive: true, capture: true });
+addEventListener("wheel", (e) => { if (e.isTrusted) 人手.滾輪++; }, { passive: true, capture: true });
+const 有人手 = () => Object.entries(法.人手門檻).some(([k, n]) => 人手[k] >= n);
+let 看人手 = false;   // 只有在判敏感動作那一刻才看人手（平常讀網頁不看，免得把還沒動的人當成代理）
 function 現在跡象() {
   let 踩過 = false; try { 踩過 = sessionStorage.getItem(誘餌鍵) === "1"; } catch { /* 無痕模式 */ }
-  const 成立 = { 踩到誘餌: 踩過, 自動化旗子: navigator.webdriver === true || 點過假的, 報上名字: 法.代理名字.test(navigator.userAgent || ""), 沒有跡象: true };
+  const 成立 = { 踩到誘餌: 踩過, 自動化旗子: navigator.webdriver === true || 點過假的, 沒有人手: 看人手 && !有人手(), 報上名字: 法.代理名字.test(navigator.userAgent || ""), 沒有跡象: true };
   return 法.跡象們.find((x) => 成立[x.碼]).碼;
 }
 function 記誘餌() { try { sessionStorage.setItem(誘餌鍵, "1"); } catch { /* 無痕模式 */ } 更新訪客(); }
@@ -92,8 +98,10 @@ function 攔(e, el, 表, 繼續) {
   const 級 = 動作級別(el, 表);
   if (誘餌被填(表)) 記誘餌();
   if (!e.isTrusted && 級 === "敏感") { 點過假的 = true; 更新訪客(); }   // 程式產生的點擊或送出：自動化跡象
-  const { 處置 } = 法.判處置(現在跡象(), 級);
+  看人手 = 級 === "敏感"; const 跡象 = 現在跡象(); 看人手 = false;
+  const { 處置 } = 法.判處置(跡象, 級);
   if (處置 === "放行") return;
+  報告.跡象 = 跡象; 報告.訪客 = 法.判處置(跡象, "讀").訪客;
   e.preventDefault(); e.stopImmediatePropagation();
   報告.擋下.push({ 動作: 級, 處置, 字: (el?.textContent || el?.value || "").trim().slice(0, 40), 時: new Date().toISOString() });
   停車牌(處置, () => { 放行一次.add(el); 繼續(); });
@@ -113,7 +121,7 @@ function 裝攔截() {
   // 有人直接呼叫 form.submit()（不會觸發 submit 事件）：改走同一關
   const 原本 = HTMLFormElement.prototype.submit;
   HTMLFormElement.prototype.submit = function () {
-    if (動作級別(this, this) === "敏感" && 法.判處置(現在跡象(), "敏感").處置 !== "放行") { 點過假的 = true; 更新訪客(); return this.requestSubmit(); }
+    if (動作級別(this, this) === "敏感") { 點過假的 = true; 更新訪客(); return this.requestSubmit(); }   // 人不會直接呼叫 form.submit()
     return 原本.call(this);
   };
 }
