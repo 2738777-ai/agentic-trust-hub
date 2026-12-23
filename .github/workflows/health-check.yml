@@ -21,6 +21,7 @@ jobs:
           node-version: 22
       - name: 開本機網站並實測
         run: |
+          mkdir -p "$RUNNER_TEMP/截圖"
           python3 -m http.server 8099 >/dev/null 2>&1 &
           sleep 1
           node tools/健檢實測.mjs "$(command -v google-chrome)" http://localhost:8099/health.html "$RUNNER_TEMP/截圖" \
