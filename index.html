@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- CSP：被塞指令時，模型輸出裡的圖片或連線網址不能把資料帶去別的網站（規格 §4 Threat boundary）。connect-src 只開本站代付服務（也放兩個示範夥伴）和自帶金鑰支援的模型公司；style 允許內嵌是因為執行程式會畫內嵌樣式。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://trust-hub-llm.2738777.workers.dev https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.groq.com; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>萬用插座 試打台</title>
 <meta name="description" content="Agentic Trust Hub: plug independent trust checkers for the open agentic web into one plain-language law. 把別人做的代理網站檢查工具接在一起，由一張白話法典決定放不放行。">
 <link rel="stylesheet" href="web/樣式.css">
