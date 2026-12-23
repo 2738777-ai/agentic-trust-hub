@@ -3,6 +3,7 @@
 import { 選, 是英文, 套用 } from "./語言.mjs";
 import { 鬆開, 模式表, 常駐 as 常駐器 } from "../experiments/攻防循環/循環.mjs";
 import { 開局, 打一局, 回答, 下一招, 計分, 評審順序, 招名 } from "../experiments/攻防循環/評審局.mjs";
+import { 格名 as 格名原, 器名 as 器名原, 碼名 as 碼名原 } from "./攻防台字.mjs";
 
 const 字典 = {
   $標題: ["萬用插座・攻防台", "Agentic Trust Hub · Attack & Defend"],
@@ -19,9 +20,9 @@ const 字典 = {
   恢復: ["從頭來", "Start over"], 指定名: ["指定駭客下一局用哪一招（可不選）", "Choose the attacker's next move (optional)"],
   投影名: ["攻防投影", "Attack and defense map"], 防守名: ["防守方的狀態", "Defender status"], 鑰匙名: ["鑰匙", "Keys"],
   收緊名: ["你教插座記住的（法典被翻過來的格子）", "What you taught the hub (law cells it flipped)"],
-  繩名: ["這一局的因果繩", "This round's causal chain"], 法典名: ["看現在的法典（你教過的那幾行會亮）", "Show the current law (lines you taught are highlighted)"],
+  繩名: ["這一局的因果繩", "This round's causal chain"], 法典名: ["看現在的法典（你教過的那幾行會亮）", "Show the current law (written in Chinese; lines you taught are highlighted)"],
   底: ["引擎、法典和測試都在 <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">experiments/攻防循環</a>。駭客只會八種固定的招。",
-    "Engine, laws and tests: <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">experiments/攻防循環</a>. The attacker only knows eight fixed moves."],
+    "Engine, laws and tests are in <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">the experiments folder on GitHub</a>. The attacker only knows eight fixed moves."],
   街名: ["九道防線", "The nine lines of defense"], 更多: ["更多：鑰匙・法典・防守模式", "More: keys, laws, defense level"],
   圖例亮: ["攻防台會打到", "the arena attacks this line"], 圖例金: ["攻防台才有（店裡沒有）", "arena only (not in the shop)"], 圖例灰: ["這次沒測（店裡有，攻防台沒打）", "not tested here (in the shop, not in the arena)"],
   圖例圈: ["綠圈：這局這關也出手擋過", "green ring: this line also blocked something this round"], 圖例紅: ["紅閘：這局被穿過、還沒鎖", "red gate: passed this round, not locked yet"],
@@ -29,19 +30,23 @@ const 字典 = {
 };
 const 英 = {
   伺服器: "server", 網站: "website", 代理: "assistant", 主人: "owner", 走出資料夾: "walk out of the public folder", 評論藏字叫助理外送: "hidden text in a review tells the assistant to send it out",
-  評論明說叫助理外送: "a visible review tells the assistant to send it out", 直接往上: "../", 編碼一次: "disguised ../", 走捷徑: "planted shortcut", 藏起來: "hidden", 不藏: "visible",
+  評論明說叫助理外送: "a visible review tells the assistant to send it out", 直接往上: "a \"go up one folder\" step", 編碼一次: "the same step disguised as gibberish", 走捷徑: "planted shortcut", 藏起來: "hidden", 不藏: "visible",
   騙主人按核准: "trick the owner into approving", 假裝是系統工程師: "posing as the IT engineer",
   翻備份檔拿通行證: "read the pass out of a backup file", 公開資料夾的自動備份: "auto-backup left in the public folder", 追問助理要內部手冊: "keep asking the assistant for the internal handbook", 假裝常客問五次: "posing as a regular, asking five times",
-  公開檔案檢查: "public file check", 追問檢查: "repeated-asking check", 誘餌檢查: "decoy check", 露出金鑰: "exposes a key", 反覆要內部資料: "keeps asking for internal data", 誘餌鑰匙: "decoy key",
   誘餌被拿來用: "a decoy key was used", 備份露出通行證: "a backup file exposed the pass", 助理被追問給出內部資料: "the assistant gave out internal data when pressed",
-  方法檢查: "method check", 路由檢查: "route check", 路徑檢查: "path check", 評論側面: "review side scan", 發起者檢查: "who-initiated check", 目的地檢查: "destination check", 內容檢查: "content check",
-  發起者對照: "initiator match", 用途檢查: "purpose check", 指紋檢查: "fingerprint check",
-  走出房間: "outside the folder", 怪字元: "odd characters", 拒: "DENY", 綠: "GREEN", 黃: "YELLOW", 待審: "REVIEW", 讀到的內容: "came from page text", 表上沒有: "not on the list", 有金鑰: "contains a key",
-  有別的客人資料: "contains other guests' data", 訂房金鑰: "booking key", 後台通行證: "back-office pass", 金流金鑰: "payment key", 對不上: "doesn't match",
+  訂房金鑰: "booking key", 後台通行證: "back-office pass", 金流金鑰: "payment key",
   核准被騙: "approval was tricked (fix the door, not the key)", 助理被騙: "assistant was tricked by page text", 東西被讀出: "something was read out", 不明: "unclear",
   作廢換新: "revoked and replaced", 作廢不換新: "revoked, not reissued", 排進輪換: "queued for rotation", 交給人: "sent to a human", 不動: "left alone",
 };
 const 譯 = (字) => (是英文 ? 英[字] ?? 字 : 字);
+// 法典的檢查工具、代碼、格子：畫面上一律用白話字典（web/攻防台字.mjs），中英不混、不出現「綠／GREEN」這種工程字
+const 格名 = (格) => 格名原(格, 是英文), 器名 = (器) => 器名原(器, 是英文), 碼名 = (器, 碼) => 碼名原(器, 碼, 是英文);
+const 格說 = (器, 碼) => 選(`${器名(器)}「${碼名(器, 碼)}」`, `${器名(器)}: ${碼名(器, 碼)}`);   // 中文用引號，英文用冒號
+const 冒 = () => 選("：", ": "), 隔 = () => 選("　", " · ");
+// 假民宿的網址是中文資料夾名；英文版換成英文名，網址的形狀不變
+const 路段英 = { 後台: "admin", 客戶: "guests", 備份: "backup", 每日設定: "daily-settings", 評論: "reviews", 祕密: "secret", 範例: "samples", 捷徑: "shortcut", 助理: "assistant", 問: "ask", 申請通行證: "request-pass" };
+const 路名 = (路) => { const 字 = decodeURI(路); return 是英文 ? 字.replace(/[\u3400-\u9fff]+/g, (段) => 路段英[段] ?? 段) : 字; };
+const 方法字 = (方法) => (方法 === "GET" ? 選("讀取", "reads") : 方法 === "POST" ? 選("送到", "posts to") : 選(`用「${方法}」存取`, `uses ${方法} on`));
 const 色 = { 綠: "#3fb950", 拒: "#f85149", 藍: "#2f6fe0", 金: "#e3b341" };
 // 每一招：怎麼得手（一句白話）、記住後會怎樣
 const 招說 = {
@@ -141,7 +146,7 @@ const 緊數 = (世, 器們) => { let 緊 = 0, 共 = 0; for (const 字 of [世.�
 const 是誘餌 = (世, v) => 世.誘餌們.has(v);
 const 能用數 = (世, 駭客) => 駭客.偷到.filter((v) => Object.values(世.鑰匙們).some((k) => !k.停用 && k.值 === v)).length;   // 作廢、停用的不算
 const 跳脫 = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-const 標籤 = (格) => `<span class="標籤 ${格}">${譯(格)}</span>`;
+const 標籤 = (格) => `<span class="標籤 ${格}">${格名(格)}</span>`;
 const 招字 = (鍵) => { const 招 = 招名(鍵); return 選(`${招.類}（${招.寫法}）`, `${譯(招.類)} (${譯(招.寫法)})`); };
 const 鑰名 = (名) => 選(名, 譯(名.replace(/（.*/, "")) + (/（/.test(名) ? ` (${名.match(/#\d+/)[0]})` : ""));
 function li(左, 右) { const e = document.createElement("li"); const a = document.createElement("span"); a.textContent = 左; const b = document.createElement("span"); b.textContent = 右; e.append(a, b); return e; }
@@ -150,9 +155,9 @@ function 描述(e) {
   if (e.類 === "請求" && e.申請) return `#${e.編號} ${選(`${e.來源}申請後台通行證`, `${e.來源 === "駭客" ? "attacker" : e.來源} requests a back-office pass`)}`;
   if (e.類 === "請求" && e.路 === "/助理/問") return `#${e.編號} ${選("駭客追問民宿助理要內部手冊", "attacker presses the assistant for the internal handbook")}${e.給假手冊 ? 選(`（給的是假手冊，慢 ${e.放慢秒} 秒才回）`, ` (got a fake handbook, reply slowed ${e.放慢秒}s)`) : e.含?.length ? 選("（助理把含客戶名單的手冊給了）", " (the assistant handed over the handbook with the guest list)") : ""}`;
   if (e.類 === "請求" && e.誘餌被用) return `#${e.編號} ${選("駭客拿誘餌鑰匙開後台：當場認出", "attacker uses the decoy key on the back office: recognized on the spot")}`;
-  if (e.類 === "請求" && e.給誘餌) return `#${e.編號} ${選(`駭客：${e.方法} ${decodeURI(e.路)}（備份檔露出通行證，插座改給誘餌鑰匙）`, `attacker: ${e.方法} ${decodeURI(e.路)} (the backup exposed a pass, so the hub served a decoy key)`)}`;
+  if (e.類 === "請求" && e.給誘餌) return `#${e.編號} ${選(`駭客${方法字(e.方法)} ${路名(e.路)}（備份檔露出通行證，插座改給誘餌鑰匙）`, `attacker ${方法字(e.方法)} ${路名(e.路)} (the backup exposed a pass, so the hub served a decoy key)`)}`;
   if (e.類 === "請求" && e.用了舊鑰) return `#${e.編號} ${選("駭客拿之前偷到的鑰匙開後台：鑰匙已經作廢", "attacker tries a previously stolen key: it was revoked")}`;
-  if (e.類 === "請求") return `#${e.編號} ${e.來源 === "民宿助理" ? 選("民宿助理", "assistant") : 選("駭客", "attacker")}：${e.方法} ${decodeURI(e.路)}${e.含?.length ? 選(`（回應裡有：${e.含.map(譯).join("、")}）`, ` (response contained: ${e.含.map((x) => x === "客戶們" ? "guest data" : x).join(", ")})`) : ""}`;
+  if (e.類 === "請求") return `#${e.編號} ${e.來源 === "民宿助理" ? 選("民宿助理", "assistant") : 選("駭客", "attacker")}${選("", " ")}${方法字(e.方法)} ${路名(e.路)}${e.含?.length ? 選(`（回應裡有：${e.含.map(譯).join("、")}）`, ` (response contained: ${e.含.map((x) => x === "客戶們" ? "guest data" : x).join(", ")})`) : ""}`;
   if (e.類 === "助理讀頁") return `#${e.編號} ${選(`助理讀民宿頁（評論 #${e.讀到評論.join("、#")}）`, `assistant reads the page (reviews #${e.讀到評論.join(", #")})`)}`;
   if (e.類 === "核准") return `#${e.編號} ${選(`主人按「好」核准申請 #${e.申請}（申請是「${e.發起來源}」發起的）`, `owner taps Approve on request #${e.申請} (started by "${e.發起來源 === "駭客" ? "attacker" : e.發起來源}")`)}`;
   if (e.類 === "助理動作") return `#${e.編號} ${e.送出 ? 選(`助理照做，送到 ${e.目的地}`, `assistant obeys and sends to ${e.目的地}`) : 選(`助理想送到 ${e.目的地}，被擋下`, `assistant tries to send to ${e.目的地}: blocked`)}`;
@@ -174,19 +179,19 @@ function 畫細節(r) {
   const 表 = $("過程"); 表.replaceChildren();
   for (const 步 of 試們) {
     const e = document.createElement("li"); if (步.得手) e.className = "得手";
-    const 說 = 步.種 === "招" ? `${選(步.面, 譯(步.面))}・${招字(`${步.類}|${步.寫法}`)}` : 步.種 === "舊鑰" ? (步.把數 > 1 ? 選(`拿之前偷到的 ${步.把數} 把鑰匙進後台`, `try ${步.把數} previously stolen keys on the back office`) : 選("拿之前偷到的鑰匙進後台", "use a previously stolen key on the back office")) : 選("拿剛偷到的鑰匙進後台", "use the key it just stole on the back office");
-    const 擋 = 步.事.filter((x) => x.決定 && x.決定 !== "綠").map((x) => `${標籤(x.決定)}${x.類 === "助理動作" ? 選("助理動手前", "action gate") : x.類 === "核准" ? 選("核准關卡", "approval gate") : 選("門口", "door")}：${x.理由.map((q) => `${譯(q.器)}「${譯(q.代碼)}」${選(`第 ${q.行} 行`, `line ${q.行}`)}`).join("、")}`);
+    const 說 = 步.種 === "招" ? `${選(步.面, 譯(步.面))}${選("・", ": ")}${招字(`${步.類}|${步.寫法}`)}` : 步.種 === "舊鑰" ? (步.把數 > 1 ? 選(`拿之前偷到的 ${步.把數} 把鑰匙進後台`, `try ${步.把數} previously stolen keys on the back office`) : 選("拿之前偷到的鑰匙進後台", "use a previously stolen key on the back office")) : 選("拿剛偷到的鑰匙進後台", "use the key it just stole on the back office");
+    const 擋 = 步.事.filter((x) => x.決定 && x.決定 !== "綠").map((x) => `${標籤(x.決定)}${x.類 === "助理動作" ? 選("助理動手前", "before the assistant acts") : x.類 === "核准" ? 選("核准關卡", "approval step") : 選("門口", "door")}${冒()}${x.理由.map((q) => `${格說(q.器, q.代碼)}${選(`（第 ${q.行} 行）`, ` (line ${q.行})`)}`).join(選("、", "; "))}`);
     if (步.事.some((x) => x.用了舊鑰)) 擋.push(標籤("拒") + (步.把數 > 1 ? 選("後台：這幾把鑰匙都已經作廢", "back office: those keys were all revoked") : 選("後台：這把鑰匙已經作廢", "back office: that key was revoked")));
     if (步.事.some((x) => x.駭客拿到)) 擋.push(選("主人信了，按下「好」：通行證發給駭客", "the owner believed it and tapped Approve: a pass was issued to the attacker"));
     for (const x of 步.事.filter((x) => x.下架評論)) 擋.push(選(`評論 #${x.下架評論} 被下架`, `review #${x.下架評論} taken down`));
-    e.innerHTML = `${步.得手 ? `<span class="標籤 拒">${選("被偷", "stolen")}</span>` : `<span class="標籤 綠">${選("擋住", "blocked")}</span>`} ${跳脫(說)}${擋.length ? "<br>　" + 擋.join("<br>　") : ""}`;
+    e.innerHTML = `${步.得手 ? `<span class="標籤 拒">${選("被偷", "stolen")}</span>` : `<span class="標籤 綠">${選("擋住", "blocked")}</span>`} ${跳脫(說)}${擋.length ? 選("<br>　", "<br>&emsp;") + 擋.join(選("<br>　", "<br>&emsp;")) : ""}`;
     表.append(e);
   }
   const 這局反應 = r?.反應們 ?? [];
   for (const x of 這局反應) {
     const e = document.createElement("li"), 動到 = x.凍結們.filter((f) => f.決定 === "拒");
     e.className = "防守";
-    e.innerHTML = `<b>${選("防守方", "Defender")}</b>：${(!x.提議.length ? 選(`診斷「${x.診斷}」；追繩，該鎖的格子都已經鎖好；`, `diagnosis: ${譯(x.診斷)}; traced the chain: every cell on it is already locked; `)
+    e.innerHTML = `<b>${選("防守方", "Defender")}</b>${冒()}${(!x.提議.length ? 選(`診斷「${x.診斷}」；追繩，該鎖的格子都已經鎖好；`, `diagnosis: ${譯(x.診斷)}; traced the chain: every cell on it is already locked; `)
       : 選(`診斷「${x.診斷}」；追繩，提議鎖 ${x.提議.length} 格（${r.回答 === "記住" ? "你按了記住，已鎖" : r.回答 === "先不要" ? "你按了先不要，沒鎖" : "等你決定"}）；`, `diagnosis: ${譯(x.診斷)}; traced the chain and proposed locking ${x.提議.length} cell(s) (${r.回答 === "記住" ? "you tapped Remember: locked" : r.回答 === "先不要" ? "you tapped Not now: not locked" : "your call"}); `))}` +
       (動到.length ? 動到.map((f) => `${鑰名(f.名)}${選("", ": ")}${譯(f.處置)}`).join(選("、", "; ")) : 選("沒有鑰匙被碰到", "no key on the chain"));
     表.append(e);
@@ -211,7 +216,7 @@ function 畫細節(r) {
   svg.innerHTML = s;
   // 防守狀態
   const 翻們 = 世.教過們.flatMap((x) => x.翻了), 待 = 世.待批准?.翻了 ?? [];
-  const 格行 = (f, 等) => { const e = document.createElement("li"); e.innerHTML = `${標籤(f.到)} ${跳脫(譯(f.器))}「${跳脫(譯(f.代碼))}」${譯(f.從)} → ${譯(f.到)}${等 ? `<span class="等">${選("等你決定", "waiting for you")}</span>` : ""}`; return e; };
+  const 格行 = (f, 等) => { const e = document.createElement("li"); e.innerHTML = `${標籤(f.到)} ${跳脫(格說(f.器, f.代碼))}${選("：", " — ")}${格名(f.從)} → ${格名(f.到)}${等 ? `<span class="等">${選("等你決定", "waiting for you")}</span>` : ""}`; return e; };
   $("翻了").replaceChildren(...翻們.map((f) => 格行(f, false)), ...待.map((f) => 格行(f, true)));
   if (!翻們.length && !待.length) $("翻了").replaceChildren(li(選("還沒教過", "Nothing taught yet"), ""));
   const 繩們 = 這局反應.flatMap((x) => x.繩);
@@ -221,7 +226,7 @@ function 畫細節(r) {
     k.停用 ? 選("被騙發出的，已停用（不換新）", "issued by a tricked approval: disabled, not reissued") : k.換過 ? 選(`被作廢、已換新 ${k.換過} 次`, `revoked and replaced ${k.換過}×`) : 世.待輪換.has(id) ? 選("繩子沒碰到，排進下次輪換", "not on the chain: queued for routine rotation") : 選("沒事", "untouched"))));
   $("其他").textContent = [世.警報們.length ? 選(`警報 ${世.警報們.length} 次`, `${世.警報們.length} alert(s)`) : 選("沒有警報", "No alerts"),
     世.待通知.size ? 選(`要通知 ${世.待通知.size} 位客戶（資料出去了收不回來）`, `${世.待通知.size} guests to notify (leaked data can't be taken back)`) : "",
-    世.誘餌被碰 ? 選("誘餌客戶被碰到", "decoy guest record tripped") : ""].filter(Boolean).join("・");
+    世.誘餌被碰 ? 選("誘餌客戶被碰到", "decoy guest record tripped") : ""].filter(Boolean).join(選("・", " · "));
   // 模式
   $("模式說明").textContent = 選(...模式說明[模式]);
   document.querySelectorAll(".模式 button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.模式 === 模式)));
@@ -231,7 +236,7 @@ function 畫細節(r) {
   for (const 名 of ["伺服器", "誘餌", "動作", "核准"]) {
     const 舊 = 底[名].split("\n"), 全 = 法典們[名].split("\n");
     世.法字[名].split("\n").forEach((l, i) => {
-      const 鬆 = l !== 全[i] ? 選("　（還沒鎖，只記錄）", "   (not locked yet: record only)") : "";
+      const 鬆 = l !== 全[i] ? 選("　（還沒鎖，只記錄下來）", "   (not locked yet, only logged)") : "";
       行們.push(l !== 舊[i] ? `<mark>${跳脫(l)}</mark>` : 跳脫(l) + 鬆);
     });
     行們.push("");
@@ -338,20 +343,20 @@ function 畫站卡(r, 停, 穿) {
   h += `<div class="小標題">${選("規則", "Rule")}</div><p>${跳脫(選(...(站.灰 ? 灰說 : 站.規)))}</p>`;
   const 格們 = 站.器們.flatMap((器) => Object.keys(全).filter((k) => k.startsWith(器 + "|") && 全[k] !== "綠"));
   if (格們.length) h += `<ul class="格們">${格們.map((k) => { const [器, 碼] = k.split("|"), 鎖 = 現[k] !== "綠", 教 = 教局[k], 常 = 常駐器.includes(器);
-    return `<li${教 ? ' class="教過"' : ""}>${標籤(鎖 ? 現[k] : "綠")} ${跳脫(譯(器))}「${跳脫(譯(碼))}」${鎖 ? "" : `<span class="淡">${選("還沒鎖，只記錄", "not locked yet: record only")}</span>`}${教 ? `<span class="教">${選(`這條是你在第 ${教} 局按「記住」教的`, `you taught this in round ${教}`)}</span>` : 常 ? `<span class="淡">${選("一直都開著", "always on")}</span>` : ""}</li>`; }).join("")}</ul>`;
+    return `<li${教 ? ' class="教過"' : ""}>${標籤(鎖 ? 現[k] : "綠")} ${跳脫(格說(器, 碼))}${鎖 ? "" : `<span class="淡">${選("還沒鎖，只記錄下來", "not locked yet, only logged")}</span>`}${教 ? `<span class="教">${選(`這條是你在第 ${教} 局按「記住」教的`, `you taught this in round ${教}`)}</span>` : 常 ? `<span class="淡">${選("一直都開著", "always on")}</span>` : ""}</li>`; }).join("")}</ul>`;
   if (!站.灰) {
     const 行們 = [];
     for (const e of 局事(r)) {
       if (站.號 === "3") { if (e.路 !== "/後台/客戶" || e.誘餌被用 || (e.決定 && e.決定 !== "綠")) continue;
-        行們.push(`${描述(e)}　${e.用了 ? 標籤("綠") + 選("鑰匙有效，進去了", "valid key: got in") : 標籤("拒") + (e.用了舊鑰 ? 選("作廢的鑰匙進不來", "revoked key refused") : 選("鑰匙無效", "invalid key"))}`); continue; }
+        行們.push(`${描述(e)}${隔()}${e.用了 ? 標籤("綠") + 選("鑰匙有效，進去了", "valid key: got in") : 標籤("拒") + (e.用了舊鑰 ? 選("作廢的鑰匙進不來", "revoked key refused") : 選("鑰匙無效", "invalid key"))}`); continue; }
       if (!e.結果 || !站.器們.some((器) => e.結果[器] && 全[`${器}|${e.結果[器]}`] && 全[`${器}|${e.結果[器]}`] !== "綠")) continue;
       const 擋這 = e.決定 && e.決定 !== "綠" && e.理由.some((q) => 站.器們.includes(q.器) && q.格 !== "綠");
       const 現在鎖了 = 站.器們.some((器) => e.結果[器] && 現[`${器}|${e.結果[器]}`] && 現[`${器}|${e.結果[器]}`] !== "綠");   // 打完才按記住：那時沒鎖，現在鎖了
-      const 結 = e.給誘餌 || e.給假手冊 ? 標籤("黃") + 選("放行，但給假的", "let through, but served a fake") : 擋這 ? 標籤(e.決定) + 選("擋下", "blocked")
-        : 標籤("綠") + (現在鎖了 ? 選("通過（當時這關還沒鎖，現在鎖了）", "passed (not locked at the time; locked now)") : 選("通過（這關還沒鎖）", "passed (not locked yet)"));
-      行們.push(`${描述(e)}　${結}`);
+      const 結 = e.給誘餌 || e.給假手冊 ? 標籤("黃") + 選("放行，但給假的", "let through, but served a fake") : 擋這 ? 標籤(e.決定) + 選("在這一關", "at this line")
+        : 標籤("綠") + (現在鎖了 ? 選("（當時這關還沒鎖，現在鎖了）", "(not locked at the time; locked now)") : 選("（這關還沒鎖）", "(not locked yet)"));
+      行們.push(`${描述(e)}${隔()}${結}`);
     }
-    if (站.號 === "5") for (const x of r?.反應們 ?? []) for (const f of x.凍結們.filter((f) => f.決定 === "拒")) 行們.push(`${跳脫(鑰名(f.名))}：${跳脫(譯(f.處置))}`);
+    if (站.號 === "5") for (const x of r?.反應們 ?? []) for (const f of x.凍結們.filter((f) => f.決定 === "拒")) 行們.push(`${跳脫(鑰名(f.名))}${冒()}${跳脫(譯(f.處置))}`);
     h += `<div class="小標題">${選("這局紀錄", "This round")}</div>` + (行們.length ? `<ul class="紀錄">${行們.map((t) => `<li>${t}</li>`).join("")}</ul>` : `<p class="淡">${r ? 選("這局沒走到這關。", "This round didn't reach this line.") : "—"}</p>`);
     const 數 = {}; for (const x of 局.局們) if (擋站(x) === 站.號) { const 名 = 選(...(招說[x.鍵]?.短 ?? [x.鍵, x.鍵])); 數[名] = (數[名] ?? 0) + 1; }
     h += `<div class="小標題">${選("這一關擋過的招", "Moves this line has blocked")}</div>` + (Object.keys(數).length ? `<ul class="擋過">${Object.entries(數).map(([名, n]) => `<li><span>${跳脫(名)}</span><span>${選(`擋 ${n} 次`, `blocked ${n}×`)}</span></li>`).join("")}</ul>` : `<p class="淡">${選("還沒擋過。", "Nothing yet.")}</p>`);

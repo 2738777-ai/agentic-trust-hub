@@ -56,7 +56,7 @@ a { color: var(--藍); }
 .大字.紅 { color: var(--拒); } .大字.綠 { color: #22c55e; }
 .一句 { font-size: 18px; margin: 0 0 6px; }
 .一句, .問題, .舞台 .小, .副 { text-wrap: balance; }   /* 斷行平均，不會只剩一個字掉到下一行 */
-.一句, .問 .小, .舞台 .小 { word-break: keep-all; overflow-wrap: anywhere; }   /* 中文只在標點斷行，不把「內部手冊」切成兩半；真的太長才硬斷 */
+.一句, .問 .小, .舞台 .小, .細節 { word-break: keep-all; overflow-wrap: anywhere; }   /* 中文只在標點斷行，不把「內部手冊」切成兩半；真的太長才硬斷 */
 .第幾局 { font-size: 14px; color: var(--淡); margin-top: 6px; }
 .對照句 { margin: 0 0 18px; font-size: 15px; }
 .問 { border: 1.5px solid var(--金); border-radius: 16px; padding: 14px; margin: 16px 0 10px; background: #141c26; }
