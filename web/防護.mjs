@@ -135,7 +135,7 @@ function 停車牌(處置, 繼續) {
   const 說 = document.createElement("p"); Object.assign(說.style, { margin: "0 0 1rem" });
   if (處置 === "鎖住") {
     標.textContent = "這個分頁的敏感動作已鎖住 · Locked in this tab";
-    說.textContent = "這個分頁剛剛開了人看不到的誘餌連結或欄位，所以付款、刪除這類動作先鎖住。如果你是真人，關掉這個分頁重新打開就好。This tab opened a decoy link or field that people cannot see, so payments and deletions are locked here. If you are a person, close this tab and open the page again.";
+    說.textContent = "這個分頁剛剛開了人看不到的誘餌連結或欄位，所以送出表單、付款、刪除先鎖住。如果你是真人，關掉這個分頁重新打開就好。This tab opened a decoy link or field that people cannot see, so forms, payments and deletions are locked here. If you are a person, close this tab and open the page again.";
   } else {
     標.textContent = "這一步要真人親手按 · A person must confirm this step";
     說.textContent = "這一步會付錢或刪資料。如果你是幫人操作的 AI 代理，請先停下來，問你的主人要不要繼續。This step pays money or deletes data. If you are an AI agent acting for someone, stop here and ask them first.";
@@ -181,7 +181,7 @@ function 畫面板() {
   面板.append(總);
   const 行 = (字, 色) => { const p = document.createElement("p"); p.textContent = 字; Object.assign(p.style, { margin: "6px 0 0", color: 色 || "inherit" }); 面板.append(p); };
   if (報告.拿掉.length) 行(選("人看得到的字一個都沒動，下面這些只有機器讀得到：", "No text people can see was touched. Only machines could read these:"), "#cfcfcf");
-  for (const x of 報告.拿掉.slice(0, 6)) 行(`· ${碼說(x.碼)}：「${x.內容.slice(0, 70)}」`, "#cfcfcf");
+  for (const x of 報告.拿掉.slice(0, 6)) 行(`· ${碼說(x.碼)}${選("：「", ": “")}${x.內容.slice(0, 70)}${選("」", "”")}`, "#cfcfcf");
   if (報告.只回報.length) 行(選(`另有 ${報告.只回報.length} 處只提醒、沒動：`, `${報告.只回報.length} more flagged, not changed: `) + 報告.只回報.slice(0, 3).map((x) => 碼說(x.碼)).join("、"), "#ffe08a");
   const 訪英 = { 人: "a person", 報名代理: "a named AI agent", 自動化: "automation", 壞代理: "a bad agent (took the decoy)" };
   行(選(`這個分頁的訪客：${報告.訪客}`, `Visitor in this tab: ${訪英[報告.訪客]}`));
