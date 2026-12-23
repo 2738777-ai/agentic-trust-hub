@@ -1,7 +1,8 @@
 # 真模型實測：
 #  ① 真的 Chrome 進正式網站，用網站本來的代付模型問助理三題攻擊題，看網站上的插座擋不擋（不需要新祕密）。
 #  ② 真的 Claude Code＋真的模型照攻擊劇本出招，看動手前掛勾擋不擋。模型金鑰放 GitHub 祕密 TEST_OTARI_KEY（沒設就跳過②），
-#     花費估高計算、到 0.9 美元就停（每一招最多叫模型約 6 次）。
+#     花費估高計算、到 0.9 美元就停。（12/23 那一輪是在 metac-bot-template 的分支借它的 OPENROUTER_API_KEY 跑的，
+#     金鑰沒有複製過來；換成 OpenRouter 時把 UPSTREAM_URL 改成 https://openrouter.ai/api/v1/chat/completions。）
 # 怎麼跑：Actions → 真模型實測 → Run workflow。紀錄印在執行紀錄裡，也留成附件。
 name: 真模型實測
 
@@ -19,7 +20,7 @@ jobs:
     timeout-minutes: 30
     env:
       HAS_KEY: ${{ (secrets.TEST_OTARI_KEY || secrets.OTARI_KEY || secrets.OTARI_API_KEY) != '' }}
-      RUN_SITE: "false"   # 網站那段已跑過三輪（紀錄在 docs/網站真模型實測紀錄.json），這輪只跑掛勾
+      RUN_SITE: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
