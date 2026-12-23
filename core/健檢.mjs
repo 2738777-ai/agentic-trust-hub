@@ -88,6 +88,16 @@ export function 候選(網址) {
 const 解析 = (相對, 基準) => { try { return new URL(相對, 基準).href; } catch { return null; } };
 const 來源 = (網址) => { try { return new URL(網址).origin; } catch { return null; } };
 const 讀JSON = (t) => { try { return JSON.parse(t); } catch { return null; } };
+/**
+ * 一份「agent-manifest.json」回應的內容是什麼：物件＝說明檔；"壞"＝看起來是 JSON 卻拆不開或不是物件；
+ * "沒有"＝別的東西（常見是網站把找不到的網址都回首頁網頁，這不算說明檔，G7）。
+ */
+export function 看說明檔(文字) {
+  const t = String(文字 ?? "").replace(/^\uFEFF/, "").trim();
+  if (!/^[[{]/.test(t)) return "沒有";
+  const j = 讀JSON(t);
+  return j && typeof j === "object" && !Array.isArray(j) ? j : "壞";
+}
 
 /** 把 JSON 裡所有像網址的字串挑出來：[{ 檔, 路, 值 }] */
 export function 挑網址(值, 檔, 路 = "") {
@@ -151,31 +161,43 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
   const 網址 = 門.url.href;
 
   // 1. 說明檔
+  // 每個候選位置的結果分三種：拿到物件（找到）、看起來是 JSON 卻壞了（壞）、有回應但不是說明檔（沒有）、讀不到（網路錯）。
   let 說明 = null, 基底 = null, 說明檔網址 = null;
   const 試過 = [];
-  let 網路錯 = false;
+  let 有回應 = false;            // 至少一個位置有讀得到的回應（404 或網頁也算）
+  const 壞檔 = [];               // 看起來是 JSON 卻拆不開或不是物件
   for (const 候 of 候選(網址)) {
     const r = await 讀者.讀(`${候.base}/agent-manifest.json`);
     試過.push(`${候.base}/agent-manifest.json`);
-    if (r.網路錯) 網路錯 = true;
-    const j = r.ok ? 讀JSON(r.text) : null;
-    if (j && typeof j === "object") { 說明 = j; 基底 = 候.base; 說明檔網址 = r.url; break; }
+    if (!r.網路錯 && !r.擋) 有回應 = true;
+    const 看 = r.ok ? 看說明檔(r.text) : "沒有";
+    if (看 === "壞") 壞檔.push(r.url);
+    if (看 && typeof 看 === "object") { 說明 = 看; 基底 = 候.base; 說明檔網址 = r.url; break; }
   }
   // 2. 網頁
   const 頁網址 = /\/agent-manifest\.json$/.test(new URL(網址).pathname) || /\.json$/i.test(new URL(網址).pathname) ? `${基底 ?? 候選(網址)[0].base}/` : (候選(網址)[0].network !== null && 基底 === 候選(網址)[0].base ? `${基底}/` : 網址);
   const 頁 = await 讀者.讀(頁網址);
+  if (頁.ok || 頁.status) 有回應 = true;
   const 網頁 = 頁.ok && /<html|<script|<head|<!doctype/i.test(頁.text) ? 拆網頁(頁.text, 頁.url) : null;
+  let 宣告壞 = null;             // 網頁宣告了說明檔，卻讀不到或格式壞了
   if (!說明 && 網頁?.說明檔連結) {
     const r = await 讀者.讀(網頁.說明檔連結);
     試過.push(網頁.說明檔連結);
-    const j = r.ok ? 讀JSON(r.text) : null;
-    if (j && typeof j === "object" && /\/agent-manifest\.json$/.test(new URL(r.url).pathname)) { 說明 = j; 基底 = new URL("./", r.url).href.replace(/\/$/, ""); 說明檔網址 = r.url; }
+    const 看 = r.ok ? 看說明檔(r.text) : null;
+    const 是說明檔路徑 = r.ok && /\/agent-manifest\.json$/.test(new URL(r.url).pathname);
+    if (看 && typeof 看 === "object" && 是說明檔路徑) { 說明 = 看; 基底 = new URL("./", r.url).href.replace(/\/$/, ""); 說明檔網址 = r.url; }
+    else 宣告壞 = { 網址: 網頁.說明檔連結, 原因: r.ok ? (看 === "壞" ? ["格式壞了", "it is malformed"] : ["不是說明檔", "it is not a manifest"]) : (r.原因 ?? [`回 ${r.status}`, `HTTP ${r.status}`]) };
   }
   if (!說明) {
-    const 細 = [{ 級: "FAIL", 字: 網路錯
-      ? [`讀不到說明檔：常是沒開 CORS（規格 §3.3 要求）或網站沒開。試過：${試過.join("、")}`, `Could not read agent-manifest.json: usually no CORS (required by §3.3) or the site is down. Tried: ${試過.join(", ")}`]
-      : [`找不到 agent-manifest.json。試過：${試過.join("、")}`, `No agent-manifest.json found. Tried: ${試過.join(", ")}`] }];
-    return { 網址, 結果: [{ id: "H7", 級: "FAIL", 細 }], 讀過: 讀者.紀錄, 錯誤: ["沒有說明檔，其他檢查跑不了", "No manifest, so the other checks could not run"] };
+    // G7：網站說自己有說明檔（宣告了、或檔案看起來是 JSON）卻壞了 → 仍是破口
+    if (宣告壞 || 壞檔.length) {
+      const 細 = [];
+      if (宣告壞) 細.push({ 級: "FAIL", 字: [`網頁宣告了說明檔 ${宣告壞.網址}，但${宣告壞.原因[0]}`, `The page declares a manifest at ${宣告壞.網址}, but ${宣告壞.原因[1]}`] });
+      for (const u of 壞檔) 細.push({ 級: "FAIL", 字: [`說明檔在，但格式壞了（拆不開，或不是一個物件）：${u}`, `The manifest is there but malformed (it does not parse, or it is not an object): ${u}`] });
+      return { 網址, 結果: [{ id: "H7", 級: "FAIL", 細 }], 讀過: 讀者.紀錄, 錯誤: ["說明檔壞了，其他檢查跑不了", "The manifest is broken, so the other checks could not run"] };
+    }
+    // G7：找不到說明檔 → 整份不適用（灰色），不算失敗、不給標章
+    return { 網址, 結果: [], 讀過: 讀者.紀錄, 不適用: { 種類: 有回應 ? "不是代理網站" : "讀不到", 試過 } };
   }
 
   // 3. links.json、網路檔

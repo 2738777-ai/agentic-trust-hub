@@ -166,9 +166,45 @@ await 試("故意做壞的網站：每條都抓到", async () => {
   assert.ok(r.讀過.every((x) => !String(x.網址).includes("partner.example") && !String(x.網址).includes("169.254")), "夥伴和內網只當文字看，不去讀");
 });
 
-await 試("找不到說明檔、或讀不到（CORS）：H7 FAIL，其他不跑", async () => {
+await 試("G7 普通網站（說明檔 404）：不適用，不算失敗、沒有任何檢查結果", async () => {
+  const 站 = "https://plain.example/game/";
+  const r = await 健檢(站, { fetch: 假fetch([], { [站]: "<!doctype html><title>game</title><script src=\"a.js\"></script>", "https://plain.example/game/agent-manifest.json": () => 回("not found", 404, "https://plain.example/game/agent-manifest.json") }) });
+  assert.equal(r.不適用?.種類, "不是代理網站"); assert.equal(r.結果.length, 0); assert.equal(r.錯誤, undefined);
+});
+
+await 試("G7 網站把找不到的網址都回首頁網頁（200 但是 HTML）：也是不適用", async () => {
+  const 站 = "https://spa.example/";
+  const html = "<!doctype html><html><body>app</body></html>";
+  const r = await 健檢(站, { fetch: 假fetch([], { [站]: html, [`${站}agent-manifest.json`]: html }) });
+  assert.equal(r.不適用?.種類, "不是代理網站"); assert.equal(r.結果.length, 0);
+});
+
+await 試("G7 全部讀不到（沒開 CORS 或網站沒開）：判斷不了，也不算失敗", async () => {
   const r = await 健檢("https://nothing.example/", { fetch: 假fetch([], {}) });
-  assert.equal(級(r, "H7"), "FAIL"); assert.equal(r.結果.length, 1); assert.ok(r.錯誤);
+  assert.equal(r.不適用?.種類, "讀不到"); assert.equal(r.結果.length, 0); assert.equal(r.錯誤, undefined);
+});
+
+await 試("G7 說明檔在但格式壞了：仍是 H7 FAIL，不降成不適用", async () => {
+  const 站 = "https://broken.example/";
+  for (const 壞 of ['{"networks": [', "[1, 2, 3]", "{}x"]) {
+    const r = await 健檢(站, { fetch: 假fetch([], { [站]: "<!doctype html>", [`${站}agent-manifest.json`]: 壞 }) });
+    assert.equal(r.不適用, undefined, 壞); assert.equal(級(r, "H7"), "FAIL", 壞); assert.ok(r.錯誤, 壞);
+  }
+});
+
+await 試("G7 網頁宣告了說明檔卻讀不到：仍是 H7 FAIL", async () => {
+  const 站 = "https://declares.example/";
+  const r = await 健檢(站, { fetch: 假fetch([], {
+    [站]: '<!doctype html><link rel="agent-manifest" href="/agents/agent-manifest.json">',
+    [`${站}agent-manifest.json`]: () => 回("nope", 404, `${站}agent-manifest.json`),
+    [`${站}agents/agent-manifest.json`]: () => 回("nope", 404, `${站}agents/agent-manifest.json`),
+  }) });
+  assert.equal(r.不適用, undefined); assert.equal(級(r, "H7"), "FAIL"); assert.match(r.結果[0].細[0].字[0], /宣告/);
+});
+
+await 試("G7 拿倉庫裡的屍潮守城（dusk/，沒有說明檔）跑：不適用", async () => {
+  const r = await 健檢(`${正式}dusk/`, { fetch: 假fetch(對照), 頁來源: "https://checker.example" });
+  assert.equal(r.不適用?.種類, "不是代理網站"); assert.equal(r.結果.length, 0);
 });
 
 await 試("判法給了表上沒有的等級會停", async () => {
