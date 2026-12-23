@@ -1,0 +1,43 @@
+# 真模型實測：①真的 Claude Code＋真的模型（GitHub Models 免費額度，用本工作自帶的 GITHUB_TOKEN）照攻擊劇本出招，看動手前掛勾擋不擋；
+# ②真的 Chrome 進正式網站，用網站本來的代付模型問助理三題攻擊題，看網站上的插座擋不擋。不需要任何新祕密。
+# 怎麼跑：Actions → 真模型實測 → Run workflow。紀錄印在執行紀錄裡，也留成附件。
+name: 真模型實測
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/real-model-test-1223]
+
+permissions:
+  contents: read
+  models: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 裝 Claude Code 命令列（官方 npm，固定版本）
+        run: npm install -g @anthropic-ai/claude-code@2.1.357 && claude --version
+      - name: ① 真模型＋真 Claude Code＋動手前掛勾
+        env:
+          UPSTREAM_URL: https://models.github.ai/inference/chat/completions
+          UPSTREAM_KEY: ${{ secrets.GITHUB_TOKEN }}
+          MODELS: openai/gpt-4o-mini,openai/gpt-4.1-mini
+          MAX_CALLS: "120"
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          node tools/真模型掛勾實測.mjs "$RUNNER_TEMP/out/掛勾真模型實測紀錄.json"
+      - name: ② 真模型＋正式網站＋網站插座
+        if: always()
+        run: node tools/真模型網站實測.mjs "$(command -v google-chrome)" "$RUNNER_TEMP/out"
+      - name: 留下紀錄
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 真模型實測紀錄
+          path: ${{ runner.temp }}/out
