@@ -39,6 +39,8 @@ for (const [名, 答] of Object.entries(預期)) {
 }
 驗(跑("不存在的指令").結束 !== 0 && 跑("檢查", path.join(根, "examples", "沒有這個資料夾")).結束 !== 0, "打錯指令、讀不到資料夾：結束碼不是 0（出事就關門）");
 // 4 泡泡（因果鏈）測試
+try { execFileSync(process.execPath, [path.join(根, "tests", "站內列.mjs")], { encoding: "utf8" }); 驗(true, "站內列測試全部通過（每頁有路標、首頁看得到健檢）"); }
+catch (e) { 驗(false, "站內列測試有失敗：\n" + (e.stdout || e.message)); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "檢查工具顯示.mjs")], { encoding: "utf8" }); 驗(true, "檢查工具顯示測試全部通過（每頁都認得法典裡的每個工具）"); }
 catch (e) { 驗(false, "檢查工具顯示測試有失敗：\n" + (e.stdout || e.message)); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "泡泡.mjs")], { encoding: "utf8" }); 驗(true, "泡泡測試全部通過（node tests/泡泡.mjs）"); }

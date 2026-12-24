@@ -1,0 +1,8 @@
+/* 站內列：每頁同一排路標。變數不靠別的樣式檔，八個頁面長得一樣 */
+.站內列 { box-sizing: border-box; display: flex; justify-content: center; gap: 2px; min-height: 45px; margin: 0; padding: 0 6px; background: #0b1015; border-bottom: 1px solid #22303c; }
+.站內列 a { flex: 0 1 auto; padding: 11px 11px 9px; font: 600 15px/1.5 Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: #b6c4d0; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
+.站內列 a:hover { color: #fff; }
+.站內列 a:focus-visible { outline: 2px solid #58a6ff; outline-offset: -3px; }
+.站內列 a[aria-current] { color: #e3b341; border-bottom-color: #e3b341; }
+@media (max-width: 380px) { .站內列 a { padding-left: 7px; padding-right: 7px; font-size: 14px; } }
+.站內列.在底 { margin-top: 16px; border-bottom: 0; border-top: 1px solid #22303c; }
