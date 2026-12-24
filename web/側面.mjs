@@ -51,7 +51,7 @@ const 格字 = (格) => (是英文 ? 核.英文格(格) : 格);
 
 function 畫泡泡(p) {
   const d = el("span", "泡泡" + (p.狀態 === "剪斷" ? " 斷" : ""));
-  const 頭 = el("b", null, `${號(p.編號)}　${選(p.種類, 種類名[p.種類] || p.種類)}`);
+  const 頭 = el("b", null, `${號(p.編號)}${選("　", "  ")}${選(p.種類, 種類名[p.種類] || p.種類)}`);
   for (const 章 of p.章們) { const s = el("span", "章印", 格字(章.格)); 上色(s, 章.格); 頭.append(s); }
   if (p.決定) { const s = el("span", "章印", 選(`判：${p.決定}`, `verdict: ${格字(p.決定)}`)); 上色(s, p.決定); 頭.append(s); }
   d.append(頭, el("span", "指", (p.父編號 ? 選(`由 ${p.父編號} 帶進來`, `brought in by ${號(p.父編號)}`) : 選("第一個進門", "first through the door"))
@@ -75,7 +75,7 @@ function 畫鏈() {
   for (const p of 池.泡泡們) {
     const d = el("div", "鏈節" + ["", " 子", " 孫"][Math.min(層(p), 2)]);
     d.append(el("div", null, 選(`${p.編號} ${p.種類}　${p.父編號 ? `← 接在 ${p.父編號} 後面` : "（繩頭）"}　狀態：${p.狀態}`,
-      `${號(p.編號)} ${種類名[p.種類] || p.種類}　${p.父編號 ? `← hangs on ${號(p.父編號)}` : "(rope head)"}　state: ${狀態名[p.狀態] || p.狀態}`)));
+      `${號(p.編號)} ${種類名[p.種類] || p.種類}  ${p.父編號 ? `← hangs on ${號(p.父編號)}` : "(rope head)"}  state: ${狀態名[p.狀態] || p.狀態}`)));
     d.append(el("div", "指", 選(`扣環 ${p.歷程[0].接自} → `, `buckle ${p.歷程[0].接自} → `)
       + p.歷程.map((h) => `${選(h.事件, 事件名[h.事件] || h.事件)}:${h.鏈}`).join(" → ")));
     鏈.append(d);

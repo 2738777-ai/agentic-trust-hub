@@ -231,7 +231,7 @@ const CORS標頭 = "Access-Control-Allow-Origin: *";
 const 算SRI = (網址) => `curl -s ${網址 ?? "https://cdn.example/app.js"} | openssl dgst -sha384 -binary | openssl base64 -A`;
 const 收清單 = (們) => JSON.stringify({ peer_policy: { mode: "closed" }, allowed_peers: 們?.length ? 們 : ["https://partner.example"] }).slice(1, -1);
 const 做CSP = (去處) => `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'${(去處 ?? []).map((x) => ` ${x}`).join("")}; object-src 'none'; base-uri 'none'; form-action 'self'">`;
-const 自己檢查 = (名) => `git clone https://github.com/2738777-ai/agentic-trust-hub && cd agentic-trust-hub && node cli/插座.mjs 檢查 ./your-site-folder ${名 ?? "your_network"} --en`;
+const 自己檢查 = (名) => `git clone https://github.com/2738777-ai/agentic-trust-hub && cd agentic-trust-hub && node cli/socket.mjs check ./your-site-folder ${名 ?? "your_network"}`;
 
 export const 修法表 = {
   "H8.拒": (料) => ({ 說: ["換回你自己發布的檔案，刪掉被塞進去的那段，重新簽章；改完在你的電腦上重跑這個檢查：", "Restore the files you published, delete the injected part, sign again, then re-run this check on your computer:"], 抄: 自己檢查(料.名) }),

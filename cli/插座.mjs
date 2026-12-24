@@ -21,15 +21,17 @@ import { 結束碼表, 出錯碼, 碼 } from "../core/結束碼.mjs";
 
 const 根 = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
 const 旗們 = process.argv.slice(2).filter((x) => x.startsWith("--"));
-const [指令, 目標, 網名 = "tidewhistle_guesthouse"] = process.argv.slice(2).filter((x) => !x.startsWith("--"));
-const 英 = 旗們.includes("--en");
+const 英文指令 = { law: "法典", check: "檢查", scan: "掃" };
+const [原指令, 目標, 網名 = "tidewhistle_guesthouse"] = process.argv.slice(2).filter((x) => !x.startsWith("--"));
+const 指令 = 英文指令[原指令] ?? 原指令;
+const 英 = 旗們.includes("--en") || 原指令 in 英文指令 || /socket\.mjs$/.test(process.argv[1] ?? "");
 const 選 = (中, 英文) => (英 ? 英文 : 中);
 const 格字 = (格) => (英 ? 英文格(格) : 格);
 try {
   const 法 = 翻譯(await readFile(path.join(根, "core", 英 ? "法典.en.txt" : "法典.txt"), "utf8"));
   if (指令 === "法典") {
     const r = 窮舉檢查(法);
-    console.log(`法典沒問題：${r.工具數} 個檢查工具、${r.規則數} 條規則，窮舉 ${r.組合數} 種組合，違反 ${r.違反.length} 次`);
+    console.log(選(`法典沒問題：${r.工具數} 個檢查工具、${r.規則數} 條規則，窮舉 ${r.組合數} 種組合，違反 ${r.違反.length} 次`, `Law OK: ${r.工具數} checkers, ${r.規則數} rules, ${r.組合數} combinations checked, ${r.違反.length} violations`));
     if (r.違反.length) process.exitCode = 出錯碼;
   } else if (指令 === "檢查" && 目標) {
     const 資料夾 = path.resolve(目標), 網路檔名 = `${網名}.network.json`;
@@ -75,7 +77,7 @@ try {
     }
     process.exitCode = 碼(r.決定);
   } else {
-    console.log("用法：node cli/插座.mjs 法典｜node cli/插座.mjs 檢查 <網站資料夾> [代理網路名]｜node cli/插座.mjs 視角 <網站資料夾> [駭客|地圖|時間]｜node cli/插座.mjs 比法典 <新法典檔>｜node cli/插座.mjs 掃 <網頁資料夾或網址>");
+    console.log(英 ? "Usage: node cli/socket.mjs law | check <site-folder> [network-name] | scan <page-folder-or-url>" : "用法：node cli/插座.mjs 法典｜node cli/插座.mjs 檢查 <網站資料夾> [代理網路名]｜node cli/插座.mjs 視角 <網站資料夾> [駭客|地圖|時間]｜node cli/插座.mjs 比法典 <新法典檔>｜node cli/插座.mjs 掃 <網頁資料夾或網址>");
     process.exitCode = 出錯碼;
   }
-} catch (e) { console.error("停止：" + e.message); process.exitCode = 出錯碼; }
+} catch (e) { console.error(選("停止：", "Stopped: ") + e.message); process.exitCode = 出錯碼; }
