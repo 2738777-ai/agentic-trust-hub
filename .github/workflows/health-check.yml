@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: 裝中文字型（不然中文截圖會變方塊）
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
       - name: 開本機網站並實測
         run: |
           mkdir -p "$RUNNER_TEMP/截圖" "$RUNNER_TEMP/站"
