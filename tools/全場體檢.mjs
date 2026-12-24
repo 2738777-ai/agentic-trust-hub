@@ -1,6 +1,7 @@
 // 全場體檢：用健檢頁同一份引擎（core/健檢.mjs）和同一份插座法典，依序檢查主辦方公開名單上的每個網站。
 // 只讀公開檔案（健檢法典 G1），而且比健檢頁更慢：同一個網站兩次讀取至少隔 2.5 秒，同時最多檢查 6 個網站。
-// 不送表單、不呼叫任何代理或模型、不讀名單以外的網站。在 Node 裡照瀏覽器的跨站規則（CORS）判：回應沒有允許別的網站讀，就當讀不到。
+// 不送表單、不呼叫任何代理或模型。名單以外的主機一律不讀（H10 追夥伴追到名單外就停，記成判斷不了）；同一個檔全程只抓一次。
+// 在 Node 裡照瀏覽器的跨站規則（CORS）判：回應沒有允許別的網站讀，就當讀不到。
 // 用法：node tools/全場體檢.mjs <名單 agentic_websites.md> <輸出 JSON> [額外網址...]
 import { readFileSync, writeFileSync } from "node:fs";
 import { 健檢 } from "../core/健檢.mjs";
@@ -32,18 +33,35 @@ async function 排隊(主機) {
   }
 }
 let 總讀 = 0;
-const 全程上限 = 9000;
-async function 慢讀(網址, 選項 = {}) {
-  if (++總讀 > 全程上限) throw new TypeError("reached the whole-run limit");
-  await 排隊(new URL(網址).host);
-  const r = await fetch(網址, { redirect: "follow", signal: 選項.signal, headers: { "User-Agent": 使用者代理, Origin: 來源頁, Accept: "*/*" } });
-  const 准 = r.headers.get("access-control-allow-origin");
-  if (准 !== "*" && 准 !== 來源頁) { try { await r.body?.cancel(); } catch {} throw new TypeError("blocked by CORS (like a browser)"); }
+const 全程上限 = 12000;
+const 存 = new Map(), 准主機 = new Set(); let 名單外 = 0, 省下 = 0;
+async function 慢讀(網址) {
+  const 址 = String(網址?.url ?? 網址).split("#")[0], 主機 = new URL(址).host;
+  if (!准主機.has(主機)) { 名單外++; throw new TypeError("off-list host, not read"); }
+  if (存.has(址)) 省下++; else 存.set(址, 抓一次(址, 主機));
+  const x = await 存.get(址);
+  if (x.錯) throw new TypeError(x.錯);
+  const r = new Response([204, 205, 304].includes(x.碼) ? null : x.字, { status: x.碼, headers: x.頭 });
+  Object.defineProperty(r, "url", { value: x.落地 });   // 引擎要看轉址落在哪裡
   return r;
+}
+async function 抓一次(址, 主機) {
+  if (++總讀 > 全程上限) return { 錯: "reached the whole-run limit" };
+  await 排隊(主機);
+  try {   // 計時從輪到自己才開始，排隊不算
+    const r = await fetch(址, { redirect: "follow", signal: AbortSignal.timeout(20000), headers: { "User-Agent": 使用者代理, Origin: 來源頁, Accept: "*/*" } });
+    const 准 = r.headers.get("access-control-allow-origin");
+    if (准 !== "*" && 准 !== 來源頁) { try { await r.body?.cancel(); } catch { /* 已關 */ } return { 錯: "blocked by CORS (like a browser)" }; }
+    const 塊 = []; let 大 = 0;
+    for await (const c of r.body ?? []) { 大 += c.length; if (大 > 3e6) break; 塊.push(c); }
+    return { 碼: r.status, 落地: r.url || 址, 頭: [...r.headers].filter(([k]) => /^(content-type|content-security-policy)$/.test(k)), 字: Buffer.concat(塊) };
+  } catch (e) { return { 錯: `fetch failed: ${e?.name ?? ""}` }; }
 }
 
 const [核, 法典文字] = [await import("../web/核心包.js"), readFileSync(new URL("../core/法典.en.txt", import.meta.url), "utf8")];
 const 網址們 = [...拆名單(readFileSync(名單檔, "utf8")), ...額外.filter((u) => !拆名單(readFileSync(名單檔, "utf8")).includes(u))];
+if (process.env.SCAN_LIMIT) 網址們.splice(0, Math.max(0, 網址們.length - Number(process.env.SCAN_LIMIT)));
+for (const u of 拆名單(readFileSync(名單檔, "utf8")).concat(額外)) 准主機.add(new URL(u).host);
 console.log(`名單 ${網址們.length} 個網址`);
 const 結果們 = new Array(網址們.length);
 let 下一個 = 0, 完成 = 0;
@@ -55,7 +73,7 @@ async function 工人() {
     try {
       const r = await 健檢(網址, { fetch: 慢讀, 頁來源: 來源頁, 核, 法典文字, 准本機: process.env.HC_LOCAL_TEST === "1" });
       結果們[i] = { 網址, 秒: Math.round((Date.now() - 開始) / 1000), 不適用: r.不適用?.種類 ?? null, 錯誤: r.錯誤?.[0] ?? null,
-        結果: r.結果.map((x) => ({ id: x.id, 級: x.級, 細: x.細.map((d) => ({ 級: d.級, 字: d.字 })) })), 讀過: r.讀過.length };
+        結果: r.結果.map((x) => ({ id: x.id, 級: x.級, 細: x.細.map((d) => ({ 級: d.級, 碼: d.碼, 字: d.字 })) })), 讀過: r.讀過.length };
     } catch (e) {
       結果們[i] = { 網址, 例外: String(e?.message ?? e).slice(0, 200) };
     }
@@ -67,3 +85,6 @@ await Promise.all(Array.from({ length: 同時 }, 工人));
 writeFileSync(輸出, JSON.stringify({ 時間: new Date().toISOString(), 來源頁, 網址數: 網址們.length, 總讀, 結果們 }, null, 1));
 const 計 = (f) => 結果們.filter(f).length;
 console.log(`完成 ${網址們.length} 個；適用 ${計((x) => x.結果?.length)}、不是代理網站 ${計((x) => x.不適用 === "不是代理網站")}、讀不到 ${計((x) => x.不適用 === "讀不到")}、說明檔壞 ${計((x) => x.錯誤)}、例外 ${計((x) => x.例外)}；總讀取 ${總讀} 次`);
+console.log(`實際抓 ${總讀} 次、重複省下 ${省下} 次、名單外沒讀 ${名單外} 次`);
+const 表 = {}; for (const x of 結果們) for (const c of x.結果 ?? []) { (表[c.id] ??= {})[c.級] = (表[c.id]?.[c.級] ?? 0) + 1; }
+console.log("總數（不點名）", JSON.stringify(表));
