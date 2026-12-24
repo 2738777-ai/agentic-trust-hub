@@ -71,7 +71,7 @@ const 網名 = "tidewhistle_guesthouse";
   實證說明: ["示範網站 C 的真實結果：駭客藏了壞指令、用真鑰匙重簽。按一下實際重跑", "Real result on demo site C: a hidden instruction, re-signed with a real key. Tap to run it"],
   實證標籤: ["示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。",
     "Real result on demo site C: NandaSeal says GREEN, Agent Customs says DENY, final decision DENY. Tap to run it again."],
-  全場列: ["檢查了 284 個參賽網站 · 52 個會被攔下（39 個送人審、13 個直接拒絕）→", "284 contest sites examined · 52 flagged (39 review, 13 deny) →"],
+  全場列: ["檢查了 284 個參賽網站 · 37 個設計有風險、15 個插座讀不懂 →", "284 contest sites checked · 37 risky designs, 15 the socket can't read yet →"],
 });
 // 實證列的格子字（英文畫面用 GREEN／DENY）
 if (是英文) for (const b of document.querySelectorAll("#實證C .綠字, #實證C .拒字")) b.textContent = b.classList.contains("綠字") ? "GREEN" : "DENY";
