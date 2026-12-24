@@ -63,6 +63,7 @@ const 網名 = "tidewhistle_guesthouse";
   一句: ["萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決；你叫它記住的招，同一招再來就擋下。",
     "Not another checker. Universal Socket makes several checkers answer to one law you can read. When you tell it to remember a move, the same move is blocked next time."],
   去攻防主: ["你當駭客，打打看", "Play the attacker"],
+  門健檢: ["免費檢查你的代理網站", "Check your agentic site, free"],
   誠實: ["不用登入、不用金鑰。駭客和民宿都是假的。", "No sign-in, no key. The attacker and the guesthouse are fake."],
   看更多: ["還能做什麼 ▾", "What else ▾"],
   問助手: ["看真代理測試", "Watch the live agent test"],
