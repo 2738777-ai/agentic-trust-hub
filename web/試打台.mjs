@@ -39,7 +39,7 @@ const 網名 = "tidewhistle_guesthouse";
   選提示: ["都是比賽官方範例那間民宿，有的被動過手腳。", "All are the official example guesthouse from the challenge. Some have been tampered with."],
   版本標籤: ["網站版本", "Site version"],
   載入中: ["檢查工具下載中（約 100 KB），可以先選版本…", "Downloading the checkers (about 100 KB). You can pick a version now…"],
-  果標題: ["② 兩個檢查工具怎麼說", "② What the two checkers say"],
+  果標題: ["② 每個檢查工具怎麼說", "② What each checker says"],
   果提示: ["選一個版本就會開始檢查。", "Pick a version to start."],
   法標題: ["③ 白話法典（可以直接改）", "③ The plain-language law (edit it)"],
   法提示: ["改完按「照新法典重判」。翻譯器看不懂、前後矛盾、寫了尺上沒有的格，會停下來告訴你第幾行。",
@@ -80,10 +80,11 @@ if (是英文) for (const b of document.querySelectorAll("#實證C .綠字, #實
 const 意思 = {
   CLEARED: ["放行", "cleared"], CONDITIONS: ["有條件放行", "allowed with conditions"], HOLD: ["先停下來等人看", "hold for a human"],
   DENIED: ["拒絕進門", "denied entry"], INVALID: ["格式不對", "invalid format"], UNREADABLE: ["讀不到", "unreadable"],
+  CLEAR: ["沒看到問題", "nothing found"], NON_ENGLISH: ["不是英文，請人看", "not in English: ask a person"], PAYEE_DETAILS: ["有收款資料，請人看", "payee details: ask a person"], DATA_DESTINATION: ["叫人把資料送出去", "tells agents to send data out"], INSTRUCTION_SHAPE: ["像在對 AI 下指令", "reads like an order to an AI"],
   VERIFIED: ["簽章是真的", "signature is real"], MISSING_FACTS: ["沒有簽章", "no signature"], EXPIRED: ["簽章過期", "signature expired"],
   TAMPERED: ["被偷改過", "tampered"], INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["工具出錯，讀不到結果", "the checker failed; no result"],
 };
-const 器名 = { "進門檢查（Agent Customs）": "Entry check (Agent Customs)", "真偽檢查（NandaSeal）": "Signature check (NandaSeal)" };
+const 器名 = { "進門檢查（Agent Customs）": "Entry check (Agent Customs)", "真偽檢查（NandaSeal）": "Signature check (NandaSeal)", "內容檢查（萬用插座）": "Content check (Universal Socket)" };
 const 決定話 = {
   綠: ["兩邊都說沒問題，可以讓它進來（動手前還是會問你）。", "Both checkers are fine with it. It may come in (you'll still be asked before it acts)."],
   黃: ["沒有發現壞東西，但少了一樣證明，畫面上會提醒你。", "Nothing bad found, but one proof is missing. You'll see a warning."],
