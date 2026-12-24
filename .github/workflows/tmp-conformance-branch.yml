@@ -1,0 +1,25 @@
+# 暫時用：拿主辦方檢查程式檢查這個分支的檔案（本機開網站，只查檔案，不開瀏覽器、不呼叫模型）。用完整個分支刪掉。
+name: 暫時｜主辦方檢查分支檔案
+on:
+  push:
+    branches: [claude/tmp-conformance-branch-1224]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web "$RUNNER_TEMP/agentic-web"
+      - name: 跑檢查（只查檔案）
+        run: |
+          python3 -m http.server 8099 >/dev/null 2>&1 &
+          sleep 1
+          cd "$RUNNER_TEMP/agentic-web"
+          git log -1 --format='主辦方版本：%h %ci'
+          node conformance/check_site.mjs --help 2>&1 | head -30 || true
+          node conformance/check_site.mjs http://localhost:8099/ 2>&1 | tail -60
