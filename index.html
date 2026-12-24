@@ -7,17 +7,29 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://trust-hub-llm.2738777.workers.dev https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.groq.com; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>萬用插座</title>
 <meta name="description" content="Agentic Trust Hub: plug independent trust checkers for the open agentic web into one plain-language law. 把別人做的代理網站檢查工具接在一起，由一張白話法典決定放不放行。">
+<link rel="stylesheet" href="web/底.css">
 <link rel="stylesheet" href="web/樣式.css">
 <link rel="modulepreload" href="web/核心包.js">
 <link rel="stylesheet" href="web/assistant.css">
 <script type="module" src="site.js"></script>
 </head>
 <body>
-<main class="頁">
-  <header>
-    <div class="頂列"><h1 data-字="標題">萬用插座</h1><button id="換語言" class="換語言" type="button">English</button></div>
-    <p class="大話" data-字="副">一個檢查工具會被騙。把兩個接在一起，由一張<b>看得懂的法典</b>決定放不放行。</p>
+<main class="頁 首頁">
+  <header class="首屏">
+    <div class="頂列"><span class="眉" data-字="標題">萬用插座</span><button id="換語言" class="換語言" type="button">English</button></div>
+    <div class="中段">
+      <h1 data-字="大標">一個檢查工具會被騙</h1>
+      <p class="一句話" data-字="一句">萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決，被打過的招還會記住。</p>
+      <a class="金鈕" href="arena.html" data-帶語言 data-字="去攻防主">你當駭客，打打看</a>
+      <p class="誠實" data-字="誠實">不用登入、不用金鑰。駭客和民宿都是假的。</p>
+    </div>
+    <div class="輕列">
+      <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">還能做什麼 ▾</button>
+      <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">問助手</button>
+    </div>
   </header>
+
+  <div id="去處" class="去處" data-長 hidden>
 
   <nav class="三鈕" data-標籤="三鈕標籤" aria-label="從這裡開始">
     <a class="大鈕 主" href="show.html" data-帶語言 data-字="去直播">▶ 看駭客當場被抓（30 秒）</a>
@@ -26,6 +38,9 @@
     <a class="大鈕" href="#gate" data-字="去閘門">裝到你的網站（一行）</a>
     <a class="大鈕" href="guard.html" data-帶語言 data-字="去防護">普通網站也能防代理（一行）</a>
   </nav>
+  </div>
+
+  <div id="試打" data-長 hidden>
 
   <section class="導覽" aria-labelledby="導覽標題">
     <h2 id="導覽標題" data-字="導覽標題">為什麼一個不夠：兩招就看懂</h2>
@@ -39,15 +54,6 @@
     </ol>
   </section>
 
-  <section id="gate" aria-labelledby="閘標題">
-    <h2 id="閘標題" data-字="閘標題">裝到你的代理網站：一行</h2>
-    <p class="提示" data-字="閘說明">在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。</p>
-    <pre class="一行"><code id="閘碼">(await import(&quot;https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js&quot;)).install(booted.engine);</code></pre>
-    <div class="按鈕列">
-      <button id="複製閘" type="button" class="主" data-字="複製閘">複製這一行</button>
-      <a class="鈕樣" href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/gate/README.md" data-字="閘文件">規則和選項</a>
-    </div>
-  </section>
 
   <section aria-labelledby="選標題">
     <h2 id="選標題" data-字="選標題">① 選一個網站版本</h2>
@@ -73,7 +79,19 @@
     <p id="法狀態" class="法狀態" role="status"></p>
   </section>
 
-  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  </div>
+
+  <section id="gate" aria-labelledby="閘標題" data-長 hidden>
+    <h2 id="閘標題" data-字="閘標題">裝到你的代理網站：一行</h2>
+    <p class="提示" data-字="閘說明">在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。</p>
+    <pre class="一行"><code id="閘碼">(await import(&quot;https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js&quot;)).install(booted.engine);</code></pre>
+    <div class="按鈕列">
+      <button id="複製閘" type="button" class="主" data-字="複製閘">複製這一行</button>
+      <a class="鈕樣" href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/gate/README.md" data-字="閘文件">規則和選項</a>
+    </div>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading" data-長 hidden>
     <h2 id="assistant-heading" data-字="助標題">④ 問插座的助手（代理網站）</h2>
     <p data-字="助說明">這一頁本身也是開放代理網站：助手在你的瀏覽器裡跑，用的就是上面同一份引擎和法典。可以請它檢查示範網站、解釋法典，或審查別人想改的規則安不安全。</p>
     <p class="assistant-note" data-字="助注意">你打的字和這一頁的資料會送到你在下方設定選的 AI 服務。助手只能判斷，不能改任何東西。</p>
@@ -88,6 +106,7 @@
     </div>
   </section>
 
+  <div id="更多" data-長 hidden>
   <section aria-labelledby="是標題" class="說明">
     <h2 id="是標題" data-字="是標題">這是什麼</h2>
     <ul data-字="是內容">
@@ -107,6 +126,8 @@
       <li><a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/hook" data-字="去掛勾">裝到 Claude Code（動手前掛勾）和 MCP</a></li>
     </ul>
   </section>
+
+  </div>
 
   <footer>
     <p data-字="借用">借用的開源工具：<a href="https://github.com/montbaga/agent-customs">Agent Customs</a>（Apache 2.0）、<a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a>（MIT）。示範網站取自 <a href="https://github.com/cognizant-ai-labs/agentic-web">開放代理網路官方範例</a>（Apache 2.0）。</p>
