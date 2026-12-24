@@ -1,0 +1,7 @@
+{
+ "說明": "閘門的固定版本。gate/v1/ 這類資料夾一放上去就永遠不改；要更新就加一個新資料夾（v2、v3…），舊的留著。integrity 是檔案的 SHA-384，給網頁的 importmap 用：檔案被換掉，瀏覽器就拒絕載入。tests/閘門版本.mjs 會檢查。",
+ "版本們": {
+  "v1": { "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v1/trust-hub-gate.js", "integrity": "sha384-H8UmPCOML3kj/KU7py1hFEvTVxKRK1A7nknhUiYb345HshWU88f1syRdxirvrifJ", "日期": "2026-12-24" }
+ },
+ "最新": "v1"
+}

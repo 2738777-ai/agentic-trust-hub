@@ -25,6 +25,11 @@
 //     沒設祕密 HONEY_SALT 時陷阱整個關著，一切照舊。
 // 12. 健檢計數和自願名冊（規矩在 worker/名冊法典.js，測試 tests/名冊.mjs）：只收本站送來的匿名 +1 和使用者按鈕送的網址，
 //     伺服器不替任何人去讀那些網址；讀統計和名單任何人都可以。也用同一個計數器 LIMITS，不用另外設定。
+// 13. 評審保留額度：評審週不能因為有人把一般額度用完就看不到助手。後台設了祕密 JUDGE_CODE（至少 16 字）時，
+//     帶標頭 X-Judge-Code 而且對得上的請求，改記在另一個池子（評審每天 JUDGE_DAILY、每個 IP 每天 JUDGE_PER_IP，
+//     設定打錯照規矩 9 關門），不吃一般訪客的額度，一般訪客也吃不到它。對不上或沒帶，就照一般額度走，不另外報錯。
+//     沒設 JUDGE_CODE 時這條整個關著。代碼只寫在交件頁給評審，不寫在倉庫或網頁裡；比對用雜湊、固定時間。
+//     其他規矩一條都不放鬆：一樣只付本站代理的錢、一樣受帳戶餘額封頂。
 //
 // 老實話：靜態網頁藏不住任何祕密，所以「瀏覽器拿得到的通行證，腳本也拿得到」。
 // 這裡不假裝能分辨人和腳本；擋濫用靠第 4 條（提示和工具由伺服器定，只付本站代理的錢）＋第 5 條（原子額度）＋第 8 條（帳戶餘額）。
@@ -42,13 +47,15 @@ export const 規矩 = {
   最多訊息: 60,
   每IP每天: 40,
   全站每天: 1500,
+  評審每天: 400,             // 規矩 13
+  評審每IP每天: 150,
   上游: "https://api.otari.ai/api/v1",
   每則上限: 8000,           // 使用者的話、助手回覆（字元）
   工具結果上限: 70000,       // 工具結果（字元）
   參數上限: 4000,            // 工具呼叫的參數（字元）
 };
 
-const 用完了 = "Today's free allowance on this site is used up. To keep going, add your own key in ⚙ AI model settings. 今天的免費額度用完了，要繼續請在「AI model settings」填你自己的金鑰。";
+const 用完了 = "Today's free allowance on this site is used up. To keep going, add your own key in ⚙ AI model settings. Judges: open the judge link from the submission page for a separate allowance. 今天的免費額度用完了，要繼續請在「AI model settings」填你自己的金鑰。評審請用交件頁上的評審連結，另有一份額度。";
 const 太多了 = "You have used this site's free allowance for today. To keep going, add your own key in ⚙ AI model settings. 你今天的免費次數用完了，要繼續請在「AI model settings」填你自己的金鑰。";
 const 不是本站 = "This free model only answers Universal Socket's own assistant. 這個免費模型只替萬用插座自己的助手回答。";
 
@@ -60,7 +67,7 @@ function CORS(來源, env) {
   return {
     "Access-Control-Allow-Origin": 可 ? 來源 : 允許來源們(env)[0],
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Judge-Code",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
   };
@@ -75,6 +82,17 @@ export function 上限值(設定, 預設) {
   return /^(0|[1-9][0-9]*)$/.test(字) ? Number(字) : NaN;
 }
 const 計數答案 = new Set([null, "全站", "每IP"]);
+
+// 規矩 13：評審代碼。後台沒設、太短、或請求沒帶 → false。比雜湊，每個位元組都比完（固定時間）。
+async function 雜湊(字) { return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(字))); }
+export async function 是評審(帶來的, env) {
+  const 設定 = env?.JUDGE_CODE;
+  if (typeof 設定 !== "string" || 設定.length < 16 || typeof 帶來的 !== "string" || !帶來的 || 帶來的.length > 256) return false;
+  const [a, b] = await Promise.all([雜湊(帶來的), 雜湊(設定)]);
+  let 差 = 0;
+  for (let i = 0; i < a.length; i++) 差 |= a[i] ^ b[i];
+  return 差 === 0;
+}
 
 export function 找本站代理(本體) {
   const 系統 = 本體?.messages?.[0];
@@ -122,8 +140,9 @@ export function 清洗對話(代理, 訊息們) {
 
 // ---------- 規矩 5：原子計數（純邏輯；Durable Object 和測試共用） ----------
 // 存：{ 讀(鍵) → 數字, 寫(鍵, 數字) }，必須同步（中間不能 await），原子性就靠這一點。
-export function 記一次(存, 日, ip, 上限) {
-  const 全 = `all:${日}`, 人 = `ip:${ip}:${日}`;
+export function 記一次(存, 日, ip, 上限, 池 = "") {
+  if (池 !== "" && 池 !== "judge:") 池 = "";   // 規矩 13：池子只有兩個，其他一律算一般額度
+  const 全 = `${池}all:${日}`, 人 = `${池}ip:${ip}:${日}`;
   const a = 存.讀(全), b = 存.讀(人);
   if (a >= 上限.全站) return "全站";
   if (b >= 上限.每IP) return "每IP";
@@ -142,13 +161,13 @@ export class HubLimits {
   async fetch(請求) {
     if (new URL(請求.url).pathname === "/trap") return Response.json(陷阱帳(this.sql, await 請求.json()));   // 規矩 11
     if (new URL(請求.url).pathname === "/registry") return Response.json(await 名冊帳(this.sql, await 請求.json()));   // 規矩 12
-    const { 日, ip, 全站, 每IP } = await 請求.json();
+    const { 日, ip, 全站, 每IP, 池 } = await 請求.json();
     this.sql.exec("DELETE FROM 計數 WHERE 日 <> ?", 日);   // 舊的日子清掉，表不會長大
     const 存 = {
       讀: (k) => this.sql.exec("SELECT 數 FROM 計數 WHERE 鍵 = ?", k).toArray()[0]?.數 ?? 0,
       寫: (k, n) => this.sql.exec("INSERT INTO 計數 (鍵, 數, 日) VALUES (?, ?, ?) ON CONFLICT(鍵) DO UPDATE SET 數 = excluded.數", k, n, 日),
     };
-    return Response.json({ 超過: 記一次(存, 日, ip, { 全站, 每IP }) });
+    return Response.json({ 超過: 記一次(存, 日, ip, { 全站, 每IP }, 池 === "judge:" ? "judge:" : "") });
   }
 }
 
@@ -195,7 +214,9 @@ export default {
     if (!對話) return 文字回應(403, 不是本站, 標頭);
 
     // 規矩 9：上限設定打錯就關門
-    const 全站上限 = 上限值(env.DAILY_CAP, 規矩.全站每天), 每IP上限 = 上限值(env.PER_IP_DAILY, 規矩.每IP每天);
+    const 評審 = await 是評審(請求.headers.get("X-Judge-Code"), env);   // 規矩 13
+    const 全站上限 = 評審 ? 上限值(env.JUDGE_DAILY, 規矩.評審每天) : 上限值(env.DAILY_CAP, 規矩.全站每天);
+    const 每IP上限 = 評審 ? 上限值(env.JUDGE_PER_IP, 規矩.評審每IP每天) : 上限值(env.PER_IP_DAILY, 規矩.每IP每天);
     if (!Number.isInteger(全站上限) || !Number.isInteger(每IP上限)) {
       return 文字回應(503, "The free model's allowance is not set up correctly on this site. Add your own key in ⚙ AI model settings. 本站免費額度的設定有誤，請先填你自己的金鑰。", 標頭);
     }
@@ -210,6 +231,7 @@ export default {
           ip: 請求.headers.get("CF-Connecting-IP") ?? "unknown",
           全站: 全站上限,
           每IP: 每IP上限,
+          池: 評審 ? "judge:" : "",
         }),
       });
       if (!r.ok) throw new Error(String(r.status));

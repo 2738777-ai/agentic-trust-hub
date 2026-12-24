@@ -57,6 +57,8 @@ try { const o = execFileSync(process.execPath, [path.join(根, "tests", "版本.
 catch (e) { 驗(false, "版本對齊測試有失敗（改了檔案要跑 node tools/產生版本指紋.mjs）：\n" + e.stdout); }
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "代付.mjs")], { encoding: "utf8" }); 驗(true, `代付服務測試全部通過（${o.trim().split("\n").pop()}）`); }
 catch (e) { 驗(false, "代付服務測試有失敗：\n" + e.stdout); }
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "閘門版本.mjs")], { encoding: "utf8" }); 驗(true, o.trim()); }
+catch (e) { 驗(false, "閘門固定版本有問題：\n" + (e.stderr || e.stdout)); }
 // 5 英文法典：和中文法典翻出來的表一模一樣（連行號都一樣），窮舉每一種組合決定也一樣
 import { 判定 } from "../core/翻譯器.mjs";
 const 英文 = await readFile(path.join(根, "core", "法典.en.txt"), "utf8");
