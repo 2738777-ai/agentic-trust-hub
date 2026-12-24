@@ -17,7 +17,7 @@ try {
   else if (r.決定 === "待審") 回 = { 決定: "ask", 句: r.句 + "｜" + r.英句 };
   else 回 = null;   // 綠、黃：不出聲
 } catch (e) {
-  回 = { 決定: "deny", 句: `萬用插座：讀不到，依法典「讀不到結果：拒」不准做（${String(e.message).slice(0, 120)}）｜Agentic Trust Hub: could not evaluate, denied (fail closed)` };
+  回 = { 決定: "deny", 句: `萬用插座：讀不到，依法典「讀不到結果：拒」不准做（${String(e.message).slice(0, 120)}）｜Universal Socket: could not evaluate, denied (fail closed)` };
 }
 if (回) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: 回.決定, permissionDecisionReason: 回.句 } }));
 process.exit(0);

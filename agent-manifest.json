@@ -1,18 +1,18 @@
 {
-  "brand": "Agentic Trust Hub Assistant",
+  "brand": "Universal Socket Assistant",
   "networks": [
     {
       "name": "trust_hub",
       "front_man": "trust_hub_assistant",
       "hocon": "./trust_hub.network.json",
-      "description": "Ask the Agentic Trust Hub to check a demo agent website, explain its law, or audit a proposed law change.",
+      "description": "Ask Universal Socket to check a demo agent website, explain its law, or audit a proposed law change.",
       "tags": [
         "agentified-website",
         "trust",
         "security"
       ],
       "sample_queries": [
-        "What does the Agentic Trust Hub check, and what does each result level mean?",
+        "What does Universal Socket check, and what does each result level mean?",
         "Check the demo site where the attacker re-signed the agent file. Was any checker fooled?",
         "Run all six demo sites and show me a table of each checker's verdict and the final decision.",
         "Someone wants to change 'Agent Customs says DENIED → DENY' to REVIEW. Is that safe to accept?",

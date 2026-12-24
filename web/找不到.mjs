@@ -5,8 +5,8 @@ import { 選, 套用 } from "./語言.mjs";
 const 路 = location.pathname.replace(/\/+$/, "");
 const 是代理地址 = /\/agentic-trust-hub\/trust_hub$/.test(路);
 套用({
-  $標題: ["找不到這一頁 · 萬用插座", "Page not found · Agentic Trust Hub"],
-  眉: ["萬用插座", "Agentic Trust Hub"],
+  $標題: ["找不到這一頁 · 萬用插座", "Page not found · Universal Socket"],
+  眉: ["萬用插座", "Universal Socket"],
   標: 是代理地址 ? ["這是給代理用的地址", "This address is for agents"] : ["這一頁不存在", "This page doesn't exist"],
   說: 是代理地址
     ? ["別的代理網站用這個地址叫萬用插座的助手，所以這裡沒有網頁。想自己問助手，回首頁按「問助手」。",

@@ -51,7 +51,7 @@ export function 有加密(網址) {
   return u.protocol === "https:" || (u.protocol === "http:" && 本機.has(u.hostname));
 }
 function 要加密(網址, 種類) {
-  if (!有加密(網址)) throw new Error(`Agentic Trust Hub blocked ${種類} ${new URL(String(網址)).host}: partners must use https. 萬用插座只准加密連線（https）。`);
+  if (!有加密(網址)) throw new Error(`Universal Socket blocked ${種類} ${new URL(String(網址)).host}: partners must use https. 萬用插座只准加密連線（https）。`);
 }
 
 /** 規矩 16：別站網路只看它自己描述檔的白名單；使用者臨時連結（runtimeAllowedPeers）只給頂層網路用 */
@@ -60,7 +60,7 @@ function 只看自己的白名單(engine, 目標, sourceManifest) {
   const 暫 = engine.runtimeAllowedPeers;
   engine.runtimeAllowedPeers = new Set();
   try { engine._assertAllowedPeer(目標, sourceManifest); }
-  catch (e) { throw new Error(`${e.message} Agentic Trust Hub: a partner network may only contact the sites in its own allowed_peers. 萬用插座：別站網路只能聯絡它自己白名單上的網站。`); }
+  catch (e) { throw new Error(`${e.message} Universal Socket: a partner network may only contact the sites in its own allowed_peers. 萬用插座：別站網路只能聯絡它自己白名單上的網站。`); }
   finally { engine.runtimeAllowedPeers = 暫; }
 }
 
@@ -121,7 +121,7 @@ export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fe
 /** 擋下時給模型和畫面看的話（模型會照這段告訴訪客） */
 export function 擋下說明(核, 查) {
   const 細 = (查.理由 || []).map((r) => `${核.英文器(r.器)} says ${r.代碼} → ${核.英文格(r.格)}${r.行 ? ` (law line ${r.行})` : ""}`).join("; ");
-  return `Agentic Trust Hub blocked partner network '${查.網路名}' at ${new URL(查.來源).host}: decision ${核.英文格(查.決定)}${細 ? ` — ${細}` : ""}. None of its agents ran. 萬用插座擋下了這個夥伴網站，它的代理一個都沒有執行。`;
+  return `Universal Socket blocked partner network '${查.網路名}' at ${new URL(查.來源).host}: decision ${核.英文格(查.決定)}${細 ? ` — ${細}` : ""}. None of its agents ran. 萬用插座擋下了這個夥伴網站，它的代理一個都沒有執行。`;
 }
 
 /**
@@ -153,7 +153,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
     } catch (e) {
       // 規矩 8：閘門自己出錯＝讀不到＝擋下
       回報?.({ 擋下: true, 原因: "讀不到", 錯: String(e?.message || e), 來源: origin, 網路名: 名 });
-      throw new Error(`Agentic Trust Hub could not check partner network '${名}' at ${new URL(origin).host}, so it was blocked: ${e?.message || e}. 萬用插座讀不到這個夥伴網站，一律擋下。`);
+      throw new Error(`Universal Socket could not check partner network '${名}' at ${new URL(origin).host}, so it was blocked: ${e?.message || e}. 萬用插座讀不到這個夥伴網站，一律擋下。`);
     }
     if (!查.放行) { 回報?.({ 查, 擋下: true, 原因: "法典" }); throw new Error(擋下說明(核, 查)); }
     const session = await 原(ref, chain, parentSpan, sourceManifest);
@@ -163,7 +163,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
       engine.registry.cache.delete(鍵);
       撤回動作(engine, origin, 名);                          // 規矩 14
       回報?.({ 查, 擋下: true, 原因: "掉包" });
-      throw new Error(`Agentic Trust Hub blocked partner network '${名}' at ${new URL(origin).host}: the files the runtime fetched are not the files the hub checked (bait-and-switch). None of its agents ran. 萬用插座擋下：執行程式抓到的和插座檢查的不一樣（掉包）。`);
+      throw new Error(`Universal Socket blocked partner network '${名}' at ${new URL(origin).host}: the files the runtime fetched are not the files the hub checked (bait-and-switch). None of its agents ran. 萬用插座擋下：執行程式抓到的和插座檢查的不一樣（掉包）。`);
     }
     // 規矩 9：這個目的地點名准的私有欄位才送出（裝在放行的那一個 session 上，快取再用時也一樣）
     const 准 = new Set(私有資料白名單[`${origin}/${名}`] ?? []);

@@ -11,7 +11,7 @@ const r = await build({
   entryPoints: [path.join(根, "gate", "入口.mjs")],
   bundle: true, minify: true, format: "esm", charset: "utf8", target: "es2022", write: false,
   loader: { ".txt": "text" }, legalComments: "eof", logLevel: "warning",
-  banner: { js: "// Trust Hub Gate — built by tools/打包閘門.mjs from 2738777-ai/agentic-trust-hub. Do not edit. Licenses: see NOTICE (Apache-2.0, MIT)." },
+  banner: { js: "// Universal Socket Gate — built by tools/打包閘門.mjs from 2738777-ai/agentic-trust-hub. Do not edit. Licenses: see NOTICE (Apache-2.0, MIT)." },
 });
 const 新 = r.outputFiles[0].text;
 if (process.argv.includes("--check")) {

@@ -3,7 +3,7 @@ name: agentic-trust-hub
 description: 代理要信任一個網站、或要做敏感動作（交金鑰、付錢、寄資料出去）之前使用：用萬用插座檢查代理網站、掃普通網頁的側面、照白話法典判綠黃待審拒；也用在修改法典或替插座補洞時。Use before an agent trusts a site or performs a sensitive action, and when changing the law or patching the hub.
 ---
 
-# 萬用插座（Agentic Trust Hub）使用說明書
+# 萬用插座（Universal Socket）使用說明書
 
 這本說明書是給 AI 代理讀的。真正擋住壞事的是插座的程式和法典，這本說明書只教你怎麼用、怎麼補，不靠你自己判斷對錯。
 

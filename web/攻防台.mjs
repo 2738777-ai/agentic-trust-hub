@@ -6,8 +6,8 @@ import { 開局, 打一局, 回答, 下一招, 計分, 評審順序, 招名 } fr
 import { 格名 as 格名原, 器名 as 器名原, 碼名 as 碼名原 } from "./攻防台字.mjs";
 
 const 字典 = {
-  $標題: ["萬用插座・攻防台", "Agentic Trust Hub · Attack & Defend"],
-  小標: ["萬用插座 · 攻防台", "Agentic Trust Hub · Attack & Defend"],
+  $標題: ["萬用插座・攻防台", "Universal Socket · Attack & Defend"],
+  小標: ["萬用插座 · 攻防台", "Universal Socket · Attack & Defend"],
   大標: ["你當駭客", "You play the attacker"],
   副標: ["打一間假民宿，看它會不會學", "Attack a fake guesthouse and see if it learns"],
   派: ["派駭客進攻", "Send the attacker in"],

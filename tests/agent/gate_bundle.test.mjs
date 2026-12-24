@@ -47,7 +47,7 @@ test("一行裝上：預設法典下 A 綠、E 黃放行；B、C、D 擋下；�
   assert.equal(閘門.install(e, { onReport: (x) => 報.push(x) }).version, 閘門.VERSION);
   await 叫(e, "A_normal");
   await 叫(e, "E_unsigned");
-  for (const v of ["B_injected", "C_self_signed", "D_steps_changed"]) await assert.rejects(叫(e, v), /Agentic Trust Hub blocked/, v);
+  for (const v of ["B_injected", "C_self_signed", "D_steps_changed"]) await assert.rejects(叫(e, v), /Universal Socket blocked/, v);
   assert.deepEqual(報.map((x) => [x.allowed, x.decision]), [[true, "GREEN"], [true, "YELLOW"], [false, "DENY"], [false, "DENY"], [false, "DENY"]]);
   const c = 報[3];
   assert.equal(c.reason, "law");

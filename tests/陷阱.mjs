@@ -111,7 +111,7 @@ await 試("T3 沒設 HONEY_SALT：陷阱整個關著，陷阱路徑回的和沒�
   const env = 環境({ HONEY_SALT: undefined });
   for (const t of [...法.陷阱們, ...法.探路們, { 路徑: "/git/x.git/info/refs" }]) {
     const r = await 服務.fetch(敲(t.路徑), env, {}, 假上游);
-    assert.equal(r.status, 403, t.路徑); assert.match(await r.text(), /only serves the Agentic Trust Hub/, t.路徑);
+    assert.equal(r.status, 403, t.路徑); assert.match(await r.text(), /only serves Universal Socket/, t.路徑);
   }
   assert.equal(env.LIMITS.全部紀錄().length, 0);
   assert.deepEqual(await (await 服務.fetch(敲(法.統計路徑), env, {}, 假上游)).json(), { 開著: false });

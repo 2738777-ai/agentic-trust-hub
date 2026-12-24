@@ -9,8 +9,8 @@
 import { 計數 } from "./健檢.mjs";
 
 export const 健檢頁網址 = "https://2738777-ai.github.io/agentic-trust-hub/health.html";
-// 改名只改這一行（名字還沒定：Agentic Trust Hub 或 Universal Socket）
-export const 徽章名 = ["萬用插座檢查過", "Checked with Agentic Trust Hub"];
+// 改名只改這一行（12/24 定名：Universal Socket，中文萬用插座）
+export const 徽章名 = ["萬用插座檢查過", "Checked with Universal Socket"];
 
 const 跳 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const 寬 = (s) => [...String(s)].reduce((w, c) => w + (/[\u2E80-\uFFFF]/.test(c) ? 11 : 6.3), 0) + 16;
@@ -26,7 +26,7 @@ export function 做徽章(結果, { 日期, 網站, 英文 = false }) {
     ? `${日期} · ${n.FAIL ? `${n.FAIL} fail` : "no fail"}${n.WARN ? ` · ${n.WARN} warn` : ""}`
     : `${日期} · ${n.FAIL ? `${n.FAIL} 個破口` : "沒有破口"}${n.WARN ? ` · ${n.WARN} 個建議修` : ""}`;
   const 說明 = 英文
-    ? `${網站} was self-checked with the Agentic Trust Hub on ${日期}, using public files only: ${n.FAIL} fail, ${n.WARN} warn. Not a certification. Click to re-check it now in your own browser.`
+    ? `${網站} was self-checked with Universal Socket on ${日期}, using public files only: ${n.FAIL} fail, ${n.WARN} warn. Not a certification. Click to re-check it now in your own browser.`
     : `${網站} 在 ${日期} 用萬用插座自己檢查過（只看公開檔案）：${n.FAIL} 個破口、${n.WARN} 個建議修。不是認證。點一下會在你自己的瀏覽器重新檢查。`;
   const 左寬 = 寬(左), 右寬 = 寬(右), 全寬 = Math.round(左寬 + 右寬);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${全寬}" height="20" role="img" aria-label="${跳(`${左}: ${右}`)}">`

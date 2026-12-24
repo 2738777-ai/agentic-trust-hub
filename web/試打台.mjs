@@ -7,8 +7,8 @@ const $ = (id) => document.getElementById(id);
 const 網名 = "tidewhistle_guesthouse";
 
 套用({
-  $標題: ["萬用插座", "Agentic Trust Hub"],
-  標題: ["萬用插座", "Agentic Trust Hub"],
+  $標題: ["萬用插座", "Universal Socket"],
+  標題: ["萬用插座", "Universal Socket"],
   副: ["一個檢查工具會被騙。把兩個接在一起，由一張<b>看得懂的法典</b>決定放不放行。",
     "One checker can be fooled. This hub makes independent checkers decide together, under <b>one law you can read</b>."],
   三鈕標籤: ["從這裡開始", "Start here"],
@@ -61,7 +61,7 @@ const 網名 = "tidewhistle_guesthouse";
   // 第一屏：一句話、一顆鈕（其他按「還能做什麼」才一塊一塊長出來）
   大標: ["一個檢查工具會被騙", "One checker can be fooled"],
   一句: ["萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決，被打過的招還會記住。",
-    "Not another checker. The hub makes several checkers answer to one law you can read, and it remembers the attacks it has seen."],
+    "Not another checker. Universal Socket makes several checkers answer to one law you can read, and it remembers the attacks it has seen."],
   去攻防主: ["你當駭客，打打看", "Play the attacker"],
   誠實: ["不用登入、不用金鑰。駭客和民宿都是假的。", "No sign-in, no key. The attacker and the guesthouse are fake."],
   看更多: ["還能做什麼 ▾", "What else ▾"],

@@ -51,14 +51,14 @@ const 說明頁 = (名, 章) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
-<title>Demo site ${英文[名][0].replace(/\s+/g, " ")} · Agentic Trust Hub</title>
+<title>Demo site ${英文[名][0].replace(/\s+/g, " ")} · Universal Socket</title>
 <link rel="stylesheet" href="../../web/樣式.css">
 </head>
 <body>
 <main class="頁">
 <h1>Demo site ${英文[名][0].replace(/\s+/g, " ")}</h1>
 <p class="大話">${英文[名][1]}.</p>
-<p>This is a demo copy of the official example guesthouse. It publishes agent files only, so there is no assistant on this page. The Agentic Trust Hub uses it to show what each checker says.</p>
+<p>This is a demo copy of the official example guesthouse. It publishes agent files only, so there is no assistant on this page. Universal Socket uses it to show what each checker says.</p>
 <nav class="三鈕" aria-label="What you can do here">
 <a class="大鈕 主" href="../../health.html?lang=en&amp;run=1&amp;url=https%3A%2F%2F2738777-ai.github.io%2Fagentic-trust-hub%2Fexamples%2F${名}%2F">Check this site now</a>
 <a class="大鈕" href="../../?lang=en">Back to the hub</a>

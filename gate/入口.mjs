@@ -46,22 +46,22 @@ function 寫狀態(元素, x) {
   if (!元素) return;
   const 私 = x.privateContextSent ? ` Private context sent: ${x.privateContextSent.join(", ") || "none"}; everything else stays here.` : "";
   元素.textContent = x.allowed
-    ? `Trust hub: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.${私}`
+    ? `Universal Socket: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.${私}`
     : x.reason === "bait-and-switch"
-      ? `Trust hub blocked ${x.partner} at ${x.host}: the files it would run are not the files it checked.`
+      ? `Universal Socket blocked ${x.partner} at ${x.host}: the files it would run are not the files it checked.`
       : x.reason === "unreadable"
-        ? `Trust hub could not check ${x.partner} at ${x.host}, so it was blocked.`
-        : `Trust hub blocked ${x.partner} at ${x.host} (${x.decision}); none of its agents ran.`;
+        ? `Universal Socket could not check ${x.partner} at ${x.host}, so it was blocked.`
+        : `Universal Socket blocked ${x.partner} at ${x.host} (${x.decision}); none of its agents ran.`;
 }
 
 /**
- * Install the Trust Hub gate on an official agentic-web runtime engine.
+ * Install the Universal Socket gate on an official agentic-web runtime engine.
  * Fails closed: if anything here throws, partner calls are switched off and the error is rethrown.
  */
 export function install(engine, { law = 預設法典, privateContext = {}, statusElement = null, onReport = null } = {}) {
   try {
     const 缺 = 檢查引擎(engine);
-    if (缺.length) throw new Error(`Trust Hub gate does not recognise this runtime (missing: ${缺.join(", ")}).`);
+    if (缺.length) throw new Error(`Universal Socket gate does not recognise this runtime (missing: ${缺.join(", ")}).`);
     核.翻譯(law);                                   // 法典讀不懂就不裝（翻譯器會丟錯）
     // 規矩 1：不管 onConsent 是現在設、還是之後才設，答案都先過「只准三種」
     // 規矩 13：沒有同意卡片＝拒絕
@@ -81,7 +81,7 @@ export function install(engine, { law = 預設法典, privateContext = {}, statu
     return { version: VERSION };
   } catch (e) {
     if (engine && typeof engine === "object") {
-      engine.resolveRemote = async () => { throw new Error(`Trust Hub gate is not active, so partner sites are off: ${e?.message || e}`); };
+      engine.resolveRemote = async () => { throw new Error(`Universal Socket gate is not active, so partner sites are off: ${e?.message || e}`); };
     }
     throw e;
   }
