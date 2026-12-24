@@ -50,7 +50,7 @@ const 網名 = "tidewhistle_guesthouse";
   是內容: [null, `<li>The open agentic web lets stranger AI agents walk into a site. Each trust checker covers one slice: one looks for hidden bad instructions, another checks whether the signed manifest was changed.</li>
 <li>The hub plugs them into one line. Every result is mapped onto one scale (GREEN, YELLOW, REVIEW, DENY); the worst wins, and a result that can't be read counts as DENY (fail closed).</li>
 <li>To plug in a new checker, write one small adapter, then map its codes in the law, one line each. Every edit is checked against every combination.</li>
-<li>Same core as a command line: <code>node cli/插座.mjs 檢查 examples/C_self_signed</code></li>`],
+<li>Same core as a command line: <code>node cli/socket.mjs check examples/C_self_signed</code></li>`],
   借用: [null, `Borrowed open-source checkers: <a href="https://github.com/montbaga/agent-customs">Agent Customs</a> (Apache 2.0), <a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a> (MIT). Demo site from the <a href="https://github.com/cognizant-ai-labs/agentic-web">official Open Agentic Web example</a> (Apache 2.0).`],
   原始碼: ["原始碼", "Source code"],
   助標題: ["④ 問插座的助手（代理網站）", "④ Ask the hub's assistant (this page is an agent website)"],

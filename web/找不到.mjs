@@ -21,3 +21,10 @@ const u = new URL("/agentic-trust-hub/", location.href);
 u.searchParams.set("lang", 選("zh", "en"));
 if (是代理地址) u.hash = "assistant";
 回.href = u.href;
+// 代理地址：人點不開，但給一個看得到原檔的連結（代理實際讀的是這個網路檔）
+if (是代理地址) {
+  const a = document.createElement("a");
+  a.href = "/agentic-trust-hub/trust_hub.network.json";
+  a.textContent = 選("看代理實際讀的網路檔（JSON）", "See the agent network file agents read here (JSON)");
+  document.getElementById("址").append(a);
+}

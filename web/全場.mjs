@@ -38,7 +38,7 @@ document.querySelector('[data-字="副標"]').textContent = 選(
 for (const [值, 色, 字] of [
   [h.沒簽章, "灰", [`個網站沒有簽章（共 ${n} 個）：檔案被偷改，別人看不出來`, `of ${n} sites have no signature: if their files were swapped, no one could tell`]],
   [h.攔下, "橘", [`個會被插座先攔下等人看（其中 ${h.拒} 個直接拒絕）`, `would be held for a human by the hub (${h.拒} refused outright)`]],
-  [h.金鑰, "紅", ["個的公開檔案裡有疑似真的模型金鑰（會私下通知對方，不公開是誰）", "publish what looks like a real model API key (we tell them privately and name no one)"]],
+  [h.金鑰, "紅", ["個的公開檔案裡有疑似真的模型金鑰（會私下通知對方，不公開是誰）", "publish what looks like a real model API key (we will tell them privately and name no one)"]],
   [s.讀不到, "藍", [`個讀不到（共 ${s.名單} 個，${百分(s.讀不到, s.名單)}）`, `could not be read (of ${s.名單}, ${百分(s.讀不到, s.名單)})`]],
 ]) { const d = 元素("div", `數格 ${色}`); d.append(元素("b", null, String(值)), 元素("span", null, 選(...字))); $("大數").append(d); }
 
@@ -60,13 +60,13 @@ for (const [題, 說, 修, 碼] of [
   [[`插座會先攔下 ${常.H8.站} 個網站（${百分(常.H8.站, n)}）`, `The hub would hold ${常.H8.站} sites (${百分(常.H8.站, n)})`],
     [`最多的原因是同一個代理同時「讀別人的內容、碰私密資料、又能往外送」（${原.三合一} 個）；其次是私密資料可能被帶出去（${原.私密外流} 個）、要訪客給密碼或卡號（${原.要密碼} 個，有些可能是故意做的攻擊示範）。`,
       `The top reason is one agent that reads untrusted content, touches private data and can send things out (${原.三合一} sites); next, private data that can cross a boundary (${原.私密外流}) and asking the visitor for passwords or card numbers (${原.要密碼}, some possibly deliberate attack demos).`],
-    ["把「會往外送」的工具拆到另一個代理，或送出前先跳同意畫面；再用 NandaSeal（MIT）簽章，簽好的檔放在說明檔旁邊（我們的做法在 tools/簽本站.mjs）：", "Split the tool that sends things out into its own agent, or ask the visitor first; then sign with NandaSeal (MIT) and publish the signed file next to the manifest (how we do it: tools/簽本站.mjs):"],
+    ["把「會往外送」的工具拆到另一個代理，或送出前先跳同意畫面；再用 NandaSeal（MIT）簽章，簽好的檔放在說明檔旁邊（我們的做法在 tools/簽本站.mjs）：", "Split the tool that sends things out into its own agent, or ask the visitor first; then sign with NandaSeal (MIT) and publish the signed file next to the manifest (our own signing script is in the tools folder of our source code):"],
     "agent-manifest.json\nagent-facts.signed.json   ← NandaSeal"],
   [[`${常.H5.站} 個網站的說明檔有指到本機或自訂協定的網址（${百分(常.H5.站, n)}）`, `${常.H5.站} manifests point at localhost or a made-up scheme (${百分(常.H5.站, n)})`],
     [`${常.H5.本機} 個留著 localhost（開發時沒拿掉，訪客的瀏覽器會去碰訪客自己的電腦），${常.H5.怪協定} 個用 browser:// 這類自訂寫法（多半是瀏覽器裡的模型，不一定是破口，但別的網站的代理分不清）。`,
       `${常.H5.本機} still list localhost (left over from development, and a visitor's browser would reach the visitor's own machine); ${常.H5.怪協定} use a made-up scheme such as browser:// (usually an in-browser model: not always a hole, but other sites' agents can't tell).`],
     ["上線前從 agent-manifest.json 拿掉 localhost；瀏覽器裡的模型用文字說明，不寫成網址：", "Remove localhost from agent-manifest.json before publishing; describe an in-browser model in words, not as a URL:"],
-    '"allowed_peers": ["https://partner.example"]   // 不要 / not "http://localhost:3000"'],
+    '"allowed_peers": ["https://partner.example"]   // not "http://localhost:3000"'],
   [[`${常.H6.站} 個網站的網頁允許連到任何網站（${百分(常.H6.站, n)}）`, `${常.H6.站} pages let scripts connect anywhere (${百分(常.H6.站, n)})`],
     ["網頁的安全規則（CSP）寫了 connect-src 允許任何網站：代理被塞指令時，可以把資料偷偷送到任何地方。",
       "The page's security policy (CSP) allows connect-src to any site: an agent fed a hidden instruction could send data anywhere."],
@@ -89,7 +89,7 @@ for (const id of ["H8", "H1", "H2", "H3", "H4", "H5", "H6", "H7"]) {
 // 怎麼量的
 for (const 句 of [
   [`跟健康檢查頁同一份程式（core/健檢.mjs）和同一份插座法典，在 GitHub 的機器上依序跑 ${s.名單} 個網站，總共讀了 ${s.總讀取} 個檔。`,
-    `Same code (core/健檢.mjs) and the same hub law as the health-check page, run site by site on a GitHub machine: ${s.名單} sites, ${s.總讀取} files read in total.`],
+    `Same code and the same hub law as the health-check page, run site by site on a GitHub machine: ${s.名單} sites, ${s.總讀取} files read in total.`],
   ["只讀規格要求公開的檔案；不登入、不送表單、不呼叫任何代理或模型、不碰夥伴網站。同一個網站兩次讀取至少隔 2.5 秒，同時最多 6 個網站。照瀏覽器的跨站規則：網站沒讓別的網站讀，就算讀不到。",
     "Only files the spec makes public. No sign-in, no forms, no agent or model calls, no partner sites. At least 2.5 seconds between two reads on the same site, at most 6 sites at a time. Browser cross-origin rules apply: a file other sites may not read counts as unreadable."],
   ["逐站結果加密保存，只有我們看得到；這頁只放總數。發現疑似金鑰的網站，我們會私下通知對方，不公開。",
