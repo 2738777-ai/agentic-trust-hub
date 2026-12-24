@@ -4,5 +4,6 @@
 .站內列 a:hover { color: #fff; }
 .站內列 a:focus-visible { outline: 2px solid #58a6ff; outline-offset: -3px; }
 .站內列 a[aria-current] { color: #e3b341; border-bottom-color: #e3b341; }
-@media (max-width: 380px) { .站內列 a { padding-left: 7px; padding-right: 7px; font-size: 14px; } }
+@media (max-width: 420px) { .站內列 a { padding-left: 8px; padding-right: 8px; } }
+@media (max-width: 380px) { .站內列 { gap: 0; } .站內列 a { padding-left: 7px; padding-right: 7px; font-size: 14px; } }
 .站內列.在底 { margin-top: 16px; border-bottom: 0; border-top: 1px solid #22303c; }

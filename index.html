@@ -22,19 +22,37 @@
     <div class="中段">
       <h1 data-字="大標">一個檢查工具會被騙</h1>
       <p class="一句話" data-字="一句">萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決；你叫它記住的招，同一招再來就擋下。</p>
-      <!-- 真的結果（示範網站 C：駭客用真鑰匙重簽）：和 README、tests 的表同一份；按一下就在你的瀏覽器裡實際重跑 -->
-      <button type="button" class="實證" id="實證C" data-標籤="實證標籤" aria-label="示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。">
-        <span class="實證列"><span class="實證格">NandaSeal <b class="綠字">綠</b></span><span class="實證隔">·</span><span class="實證格">Agent Customs <b class="拒字">拒</b></span><span class="實證隔">→</span><span class="實證格" data-字="實證最後">最後 <b class="拒字">拒</b></span></span>
-        <small data-字="實證說明">示範網站 C 的真實結果：駭客藏了壞指令、用真鑰匙重簽。按一下實際重跑</small>
+      <!-- 插座臉：真的結果（示範網站 C：駭客用真鑰匙重簽），和 README、tests 的表同一份。兩個檢查工具是眼睛，法典是嘴，最後判決是下巴；按一下就在你的瀏覽器裡實際重跑 -->
+      <button type="button" class="插座臉" id="實證C" data-標籤="實證標籤" aria-label="示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。">
+        <span class="插頭" data-字="臉夥伴">夥伴<br>網站</span>
+        <span class="臉">
+          <span class="眼們">
+            <span class="眼 綠眼"><span class="孔"></span><b class="綠字">綠</b><span class="器名">NandaSeal</span><span class="器說" data-字="臉被騙">被騙了</span></span>
+            <span class="眼 紅眼"><span class="孔"></span><b class="拒字">拒</b><span class="器名">Agent Customs</span><span class="器說" data-字="臉抓到">抓到了</span></span>
+          </span>
+          <span class="嘴" data-字="臉嘴">同一本法典：最壞的贏</span>
+          <span class="下巴" data-字="實證最後">最後 <b class="拒字">拒</b></span>
+        </span>
+        <span class="插頭" data-字="臉代理">你的<br>代理</span>
       </button>
-      <a class="金鈕" href="arena.html" data-帶語言 data-字="去攻防主">你當駭客，打打看</a>
-      <a class="次鈕" href="health.html" data-帶語言 data-字="門健檢">免費檢查你的代理網站</a>
-      <p class="誠實" data-字="誠實">不用登入、不用金鑰。駭客和民宿都是假的。</p>
+      <p class="臉說" data-字="實證說明">真實結果：駭客藏了壞指令，還用真鑰匙重簽。按臉可以重跑</p>
     </div>
-    <a class="全場列" id="全場列" href="fleet.html" data-帶語言 data-字="全場列">檢查了 284 個參賽網站 · 37 個設計有風險、15 個插座讀不懂 →</a>
+
+    <ol class="一條路">
+      <li><h2 data-字="路1">當駭客，偷一次</h2>
+        <a class="金鈕" href="arena.html" data-帶語言 data-字="去攻防主">你當駭客，打打看</a>
+        <p data-字="路1說">教插座記住，再打一次就被擋。民宿和駭客都是假的。</p></li>
+      <li><h2 data-字="路2">換成檢查你的網站</h2>
+        <form class="貼網址" id="貼網址"><input type="text" inputmode="url" autocomplete="url" id="我的網址" data-標籤="路2框" aria-label="你的代理網站網址" placeholder="https://your-site.example/"><button type="submit" data-字="路2鈕">檢查</button></form>
+        <p data-字="路2說">同一本法典。不用登入、不用金鑰。<a href="health.html" data-帶語言>沒有網站？試我們的</a></p></li>
+      <li><h2 data-字="路3">一行裝上</h2>
+        <div class="二選一"><a href="#gate" data-字="路3閘">代理網站<small>裝閘門</small></a><a href="guard.html" data-帶語言 data-字="路3防">普通網站<small>裝防護</small></a></div></li>
+    </ol>
+
+    <a class="全場列" id="全場列" href="fleet.html" data-帶語言 data-字="全場列">我們讀了 284 個參賽網站的公開檔案（12/23）· 37 個設計有風險、15 個插座還讀不懂 →</a>
+    <p class="代理列"><span data-字="代理列">這一頁本身就是代理網站。</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">看真代理測試</button></p>
     <div class="輕列">
       <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">還能做什麼 ▾</button>
-      <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">看真代理測試</button>
     </div>
   </header>
 
@@ -77,7 +95,7 @@
     <div id="決定" class="決定 空" hidden></div>
   </section>
 
-  <section aria-labelledby="法標題">
+  <section id="law" aria-labelledby="法標題">
     <h2 id="法標題" data-字="法標題">③ 白話法典（可以直接改）</h2>
     <p class="提示" data-字="法提示">改完按「照新法典重判」。翻譯器看不懂、前後矛盾、寫了尺上沒有的格，會停下來告訴你第幾行。</p>
     <textarea id="法典" spellcheck="false" data-標籤="法典標籤" aria-label="白話法典" rows="14"></textarea>
