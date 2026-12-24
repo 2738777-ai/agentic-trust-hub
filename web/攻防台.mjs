@@ -20,7 +20,7 @@ const 字典 = {
   恢復: ["從頭來", "Start over"], 指定名: ["指定駭客下一局用哪一招（可不選）", "Choose the attacker's next move (optional)"],
   投影名: ["攻防投影", "Attack and defense map"], 防守名: ["防守方的狀態", "Defender status"], 鑰匙名: ["鑰匙", "Keys"],
   收緊名: ["你教插座記住的（法典被翻過來的格子）", "What you taught the hub (law cells it flipped)"],
-  繩名: ["這一局的因果繩", "This round's causal chain"], 法典名: ["看現在的法典（你教過的那幾行會亮）", "Show the current law (written in Chinese; lines you taught are highlighted)"],
+  繩名: ["這一局的因果繩", "This round's causal chain"], 法典名: ["看現在的法典（你教過的那幾行會亮）", "Show the current laws (lines you taught are highlighted)"],
   底: ["引擎、法典和測試都在 <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">experiments/攻防循環</a>。駭客只會八種固定的招。",
     "Engine, laws and tests are in <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">the experiments folder on GitHub</a>. The attacker only knows eight fixed moves."],
   街名: ["九道防線", "The nine lines of defense"], 更多: ["更多：鑰匙・法典・防守模式", "More: keys, laws, defense level"],
@@ -145,6 +145,19 @@ const 完整綠 = (器, 碼) => [法典們.伺服器, 法典們.誘餌, 法典�
 const 緊數 = (世, 器們) => { let 緊 = 0, 共 = 0; for (const 字 of [世.法字.伺服器, 世.法字.誘餌, 世.法字.動作, 世.法字.核准]) for (const l of 字.split("\n")) { const m = l.match(/^(\S+) 說 (\S+) → (\S+)/); if (m && 器們.includes(m[1])) { 共++; if (m[3] !== "綠" || 完整綠(m[1], m[2])) 緊++; } } return [緊, 共]; };
 const 是誘餌 = (世, v) => 世.誘餌們.has(v);
 const 能用數 = (世, 駭客) => 駭客.偷到.filter((v) => Object.values(世.鑰匙們).some((k) => !k.停用 && k.值 === v)).length;   // 作廢、停用的不算
+// 英文畫面的法典：中文註解不顯示，規則行用白話字典翻（web/攻防台字.mjs），不中英混
+const 法名英 = { 伺服器: "Guesthouse server law", 誘餌: "Decoy-key law", 動作: "Action gate law", 核准: "Approval law" };
+function 法行英(l) {
+  const t = l.trim();
+  if (!t) return "";
+  if (t.startsWith("#")) return null;
+  if (t.startsWith("尺：")) return "Scale: " + t.slice(2).split("<").map((x) => 格名原(x.trim(), true)).join(" < ");
+  if (t === "合成：最壞的贏") return "Combine: the worst wins";
+  if (t.startsWith("讀不到結果：")) return "No result: " + 格名原(t.slice(6).trim(), true);
+  const m = t.match(/^(\S+) 說 (\S+) → (\S+)$/);
+  if (m) return `${器名原(m[1], true)}: ${碼名原(m[1], m[2], true)} → ${格名原(m[3], true)}`;
+  return /[\u3400-\u9fff]/.test(t) ? null : t;
+}
 const 跳脫 = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 // 英文的單複數：1 step、2 steps，不寫 step(s) 這種程式味的字
 const 個 = (n, 單, 複 = 單 + "s") => `${n} ${n === 1 ? 單 : 複}`;
@@ -239,9 +252,12 @@ function 畫細節(r) {
   const 行們 = [];
   for (const 名 of ["伺服器", "誘餌", "動作", "核准"]) {
     const 舊 = 底[名].split("\n"), 全 = 法典們[名].split("\n");
+    if (是英文) 行們.push(`# ${法名英[名]}`);
     世.法字[名].split("\n").forEach((l, i) => {
+      const 顯 = 是英文 ? 法行英(l) : l;   // 英文畫面：法典照白話字典翻成英文顯示（判決照原字走）
+      if (顯 == null) return;
       const 鬆 = l !== 全[i] ? 選("　（還沒鎖，只記錄下來）", "   (not locked yet, only logged)") : "";
-      行們.push(l !== 舊[i] ? `<mark>${跳脫(l)}</mark>` : 跳脫(l) + 鬆);
+      行們.push(l !== 舊[i] ? `<mark>${跳脫(顯)}</mark>` : 跳脫(顯) + 鬆);
     });
     行們.push("");
   }

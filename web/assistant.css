@@ -18,6 +18,10 @@
   --ns-muted: #59636e;
 }
 
+/* 萬用插座：全站是深色；官方執行程式的聊天元件有很多寫死的白底，所以整塊當成一張白色的「螢幕」放在深色頁面裡，字不會看不見。 */
+#agent-app { background: #ffffff; color: #1f2328; color-scheme: light; border-radius: 14px; padding: 12px; margin-top: 12px; }
+#agent-app a { color: #0b57d0; }
+
 .assistant-panels {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
@@ -75,6 +79,7 @@
 /* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
    Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
    wrapped buttons lined up on the left. */
+body > dialog { background: #ffffff; color: #1f2328; color-scheme: light; }   /* 萬用插座：深色頁面上的確認視窗跟聊天框一樣用白底 */
 body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
 body > dialog button { margin-right: 8px; }
 /* site.js's dialog: the details in two columns, and a plain decline button, so the two

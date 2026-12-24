@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-預設語言="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <title>Page not found · Agentic Trust Hub</title>
-<link rel="stylesheet" href="/agentic-trust-hub/web/樣式.css">
+<!-- 找不到的網址都會來這一頁，所以路徑全部從網站根目錄寫起（不管走錯到哪一層都讀得到） -->
+<link rel="stylesheet" href="/agentic-trust-hub/web/底.css">
+<link rel="stylesheet" href="/agentic-trust-hub/web/找不到.css">
+<script type="module" src="/agentic-trust-hub/web/找不到.mjs"></script>
 </head>
 <body>
-<main class="頁">
-<h1>This page does not exist</h1>
-<p class="大話">The address may be mistyped, or the page moved. Nothing is broken on your side.</p>
-<p lang="zh-Hant">找不到這一頁。網址可能打錯，或頁面搬家了，不是你的問題。</p>
-<nav class="三鈕" aria-label="Where to go">
-<a class="大鈕 主" href="/agentic-trust-hub/arena.html">Try the attack desk · 試打一次</a>
-<a class="大鈕" href="/agentic-trust-hub/">Back to the hub · 回首頁</a>
-<a class="大鈕" href="/agentic-trust-hub/guard.html">Guard any website in one line · 一行保護普通網站</a>
-</nav>
+<main class="頁 首屏">
+  <div class="頂列"><span class="眉" data-字="眉">Agentic Trust Hub</span><button id="換語言" class="換語言" type="button">中文</button></div>
+  <div class="中段">
+    <p class="大號" aria-hidden="true">404</p>
+    <h1 id="標" data-字="標">This page doesn't exist</h1>
+    <p class="一句話" id="說" data-字="說">The link may be old or mistyped. Everything on this site starts from the home page.</p>
+    <a class="金鈕" href="/agentic-trust-hub/" id="回" data-字="回">Back to the home page</a>
+    <p class="誠實" id="址"></p>
+  </div>
+  <div class="輕列"><a class="輕鈕" href="/agentic-trust-hub/guard.html" id="去防護" data-字="去防護">Guard any website in one line</a></div>
 </main>
 </body>
 </html>

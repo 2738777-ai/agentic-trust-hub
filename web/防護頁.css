@@ -1,7 +1,7 @@
 .小標{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:14px}
-.小標 a{color:inherit}
+.小標 a{color:#f0883e;text-decoration:none;letter-spacing:.1em;font-weight:600}
 .一行{display:flex;gap:8px;align-items:stretch;margin:18px 0 6px}
-.一行 code{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;background:#14171a;color:#f2f2f2;border-radius:10px;padding:12px;font-size:13px}
-.一行 button{font:inherit;border-radius:10px;border:2px solid #14171a;background:#fff;padding:0 14px;cursor:pointer}
+.一行 code{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;background:#070b10;color:#e2eaf1;border:1px solid #23303d;border-radius:10px;padding:12px;font-size:13px}
+.一行 button{font:inherit;font-weight:700;border-radius:10px;border:0;background:#e3b341;color:#15120a;padding:0 14px;cursor:pointer}   /* 全站同一套深色：複製鈕用金色 */
 .細節{margin-top:22px}.細節 summary{cursor:pointer;font-weight:600}
 .細節 p{margin:10px 0}
