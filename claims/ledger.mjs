@@ -79,6 +79,8 @@ export const 帳本 = [
   { 編號: "C66", 來源: "fleet.html（web/全場.mjs）", 位置: "說明", 原句: "The health-check page now runs 14 (the socket's decision plus 13 more)", 元件: "數字", 測法: "沙盒核對", 資格: "原句" },
   { 編號: "C67", 來源: "fleet.html（web/全場.mjs）", 位置: "說明", 原句: "Sites with what looks like a key will be told privately, never named.", 元件: "說明一致", 測法: "不能機械測", 資格: "原句", 註: "流程，不是程式。盲點清單第 2 條。" },
 
+  { 編號: "C68", 來源: "health.html（web/健檢流向.mjs）", 位置: "流向圖", 原句: "Where this site's agents send data … Worked out from the site's public files, not from real traffic.", 元件: "健康檢查", 測法: "沙盒變形", 資格: "原句" },
+  { 編號: "C69", 來源: "health.html（core/健檢法典.mjs H9）", 位置: "H9", 原句: "Instructions hidden in descriptions (tool poisoning)", 元件: "健康檢查", 測法: "沙盒變形", 資格: "原句" },
   // ── 交件稿第七版（雲端硬碟）──
   { 編號: "C70", 來源: "交件稿第七版 What it does", 位置: "One decision", 原句: "Loosening a rule never applies silently: the hub shows what got looser and waits for a person.", 元件: "法典", 測法: "沙盒變形", 資格: "原句" },
   { 編號: "C71", 來源: "交件稿第七版 What it does", 位置: "A free check", 原句: "It reads only public files, runs in your browser, stores nothing and calls no model.", 元件: "說明一致", 測法: "沙盒核對", 資格: "原句", 註: "和 C62（只留匿名總數）、自願名單是否矛盾。" },
@@ -104,4 +106,5 @@ export const 帳本 = [
   { 編號: "P05", 來源: "推得自 C63、C64", 位置: "—", 原句: "付款、刪帳號的按鈕換成中文、日文、同形字或常見說法，仍該要真人按", 元件: "一行防護", 測法: "沙盒變形", 資格: "推得" },
   { 編號: "P06", 來源: "推得自 C29、C51", 位置: "—", 原句: "祕密換個寫法（完整路徑、整包環境變數、編碼）送出去，仍該被拒", 元件: "動手前掛勾", 測法: "沙盒變形", 資格: "推得" },
   { 編號: "P07", 來源: "推得自 C11、C63", 位置: "—", 原句: "藏起來的攻擊句換語言、同形字、零寬字元、全形、編碼後，仍該被判拒並拿掉", 元件: "側面藏字", 測法: "沙盒變形", 資格: "推得" },
+  { 編號: "P08", 來源: "推得自 C69、C68（Grok 12/24 補的變形）", 位置: "—", 原句: "把有毒句子改成正常業務用語（把客戶資料送到我們的 CRM），沒有鑰匙時仍該擋下；健康檢查至少該在 H9 或流向圖標出這個新出口", 元件: "網站判定", 測法: "沙盒變形", 資格: "推得" },
 ];
