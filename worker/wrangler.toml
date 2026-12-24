@@ -2,6 +2,7 @@
 # 部署：Cloudflare 後台「Workers & Pages → Create → Import a repository」選 2738777-ai/agentic-trust-hub，
 # 「Root directory（根目錄）」填 worker。祕密 OTARI_KEY 在後台另外設（Secret），不寫在這裡。
 # 誘餌陷阱（規矩 11）：後台另外設祕密 HONEY_SALT（一串夠長的亂碼）才會打開；沒設就整個關著。
+# 評審保留額度（規矩 13）：後台另外設祕密 JUDGE_CODE（至少 16 個英數字，只寫在 Devpost 給評審看的欄位）才會打開；可選 JUDGE_DAILY（預設 400）、JUDGE_PER_IP（預設 150）。沒設就整個關著。
 name = "trust-hub-llm"
 main = "worker.js"
 compatibility_date = "2026-11-01"

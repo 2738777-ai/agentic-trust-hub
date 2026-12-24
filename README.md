@@ -32,13 +32,17 @@ C fools one checker. F fools the other. Neither passes both. An attacker who can
 
 ## Add the gate to your agentic site
 
-One line, after the official runtime boots:
+After the official runtime boots, import a fixed version of the gate (files under `gate/v1/` never change), and turn partner calls off if it cannot load:
 
 ```js
-(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);
+try {
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v1/trust-hub-gate.js")).install(booted.engine);
+} catch {
+  booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
+}
 ```
 
-Every partner site your agents call is judged first. If it is blocked, none of its agents run. Rules and options: [`gate/README.md`](gate/README.md). For coding agents there is a [Claude Code hook](hook/README.md) and an [MCP server](mcp/README.md).
+Add the matching `integrity` line to your page's import map and the browser refuses a swapped file; the line and the fingerprint are in [`gate/README.md`](gate/README.md). Every partner site your agents call is judged first. If it is blocked, none of its agents run. Rules and options: [`gate/README.md`](gate/README.md). For coding agents there is a [Claude Code hook](hook/README.md) and an [MCP server](mcp/README.md).
 
 ## The law
 
@@ -86,9 +90,9 @@ File and folder names are in Chinese because the author works in Chinese. What e
 
 別人的代理網站只要用官方執行程式，在開機後加這一行，它的代理叫任何別站之前，都會先經過同一部法典檢查，被擋的別站一個代理都不會跑：
 
-`(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);`
+`try { (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v1/trust-hub-gate.js")).install(booted.engine); } catch { booted.engine.resolveRemote = async () => { throw new Error("gate did not load"); }; }`
 
-本站自己用的就是這一個檔案。說明在 [`gate/README.md`](gate/README.md)。
+`gate/v1/` 裡的檔案一放上去就永遠不改，要更新會加新的資料夾，所以你的網站不會在你不知道時被換掉；網頁的 importmap 再加上 [`gate/README.md`](gate/README.md) 寫的指紋，檔案被換掉瀏覽器就拒絕載入。載入失敗時 `catch` 把叫別站關掉（出錯就關門）。本站自己用的是同一份閘門程式。說明在 [`gate/README.md`](gate/README.md)。
 
 ### 為什麼要接在一起（實測）
 

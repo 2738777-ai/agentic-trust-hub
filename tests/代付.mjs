@@ -215,5 +215,33 @@ await 試("19 咬人：工具呼叫還沒回覆，就插進使用者的話或直
     assert.equal(上游紀錄.length, 0);
   }
 });
+await 試("20 評審保留額度（規矩 13）：代碼對得上記在另一個池子，一般額度用完評審照樣能用，評審也不吃一般額度", async () => {
+  const 碼 = "judge-code-0123456789abcdef";
+  const e = 環境({ DAILY_CAP: "1", JUDGE_CODE: 碼, JUDGE_DAILY: "2" });
+  assert.equal((await 服務.fetch(問(好), e, {}, 假上游())).status, 200, "一般訪客用掉唯一一次");
+  assert.equal((await 服務.fetch(問(好), e, {}, 假上游())).status, 429, "一般額度用完");
+  const 用完字 = await (await 服務.fetch(問(好), e, {}, 假上游())).text();
+  assert.match(用完字, /judge link/, "用完的訊息告訴評審去哪裡");
+  for (let i = 0; i < 2; i++) assert.equal((await 服務.fetch(問(好, { 標頭: { "X-Judge-Code": 碼 } }), e, {}, 假上游())).status, 200, "評審另一池");
+  assert.equal((await 服務.fetch(問(好, { 標頭: { "X-Judge-Code": 碼 } }), e, {}, 假上游())).status, 429, "評審池也有上限");
+  const e2 = 環境({ DAILY_CAP: "1", JUDGE_CODE: 碼 });
+  assert.equal((await 服務.fetch(問(好, { 標頭: { "X-Judge-Code": 碼 } }), e2, {}, 假上游())).status, 200);
+  assert.equal((await 服務.fetch(問(好), e2, {}, 假上游())).status, 200, "評審用的不算進一般額度");
+});
+await 試("21 咬人：評審代碼錯、太長、後台沒設或太短，都照一般額度走（不另外報錯、也不放寬）", async () => {
+  const 碼 = "judge-code-0123456789abcdef";
+  for (const [env多, 帶] of [[{ JUDGE_CODE: 碼 }, 碼 + "x"], [{ JUDGE_CODE: 碼 }, "x".repeat(300)], [{}, 碼], [{ JUDGE_CODE: "short" }, "short"]]) {
+    const e = 環境({ DAILY_CAP: "1", ...env多 });
+    assert.equal((await 服務.fetch(問(好, { 標頭: { "X-Judge-Code": 帶 } }), e, {}, 假上游())).status, 200);
+    assert.equal((await 服務.fetch(問(好, { 標頭: { "X-Judge-Code": 帶 } }), e, {}, 假上游())).status, 429, `代碼不算數時吃一般額度：${JSON.stringify(env多)}`);
+  }
+  assert.equal(記一次({ 讀: () => 0, 寫: () => {} }, "d", "ip", { 全站: 1, 每IP: 1 }, "evil:"), null);
+  const 鍵們 = []; 記一次({ 讀: () => 0, 寫: (k) => 鍵們.push(k) }, "d", "ip", { 全站: 1, 每IP: 1 }, "evil:");
+  assert.ok(鍵們.every((k) => !k.startsWith("evil:")), "池子只有一般和評審兩個");
+  const r = await 服務.fetch(問(null, { 方法: "OPTIONS" }), 環境(), {}, 假上游());
+  assert.match(r.headers.get("Access-Control-Allow-Headers"), /X-Judge-Code/, "瀏覽器才送得出評審標頭");
+  const e3 = 環境({ JUDGE_CODE: 碼, JUDGE_DAILY: "四百" });
+  assert.equal((await 服務.fetch(問(好, { 標頭: { "X-Judge-Code": 碼 } }), e3, {}, 假上游())).status, 503, "評審上限打錯照規矩 9 關門");
+});
 console.log(`\n代付服務：${過} 過、${錯} 錯`);
 process.exitCode = 錯 ? 1 : 0;
