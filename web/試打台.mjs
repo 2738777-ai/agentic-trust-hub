@@ -14,6 +14,7 @@ const 網名 = "tidewhistle_guesthouse";
   三鈕標籤: ["從這裡開始", "Start here"],
   去直播: ["▶ 看駭客當場被抓（30 秒）", "▶ Watch an attack get caught (30 s)"],
   去健檢: ["檢查一個代理網站", "Check an agentic site"],
+  去全場: ["全場體檢：284 個參賽網站", "Whole-field check: 284 contest sites"],
   去閘門: ["裝到你的網站（一行）", "Add the gate to yours (one line)"],
   導覽標題: ["為什麼一個不夠：兩招就看懂", "Why one checker is not enough"],
   步1: ["<b>Ｃ</b>　駭客藏了壞指令，還簽了真的章。真偽檢查被騙（綠），看指令的抓到（拒）。",
