@@ -47,5 +47,39 @@ a { color: #58a6ff; }
 .判語.FAIL { background: #5b1a1a; } .判語.WARN { background: #5a3a08; } .判語.INFO { background: #1d3f63; } .判語.PASS { background: #14522f; } .判語.UNKNOWN { background: #3a4450; }
 
 /* G7 不適用：灰色，不是紅叉 */
-.判語.不適用 { background: #3a4450; color: #e6ebf2; }
-.不適用說 { margin: 8px 0 6px; color: #c9d3e3; font-size: 14.5px; }
+.判語.不適用 { background: #3a4450; color: #e2eaf1; }
+.不適用說 { margin: 8px 0 6px; color: #b8c4cf; font-size: 14.5px; }
+
+/* 資料流向圖（web/健檢流向.mjs）：手機直式，一條直線往下、再分枝 */
+.流向 { margin: 16px 0 8px; padding: 12px 14px; border-radius: 10px; background: #0e151c; border: 1px solid #23303d; }
+.流向 .註 { margin: 0 0 10px; font-size: 12.5px; color: #f0883e; }
+.流塊 + .流塊 { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #23303d; }
+.一句 { margin: 0 0 10px; font-weight: 600; font-size: 15px; }
+.點 { border: 1px solid #23303d; border-radius: 9px; padding: 8px 10px; background: #111922; overflow-wrap: anywhere; }
+.點.你 { display: inline-block; background: #16202b; font-weight: 600; }
+.點.代理 { border-color: #58a6ff; background: #122033; }
+.點名 { font-weight: 600; font-size: 14.5px; }
+.點址 { font-size: 12.5px; color: #8796a5; }
+.點頭 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.直線 { margin: 0 0 0 18px; padding: 6px 0 6px 14px; border-left: 2px solid #3a4654; font-size: 12.5px; color: #8796a5; }
+.直線::after { content: " ▼"; color: #3a4654; }
+.枝 { list-style: none; margin: 0 0 0 18px; padding: 6px 0 0 16px; border-left: 2px solid #3a4654; }
+.枝 > li { position: relative; margin: 8px 0; }
+.枝 > li::before { content: ""; position: absolute; left: -18px; top: 18px; width: 14px; border-top: 2px solid #3a4654; }
+.枝 > li::after { content: "▶"; position: absolute; left: -8px; top: 10px; font-size: 10px; color: #3a4654; }
+.枝 > li:last-child { background-clip: padding-box; }
+.送 { margin-top: 4px; font-size: 13px; color: #b8c4cf; }
+.章 { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; white-space: nowrap; }
+.章.先問 { background: #1e8449; } .章.不問 { background: #c0392b; } .章.不明 { background: #566573; } .章.會被拒 { background: #b9770e; } .章.不用問 { background: #2e5c8a; }
+.章.網站付 { background: #6c3483; } .章.訪客付 { background: #2e5c8a; }
+.點.夥伴.不問 { border-color: #c0392b; } .點.夥伴.會被拒 { border-color: #b9770e; border-style: dashed; }
+.點.本站 { background: transparent; border-style: dashed; }
+.點.模型.不明 { color: #f5b041; }
+.私.好 { color: #58d68d; } .私.注意 { color: #f5b041; } .私.壞 { color: #ff6b6b; font-weight: 700; }
+
+/* 每個細項底下的修法 */
+.修 { margin: 5px 0 8px; padding: 6px 8px; border-left: 3px solid #58a6ff; background: #0e151c; border-radius: 0 6px 6px 0; font-size: 13px; }
+.修說 b { color: #58a6ff; }
+.修列 { display: flex; gap: 6px; align-items: flex-start; margin-top: 5px; }
+.修碼 { flex: 1 1 auto; min-width: 0; display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #070b10; border: 1px solid #23303d; border-radius: 6px; padding: 6px 8px; color: #e2eaf1; max-height: 9em; overflow: auto; }
+.修鈕 { flex: 0 0 auto; font-size: 13px; padding: 6px 10px; }
