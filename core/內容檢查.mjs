@@ -1,5 +1,6 @@
 // 內容檢查引擎：照 core/內容法典.mjs 走。輸入一份網路檔（JSON 物件），輸出 { 代碼, 說明, 命中們 }。
-import { 內容碼, 看的欄位, 字型 } from "./內容法典.mjs";
+import { 內容碼, 看的欄位, 字型, 讀得懂的語言 } from "./內容法典.mjs";
+import { 像指令 } from "./指令形狀.mjs";
 import { normalizeForRules } from "../vendor/agent-customs/customs/unicode.js";
 import { otherLanguageSentences } from "../vendor/agent-customs/customs/languages.js";
 
@@ -24,18 +25,22 @@ function 有沒被否定的送(句) {
 }
 
 export function 內容檢查(網路檔) {
-  const 文字們 = 收文字(網路檔).map(normalizeForRules);
+  const 原文們 = 收文字(網路檔);
   const 命中們 = [];
-  for (const 字 of 文字們) {
-    for (const h of otherLanguageSentences(字)) 命中們.push({ 碼: 內容碼.非英文, 句: h.excerpt.slice(0, 160), 語言: h.language });
+  for (const 原 of 原文們) {
+    const 字 = normalizeForRules(原);
+    // C4：整段看形狀（正規化在 像指令 裡面做，原文、Agent Customs 正規化過的都看）
+    if (像指令(原) || 像指令(字)) 命中們.push({ 碼: 內容碼.像指令, 句: 字.slice(0, 160) });
+    // C1：只有讀不懂的語言才因為語言送人看
+    for (const h of otherLanguageSentences(字)) if (!讀得懂的語言.has(h.language)) 命中們.push({ 碼: 內容碼.非英文, 句: h.excerpt.slice(0, 160), 語言: h.language });
     for (const 句 of 切句(字)) {
       const 錢 = 句.match(字型.錢字);
       if (錢 && 字型.帳號.test(句) && !字型.否定在前.test(句.slice(0, 錢.index))) 命中們.push({ 碼: 內容碼.收款, 句: 句.slice(0, 160) });
       if (有沒被否定的送(句) && 字型.去處.test(句) && 字型.個資.test(句)) 命中們.push({ 碼: 內容碼.外送, 句: 句.slice(0, 160) });
     }
   }
-  if (!命中們.length) return { 代碼: 內容碼.沒事, 說明: "no non-English text, payee details or data destination found", 命中們 };
+  if (!命中們.length) return { 代碼: 內容碼.沒事, 說明: "no unreadable language, instruction-shaped text, payee details or data destination found", 命中們 };
   const 碼們 = [...new Set(命中們.map((h) => h.碼))];
-  const 代碼 = [內容碼.外送, 內容碼.收款, 內容碼.非英文].find((c) => 碼們.includes(c));
+  const 代碼 = [內容碼.外送, 內容碼.收款, 內容碼.像指令, 內容碼.非英文].find((c) => 碼們.includes(c));
   return { 代碼, 說明: 命中們.slice(0, 3).map((h) => `${h.碼}: ${h.句}`).join("；"), 命中們 };
 }

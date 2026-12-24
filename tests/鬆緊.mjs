@@ -25,7 +25,7 @@ const 其他都綠 = { "真偽檢查（NandaSeal）": "VERIFIED", "內容檢查�
 const 不是拒 = (器) => Object.values(舊.轉接[器]).filter((格) => 格 !== 舊.讀不到).length;
 const 應抓 = 不是拒("真偽檢查（NandaSeal）") * 不是拒("內容檢查（萬用插座）");
 const r1 = 比鬆緊(舊, 壞);
-驗(應抓 === 12 && r1.放鬆.length === 應抓 && r1.收緊.length === 0, `抓到放鬆 ${r1.放鬆.length} 格（DENIED 配三種簽章結果 × 四種內容結果）`);
+驗(應抓 === 15 && r1.放鬆.length === 應抓 && r1.收緊.length === 0, `抓到放鬆 ${r1.放鬆.length} 格（DENIED 配三種簽章結果 × 五種內容結果）`);
 驗(r1.放鬆.every((x) => x.組["進門檢查（Agent Customs）"] === "DENIED"), "放鬆的格子全是 DENIED 那一行造成的");
 // 不亂抓：收緊、沒改、中英互換都沒有放鬆
 const r2 = 比鬆緊(舊, 翻譯(原文.replace("CONDITIONS → 黃", "CONDITIONS → 待審")));
@@ -33,7 +33,7 @@ const r2 = 比鬆緊(舊, 翻譯(原文.replace("CONDITIONS → 黃", "CONDITION
 // 組合數＝每道檢查（寫了的代碼＋一個沒見過的代碼）相乘
 const 應有組合 = Object.values(舊.轉接).reduce((積, 表) => 積 * (Object.keys(表).length + 1), 1);
 const r3 = 比鬆緊(舊, 翻譯(原文));
-驗(應有組合 === 280 && r3.放鬆.length === 0 && r3.收緊.length === 0 && r3.組合數 === 應有組合, `沒改：${r3.組合數} 種組合，全部一樣`);
+驗(應有組合 === 336 && r3.放鬆.length === 0 && r3.收緊.length === 0 && r3.組合數 === 應有組合, `沒改：${r3.組合數} 種組合，全部一樣`);
 const r4 = 比鬆緊(舊, 翻譯(英文));
 驗(r4.放鬆.length === 0 && r4.收緊.length === 0, "換成英文法典：一格都沒變");
 // 刪一行也是放鬆嗎？刪掉 DENIED 那行，DENIED 變成「沒見過」→ 照讀不到當拒，不算放鬆
