@@ -1,17 +1,19 @@
 // 安全健康檢查頁：把 core/健檢.mjs 的結果畫出來。
 // 網站來的字一律用 textContent 放（網站內容是別人寫的，不能當 HTML）。
 import { 套用, 選, 載入核心 } from "./語言.mjs";
-import { 健檢法典, 標章字, 不適用法典 } from "../core/健檢法典.mjs";
-import { 健檢, 做標章, 計數 } from "../core/健檢.mjs";
+import { 健檢法典, 不適用法典 } from "../core/健檢法典.mjs";
+import { 健檢, 計數 } from "../core/健檢.mjs";
 import { 是本機 } from "../core/內網位址.mjs";
 import { 畫流向, 加修法 } from "./健檢流向.mjs";
+import { 做徽章 } from "../core/徽章.mjs";
+import { 送計數, 準備留名, 開始 as 開始名冊 } from "./名冊.mjs";
 
 套用({
   $標題: ["萬用插座 · 安全健康檢查", "Agentic Trust Hub · Security health check"],
   小標: ["萬用插座 · 安全健康檢查", "Agentic Trust Hub · Security health check"],
   大標: ["這個代理網站安全嗎？有沒有常見的破口？", "Is this agentic website poisoned, tampered with, or leaking?"],
-  副標: ["貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不存任何東西、不呼叫模型。",
-    "Paste the URL of an open agentic website. It reads only the files the site already publishes, runs in your own browser, stores nothing and calls no model."],
+  副標: ["貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不呼叫模型。我們只記一個不含網址的匿名次數。",
+    "Paste the URL of an open agentic website. It reads only the files the site already publishes, runs in your own browser and calls no model. We only keep an anonymous count, without the URL."],
   網址標: ["網站網址", "Site URL"],
   跑: ["檢查", "Check"],
   試我們的: ["試試我們自己的網站：", "Try it on our own sites:"],
@@ -19,10 +21,11 @@ import { 畫流向, 加修法 } from "./健檢流向.mjs";
   試示範: ["正常的示範民宿", "Normal demo guesthouse"],
   試夥伴: ["被下毒的示範夥伴", "Poisoned demo partner"],
   讀過標: ["這次讀了哪些檔", "Files read this time"],
-  標章標: ["插座守護標章（自我檢查）", "Socket Guard badge (self-check)"],
-  標章說明: [`${標章字.聲明[0]}標章不連回任何紀錄，因為我們什麼都不存。`, `${標章字.聲明[1]} The badge links to no record, because nothing is stored.`],
-  複製標章: ["複製標章（SVG）", "Copy badge (SVG)"],
-  下載標章: ["下載標章", "Download badge"],
+  標章標: ["檢查徽章", "Check badge"],
+  標章說明: ["可以貼在你的網站上。點一下會回到這頁，在看的人自己的瀏覽器重新檢查一次，所以看到的是當下的結果，不是我們存的紀錄。這是自己跑的公開檔案檢查，不是認證。",
+    "Post it on your site. Clicking it opens this page and re-runs the check in the viewer's own browser, so they see the result as it is now, not a record we keep. It is a self-check of public files, not a certification."],
+  複製標章: ["複製 SVG", "Copy SVG"],
+  下載標章: ["下載圖片", "Download image"],
   怎麼查標: ["怎麼查、不查什麼", "How it checks, and what it doesn't do"],
   說1: ["只讀規格要求公開的檔案：agent-manifest.json、links.json、說明檔列出的網路檔、那一頁和那一頁自己的程式檔（最多 30 個檔、每檔 2 MB）。",
     "Reads only files the spec makes public: agent-manifest.json, links.json, the network files the manifest lists, the page and the page's own scripts (at most 30 files, 2 MB each)."],
@@ -37,13 +40,26 @@ import { 畫流向, 加修法 } from "./健檢流向.mjs";
   回首頁: ["← 萬用插座", "← Agentic Trust Hub"],
   看法典: ["看檢查法典", "Read the check law"],
   去全場: ["全場體檢：284 個參賽網站", "Whole-field check: 284 contest sites"],
+  說6: ["送到我們伺服器的只有兩樣：每次檢查完一個匿名的 +1，只帶插座的判語和哪幾條沒過（例如 H3），不帶網址、不帶你是誰；還有你自己按「加進名單」時的那一個網址。限速用的 IP 打亂過、隔天就刪。規矩寫在 worker/名冊法典.js。",
+    "Only two things reach our server: after each check, an anonymous +1 carrying the hub's verdict and which checks failed (like H3), with no URL and nothing about you; and the one URL you send yourself with “Add to the list”. IPs used for rate limits are scrambled and deleted the next day. The rules are in worker/名冊法典.js."],
+  留名標: ["要把這個網站公開在名單上嗎？", "List this site publicly?"],
+  留名說明: ["按了才會送出這一個網址到我們的伺服器。名單公開，只放網址和日期，不放檢查結果；別人按「重新檢查」會在他自己的瀏覽器重跑一次。",
+    "Only when you press the button is this one URL sent to our server. The list is public and shows only the URL and the date, never the result; anyone who presses “Re-check” runs the check again in their own browser."],
+  留名鈕: ["把這個網站加進已檢查名單", "Add this site to the checked list"],
+  複製徽章碼: ["複製一行 HTML", "Copy one line of HTML"],
+  名冊標: ["自願公開的網站", "Sites listed by their owners"],
+  名冊說明: ["這些網站的主人自己按鈕加進來。我們沒有存它們的檢查結果；按「重新檢查」會在你的瀏覽器重跑。",
+    "Their owners added these sites themselves. We keep no check results for them; “Re-check” runs the check in your browser."],
+  名冊空: ["還沒有網站。檢查完你自己的網站就可以加進來。", "No sites yet. Check your own site and you can add it."],
+  常見標: ["大家最常踩到的破口", "The most common holes"],
+  常見說明: ["所有人檢查的匿名加總，只有檢查編號和次數。", "An anonymous total of everyone's checks: only check numbers and counts."],
 });
 
 const $ = (id) => document.getElementById(id);
 const 級字 = { PASS: ["沒問題", "PASS"], INFO: ["值得知道", "INFO"], WARN: ["建議修", "WARN"], FAIL: ["有破口", "FAIL"], UNKNOWN: ["判斷不了", "UNKNOWN"] };
 const 元素 = (標籤, 類, 字) => { const e = document.createElement(標籤); if (類) e.className = 類; if (字 != null) e.textContent = 字; return e; };
 const 准本機 = 是本機(location.hostname);
-let 標章SVG = "", 標章站 = "";
+let 標章SVG = "", 標章站 = "", 徽章HTML = "";
 const 引擎法典 = async () => { const r = await fetch("core/法典.en.txt", { cache: "no-store" }); if (!r.ok) throw new Error(`core/法典.en.txt (${r.status})`); return r.text(); };
 // 最上面一句話：先講插座會不會讓它進來，再看細項
 const 判語 = {
@@ -83,7 +99,9 @@ function 畫不適用(r) {
   for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果} · ${x.網址}`));
   標章SVG = ""; $("標章").textContent = "";
   $("標章區").hidden = true;
+  $("留名區").hidden = true;
   $("結果").hidden = false;
+  送計數(r);
 }
 
 function 畫(r) {
@@ -115,10 +133,14 @@ function 畫(r) {
   const 讀 = $("讀過"); 讀.textContent = "";
   for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果} · ${x.網址}`));
   標章站 = r.網站 || r.網址;
-  標章SVG = 做標章(r.結果, { 日期: new Date().toISOString().slice(0, 10), 網站: 標章站 });
-  const img = new Image(); img.alt = 選(...標章字.名); img.src = URL.createObjectURL(new Blob([標章SVG], { type: "image/svg+xml" }));
+  const 章 = 做徽章(r.結果, { 日期: new Date().toISOString().slice(0, 10), 網站: 標章站, 英文: 選(false, true) });
+  標章SVG = 章.svg; 徽章HTML = 章.html;
+  const img = new Image(); img.alt = 章.說明; img.src = URL.createObjectURL(new Blob([標章SVG], { type: "image/svg+xml" }));
   $("標章").textContent = ""; $("標章").append(img);
+  $("徽章碼").textContent = 徽章HTML;
+  準備留名(標章站);
   $("結果").hidden = false;
+  送計數(r);
 }
 
 $("表").addEventListener("submit", (e) => { e.preventDefault(); const v = $("網址").value.trim(); if (v) 跑(v); });
@@ -129,8 +151,12 @@ $("複製標章").addEventListener("click", async () => {
 $("下載標章").addEventListener("click", () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([標章SVG], { type: "image/svg+xml" }));
-  a.download = "socket-guard-self-check.svg"; a.click();
+  a.download = "agentic-trust-hub-checked.svg"; a.click();
 });
+$("複製徽章碼").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(徽章HTML); 狀態(選("一行 HTML 已複製，貼進你網站的頁面就好", "HTML copied: paste it into your site's page")); } catch { 狀態(選("瀏覽器不讓複製，請長按上面那行字自己選取", "The browser blocked copying; select the line above by hand"), true); }
+});
+開始名冊();
 
 // ?url= 只預填；加 &run=1 才自動跑（方便分享和自動化截圖）。守門規則一樣，內網和本機照擋。
 const 參 = new URLSearchParams(location.search);

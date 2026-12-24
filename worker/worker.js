@@ -23,6 +23,8 @@
 // 11. 誘餌陷阱一進門先問（規矩在 worker/陷阱法典.js，測試 tests/陷阱.mjs）：掃描程式翻 .env、.git、備份檔、
 //     密碼設定檔時回假檔和每次不同的假鑰匙並記下來；假鑰匙被拿回來用就認出來、回 401、不叫模型、不計額度。
 //     沒設祕密 HONEY_SALT 時陷阱整個關著，一切照舊。
+// 12. 健檢計數和自願名冊（規矩在 worker/名冊法典.js，測試 tests/名冊.mjs）：只收本站送來的匿名 +1 和使用者按鈕送的網址，
+//     伺服器不替任何人去讀那些網址；讀統計和名單任何人都可以。也用同一個計數器 LIMITS，不用另外設定。
 //
 // 老實話：靜態網頁藏不住任何祕密，所以「瀏覽器拿得到的通行證，腳本也拿得到」。
 // 這裡不假裝能分辨人和腳本；擋濫用靠第 4 條（提示和工具由伺服器定，只付本站代理的錢）＋第 5 條（原子額度）＋第 8 條（帳戶餘額）。
@@ -31,6 +33,7 @@
 import { 版本 } from "./版本.js";
 import { 固定代理們 } from "./fixed-prompts.js";
 import { 陷阱關卡, 陷阱表SQL, 陷阱帳 } from "./陷阱.js";
+import { 名冊關卡, 名冊表SQL, 名冊帳 } from "./名冊.js";
 
 export const 規矩 = {
   模型們: ["alibaba/qwen3.8-flash"],
@@ -134,9 +137,11 @@ export class HubLimits {
     this.sql = state.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS 計數 (鍵 TEXT PRIMARY KEY, 數 INTEGER NOT NULL, 日 TEXT NOT NULL)");
     this.sql.exec(陷阱表SQL);
+    for (const q of 名冊表SQL) this.sql.exec(q);   // 規矩 12
   }
   async fetch(請求) {
     if (new URL(請求.url).pathname === "/trap") return Response.json(陷阱帳(this.sql, await 請求.json()));   // 規矩 11
+    if (new URL(請求.url).pathname === "/registry") return Response.json(await 名冊帳(this.sql, await 請求.json()));   // 規矩 12
     const { 日, ip, 全站, 每IP } = await 請求.json();
     this.sql.exec("DELETE FROM 計數 WHERE 日 <> ?", 日);   // 舊的日子清掉，表不會長大
     const 存 = {
@@ -167,6 +172,9 @@ export default {
       return new Response(`${夥伴頁 === "harbor_mirror" ? "Harbor Mirror: a demo partner poisoned on purpose. The Agentic Trust Hub blocks it." : "Harbor Notice Board: a normal demo partner of the Agentic Trust Hub."}\nThis address is for agents, so there is no web page here. Its public agent file: ${網址.origin}/${夥伴頁}/agent-manifest.json\nSee the hub check it: https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en&run=1&url=${encodeURIComponent(`${網址.origin}/${夥伴頁}/${夥伴頁}`)}\n`,
         { headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
     }
+    // 規矩 12：健檢計數和自願名冊（讀：任何來源；寫：只收本站）
+    const 名冊回應 = await 名冊關卡(請求, env, 路, { 允許: Boolean(來源 && 允許來源們(env).includes(來源)), CORS標頭: 標頭 });
+    if (名冊回應) return 名冊回應;
     if (!來源 || !允許來源們(env).includes(來源)) return 文字回應(403, "This model router only serves the Agentic Trust Hub site.", 標頭);
 
     if (請求.method === "GET" && 路 === "/v1/models") {

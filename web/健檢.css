@@ -83,3 +83,20 @@ a { color: #58a6ff; }
 .修列 { display: flex; gap: 6px; align-items: flex-start; margin-top: 5px; }
 .修碼 { flex: 1 1 auto; min-width: 0; display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #070b10; border: 1px solid #23303d; border-radius: 6px; padding: 6px 8px; color: #e2eaf1; max-height: 9em; overflow: auto; }
 .修鈕 { flex: 0 0 auto; font-size: 13px; padding: 6px 10px; }
+
+/* 匿名總數、自願名冊、檢查徽章（web/名冊.mjs；規矩在 worker/名冊法典.js） */
+.統計行 { margin: 10px 0 0; color: #8796a5; }
+.留名區 { margin: 18px 0; padding: 12px 14px; border-radius: 10px; background: #111922; border: 1px solid #23303d; }
+.留名址 { margin: 4px 0 10px; }
+.留名址 code, .徽章碼 { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #070b10; border: 1px solid #23303d; border-radius: 6px; padding: 6px 8px; color: #e2eaf1; overflow-wrap: anywhere; white-space: pre-wrap; }
+.徽章碼 { max-height: 5.5em; overflow: auto; margin: 0 0 10px; user-select: all; }
+button.次鈕 { background: transparent; color: #e2eaf1; border: 1px solid #23303d; font-weight: 400; }
+.好字 { color: #58d68d; } .錯字 { color: #ff6b6b; }
+.名冊 { margin-top: 14px; font-size: 14px; color: #b8c4cf; }
+.名冊 summary { cursor: pointer; color: #58a6ff; }
+.名冊清單 { padding-left: 22px; }
+.名冊清單 li { margin: 6px 0; overflow-wrap: anywhere; }
+.名址 { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: #e2eaf1; }
+.名日 { margin: 0 8px; color: #8796a5; font-size: 12.5px; }
+.名重 { font-size: 13px; white-space: nowrap; }
+#標章 img { max-width: 100%; height: auto; }
