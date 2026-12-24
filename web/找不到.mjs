@@ -13,7 +13,9 @@ const 是代理地址 = /\/agentic-trust-hub\/trust_hub$/.test(路);
       "Other agentic sites call the hub's assistant at this address, so there is no web page here. To ask the assistant yourself, go to the home page and press “Ask the assistant”."]
     : ["連結可能是舊的或打錯了。這個網站的東西都從首頁開始。", "The link may be old or mistyped. Everything on this site starts from the home page."],
   回: 是代理地址 ? ["去問助手", "Ask the assistant"] : ["回首頁", "Back to the home page"],
+  去防護: ["一行保護普通網站", "Guard any website in one line"],
 });
+for (const a of [document.getElementById("去防護")]) { const g = new URL(a.getAttribute("href"), location.href); g.searchParams.set("lang", 選("zh", "en")); a.href = g.href; }
 const 回 = document.getElementById("回");
 const u = new URL("/agentic-trust-hub/", location.href);
 u.searchParams.set("lang", 選("zh", "en"));

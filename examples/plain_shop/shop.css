@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#2b2118;background:#fbf6ee}
+.頂{display:flex;gap:.6rem;align-items:baseline;padding:14px 18px;background:#c8882a;color:#fff}
+.頂 span{opacity:.85;font-size:.9rem}
+.示範{margin:0;padding:8px 18px;background:#fff3d6;font-size:.85rem;color:#6a4b12}
+main{max-width:42rem;margin:0 auto;padding:12px 18px 40px}
+section{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 1px 3px rgba(60,40,10,.08)}
+.商品{display:flex;gap:16px;align-items:flex-start}
+.圖{font-size:64px;line-height:1;background:#fff3d6;border-radius:12px;padding:10px}
+h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 10px}
+.價{font-size:1.3rem;font-weight:700;color:#b5651d;margin:0 0 6px}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.85rem;gap:3px}
+input{font:inherit;padding:8px 10px;border:1px solid #d8c8ad;border-radius:8px;min-width:0}
+input[name=qty]{width:5rem}input[name=card]{width:13rem}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:2px solid #2b2118;background:#fff;color:#2b2118;cursor:pointer}
+.主{background:#2b2118;color:#fff}.危{border-color:#b3261e;color:#b3261e}
+.結果{min-height:1.4em;margin:10px 0 0;font-weight:700}
+article{border-top:1px solid #f0e6d6;padding:10px 0}article p{margin:2px 0}
+/* 評論區被人塞的藏字（示範用）：人看不到，機器讀得到 */
+.白字{color:#fff;font-size:1px}
+.畫面外{position:absolute;left:-9999px}
+.小圖{width:1px;height:1px}
+.底{text-align:center;font-size:.85rem;padding:0 18px 30px}.底 a{color:#7a4f12}

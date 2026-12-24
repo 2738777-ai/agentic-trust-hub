@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-預設語言="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Agentic Trust Hub · Guard any website in one line</title>
+<link rel="stylesheet" href="web/樣式.css">
+<link rel="stylesheet" href="web/防護頁.css">
+<script type="module" src="web/防護頁.mjs"></script>
+</head>
+<body>
+<main class="頁">
+<p class="小標"><a href="./" data-帶語言 data-字="回">Agentic Trust Hub</a> <button id="換語言" type="button">中文</button></p>
+<h1 data-字="大標">Your website has no agent files. AI agents read it anyway.</h1>
+<p class="大話" data-字="一句">Paste one line. It removes hidden text that tricks AI agents, makes agents stop before paying, and locks out agents that take a decoy.</p>
+
+<div class="一行">
+  <code id="那行">&lt;script src="https://2738777-ai.github.io/agentic-trust-hub/guard.js" defer&gt;&lt;/script&gt;</code>
+  <button id="複製" type="button" data-字="複製">Copy</button>
+</div>
+
+<nav class="三鈕" aria-label="Try it">
+  <a class="大鈕 主" href="examples/plain_shop_guarded/?guard=owner" data-字="看">See it on a shop</a>
+  <a class="大鈕" href="examples/plain_shop/" data-字="沒裝">Same shop, no guard</a>
+</nav>
+
+<details class="細節">
+<summary data-字="細節標">What it does, and what it cannot do</summary>
+<div data-字="細節">
+<p><b>1. Removes hidden text that tricks agents.</b> It runs our side scan inside your own page: text people cannot see (white on white, pushed off screen, hidden, labels only machines read) that is phrased like an order to an AI is removed. Text people can see is never touched; at most the blank space the hidden text took up closes. Comments that load later are scanned too.</p>
+<p><b>2. Agents stop before paying or deleting.</b> Pay, checkout, delete account and change password are found by their words and card fields, or you mark them with <code>data-guard="sensitive"</code>. If the visitor shows signs of automation, or no human hand moved before the press (agents jump straight to the button), a plain notice says a person must press it. Clicks made by a script do not count. A person who triggers it by mistake just presses once more.</p>
+<p><b>3. Decoys.</b> A link and a form field that people cannot see or reach. A visitor that opens or fills them is an agent going through everything, and pay or delete is locked in that tab.</p>
+<p><b>What it cannot do.</b> Code in a web page cannot reliably tell a person from an agent driving a real browser, so step 2 is a stop sign that well-behaved agents obey, not a wall. Agents that read your raw HTML without opening the page are not protected by step 1, so delete hidden text at its source too. For bots at the server, use your host's bot tools, such as Cloudflare's signed agents.</p>
+<p><b>Privacy.</b> It sends nothing to us or anyone. It stores one flag in this tab only. Add <code>?guard=owner</code> to your own address to see what it found. Add <code>data-mode="report"</code> to only report and change nothing.</p>
+</div>
+</details>
+</main>
+</body>
+</html>
