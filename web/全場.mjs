@@ -38,7 +38,7 @@ document.querySelector('[data-字="副標"]').textContent = 選(
 for (const [值, 色, 字] of [
   [h.沒簽章, "灰", [`個網站沒有簽章（共 ${n} 個）：檔案被偷改，別人看不出來`, `of ${n} sites have no signature: if their files were swapped, no one could tell`]],
   [h.攔下, "橘", [`個會被插座先攔下等人看（其中 ${h.拒} 個直接拒絕）`, `would be held for a human by the hub (${h.拒} refused outright)`]],
-  [h.金鑰, "紅", ["個的公開檔案裡有疑似真的模型金鑰（會私下通知對方，不公開是誰）", "publish what looks like a real model API key (we tell them privately and name no one)"]],
+  [h.金鑰, "紅", ["個的公開檔案裡有疑似真的模型金鑰（會私下通知對方，不公開是誰）", "publish what looks like a real model API key (we will tell them privately and name no one)"]],
   [s.讀不到, "藍", [`個讀不到（共 ${s.名單} 個，${百分(s.讀不到, s.名單)}）`, `could not be read (of ${s.名單}, ${百分(s.讀不到, s.名單)})`]],
 ]) { const d = 元素("div", `數格 ${色}`); d.append(元素("b", null, String(值)), 元素("span", null, 選(...字))); $("大數").append(d); }
 
