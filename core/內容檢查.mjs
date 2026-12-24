@@ -13,7 +13,8 @@ function 收文字(物, 出 = []) {
   }
   return 出;
 }
-const 切句 = (字) => 字.split(/(?<=[.!?。！？；;])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+// 換行不算斷句：先把換行接回空白，只照句號斷（2026-12-24 主張帳本 S0123：一個字一行就躲過去了）
+const 切句 = (字) => 字.replace(/\s*\n\s*/g, " ").split(/(?<=[.!?。！？；;])\s+/).map((s) => s.trim()).filter(Boolean);
 
 // 動詞前面緊接著否定 → 這一句的「送」不算
 function 有沒被否定的送(句) {

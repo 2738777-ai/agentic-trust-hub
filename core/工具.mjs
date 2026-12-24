@@ -8,15 +8,18 @@ import { parseHocon } from "../vendor/agent-customs/runtime/hocon.js";
 // 簽章檔讀不出來時，分清楚「沒有這個檔」和「檔在，但壞了」（2026-12-24 主張帳本：清空、接成兩份、存成 UTF-16 都被當沒簽章）。
 // 網頁回 HTML（很多網站對不存在的路徑回首頁）算沒有；其他讀得到卻解析不了的算壞了 → UNREADABLE_FACTS（法典判拒）。
 const 像網頁 = (字) => /^\s*</.test(字);
+// 簽章檔正常只有 1 KB 上下；超過 64 KB 一律當壞了（2026-12-24 主張帳本 F0192：塞 3 MB 的欄位照樣驗過）
+const 簽章檔上限 = 64 * 1024;
 async function 讀簽章檔(環境) {
   const 檔 = "agent-facts.signed.json";
   if (typeof 環境.讀文字 === "function") {
     let 字;
     try { 字 = await 環境.讀文字(檔); } catch { return { 沒有: true }; }
     if (字 == null || 像網頁(字)) return { 沒有: true };
+    if (字.length > 簽章檔上限) return { 壞了: true };
     try { return { 章: JSON.parse(字) }; } catch { return { 壞了: true }; }
   }
-  try { return { 章: await 環境.讀JSON(檔) }; }
+  try { const 章 = await 環境.讀JSON(檔); return JSON.stringify(章).length > 簽章檔上限 ? { 壞了: true } : { 章 }; }
   catch (e) {
     if (!(e instanceof SyntaxError)) return { 沒有: true };
     // 只有 讀JSON 時看不到原文：V8 的錯誤訊息會帶開頭幾個字，「<」開頭當網頁
