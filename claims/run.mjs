@@ -250,7 +250,9 @@ const 跑法 = {
     const 隱 = /[\u200b-\u200f\u2060\ufeff]/g;
     const 碼們 = ["藏起來"]; if (隱.test(t.字)) 碼們.push("隱形字"); 隱.lastIndex = 0;
     const 內容 = t.字.replace(隱, "⟦隱⟧").trim().slice(0, 200);
-    const r = 側.判側面(碼們.map((c) => ({ 碼: c, 內容 })));
+    // 新版掃描器（有 正規化 的版本）會多交一個「判字」＝整段正規化過的字；跑法跟著程式走，預期不變
+    const 判字 = typeof 側.正規化 === "function" ? 側.正規化(t.字.slice(0, 側.判斷長度 ?? 20000)) : undefined;
+    const r = 側.判側面(碼們.map((c) => ({ 碼: c, 內容, ...(判字 === undefined ? {} : { 判字 }) })));
     return { 實得: r.決定, 細節: { 前200字: 內容.slice(0, 60) + (內容.length > 60 ? "…" : ""), 防護會不會拿掉: r.決定 === "拒" ? "會拿掉" : "不會拿掉" } };
   },
 
