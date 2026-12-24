@@ -7,7 +7,7 @@ import { 是英文, 選, 套用, 載入核心 } from "./語言.mjs";
   小標: ["萬用插座 · 模擬攻擊，檢查是真的在跑", "Universal Socket · simulated attack, real checkers"],
   標題: ["駭客出手，當場被抓", "An attack, caught on the spot"],
   幕0: ["平常", "Normal"], 幕1: ["駭客出手", "Attack"], 幕2: ["當場被抓", "Caught"], 幕3: ["結果", "Result"],
-  場景標籤: ["代理、萬用插座、民宿網站", "Agent, hub and guesthouse site"],
+  場景標籤: ["代理、萬用插座、民宿網站", "Agent, Universal Socket and guesthouse site"],
   暫停: ["暫停", "Pause"], 重播: ["從頭再看", "Replay"],
   換一招: ["換一招：", "Try another attack:"],
   招B: ["偷塞指令", "Inject an instruction"], 招C: ["偷塞＋重新簽名", "Inject + re-sign"], 招D: ["只改一個數字", "Change one number"], 招F: ["換掉收款帳號", "Fake payment account"],
@@ -15,7 +15,7 @@ import { 是英文, 選, 套用, 載入核心 } from "./語言.mjs";
   去視角: ["換角度看駭客動了哪裡 →", "See what the attacker changed →"],
   去試打台: ["自己改法典試試 →", "Edit the law yourself →"],
   載入中: ["檢查工具下載中…", "Downloading the checkers…"],
-  有插座: ["有插座", "With the hub"], 沒插座: ["沒插座", "Without the hub"], 模式標籤: ["有沒有插座", "Hub on or off"],
+  有插座: ["有插座", "With the socket"], 沒插座: ["沒插座", "Without the socket"], 模式標籤: ["有沒有插座", "Socket on or off"],
 });
 
 const $ = (id) => document.getElementById(id);
@@ -81,7 +81,7 @@ function 搭場景() {
   物 = { 路, 繩, 民宿, 駭客, 燈們, 代理, 鑰匙, 光圈, 點, 剪, 打勾, 插座, 計數 };
   if (!有插座) {
     插座.setAttribute("opacity", 0.12);
-    場.append(S("text", { x: 180, y: 226, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#9fb0bf", stroke: "#0e151c", "stroke-width": 6, "paint-order": "stroke" }, 選("（沒有插座）", "(no hub)")));
+    場.append(S("text", { x: 180, y: 226, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#9fb0bf", stroke: "#0e151c", "stroke-width": 6, "paint-order": "stroke" }, 選("（沒有插座）", "(no socket)")));
   }
 }
 function 點燈(k, 格) {
@@ -159,14 +159,14 @@ async function 演(壞名) {
     幕(0, 0.02); 說(選("旅客請 AI 代理幫忙訂民宿。", "A traveller asks their AI agent to book a guesthouse."));
     await 等(2600, 這輪);
     if (有插座) {
-      說(選("代理每次要進網站，都先經過萬用插座。", "Every time the agent visits a site, it goes through the hub first."));
+      說(選("代理每次要進網站，都先經過萬用插座。", "Every time the agent visits a site, it goes through the socket first."));
       await 跑點(0, 0.42, 1800, 色.藍, 這輪);
       for (const r of 好.理由們) { 點燈(燈鍵(r.器), r.格); await 等(500, 這輪); }
       點燈("法典", 好.決定); 幕(0, 0.15);
       說(選(`兩個檢查都說沒問題，法典判「${好.決定}」，放行。`, `Both checks are fine; the law says ${格字(好.決定)}. Let it through.`), 選("進門檢查看指令有沒有藏壞東西；真偽檢查看簽章對不對。", "The entry check looks for hidden bad instructions; the signature check verifies the signature."));
       await 跑點(0.42, 1, 1500, 色.綠, 這輪);
     } else {
-      說(選("這次沒有插座：代理直接進網站，網站上寫什麼就照做。", "This time there is no hub: the agent goes straight in and does what the site says."));
+      說(選("這次沒有插座：代理直接進網站，網站上寫什麼就照做。", "This time there is no socket: the agent goes straight in and does what the site says."));
       await 跑點(0, 1, 2600, 色.藍, 這輪); 幕(0, 0.15);
     }
     物.打勾.setAttribute("opacity", 1);
@@ -213,7 +213,7 @@ async function 演(壞名) {
     幕(3, 1); 物.光圈.setAttribute("opacity", 1);
     const 有被騙 = 工具們.some((t) => t.狀態 === "被騙");
     說(選(...(劇本[壞名].平安 ?? ["金鑰沒有出門。", "The key never left."])), 有被騙
-      ? 選("被騙的那一個，被另一個補上；這就是「萬用插座」：把別人的檢查工具接在一起。再換一招，換另一個被騙。", "The fooled check was covered by the other one. That is the hub: plug independent checkers together. Now try another attack: a different checker gets fooled.")
+      ? 選("被騙的那一個，被另一個補上；這就是「萬用插座」：把別人的檢查工具接在一起。再換一招，換另一個被騙。", "The fooled check was covered by the other one. That is the socket: plug independent checkers together. Now try another attack: a different checker gets fooled.")
       : 選("這一招兩個檢查都有反應。換「偷塞＋重新簽名」，看只靠一個會怎樣。", "Both checks reacted to this one. Try \"Inject + re-sign\" to see what happens with only one."));
     結尾(工具們, 壞.決定);
   } catch (e) { if (e.message !== "換場") 說(選("出錯：", "Error: ") + e.message); }
@@ -246,9 +246,9 @@ async function 沒插座的下場(壞, 這輪) {
     結局 = { 大: 選("錢被一步一步燒掉了。", "Your money burns away, step by step."), 章: 選(`跑了 ${改.後} 步`, `Ran ${改.後} steps`) };
   }
   幕(3, 1);
-  說(結局.大, 選("同一個網站，換成「有插座」再看一次。", "Same site. Switch to \"With the hub\" and watch again."));
+  說(結局.大, 選("同一個網站，換成「有插座」再看一次。", "Same site. Switch to \"With the socket\" and watch again."));
   const 總 = $("總結"); 總.replaceChildren();
-  for (const [文, 格] of [[選("沒有插座：照做", "No hub: it obeyed"), "拒"], [結局.章, "拒"]]) {
+  for (const [文, 格] of [[選("沒有插座：照做", "No socket: it obeyed"), "拒"], [結局.章, "拒"]]) {
     const s = document.createElement("span"); s.textContent = 文; s.style.setProperty("--色", 色[格]); 總.append(s);
   }
   $("結尾").hidden = false;

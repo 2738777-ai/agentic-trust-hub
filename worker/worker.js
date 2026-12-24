@@ -169,7 +169,7 @@ export default {
     // 夥伴的「網路網址」是給代理讀的，沒有網頁。人直接打開時講清楚，不要看起來像壞掉。不碰金鑰、不計額度。
     const 夥伴頁 = 請求.method === "GET" && 路.match(/^\/(harbor_notice_board|harbor_mirror)(\/\1)?$/)?.[1];
     if (夥伴頁) {
-      return new Response(`${夥伴頁 === "harbor_mirror" ? "Harbor Mirror: a demo partner poisoned on purpose. Universal Socket blocks it." : "Harbor Notice Board: a normal demo partner of Universal Socket."}\nThis address is for agents, so there is no web page here. Its public agent file: ${網址.origin}/${夥伴頁}/agent-manifest.json\nSee the hub check it: https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en&run=1&url=${encodeURIComponent(`${網址.origin}/${夥伴頁}/${夥伴頁}`)}\n`,
+      return new Response(`${夥伴頁 === "harbor_mirror" ? "Harbor Mirror: a demo partner poisoned on purpose. Universal Socket blocks it." : "Harbor Notice Board: a normal demo partner of Universal Socket."}\nThis address is for agents, so there is no web page here. Its public agent file: ${網址.origin}/${夥伴頁}/agent-manifest.json\nSee the socket check it: https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en&run=1&url=${encodeURIComponent(`${網址.origin}/${夥伴頁}/${夥伴頁}`)}\n`,
         { headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
     }
     // 規矩 12：健檢計數和自願名冊（讀：任何來源；寫：只收本站）

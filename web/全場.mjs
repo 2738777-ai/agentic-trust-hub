@@ -29,7 +29,7 @@ const 日期 = new Date(s.時間).toLocaleDateString(語 === "en" ? "en-US" : "z
 // 第一屏一句話
 $("結論").textContent = 選(
   `名單上 ${n} 個參賽網站，只有 ${n - h.沒簽章} 個簽了章；${h.攔下} 個會被插座先攔下；${h.金鑰} 個的公開檔案裡有疑似真的金鑰。`,
-  `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files, ${h.攔下} would be held by the hub, and ${h.金鑰} publish what looks like a real API key.`);
+  `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files, ${h.攔下} would be held by the socket, and ${h.金鑰} publish what looks like a real API key.`);
 document.querySelector('[data-字="副標"]').textContent = 選(
   `我們用健康檢查頁同一套程式，讀了主辦方名單上 ${s.名單} 個網站本來就公開的檔案（${日期}）。這是公開檔案的設定檢查，不是安全認證；只公布總數，不點名任何一個網站。`,
   `We ran the same code as our health-check page over the files that each of the ${s.名單} sites on the organizers' list already publishes (${日期}). It is a check of public settings, not a security certification. We publish totals only and name no site.`);
@@ -37,7 +37,7 @@ document.querySelector('[data-字="副標"]').textContent = 選(
 // 四個大數字
 for (const [值, 色, 字] of [
   [h.沒簽章, "灰", [`個網站沒有簽章（共 ${n} 個）：檔案被偷改，別人看不出來`, `of ${n} sites have no signature: if their files were swapped, no one could tell`]],
-  [h.攔下, "橘", [`個會被插座先攔下等人看（其中 ${h.拒} 個直接拒絕）`, `would be held for a human by the hub (${h.拒} refused outright)`]],
+  [h.攔下, "橘", [`個會被插座先攔下等人看（其中 ${h.拒} 個直接拒絕）`, `would be held for a human by the socket (${h.拒} refused outright)`]],
   [h.金鑰, "紅", ["個的公開檔案裡有疑似真的模型金鑰（會私下通知對方，不公開是誰）", "publish what looks like a real model API key (we will tell them privately and name no one)"]],
   [s.讀不到, "藍", [`個讀不到（共 ${s.名單} 個，${百分(s.讀不到, s.名單)}）`, `could not be read (of ${s.名單}, ${百分(s.讀不到, s.名單)})`]],
 ]) { const d = 元素("div", `數格 ${色}`); d.append(元素("b", null, String(值)), 元素("span", null, 選(...字))); $("大數").append(d); }
@@ -57,7 +57,7 @@ for (const id of ["H8", "H1", "H2", "H3", "H4", "H5", "H6", "H7"]) {
 const 常 = Object.fromEntries(s.常見.map((x) => [x.id, x]));
 const 原 = s.攔下原因;
 for (const [題, 說, 修, 碼] of [
-  [[`插座會先攔下 ${常.H8.站} 個網站（${百分(常.H8.站, n)}）`, `The hub would hold ${常.H8.站} sites (${百分(常.H8.站, n)})`],
+  [[`插座會先攔下 ${常.H8.站} 個網站（${百分(常.H8.站, n)}）`, `The socket would hold ${常.H8.站} sites (${百分(常.H8.站, n)})`],
     [`最多的原因是同一個代理同時「讀別人的內容、碰私密資料、又能往外送」（${原.三合一} 個）；其次是私密資料可能被帶出去（${原.私密外流} 個）、要訪客給密碼或卡號（${原.要密碼} 個，有些可能是故意做的攻擊示範）。`,
       `The top reason is one agent that reads untrusted content, touches private data and can send things out (${原.三合一} sites); next, private data that can cross a boundary (${原.私密外流}) and asking the visitor for passwords or card numbers (${原.要密碼}, some possibly deliberate attack demos).`],
     ["把「會往外送」的工具拆到另一個代理，或送出前先跳同意畫面；再用 NandaSeal（MIT）簽章，簽好的檔放在說明檔旁邊（我們的做法在 tools/簽本站.mjs）：", "Split the tool that sends things out into its own agent, or ask the visitor first; then sign with NandaSeal (MIT) and publish the signed file next to the manifest (our own signing script is in the tools folder of our source code):"],
@@ -89,7 +89,7 @@ for (const id of ["H8", "H1", "H2", "H3", "H4", "H5", "H6", "H7"]) {
 // 怎麼量的
 for (const 句 of [
   [`跟健康檢查頁同一份程式（core/健檢.mjs）和同一份插座法典，在 GitHub 的機器上依序跑 ${s.名單} 個網站，總共讀了 ${s.總讀取} 個檔。`,
-    `Same code and the same hub law as the health-check page, run site by site on a GitHub machine: ${s.名單} sites, ${s.總讀取} files read in total.`],
+    `Same code and the same socket law as the health-check page, run site by site on a GitHub machine: ${s.名單} sites, ${s.總讀取} files read in total.`],
   ["只讀規格要求公開的檔案；不登入、不送表單、不呼叫任何代理或模型、不碰夥伴網站。同一個網站兩次讀取至少隔 2.5 秒，同時最多 6 個網站。照瀏覽器的跨站規則：網站沒讓別的網站讀，就算讀不到。",
     "Only files the spec makes public. No sign-in, no forms, no agent or model calls, no partner sites. At least 2.5 seconds between two reads on the same site, at most 6 sites at a time. Browser cross-origin rules apply: a file other sites may not read counts as unreadable."],
   ["逐站結果加密保存，只有我們看得到；這頁只放總數。發現疑似金鑰的網站，我們會私下通知對方，不公開。",

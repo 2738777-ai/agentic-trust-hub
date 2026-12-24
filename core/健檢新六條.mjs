@@ -397,7 +397,7 @@ export const 新判們 = {
       const 一 = 點.發現.find((x) => x.級 === "FAIL");
       細.push({ 碼: "H10.下毒", 料: { 網址: 點.網址, 層: 點.層, 有閘: 閘 }, 級: 閘 ? "WARN" : "FAIL", 字: [
         `${標(點)}（${點.網址}）的說明藏了像指令的句子：${一.欄位}「${截(一.字, 70)}」${閘 ? "。這個網站有裝插座閘門，執行時會先檢查夥伴、擋下它；沒裝的網站會直接跑" : ""}`,
-        `${標英(點)} (${點.網址}) hides an instruction-like sentence: ${一.欄位} "${截(一.字, 70)}"${閘 ? ". This site loads the hub's gate, which checks partners before running them and would block this one" : ""}`] });
+        `${標英(點)} (${點.網址}) hides an instruction-like sentence: ${一.欄位} "${截(一.字, 70)}"${閘 ? ". This site loads the socket's gate, which checks partners before running them and would block this one" : ""}`] });
     }
     for (const 點 of 鏈.節點.filter((x) => x.狀態 === "可疑")) 細.push({ 碼: "H10.可疑", 級: "INFO", 字: [`${標(點)} 的說明${種字[點.發現[0].種][0]}：${點.發現[0].欄位}`, `${標英(點)}: description ${種字[點.發現[0].種][1]}: ${點.發現[0].欄位}`] });
     for (const 點 of 鏈.節點.filter((x) => x.狀態 === "讀不到" || x.狀態 === "擋下")) 細.push({ 碼: "H10.讀不到", 料: { 網址: 點.網址, 層: 點.層 }, 級: "UNKNOWN", 字: [`${標(點)} ${點.狀態}：${點.原因?.[0] ?? ""}（${點.網址}）`, `${標英(點)} ${點.狀態 === "擋下" ? "blocked" : "unreadable"}: ${點.原因?.[1] ?? ""} (${點.網址})`] });

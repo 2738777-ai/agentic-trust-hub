@@ -41,7 +41,7 @@ import { 送計數, 準備留名, 開始 as 開始名冊 } from "./名冊.mjs";
   看法典: ["看檢查法典", "Read the check law"],
   去全場: ["全場體檢：284 個參賽網站", "Whole-field check: 284 contest sites"],
   說6: ["送到我們伺服器的只有兩樣：每次檢查完一個匿名的 +1，只帶插座的判語和哪幾條沒過（例如 H3），不帶網址、不帶你是誰；還有你自己按「加進名單」時的那一個網址。限速用的 IP 打亂過、隔天就刪。規矩寫在 worker/名冊法典.js。",
-    "Only two things reach our server: after each check, an anonymous +1 carrying the hub's verdict and which checks failed (like H3), with no URL and nothing about you; and the one URL you send yourself with “Add to the list”. IPs used for rate limits are scrambled and deleted the next day. The rules are in the worker folder of our source code."],
+    "Only two things reach our server: after each check, an anonymous +1 carrying the socket's verdict and which checks failed (like H3), with no URL and nothing about you; and the one URL you send yourself with “Add to the list”. IPs used for rate limits are scrambled and deleted the next day. The rules are in the worker folder of our source code."],
   留名標: ["要把這個網站公開在名單上嗎？", "List this site publicly?"],
   留名說明: ["按了才會送出這一個網址到我們的伺服器。名單公開，只放網址和日期，不放檢查結果；別人按「重新檢查」會在他自己的瀏覽器重跑一次。",
     "Only when you press the button is this one URL sent to our server. The list is public and shows only the URL and the date, never the result; anyone who presses “Re-check” runs the check again in their own browser."],
@@ -63,11 +63,11 @@ let 標章SVG = "", 標章站 = "", 徽章HTML = "";
 const 引擎法典 = async () => { const r = await fetch("core/法典.en.txt", { cache: "no-store" }); if (!r.ok) throw new Error(`core/法典.en.txt (${r.status})`); return r.text(); };
 // 最上面一句話：先講插座會不會讓它進來，再看細項
 const 判語 = {
-  FAIL: ["插座會擋下這個網站的代理。原因看第一條。", "The hub would block this site's agents. See the first check for why."],
-  WARN: ["插座會先擋下來，等人看過。原因看第一條。", "The hub would hold this site's agents for a human. See the first check for why."],
-  INFO: ["插座會放行，但少一樣證明（看第一條）。", "The hub would let its agents run, with one proof missing (see the first check)."],
-  PASS: ["插座會放行：兩個檢查工具都沒有反對。這不等於保證安全。", "The hub would let its agents run: neither checker objected. That is not a guarantee."],
-  UNKNOWN: ["插座判不了這個網站的代理檔案。", "The hub could not decide on this site's agent files."],
+  FAIL: ["插座會擋下這個網站的代理。原因看第一條。", "The socket would block this site's agents. See the first check for why."],
+  WARN: ["插座會先擋下來，等人看過。原因看第一條。", "The socket would hold this site's agents for a human. See the first check for why."],
+  INFO: ["插座會放行，但少一樣證明（看第一條）。", "The socket would let its agents run, with one proof missing (see the first check)."],
+  PASS: ["插座會放行：兩個檢查工具都沒有反對。這不等於保證安全。", "The socket would let its agents run: neither checker objected. That is not a guarantee."],
+  UNKNOWN: ["插座判不了這個網站的代理檔案。", "The socket could not decide on this site's agent files."],
 };
 
 function 狀態(字, 錯 = false) { const s = $("狀態"); s.hidden = !字; s.className = 錯 ? "狀態 錯" : "狀態"; s.textContent = 字 || ""; }
@@ -96,7 +96,7 @@ function 畫不適用(r) {
   $("清單").textContent = "";
   畫流向($("流向"), null);
   const 讀 = $("讀過"); 讀.textContent = "";
-  for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果} · ${x.網址}`));
+  for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果 === "讀不到" ? 選("讀不到", "unreadable") : x.結果} · ${x.網址}`));   // 英文畫面不混中文
   標章SVG = ""; $("標章").textContent = "";
   $("標章區").hidden = true;
   $("留名區").hidden = true;
@@ -118,6 +118,7 @@ function 畫(r) {
     `${n.PASS} pass, ${n.INFO} info, ${n.WARN} warn, ${n.FAIL} fail, ${n.UNKNOWN} unknown (${new Date().toISOString().slice(0, 10)})`)));
   const 插 = r.結果.find((x) => x.id === "H8");
   if (插) 總.prepend(元素("div", `判語 ${插.級}`, 選(...判語[插.級])));
+  requestAnimationFrame(() => 總.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));   // 判定一出來就捲到看得到的地方
   const 單 = $("清單"); 單.textContent = "";
   for (const 項 of r.結果) {
     const 條 = 健檢法典.find((x) => x.id === 項.id);
@@ -131,7 +132,7 @@ function 畫(r) {
     單.append(li);
   }
   const 讀 = $("讀過"); 讀.textContent = "";
-  for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果} · ${x.網址}`));
+  for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果 === "讀不到" ? 選("讀不到", "unreadable") : x.結果} · ${x.網址}`));   // 英文畫面不混中文
   標章站 = r.網站 || r.網址;
   const 章 = 做徽章(r.結果, { 日期: new Date().toISOString().slice(0, 10), 網站: 標章站, 英文: 選(false, true) });
   標章SVG = 章.svg; 徽章HTML = 章.html;

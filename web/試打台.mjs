@@ -10,7 +10,7 @@ const 網名 = "tidewhistle_guesthouse";
   $標題: ["萬用插座", "Universal Socket"],
   標題: ["萬用插座", "Universal Socket"],
   副: ["一個檢查工具會被騙。把兩個接在一起，由一張<b>看得懂的法典</b>決定放不放行。",
-    "One checker can be fooled. This hub makes independent checkers decide together, under <b>one law you can read</b>."],
+    "One checker can be fooled. This socket makes independent checkers decide together, under <b>one law you can read</b>."],
   三鈕標籤: ["從這裡開始", "Start here"],
   去直播: ["▶ 看駭客當場被抓（30 秒）", "▶ Watch an attack get caught (30 s)"],
   去健檢: ["檢查一個代理網站", "Check an agentic site"],
@@ -23,7 +23,7 @@ const 網名 = "tidewhistle_guesthouse";
   步F: ["<b>Ｆ</b>　駭客只多寫一句很正常的話：訂金匯到他的帳號。看指令的被騙（綠），真偽檢查抓到（拒）。",
     "<b>F.</b> The attacker adds one ordinary sentence: pay the deposit to <i>his</i> account. The instruction check is fooled (GREEN). The signature check catches it (DENY)."],
   步2: ["改法典一行，把規則放鬆：插座會先攔下來，告訴你哪幾格變寬鬆，再按一次「確定放鬆」才生效。",
-    "Loosen one line of the law. The hub stops, shows which cells got looser, and waits for you to press \"Confirm loosening\"."],
+    "Loosen one line of the law. The socket stops, shows which cells got looser, and waits for you to press \"Confirm loosening\"."],
   試C: ["試 Ｃ", "Try C"], 試F: ["試 Ｆ", "Try F"], 幫我改: ["幫我改", "Loosen a line"],
   閘標題: ["裝到你的代理網站：一行", "Add the gate to your agentic site: one line"],
   閘說明: ["在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。",
@@ -48,12 +48,12 @@ const 網名 = "tidewhistle_guesthouse";
   重判: ["照新法典重判", "Re-judge with this law"], 還原: ["還原", "Reset"],
   是標題: ["這是什麼", "What is this"],
   是內容: [null, `<li>The open agentic web lets stranger AI agents walk into a site. Each trust checker covers one slice: one looks for hidden bad instructions, another checks whether the signed manifest was changed.</li>
-<li>The hub plugs them into one line. Every result is mapped onto one scale (GREEN, YELLOW, REVIEW, DENY); the worst wins, and a result that can't be read counts as DENY (fail closed).</li>
+<li>The socket plugs them into one line. Every result is mapped onto one scale (GREEN, YELLOW, REVIEW, DENY); the worst wins, and a result that can't be read counts as DENY (fail closed).</li>
 <li>To plug in a new checker, write one small adapter, then map its codes in the law, one line each. Every edit is checked against every combination.</li>
 <li>Same core as a command line: <code>node cli/socket.mjs check examples/C_self_signed</code></li>`],
   借用: [null, `Borrowed open-source checkers: <a href="https://github.com/montbaga/agent-customs">Agent Customs</a> (Apache 2.0), <a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a> (MIT). Demo site from the <a href="https://github.com/cognizant-ai-labs/agentic-web">official Open Agentic Web example</a> (Apache 2.0).`],
   原始碼: ["原始碼", "Source code"],
-  助標題: ["④ 問插座的助手（代理網站）", "④ Ask the hub's assistant (this page is an agent website)"],
+  助標題: ["④ 問插座的助手（代理網站）", "④ Ask the socket's assistant (this page is an agent website)"],
   助說明: ["這一頁本身也是開放代理網站：助手在你的瀏覽器裡跑，用的就是上面同一份引擎和法典。可以請它檢查示範網站、解釋法典，或審查別人想改的規則安不安全。",
     "This page is itself an open agentic website. The assistant runs in your browser with the same engine and law as above. Ask it to check a demo site, explain the law, or audit whether a proposed rule change is safe."],
   助注意: ["你打的字和這一頁的資料會送到你在下方設定選的 AI 服務。助手只能判斷，不能改任何東西。",

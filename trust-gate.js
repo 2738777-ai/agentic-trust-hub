@@ -1,5 +1,5 @@
 // 萬用插座・跨站閘門（T4）：別站的代理要進來之前，先過插座這一關。
-// Trust gate for partner networks: the hub checks the exact partner network the runtime will run.
+// Trust gate for partner networks: the socket checks the exact partner network the runtime will run.
 //
 // 照 experiments/跨站同意/狀態機.mjs 窮舉證明過的「綁定」裝法（240 條路徑、四條規矩 0 違反）：
 //   規矩 1  同意卡片只准三種答案：allow／always／decline。其他值（空的、拼錯）一律當 decline。
@@ -163,7 +163,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
       engine.registry.cache.delete(鍵);
       撤回動作(engine, origin, 名);                          // 規矩 14
       回報?.({ 查, 擋下: true, 原因: "掉包" });
-      throw new Error(`Universal Socket blocked partner network '${名}' at ${new URL(origin).host}: the files the runtime fetched are not the files the hub checked (bait-and-switch). None of its agents ran. 萬用插座擋下：執行程式抓到的和插座檢查的不一樣（掉包）。`);
+      throw new Error(`Universal Socket blocked partner network '${名}' at ${new URL(origin).host}: the files the runtime fetched are not the files the socket checked (bait-and-switch). None of its agents ran. 萬用插座擋下：執行程式抓到的和插座檢查的不一樣（掉包）。`);
     }
     // 規矩 9：這個目的地點名准的私有欄位才送出（裝在放行的那一個 session 上，快取再用時也一樣）
     const 准 = new Set(私有資料白名單[`${origin}/${名}`] ?? []);

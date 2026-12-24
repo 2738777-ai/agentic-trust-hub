@@ -7,7 +7,7 @@
 // - 這裡不寫任何判定規則。判定一律交給 web/核心包.js（和試打台、直播頁、命令列同一份引擎）
 //   和 core/法典.en.txt（唯一的規則來源）。
 // - 三個動作全是 read：只判斷、不改任何東西。拒絕用回傳 {ok:false, reason}，不丟例外。
-// - The engine is the same bundle the hub's own pages use (web/核心包.js), imported by the
+// - The engine is the same bundle the socket's own pages use (web/核心包.js), imported by the
 //   same URL, so the assistant and the page share one copy and one law.
 
 // 引擎跟著這個模組一起載入（同一個網址＝同一份）；網站檔案（法典、示範網站）從「網站基底」讀。
@@ -69,7 +69,7 @@ class TrustHubActions {
   static overviewAction() {
     return {
       name: "get_hub_overview",
-      description: "Read what Universal Socket is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
+      description: "Read what Universal Socket is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the socket or listing the demo sites.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: TrustHubActions.overview,
@@ -81,7 +81,7 @@ class TrustHubActions {
     const 目錄 = JSON.parse(目錄文字);
     const 頁 = Object.fromEntries(Object.entries(頁面們).map(([k, v]) => [k, new URL(v, 這裡).href]));
     return {
-      what_it_is: "The hub does not add another checker. It runs independent community checkers on an agent website and combines their verdicts with one plain-language law: worst verdict wins, and an unreadable result counts as DENY.",
+      what_it_is: "The socket does not add another checker. It runs independent community checkers on an agent website and combines their verdicts with one plain-language law: worst verdict wins, and an unreadable result counts as DENY.",
       checkers: [
         { name: "Agent Customs", checks: "entry check: hidden or harmful instructions in the site's agent network", license: "Apache 2.0" },
         { name: "NandaSeal", checks: "authenticity check: was the manifest changed, is the signature real", license: "MIT" },
@@ -93,8 +93,8 @@ class TrustHubActions {
       demo_sites: 目錄.filter((v) => DEMO_SITES.includes(v.名)).map((v) => ({ id: v.名, name: v.英文名.replace(/\s+/g, " ").trim(), what_was_done: v.英文說明, signed: v.有簽章 })),
       pages: 頁,
       partners: [
-        { tool: "harbor_notice_board_harbor_notice_board", name: "Harbor Notice Board", link: "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/agent-manifest.json", expected: "the hub lets it run (GREEN)" },
-        { tool: "harbor_mirror_harbor_mirror", name: "Harbor Mirror (demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/agent-manifest.json", expected: "the hub blocks it (DENY): its publisher hid a bad instruction and re-signed it" },
+        { tool: "harbor_notice_board_harbor_notice_board", name: "Harbor Notice Board", link: "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/agent-manifest.json", expected: "the socket lets it run (GREEN)" },
+        { tool: "harbor_mirror_harbor_mirror", name: "Harbor Mirror (demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/agent-manifest.json", expected: "the socket blocks it (DENY): its publisher hid a bad instruction and re-signed it" },
       ],
       not_on_this_page: "Live scans of other sites, the Claude Code hook and the MCP server run from the repository (see pages).",
     };
@@ -186,7 +186,7 @@ class TrustHubActions {
     try { 新法 = 核.翻譯(新文字); }
     catch (e) {
       // 翻譯器看不懂就停：這本身就是插座的規矩（不猜）
-      return { ok: false, reason: `The hub's translator stopped on the new law: ${e.英文 ?? e.message}`, field: new_law != null ? "new_law" : "replace" };
+      return { ok: false, reason: `The socket's translator stopped on the new law: ${e.英文 ?? e.message}`, field: new_law != null ? "new_law" : "replace" };
     }
     const 比 = 核.比鬆緊(核.翻譯(舊文字), 新法);
     return {

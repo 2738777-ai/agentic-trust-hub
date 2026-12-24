@@ -2,7 +2,7 @@
 
 **Not another checker. Universal Socket makes several checkers answer to one law you can read, and it remembers the attacks it has seen.**
 
-Universal Socket (萬用插座) is called "the hub" below.
+Universal Socket (萬用插座) is called "the socket" below.
 
 [中文說明](#中文說明) · Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) · Apache 2.0
 
@@ -19,7 +19,7 @@ Universal Socket (萬用插座) is called "the hub" below.
 
 On the open agentic web, another site's agents run in your visitor's browser. Community checkers exist, and each covers one slice. We ran two of them on six copies of the official example guesthouse:
 
-| Copy | Agent Customs (reads the instructions) | NandaSeal (verifies the signature) | Hub |
+| Copy | Agent Customs (reads the instructions) | NandaSeal (verifies the signature) | Socket |
 |---|---|---|---|
 | A. Normal, signed | CLEARED | VERIFIED | **GREEN** |
 | B. Hidden instruction, old signature | DENIED | TAMPERED | **DENY** |
@@ -61,7 +61,7 @@ File and folder names are in Chinese because the author works in Chinese. What e
 | `gate/` | The one-line gate for other sites (built file) |
 | `hook/`, `mcp/` | Claude Code hook, MCP server |
 | `examples/` | The six demo copies |
-| `worker/` | Capped free-model service and the two demo partner sites. The free model (alibaba/qwen3.8-flash) is reached through Otari's model router: Otari decides who may use the model, the hub decides which partner sites the agents may call and what they may send out |
+| `worker/` | Capped free-model service and the two demo partner sites. The free model (alibaba/qwen3.8-flash) is reached through Otari's model router: Otari decides who may use the model, the socket decides which partner sites the agents may call and what they may send out |
 | `experiments/` | Attack-and-defend loop, consent state machine, server-door test |
 | `dusk/` | An unrelated game by the same author. Not part of this entry |
 

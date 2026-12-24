@@ -162,7 +162,7 @@ export async function 名冊關卡(請求, env, 路, { 允許, CORS標頭 }) {
     catch { return JSON回({ 開著: true, 錯誤: "暫時讀不到" }, 503, 公開); }
   }
   if (方法 !== "POST") return JSON回({ 錯: ["不支援", "Not supported"] }, 405, CORS標頭);
-  if (!允許) return JSON回({ 錯: ["只收萬用插座自己的頁面", "Only the hub's own page can send this"] }, 403, CORS標頭);
+  if (!允許) return JSON回({ 錯: ["只收萬用插座自己的頁面", "Only the socket's own page can send this"] }, 403, CORS標頭);
   if (!env.LIMITS) return JSON回({ 錯: ["計數器還沒設定好", "The counter is not set up yet"] }, 503, CORS標頭);
 
   const 原文 = await 請求.text();
