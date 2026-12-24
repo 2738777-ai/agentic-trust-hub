@@ -1,4 +1,4 @@
-# Universal Socket Gate: one line for any open agentic website
+# Universal Socket Gate: one line for agentic websites built on the official runtime
 
 Your agentified website can call partner networks on other sites. This gate makes Universal Socket check each partner network **before any of its agents run in your visitor's browser**, using the same engine and plain-language law as the socket itself.
 

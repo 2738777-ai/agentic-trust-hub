@@ -1,6 +1,6 @@
 # Universal Socket
 
-**Not another checker. Universal Socket makes several checkers answer to one law you can read, and it remembers the attacks it has seen.**
+**Not another checker. Universal Socket makes several checkers answer to one law you can read. When you tell it to remember a move, the same move is blocked next time.**
 
 Universal Socket (萬用插座) is called "the socket" below.
 
@@ -42,7 +42,7 @@ Every partner site your agents call is judged first. If it is blocked, none of i
 
 ## The law
 
-Each checker's code maps to one scale, GREEN < YELLOW < REVIEW < DENY, one line per code in [`core/法典.en.txt`](core/法典.en.txt). The worst verdict wins, and an unreadable result counts as DENY. The translator stops on sentences it cannot read, contradictions and unknown levels. Every edit is checked over all combinations, and any edit that loosens a cell needs a human to confirm it. A new checker needs one small adapter in [`core/工具.mjs`](core/工具.mjs) plus its lines in the law.
+Each checker's code maps to one scale, GREEN < YELLOW < REVIEW < DENY, one line per code in [`core/法典.en.txt`](core/法典.en.txt). The worst verdict wins, and an unreadable result counts as DENY. The translator stops on sentences it cannot read, contradictions and unknown levels. Every edit is checked over all combinations (this proves the rules hold together, for example that the worst always wins; it does not mean every attack is stopped), and any edit that loosens a cell needs a human to confirm it. A new checker needs one small adapter in [`core/工具.mjs`](core/工具.mjs) plus its lines in the law.
 
 ## Run it
 
@@ -78,13 +78,13 @@ File and folder names are in Chinese because the author works in Chinese. What e
 
 1. 每個工具的每一種結果，換到同一把尺：**綠 < 黃 < 待審 < 拒**。
 2. **最壞的那一格贏**；讀不到結果一律當「拒」（出事就關門）。
-3. 規則寫在 [`core/法典.txt`](core/法典.txt)，一行一條、用白話寫。要接新工具，只要多寫幾行，不用改程式。
+3. 規則寫在 [`core/法典.txt`](core/法典.txt)，一行一條、用白話寫。已經接好的工具出了新代碼，只要多寫一行，不用改程式；接全新的檢查工具，還要在 [`core/工具.mjs`](core/工具.mjs) 寫一小段轉接程式。
 4. 翻譯器看不懂、前後矛盾、寫了尺上沒有的格，一律停下來指出第幾行，不猜。
-5. 每次改法典都自動窮舉所有組合，證明三件事永遠成立：決定一定是最壞的那一格；有工具說「拒」就一定拒；沒見過的代碼一定當最嚴。
+5. 每次改法典都自動窮舉所有組合，證明三件事永遠成立：決定一定是最壞的那一格；有工具說「拒」就一定拒；沒見過的代碼一定當最嚴。這證明的是規則組合，不代表能擋住所有攻擊。
 
-### 別的網站一行就能裝上
+### 用官方執行程式的代理網站，一行就能裝上
 
-別人的代理網站只要在開機後加這一行，它的代理叫任何別站之前，都會先經過同一部法典檢查，被擋的別站一個代理都不會跑：
+別人的代理網站只要用官方執行程式，在開機後加這一行，它的代理叫任何別站之前，都會先經過同一部法典檢查，被擋的別站一個代理都不會跑：
 
 `(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);`
 

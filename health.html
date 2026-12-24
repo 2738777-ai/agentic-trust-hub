@@ -11,24 +11,24 @@
 </head>
 <body>
 <header class="頂">
-  <div class="標" data-字="小標">萬用插座 · 安全健康檢查</div>
-  <button id="換語言" type="button">中文</button>
+  <div class="標" data-字="小標">Universal Socket · Security health check</div>
+  <button id="換語言" type="button" lang="zh-Hant" data-標籤="換語言標籤" aria-label="Switch to Chinese">中文</button>
 </header>
 <main>
-  <h1 data-字="大標">這個代理網站安全嗎？有沒有常見的破口？</h1>
-  <p class="副" data-字="副標">貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不呼叫模型。我們只記一個不含網址的匿名次數。</p>
+  <h1 data-字="大標">Is this agentic website poisoned, tampered with, or leaking?</h1>
+  <p class="副" data-字="副標">Paste the URL of an open agentic website. It reads only the files the site already publishes, runs in your own browser and calls no model. We only keep an anonymous count, without the URL.</p>
 
   <form id="表" autocomplete="off">
-    <label for="網址" data-字="網址標">網站網址</label>
+    <label for="網址" data-字="網址標">Site URL</label>
     <div class="列">
       <input id="網址" type="url" inputmode="url" required placeholder="https://your-site.example/" spellcheck="false">
-      <button id="跑" type="submit" data-字="跑">檢查</button>
+      <button id="跑" type="submit" data-字="跑" data-標籤="跑標籤" aria-label="Check this URL">Check</button>
     </div>
   </form>
-  <details class="試站 小"><summary data-字="試我們的">試試我們自己的網站：</summary>
-    <button type="button" class="連" data-試="https://2738777-ai.github.io/agentic-trust-hub/" data-字="試正式">正式站</button>
-    <button type="button" class="連" data-試="https://2738777-ai.github.io/agentic-trust-hub/examples/A_normal/" data-字="試示範">正常的示範民宿</button>
-    <button type="button" class="連" data-試="https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror" data-字="試夥伴">被下毒的示範夥伴</button>
+  <details class="試站 小"><summary data-字="試我們的">Try it on our own sites:</summary>
+    <button type="button" class="連" data-試="https://2738777-ai.github.io/agentic-trust-hub/" data-字="試正式" data-標籤="試正式標籤" aria-label="Check our live site">Live site</button>
+    <button type="button" class="連" data-試="https://2738777-ai.github.io/agentic-trust-hub/examples/A_normal/" data-字="試示範" data-標籤="試示範標籤" aria-label="Check the normal demo guesthouse">Normal demo guesthouse</button>
+    <button type="button" class="連" data-試="https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror" data-字="試夥伴" data-標籤="試夥伴標籤" aria-label="Check the poisoned demo partner">Poisoned demo partner</button>
   </details>
   <p id="統計行" class="小 統計行" hidden></p>
 
@@ -37,50 +37,50 @@
     <div id="總結" class="總結"></div>   <!-- 最後判定放最上面：手機一跑完就看得到，不用往下捲 -->
     <section id="流向" class="流向" hidden></section>
     <ol id="清單" class="清單"></ol>
-    <details class="讀過"><summary data-字="讀過標">這次讀了哪些檔</summary><ul id="讀過"></ul></details>
+    <details class="讀過"><summary data-字="讀過標">Files read this time</summary><ul id="讀過"></ul></details>
     <div class="留名區" id="留名區" hidden>
-      <h2 data-字="留名標">要把這個網站公開在名單上嗎？</h2>
-      <p class="小" data-字="留名說明">按了才會送出這一個網址到我們的伺服器。名單公開，只放網址和日期，不放檢查結果；別人按「重新檢查」會在他自己的瀏覽器重跑一次。</p>
+      <h2 data-字="留名標">List this site publicly?</h2>
+      <p class="小" data-字="留名說明">Only when you press the button is this one URL sent to our server. The list is public and shows only the URL and the date, never the result; anyone who presses “Re-check” runs the check again in their own browser.</p>
       <p class="留名址"><code id="留名址"></code></p>
-      <button type="button" id="留名" data-字="留名鈕">把這個網站加進已檢查名單</button>
+      <button type="button" id="留名" data-字="留名鈕" data-標籤="留名鈕標籤" aria-label="Add this site to the public checked list">Add this site to the checked list</button>
       <p id="留名狀態" class="小" aria-live="polite"></p>
     </div>
     <div class="標章區" id="標章區">
-      <h2 data-字="標章標">檢查徽章</h2>
-      <p class="小" data-字="標章說明">可以貼在你的網站上。點一下會回到這頁，在看的人自己的瀏覽器重新檢查一次，所以看到的是當下的結果，不是我們存的紀錄。這是自己跑的公開檔案檢查，不是認證。</p>
+      <h2 data-字="標章標">Check badge</h2>
+      <p class="小" data-字="標章說明">Post it on your site. Clicking it opens this page and re-runs the check in the viewer's own browser, so they see the result as it is now, not a record we keep. It is a self-check of public files, not a certification.</p>
       <div id="標章"></div>
       <code id="徽章碼" class="徽章碼"></code>
       <div class="列">
-        <button type="button" id="複製徽章碼" data-字="複製徽章碼">複製一行 HTML</button>
-        <button type="button" id="複製標章" class="次鈕" data-字="複製標章">複製 SVG</button>
-        <button type="button" id="下載標章" class="次鈕" data-字="下載標章">下載圖片</button>
+        <button type="button" id="複製徽章碼" data-字="複製徽章碼" data-標籤="複製徽章碼標籤" aria-label="Copy the badge as one line of HTML">Copy one line of HTML</button>
+        <button type="button" id="複製標章" class="次鈕" data-字="複製標章" data-標籤="複製標章標籤" aria-label="Copy the badge image (SVG)">Copy SVG</button>
+        <button type="button" id="下載標章" class="次鈕" data-字="下載標章" data-標籤="下載標章標籤" aria-label="Download the badge image">Download image</button>
       </div>
     </div>
   </section>
 
   <details class="說明">
-    <summary data-字="怎麼查標">怎麼查、不查什麼</summary>
+    <summary data-字="怎麼查標">How it checks, and what it doesn't do</summary>
     <ul>
-      <li data-字="說1">只讀規格要求公開的檔案：agent-manifest.json、links.json、說明檔列出的網路檔、動作清單、那一頁和那一頁自己的程式檔（最多 30 個檔、每檔 2 MB）。</li>
-      <li data-字="說2">在你的瀏覽器裡讀，不經過我們的伺服器；只讀 https、不讀內網或本機位址、轉址到那些地方就丟掉。不帶 Cookie。</li>
-      <li data-字="說3">不登入、不送表單、不呼叫模型。H10 會順著夥伴往下追，只讀夥伴的說明檔和網路檔（最多 3 層、另外最多 12 個檔、每讀一個停 0.3 秒），不呼叫夥伴的代理。不記錄你貼的網址或結果。</li>
-      <li data-字="說4">判斷不了的寫「判斷不了」，不猜。完整的規格合格檢查請用主辦方的 conformance/check_site.mjs；這頁只看安全。</li>
-      <li data-字="說5">金鑰規則和主辦方檢查程式用同一份（secret_scan）。每條檢查的判法寫在 core/健檢法典.mjs。</li>
-      <li data-字="說6">送到我們伺服器的只有兩樣：每次檢查完一個匿名的 +1，只帶插座的判語和哪幾條沒過（例如 H3），不帶網址、不帶你是誰；還有你自己按「加進名單」時的那一個網址。限速用的 IP 打亂過、隔天就刪。規矩寫在 worker/名冊法典.js。</li>
+      <li data-字="說1">Reads only files the spec makes public: agent-manifest.json, links.json, the network files the manifest lists, the action catalog, the page and the page's own scripts (at most 30 files, 2 MB each).</li>
+      <li data-字="說2">Reads from your browser, never through our server; https only, no internal or loopback addresses, and anything that redirects there is dropped. No cookies are sent.</li>
+      <li data-字="說3">No sign-in, no forms, no model calls. H10 follows partners down the chain by reading only their manifest and network files (at most 3 layers, 12 extra files, 0.3 s apart) and never calls their agents. The URL you paste and the results are not recorded.</li>
+      <li data-字="說4">What public files can't show is marked UNKNOWN, not guessed. For full spec conformance use the organizers' conformance/check_site.mjs; this page looks at security only.</li>
+      <li data-字="說5">Key detection uses the same rules as the organizers' checker (secret_scan). How each check decides is written in the check-law file of our source code (linked at the bottom of this page).</li>
+      <li data-字="說6">Only two things reach our server: after each check, an anonymous +1 carrying the socket's verdict and which checks failed (like H3), with no URL and nothing about you; and the one URL you send yourself with “Add to the list”. IPs used for rate limits are scrambled and deleted the next day. The rules are in the worker folder of our source code.</li>
     </ul>
   </details>
   <details class="名冊" id="名冊" hidden>
-    <summary><span data-字="名冊標">自願公開的網站</span> (<span id="名冊數">0</span>)</summary>
-    <p class="小" data-字="名冊說明">這些網站的主人自己按鈕加進來。我們沒有存它們的檢查結果；按「重新檢查」會在你的瀏覽器重跑。</p>
-    <p class="小" id="名冊空" data-字="名冊空">還沒有網站。檢查完你自己的網站就可以加進來。</p>
+    <summary><span data-字="名冊標">Sites listed by their owners</span> (<span id="名冊數">0</span>)</summary>
+    <p class="小" data-字="名冊說明">Their owners added these sites themselves. We keep no check results for them; “Re-check” runs the check in your browser.</p>
+    <p class="小" id="名冊空" data-字="名冊空">No sites yet. Check your own site and you can add it.</p>
     <ol id="名冊清單" class="名冊清單"></ol>
   </details>
   <details class="名冊" id="常見" hidden>
-    <summary data-字="常見標">大家最常踩到的破口</summary>
-    <p class="小" data-字="常見說明">所有人檢查的匿名加總，只有檢查編號和次數。</p>
+    <summary data-字="常見標">The most common holes</summary>
+    <p class="小" data-字="常見說明">An anonymous total of everyone's checks: only check numbers and counts.</p>
     <ol id="常見清單"></ol>
   </details>
-  <p class="小 尾"><a href="./" data-字="回首頁">← 萬用插座</a> · <a href="fleet.html" data-帶語言 data-字="去全場">全場體檢：284 個參賽網站</a> · <a href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/core/%E5%81%A5%E6%AA%A2%E6%B3%95%E5%85%B8.mjs" data-字="看法典">看檢查法典</a></p>
+  <p class="小 尾"><a href="./" data-字="回首頁">← Universal Socket</a> · <a href="fleet.html" data-帶語言 data-字="去全場">Whole-field check: 284 contest sites</a> · <a href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/core/%E5%81%A5%E6%AA%A2%E6%B3%95%E5%85%B8.mjs" data-字="看法典">Read the check law</a></p>
 </main>
 </body>
 </html>

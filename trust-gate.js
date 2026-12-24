@@ -44,6 +44,10 @@ export function 指紋(manifest, networkConfig) {
   return JSON.stringify(排好({ manifest, network: 網 }));
 }
 
+/** 擋下的話給模型和畫面看：頁面是英文（<html lang="en">）就只給英文，不在句尾夾中文；其他照舊中英都給 */
+const 只英文 = () => typeof document !== "undefined" && /^en\b/i.test(document.documentElement?.lang || "");
+const 雙語 = (英, 中) => (只英文() ? 英 : `${英} ${中}`);
+
 /** 規矩 12：只准加密連線（本機開發例外） */
 const 本機 = new Set(["localhost", "127.0.0.1", "[::1]"]);
 export function 有加密(網址) {
@@ -51,7 +55,7 @@ export function 有加密(網址) {
   return u.protocol === "https:" || (u.protocol === "http:" && 本機.has(u.hostname));
 }
 function 要加密(網址, 種類) {
-  if (!有加密(網址)) throw new Error(`Universal Socket blocked ${種類} ${new URL(String(網址)).host}: partners must use https. 萬用插座只准加密連線（https）。`);
+  if (!有加密(網址)) throw new Error(雙語(`Universal Socket blocked ${種類} ${new URL(String(網址)).host}: partners must use https.`, "萬用插座只准加密連線（https）。"));
 }
 
 /** 規矩 16：別站網路只看它自己描述檔的白名單；使用者臨時連結（runtimeAllowedPeers）只給頂層網路用 */
@@ -60,7 +64,7 @@ function 只看自己的白名單(engine, 目標, sourceManifest) {
   const 暫 = engine.runtimeAllowedPeers;
   engine.runtimeAllowedPeers = new Set();
   try { engine._assertAllowedPeer(目標, sourceManifest); }
-  catch (e) { throw new Error(`${e.message} Universal Socket: a partner network may only contact the sites in its own allowed_peers. 萬用插座：別站網路只能聯絡它自己白名單上的網站。`); }
+  catch (e) { throw new Error(雙語(`${e.message} Universal Socket: a partner network may only contact the sites in its own allowed_peers.`, "萬用插座：別站網路只能聯絡它自己白名單上的網站。")); }
   finally { engine.runtimeAllowedPeers = 暫; }
 }
 
@@ -73,7 +77,7 @@ function 快照fetch(底fetch) {
       表.set(鍵, (async () => {
         const r = await 底fetch(鍵, { ...(選項 || {}), cache: "no-store", redirect: "manual" });
         if (r.type === "opaqueredirect" || (r.status >= 300 && r.status < 400)) {
-          throw new Error(`${鍵} answered with a redirect; partner files must not redirect (轉址不准)`);
+          throw new Error(雙語(`${鍵} answered with a redirect; partner files must not redirect.`, "（轉址不准）"));
         }
         return { 狀態: r.status, 字: await r.text(), 型: r.headers.get("content-type") || "" };
       })());
@@ -95,7 +99,7 @@ export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fe
   const 描述字 = await 抓.讀(`${base}/agent-manifest.json`);
   const manifest = JSON.parse(描述字);
   const 同名網路 = (manifest.networks || []).filter((n) => n.name === 網路名);
-  if (同名網路.length > 1) throw new Error(`${base} publishes ${同名網路.length} networks with the same name '${網路名}' (同名網路)`);   // 規矩 10
+  if (同名網路.length > 1) throw new Error(雙語(`${base} publishes ${同名網路.length} networks with the same name '${網路名}'.`, "（同名網路）"));   // 規矩 10
   const entry = 同名網路[0];
   if (!entry) throw new Error(`No published network named '${網路名}' at ${base}.`);
   const 網路網址 = resolveUrl(base, entry.hocon);
@@ -106,13 +110,13 @@ export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fe
   // 規矩 10：網路裡的代理不准同名
   const 名字們 = (原網路.tools || []).map((t) => t?.name).filter(Boolean);
   const 重複 = 名字們.find((n, i) => 名字們.indexOf(n) !== i);
-  if (重複) throw new Error(`two agents in '${網路名}' have the same name '${重複}' (同名代理)`);
+  if (重複) throw new Error(雙語(`two agents in '${網路名}' have the same name '${重複}'.`, "（同名代理）"));
   // 規矩 15：REST 工具只准連回別站自己
   const 自己 = new URL(`${base}/`).origin;
   for (const t of 原網路.tools || []) {
     if (!t?.toolbox || t.args?.url == null) continue;
     const 去 = new URL(String(t.args.url), `${base}/`).origin;
-    if (去 !== 自己) throw new Error(`REST tool '${t.name}' in '${網路名}' points to ${去}, not the partner's own site (別站的 REST 工具只准連回別站自己)`);
+    if (去 !== 自己) throw new Error(雙語(`REST tool '${t.name}' in '${網路名}' points to ${去}, not the partner's own site.`, "（別站的 REST 工具只准連回別站自己）"));
   }
   const 網路 = filterConfig(原網路);
   return { 放行: 放行.has(決定), 決定, 理由, 說明們, 指紋: 指紋(manifest, 網路), 網路名, 來源: base };
@@ -121,7 +125,7 @@ export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fe
 /** 擋下時給模型和畫面看的話（模型會照這段告訴訪客） */
 export function 擋下說明(核, 查) {
   const 細 = (查.理由 || []).map((r) => `${核.英文器(r.器)} says ${r.代碼} → ${核.英文格(r.格)}${r.行 ? ` (law line ${r.行})` : ""}`).join("; ");
-  return `Universal Socket blocked partner network '${查.網路名}' at ${new URL(查.來源).host}: decision ${核.英文格(查.決定)}${細 ? ` — ${細}` : ""}. None of its agents ran. 萬用插座擋下了這個夥伴網站，它的代理一個都沒有執行。`;
+  return 雙語(`Universal Socket blocked partner network '${查.網路名}' at ${new URL(查.來源).host}: decision ${核.英文格(查.決定)}${細 ? ` — ${細}` : ""}. None of its agents ran.`, "萬用插座擋下了這個夥伴網站，它的代理一個都沒有執行。");
 }
 
 /**
@@ -153,7 +157,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
     } catch (e) {
       // 規矩 8：閘門自己出錯＝讀不到＝擋下
       回報?.({ 擋下: true, 原因: "讀不到", 錯: String(e?.message || e), 來源: origin, 網路名: 名 });
-      throw new Error(`Universal Socket could not check partner network '${名}' at ${new URL(origin).host}, so it was blocked: ${e?.message || e}. 萬用插座讀不到這個夥伴網站，一律擋下。`);
+      throw new Error(雙語(`Universal Socket could not check partner network '${名}' at ${new URL(origin).host}, so it was blocked: ${e?.message || e}.`, "萬用插座讀不到這個夥伴網站，一律擋下。"));
     }
     if (!查.放行) { 回報?.({ 查, 擋下: true, 原因: "法典" }); throw new Error(擋下說明(核, 查)); }
     const session = await 原(ref, chain, parentSpan, sourceManifest);
@@ -163,7 +167,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
       engine.registry.cache.delete(鍵);
       撤回動作(engine, origin, 名);                          // 規矩 14
       回報?.({ 查, 擋下: true, 原因: "掉包" });
-      throw new Error(`Universal Socket blocked partner network '${名}' at ${new URL(origin).host}: the files the runtime fetched are not the files the socket checked (bait-and-switch). None of its agents ran. 萬用插座擋下：執行程式抓到的和插座檢查的不一樣（掉包）。`);
+      throw new Error(雙語(`Universal Socket blocked partner network '${名}' at ${new URL(origin).host}: the files the runtime fetched are not the files the socket checked (bait-and-switch). None of its agents ran.`, "萬用插座擋下：執行程式抓到的和插座檢查的不一樣（掉包）。"));
     }
     // 規矩 9：這個目的地點名准的私有欄位才送出（裝在放行的那一個 session 上，快取再用時也一樣）
     const 准 = new Set(私有資料白名單[`${origin}/${名}`] ?? []);

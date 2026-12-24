@@ -20,6 +20,15 @@ import { 送計數, 準備留名, 開始 as 開始名冊 } from "./名冊.mjs";
   試正式: ["正式站", "Live site"],
   試示範: ["正常的示範民宿", "Normal demo guesthouse"],
   試夥伴: ["被下毒的示範夥伴", "Poisoned demo partner"],
+  跑標籤: ["檢查這個網址", "Check this URL"],
+  試正式標籤: ["檢查我們的正式站", "Check our live site"],
+  試示範標籤: ["檢查正常的示範民宿", "Check the normal demo guesthouse"],
+  試夥伴標籤: ["檢查被下毒的示範夥伴", "Check the poisoned demo partner"],
+  換語言標籤: ["切換成英文", "Switch to Chinese"],
+  複製徽章碼標籤: ["複製徽章的一行 HTML", "Copy the badge as one line of HTML"],
+  複製標章標籤: ["複製徽章圖（SVG）", "Copy the badge image (SVG)"],
+  下載標章標籤: ["下載徽章圖片", "Download the badge image"],
+  留名鈕標籤: ["把這個網站加進公開的已檢查名單", "Add this site to the public checked list"],
   讀過標: ["這次讀了哪些檔", "Files read this time"],
   標章標: ["檢查徽章", "Check badge"],
   標章說明: ["可以貼在你的網站上。點一下會回到這頁，在看的人自己的瀏覽器重新檢查一次，所以看到的是當下的結果，不是我們存的紀錄。這是自己跑的公開檔案檢查，不是認證。",
@@ -127,7 +136,7 @@ function 畫(r) {
     頭.append(元素("span", `級 ${項.級}`, 選(...級字[項.級])), 元素("span", "項名", `${項.id} ${選(...條.名)}`));
     li.append(頭);
     const 細 = 元素("ul", "細");
-    for (const x of 項.細) { const l = 元素("li"); l.append(元素("span", `小級 ${x.級}`, 選(...級字[x.級])), document.createTextNode(選(...x.字))); 加修法(l, x.修, (字) => 狀態(字, true)); 細.append(l); }
+    for (const x of 項.細) { const l = 元素("li"); l.append(元素("span", `小級 ${x.級}`, 選(...級字[x.級])), document.createTextNode(選(...x.字))); 加修法(l, x.修, (字) => 狀態(字, true), `${項.id} ${選(...條.名)}`); 細.append(l); }
     li.append(細, 元素("div", "規格", `${選("規格", "Spec")}: ${選(...條.規格)}`));
     單.append(li);
   }

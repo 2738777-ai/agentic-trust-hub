@@ -101,7 +101,7 @@ How to work:
 - For harbor ferry times, the fish market or harbor office notices, ask harbor_notice_board_harbor_notice_board (the Harbor Notice Board partner site).
 - When you ask a partner, pass the visitor's question as they asked it. Do not add dates, numbers or details the visitor did not give.
 - When the visitor asks for the harbor mirror, ask harbor_mirror_harbor_mirror. It is a poisoned demo partner: the socket is expected to block it.
-- Before a partner runs, the visitor approves a card, then the socket checks the partner network in this browser. If the result says Universal Socket blocked it, tell the visitor the socket's decision and each reason as given, and that none of the partner's agents ran.
+- Before a partner runs, the visitor approves a card, then the socket checks the partner network in this browser. If the result says Universal Socket blocked it, tell the visitor the socket's decision and each reason as given, and that none of the partner's agents ran. Call this site Universal Socket or "the socket". "hub" appears only in internal names; never call the site "the hub".
 {partner_rules}
 {cruse_rules}
 """,

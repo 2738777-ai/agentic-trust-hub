@@ -4,27 +4,27 @@
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://2738777-ai.github.io",
     "publisher": "Universal Socket",
-    "issued_at": "2026-12-24T01:56:28.894Z",
-    "expires_at": "2027-03-24T01:56:28.894Z",
+    "issued_at": "2026-12-24T03:44:58.202Z",
+    "expires_at": "2027-03-24T03:44:58.202Z",
     "network_name": "trust_hub",
     "front_man": "trust_hub_assistant",
     "manifest_sha256": "46ee564816e49537a87ba1a2c1dca65ea60430b4187304c8c14ef17407936220",
-    "network_sha256": "39aea7d4071a4b3af8a80335689785b44bf9ea4de5f7acaabf873bbbda5d9f74",
+    "network_sha256": "e7c3eb06b8b956c23b82b26dfd0a4829311231b32a2200e1665ce86ad04a3d34",
     "peer_policy_mode": "closed",
     "allowed_peers": [
       "https://trust-hub-llm.2738777.workers.dev"
     ],
-    "key_fingerprint": "sha256:9c7d4f93eee0e387d39c3704b09cf081"
+    "key_fingerprint": "sha256:c741ae1e3a837a39b20222fc12bff25e"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "AYIY7Xm7GWUqhR4dSehuQvcaHe7kWAu-iPl4BATeQq4",
-      "y": "flFZl39NzCMLxExjMfuZzyfPIub4FHnMWxGEkf-Mzxk",
+      "x": "6b_oKQH1cEXniFkVr-tX0zffcwIxu98y5lWT9wdC8kg",
+      "y": "LjIJSX3jHtJJglUfyS8aX9cOgx2gsrndSLg-Z5gtOW0",
       "crv": "P-256"
     },
-    "signature_b64url": "l6tzBbL-OxG13iVELDawRWo9pk50HfFvVgre26fJ1WCccbACg9u9RKCUQKFQiDMMJgz9MeSEvPLyFICg4WClfA"
+    "signature_b64url": "qAU5lBeAzh-F87_qVId088WKSzJe6HobnoW06tIHasPL3kVb631OAOyZu1IehdY9vFB0n1Y1XX5Qz7nWiBzJfA"
   }
 }

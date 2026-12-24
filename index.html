@@ -19,13 +19,19 @@
     <div class="頂列"><span class="眉" data-字="標題">萬用插座</span><button id="換語言" class="換語言" type="button">English</button></div>
     <div class="中段">
       <h1 data-字="大標">一個檢查工具會被騙</h1>
-      <p class="一句話" data-字="一句">萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決，被打過的招還會記住。</p>
+      <p class="一句話" data-字="一句">萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決；你叫它記住的招，同一招再來就擋下。</p>
+      <!-- 真的結果（示範網站 C：駭客用真鑰匙重簽）：和 README、tests 的表同一份；按一下就在你的瀏覽器裡實際重跑 -->
+      <button type="button" class="實證" id="實證C" data-標籤="實證標籤" aria-label="示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。">
+        <span class="實證列"><span class="實證格">NandaSeal <b class="綠字">綠</b></span><span class="實證隔">·</span><span class="實證格">Agent Customs <b class="拒字">拒</b></span><span class="實證隔">→</span><span class="實證格" data-字="實證最後">最後 <b class="拒字">拒</b></span></span>
+        <small data-字="實證說明">示範網站 C 的真實結果：駭客藏了壞指令、用真鑰匙重簽。按一下實際重跑</small>
+      </button>
       <a class="金鈕" href="arena.html" data-帶語言 data-字="去攻防主">你當駭客，打打看</a>
       <p class="誠實" data-字="誠實">不用登入、不用金鑰。駭客和民宿都是假的。</p>
     </div>
+    <a class="全場列" id="全場列" href="fleet.html" data-帶語言 data-字="全場列">檢查了 284 個參賽網站 · 52 個會被攔下（39 個送人審、13 個直接拒絕）→</a>
     <div class="輕列">
       <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">還能做什麼 ▾</button>
-      <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">問助手</button>
+      <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">看真代理測試</button>
     </div>
   </header>
 
@@ -35,7 +41,7 @@
     <a class="大鈕 主" href="show.html" data-帶語言 data-字="去直播">▶ 看駭客當場被抓（30 秒）</a>
     <a class="大鈕" href="health.html" data-帶語言 data-字="去健檢">檢查一個代理網站</a>
     <a class="大鈕" href="fleet.html" data-帶語言 data-字="去全場">全場體檢：284 個參賽網站</a>
-    <a class="大鈕" href="#gate" data-字="去閘門">裝到你的網站（一行）</a>
+    <a class="大鈕" href="#gate" data-字="去閘門">裝到你的代理網站（官方執行程式，一行）</a>
     <a class="大鈕" href="guard.html" data-帶語言 data-字="去防護">普通網站也能防代理（一行）</a>
   </nav>
   </div>
@@ -82,7 +88,7 @@
   </div>
 
   <section id="gate" aria-labelledby="閘標題" data-長 hidden>
-    <h2 id="閘標題" data-字="閘標題">裝到你的代理網站：一行</h2>
+    <h2 id="閘標題" data-字="閘標題">裝到你的代理網站：用官方執行程式的，加一行</h2>
     <p class="提示" data-字="閘說明">在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。</p>
     <pre class="一行"><code id="閘碼">(await import(&quot;https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js&quot;)).install(booted.engine);</code></pre>
     <div class="按鈕列">
@@ -112,7 +118,7 @@
     <ul data-字="是內容">
       <li>代理網站讓陌生的 AI 走進來，每個檢查工具只管一段：有人管「指令裡有沒有藏壞東西」，有人管「描述檔是不是被偷改」。</li>
       <li>萬用插座把它們接成一條：各自的結果換到同一把尺（綠、黃、待審、拒），最壞的那一格贏，讀不到結果一律當「拒」。</li>
-      <li>要接新工具：寫一小段轉接程式，再把它的代碼一行一行寫進法典；每次改法典都會自動窮舉所有組合，證明沒有寫出漏洞。</li>
+      <li>要接新工具：寫一小段轉接程式，再把它的代碼一行一行寫進法典；每次改法典都會自動窮舉所有組合，證明規則組合沒有互相打架（例如最壞的一定贏），不是證明能擋住所有攻擊。</li>
       <li>同一份核心也有命令列版：<code>node cli/插座.mjs 檢查 examples/C_self_signed</code></li>
     </ul>
   </section>
