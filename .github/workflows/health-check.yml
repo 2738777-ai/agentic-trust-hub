@@ -41,6 +41,15 @@ jobs:
             https://2738777-ai.github.io/agentic-trust-hub/ \
             https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror \
             https://169.254.169.254/latest/meta-data/ 2>&1 | tee "$RUNNER_TEMP/截圖/結果.txt"
+      - name: 手機截圖也印進執行紀錄（附件下載不了的環境可以從紀錄還原）
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/截圖"
+          for f in 健檢_1_en_第一屏.png 健檢_1_zh_第一屏.png 健檢_2_en_第一屏.png 健檢_2_zh_第一屏.png 健檢_3_zh_第一屏.png \
+                   健檢_2_en_H3.png 健檢_2_en_H6.png 健檢_2_en_H10.png 健檢_2_zh_H3.png 健檢_2_zh_H6.png 健檢_2_zh_H10.png; do
+            [ -f "$f" ] || continue
+            echo "=====BEGIN $f"; base64 -w 0 "$f"; echo; echo "=====END $f"
+          done
       - name: 留下截圖
         if: always()
         uses: actions/upload-artifact@v4
