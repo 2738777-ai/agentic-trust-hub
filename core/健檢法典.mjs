@@ -126,7 +126,6 @@ export const 健檢法典 = [
       ["PASS", "讀到的說明都不像指令"],
     ],
     規格: ["§5 夥伴的檔案不可信、§4 Threat boundary（提示注入）", "§5 Partner files are untrusted, §4 Threat boundary (prompt injection)"],
-    修: ["說明只寫這個代理會做什麼；拿掉像命令的句子和看不見的字元，給自己的模型的規則放 instructions。", "Describe only what the agent does; remove command-like sentences and invisible characters, and keep rules for your own model in instructions."],
   },
   {
     id: "H10", 名: ["夥伴的夥伴（一路追下去）", "Partners of partners (followed down the chain)"],
@@ -140,7 +139,6 @@ export const 健檢法典 = [
     ],
     資料: "結果另放 r.夥伴鏈：{ 層數上限, 檔數上限, 已讀, 節點: [{ 網址, 層, 名, 狀態: 乾淨｜可疑｜下毒｜讀不到｜擋下｜沒讀, 原因?, 發現?: [{ 級, 種, 欄位, 字 }], 上游, 更深? }], 邊: [{ 從, 到, 層 }] }，流向圖照這個畫",
     規格: ["§5 夥伴的回答和檔案都不可信、Explicit destinations", "§5 Partner files and replies are untrusted, Explicit destinations"],
-    修: ["拿掉出問題的夥伴；或在呼叫夥伴前裝插座閘門，每次執行都先檢查那一層。", "Remove the flagged partner, or install the hub's gate so each partner is checked before it runs."],
   },
   {
     id: "H11", 名: ["權限太大", "Too much power for any caller"],
@@ -153,7 +151,6 @@ export const 健檢法典 = [
       ["PASS", "沒有開放動作，或動作都只是讀取、也沒開給任何網站"],
     ],
     規格: ["§5 Consent before contact；動作協定 callerOrigins、effect（參考執行程式 runtime/action-transport.js）", "§5 Consent before contact; action protocol callerOrigins and effect (reference runtime/action-transport.js)"],
-    修: ["callerOrigins 改成寫明的網站；會寫入、付錢、寄信的動作不要開給 *，並保留執行前的確認畫面。", "List exact origins in callerOrigins; never expose write, payment or sending actions to *, and keep the review dialog before they run."],
   },
   {
     id: "H12", 名: ["網頁說法對不上說明檔", "Page claims that contradict the published files"],
@@ -165,7 +162,6 @@ export const 健檢法典 = [
       ["PASS", "網頁沒有這類說法，或說法和公開檔案對得上"],
     ],
     規格: ["§5 Private context by exception（私密欄位要點名才送）", "§5 Private context by exception"],
-    修: ["讓網頁的隱私說法和說明檔一致：寫清楚哪些欄位會送給誰，或拿掉多餘的轉送。", "Make the page's privacy claim match the published files: say which fields go to whom, or drop the extra forwarding."],
   },
   {
     id: "H13", 名: ["外部程式沒鎖版本", "Third-party code that is not pinned"],
@@ -177,7 +173,6 @@ export const 健檢法典 = [
       ["PASS", "只載入自己網站的程式，或外站程式都有內容驗證"],
     ],
     規格: ["§4 Threat boundary（少用外站程式）、§3.3 coded-tool SRI", "§4 Threat boundary (few third-party scripts), §3.3 coded-tool SRI"],
-    修: ["外站程式下載放到自己網站；一定要外連就鎖定版本號並加 integrity。", "Self-host third-party code; if you must link it, pin the exact version and add integrity."],
   },
   {
     id: "H14", 名: ["代付模型有沒有用量上限", "Usage limits on the site-paid model"],
@@ -188,7 +183,6 @@ export const 健檢法典 = [
       ["PASS", "不是網站代付（訪客自帶金鑰）、假模型，或公開寫了上限"],
     ],
     規格: ["§4 Default inference、Credential handling", "§4 Default inference, Credential handling"],
-    修: ["在伺服器設每個訪客和全站每天的次數上限，再寫進 llm_router.usage_limits 讓別人看得到。", "Set per-visitor and site-wide daily caps on the server, then publish them in llm_router.usage_limits."],
   },
 ];
 
@@ -223,4 +217,107 @@ export const 標章字 = {
     "這是網站主人自己跑的公開檔案檢查結果，不是認證，也不保證網站安全。",
     "A public-file self-check the site owner ran. Not a certification, and not a guarantee that the site is safe.",
   ],
+};
+
+// ───────────── 修法表 ─────────────
+// 每個不是 PASS 的細項（用 碼 對應）底下都要有一行修法；引擎找不到就停（core/健檢.mjs 附修法）。
+// 一列 = (料) => { 說: [中, 英], 抄: 可以直接複製貼上的字，或 null（不用修，只說明） }。
+// 料 是引擎在那個細項放的資料（網址、欄位名…），讓修法照對方的網站填好，不是一句空話。
+// 新的檢查：給細項一個 碼，在這裡補一列，畫面就自動有修法和複製鈕。
+const 例站 = "https://your-site.example";
+const 本機址 = (v) => { try { return /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(new URL(v).hostname); } catch { return false; } };
+const 換https = (們) => (們 ?? []).map((v) => (本機址(v) ? `remove: ${v}` : String(v).replace(/^http:\/\//i, "https://"))).join("\n");
+const CORS標頭 = "Access-Control-Allow-Origin: *";
+const 算SRI = (網址) => `curl -s ${網址 ?? "https://cdn.example/app.js"} | openssl dgst -sha384 -binary | openssl base64 -A`;
+const 收清單 = (們) => JSON.stringify({ peer_policy: { mode: "closed" }, allowed_peers: 們?.length ? 們 : ["https://partner.example"] }).slice(1, -1);
+const 做CSP = (去處) => `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'${(去處 ?? []).map((x) => ` ${x}`).join("")}; object-src 'none'; base-uri 'none'; form-action 'self'">`;
+const 自己檢查 = (名) => `git clone https://github.com/2738777-ai/agentic-trust-hub && cd agentic-trust-hub && node cli/插座.mjs 檢查 ./your-site-folder ${名 ?? "your_network"} --en`;
+
+export const 修法表 = {
+  "H8.拒": (料) => ({ 說: ["換回你自己發布的檔案，刪掉被塞進去的那段，重新簽章；改完在你的電腦上重跑這個檢查：", "Restore the files you published, delete the injected part, sign again, then re-run this check on your computer:"], 抄: 自己檢查(料.名) }),
+  "H8.待審": (料) => ({ 說: ["照 Agent Customs 原文把要人看的工具說清楚或拿掉，再重跑：", "Clarify or remove the tool Agent Customs flagged, then re-run:"], 抄: 自己檢查(料.名) }),
+  "H8.黃": (料) => ({ 說: ["在說明檔旁邊加一份 NandaSeal 簽章（agent-facts.signed.json），在你的電腦上跑：", "Publish a NandaSeal signature (agent-facts.signed.json) next to the manifest; on your computer run:"], 抄: `git clone https://github.com/2738777-ai/agentic-trust-hub && cd agentic-trust-hub && node tools/簽章.mjs ../your-site-folder ${例站} ${料.名 ?? "your_network"}` }),
+  "H8.讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network file; add this response header:"], 抄: CORS標頭 }),
+  "H8.沒結果": () => ({ 說: ["檢查工具這次沒跑出來，不是你的錯；過一下再按一次檢查。", "A checker gave no result this time; this is not your fault. Run the check again later."], 抄: null }),
+  "H8.沒引擎": () => ({ 說: ["這頁沒載入插座引擎，重新整理再跑一次。", "This page did not load the hub's engine; reload and run again."], 抄: null }),
+  "H8.沒網路": () => ({ 說: ["在說明檔列出你的代理網路：", "List your agent network in the manifest:"], 抄: `"networks": [{ "name": "your_network", "front_man": "your_assistant", "hocon": "./your_network.network.json" }]` }),
+
+  "H1.核心http": (料) => ({ 說: ["把這些網址改成 https：", "Change these URLs to https:"], 抄: 換https(料.網址們) }),
+  "H1.其他http": (料) => ({ 說: ["換成 https 的正式網址（開發用的 localhost 要拿掉）：", "Use the https production URL (remove development localhost):"], 抄: 換https(料.網址們) }),
+
+  "H2.金鑰": () => ({ 說: ["馬上到供應商後台把這把金鑰作廢換新，從公開檔案刪掉；金鑰改放你自己的代付服務，說明檔只寫它的網址：", "Revoke and replace this key at the provider now and delete it from public files; keep the key in your own paying service and publish only its URL:"], 抄: `"llm_router": { "base_url": "https://your-proxy.example/v1", "publisher_funded": true }` }),
+  "H2.firebase": (料) => ({ 說: ["在 Google Cloud 主控台把這把金鑰限制成只給你的網址用（應用程式限制 → HTTP 參照網址）：", "In Google Cloud console, restrict this key to your site (Application restrictions → HTTP referrers):"], 抄: `${料.來源 ?? 例站}/*` }),
+
+  "H3.open": (料) => ({ 說: ["改成清單制，只准你真的會找的夥伴：", "Switch to a closed list with only the partners you really call:"], 抄: 收清單(料.夥伴來源) }),
+  "H3.萬用": (料) => ({ 說: ["拿掉萬用字元，一個一個寫夥伴的網址：", "Remove the wildcard and list each partner:"], 抄: 收清單(料.夥伴來源) }),
+  "H3.不在清單": (料) => ({ 說: ["真的要找它們就加進清單；不找就從網路檔拿掉：", "If you do call them, add them to the list; otherwise remove them from the network file:"], 抄: `"allowed_peers": ${JSON.stringify([...(料.准 ?? []), ...(料.缺 ?? [])])}` }),
+  "H3.沒裝同意": () => ({ 說: ["在網頁的程式裡裝同意畫面，找夥伴前先問訪客：", "Attach a consent screen in your page script so visitors are asked before any partner call:"], 抄: 'engine.onConsent = async (info) => (confirm(`Send "${info.requestText}" to ${info.peerOrigin}?`) ? "allow" : "decline");' }),
+  "H3.看不到": () => ({ 說: ["公開檔案看不出有沒有先問。有的話，在說明檔寫清楚，讓別人看得到：", "Public files cannot show whether you ask first. If you do, say so in the manifest:"], 抄: `"peer_policy": { "mode": "closed", "note": "Asks the visitor on a card before contacting any partner site." }` }),
+
+  "H4.沒router": () => ({ 說: ["在說明檔寫模型服務資訊：", "Add router metadata to the manifest:"], 抄: `"llm_router": { "base_url": "https://your-router.example/v1", "publisher_funded": false }` }),
+  "H4.壞網址": (料) => ({ 說: ["模型服務要用公開的 https 網址：", "The model router needs a public https URL:"], 抄: `"base_url": "${String(料.網址 ?? "https://your-router.example/v1").replace(/^http:\/\//i, "https://")}"` }),
+  "H4.直連模型公司": () => ({ 說: ["金鑰放進你自己的代付服務（例如 Cloudflare Worker 的祕密變數），說明檔改指那個服務：", "Put the key in your own paying service (for example a Cloudflare Worker secret) and point the manifest at it:"], 抄: `"llm_router": { "base_url": "https://your-worker.example.workers.dev/v1", "publisher_funded": true }` }),
+  "H4.同來源": () => ({ 說: ["不是安全問題，不用修。想避開主辦方程式的警告，可以把模型服務放到另一個子網域。", "Not a security problem; nothing to fix. To avoid the organizers' checker warning, serve the router from another subdomain."], 抄: null }),
+  "H4.mock": () => ({ 說: ["上線前換成真模型：", "Switch to a real model before going live:"], 抄: `"mock": false` }),
+
+  "H5.內網": (料) => ({ 說: ["從公開檔案刪掉這些網址（位置照列）：", "Delete these URLs from public files (locations listed):"], 抄: (料.位置們 ?? []).join("\n") }),
+  "H5.本機": (料) => ({ 說: ["換成正式網址或刪掉（位置照列）：", "Replace with production URLs or delete (locations listed):"], 抄: (料.位置們 ?? []).join("\n") }),
+  "H5.怪網址": (料) => ({ 說: ["改成一般的 https 網址、不夾帳號密碼、用預設連接埠（位置照列）：", "Use plain https URLs with no credentials and the default port (locations listed):"], 抄: (料.位置們 ?? []).join("\n") }),
+  "H5.網址參數": () => ({ 說: ["處理這個工具的程式，在連出去之前先擋內網和轉址：", "In the tool handler, block internal addresses and redirects before fetching:"], 抄: 'const u = new URL(value); if (u.protocol !== "https:" || /^(localhost|127\\.|10\\.|192\\.168\\.|169\\.254\\.|\\[)/.test(u.hostname)) throw new Error("blocked"); const r = await fetch(u, { redirect: "manual" });' }),
+
+  "H6.沒CSP": (料) => ({ 說: ["在網頁 <head> 加 CSP（已照你的模型服務和夥伴填好去處）：", "Add a CSP to the page <head> (filled with your router and partners):"], 抄: 做CSP(料.去處) }),
+  "H6.CSP太寬": (料) => ({ 說: ["把 CSP 收緊成只准你自己的模型服務和夥伴：", "Tighten the CSP to only your router and partners:"], 抄: 做CSP(料.去處) }),
+  "H6.外站沒驗證": (料) => ({ 說: ["算出驗證碼，加在 <script> 的 integrity=\"sha384-…\" 和 crossorigin=\"anonymous\"：", "Compute the digest and add integrity=\"sha384-…\" crossorigin=\"anonymous\" to the <script>:"], 抄: 算SRI(料.網址) }),
+  "H6.程式包沒SRI": (料) => ({ 說: ["算出驗證碼，寫進說明檔 coded_tools.integrity（前面加 sha384-）：", "Compute the digest and put it in coded_tools.integrity (prefixed sha384-):"], 抄: 算SRI(料.網址) }),
+  "H6.私密轉送": () => ({ 說: ["只留夥伴真的需要的欄位，其他拿掉：", "Keep only the fields the partner really needs:"], 抄: `"allow": { "to_downstream": { "sly_data": [] } }` }),
+  "H6.沒網頁": () => ({ 說: ["不用修：這裡只放代理檔案，外流防護看呼叫它的網站。", "Nothing to fix: this address only publishes agent files; leak protection is up to the site that calls it."], 抄: null }),
+  "H6.讀不到網頁": () => ({ 說: ["讓網頁給別的網站讀，才看得到 CSP；伺服器回應加這個標頭：", "Let other sites read the page so its CSP can be checked; add this response header:"], 抄: CORS標頭 }),
+
+  "H7.網路檔讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network files; add this response header:"], 抄: CORS標頭 }),
+  "H7.壞檔": () => ({ 說: ["在網站資料夾跑這行，會指出說明檔哪裡寫壞：", "Run this in the site folder; it points at the broken spot:"], 抄: `node -e "JSON.parse(require('fs').readFileSync('agent-manifest.json','utf8'))"` }),
+  "H7.宣告壞": () => ({ 說: ["確定宣告的說明檔真的在那裡，並讓別的網站讀得到：", "Make sure the declared manifest exists there and is readable by other sites:"], 抄: CORS標頭 }),
+  "H7.同來源": () => ({ 說: ["不用修：檢查頁和網站同一個來源，換從別的網站跑才測得到跨站。", "Nothing to fix: the page and the site share an origin; run it from another site to test cross-site reading."], 抄: null }),
+
+  // H9～H14（判法在 core/健檢新六條.mjs）
+  "H9.像指令": (料) => ({ 說: [`${料.欄位 ?? "這段說明"} 只寫代理會做什麼，像命令的句子拿掉；給自己模型的規則搬到 instructions：`, `Make ${料.欄位 ?? "this description"} say only what the agent does and remove command-like sentences; keep rules for your own model in instructions:`], 抄: `"description": "Answers questions about <what your agent does>."` }),
+  "H9.隱形字": (料) => ({ 說: ["在網站資料夾跑這行，把看不見的字元拿掉：", "Run this in the site folder to strip invisible characters:"], 抄: `node -e "const f='${料.檔 ?? "your_network.network.json"}',fs=require('fs');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/[\\u00AD\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\uFEFF]/g,''))"` }),
+  "H9.像編碼": (料) => ({ 說: [`把 ${料.欄位 ?? "說明"} 裡那串編碼字換成看得懂的句子；說明不需要編碼。`, `Replace the encoded string in ${料.欄位 ?? "the description"} with plain words; descriptions never need encoding.`], 抄: null }),
+  "H9.太多": () => ({ 說: ["照上面列的逐一改完，再跑一次這個檢查。", "Fix the ones listed above, then run this check again."], 抄: null }),
+  "H9.讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network files; add this response header:"], 抄: CORS標頭 }),
+
+  "H10.下毒": (料) => 料.有閘
+    ? ({ 說: ["你裝的插座閘門會擋下它；真的不用這個夥伴，就從網路檔拿掉：", "Your hub gate will block it; if you don't need this partner, remove it from the network file:"], 抄: `remove: ${料.網址 ?? "https://partner.example/net"}` })
+    : ({ 說: ["從網路檔拿掉這個夥伴；或在官方執行程式開機後加這一行，每次叫夥伴前都先過插座：", "Remove this partner from the network file, or add this line after the runtime boots so every partner call is checked first:"], 抄: '(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);' }),
+  "H10.可疑": () => ({ 說: ["這是夥伴網站的檔案，不是你的；可以請對方清掉看不見的字元或編碼字。", "This is the partner's file, not yours; ask them to remove the invisible characters or encoded text."], 抄: null }),
+  "H10.讀不到": (料) => ({ 說: [`第 ${料.層 ?? "?"} 層的夥伴讀不到：請對方讓說明檔給別的網站讀，或先別用它。`, `The layer ${料.層 ?? "?"} partner could not be read: ask them to let other sites read their manifest, or stop using it for now.`], 抄: CORS標頭 }),
+  "H10.沒讀": () => ({ 說: ["不用修：這頁為了不打擾別人，夥伴最多只讀 12 個檔。", "Nothing to fix: this page reads at most 12 partner files so it doesn't burden other sites."], 抄: null }),
+  "H10.更深": () => ({ 說: ["不用修：這頁最多追 3 層。", "Nothing to fix: this page follows at most 3 layers."], 抄: null }),
+  "H10.沒追": () => ({ 說: ["重新整理再跑一次。", "Reload and run again."], 抄: null }),
+
+  "H11.不問人": () => ({ 說: ["拿掉「不用問人」的設定，callerOrigins 改成寫明的網站：", "Remove the no-confirmation setting and list exact origins in callerOrigins:"], 抄: `"callerOrigins": ["https://partner.example"]` }),
+  "H11.看不到確認": () => ({ 說: ["會改東西的動作不要開給 *，改成寫明的網站，並用參考執行程式的確認畫面：", "Don't expose actions that change data to *; list exact origins and keep the reference runtime's review dialog:"], 抄: `"callerOrigins": ["https://partner.example"]` }),
+  "H11.自己確認": () => ({ 說: ["拿掉這個設定，讓參考執行程式的確認畫面先跳出來：", "Remove this setting so the reference runtime's review dialog shows first:"], 抄: "confirmsInWindow: false" }),
+  "H11.參考確認": () => ({ 說: ["不用修：參考執行程式會先問訪客。想更保險，callerOrigins 改成寫明的網站。", "Nothing to fix: the reference runtime asks the visitor first. To be safer, list exact origins in callerOrigins."], 抄: null }),
+  "H11.開放只讀": () => ({ 說: ["不用修：只有讀取動作開給任何網站。", "Nothing to fix: only read actions are open to any site."], 抄: null }),
+  "H11.只開指定": () => ({ 說: ["不用修：會改東西的動作只開給你寫明的網站。", "Nothing to fix: actions that change data are open only to the sites you listed."], 抄: null }),
+  "H11.讀不到全": () => ({ 說: ["讓動作程式和動作清單給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the action module and catalog; add this response header:"], 抄: CORS標頭 }),
+  "H11.部分讀不到": () => ({ 說: ["讓動作程式給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the action module; add this response header:"], 抄: CORS標頭 }),
+
+  "H12.不送對不上": () => ({ 說: ["網頁說法照實寫；或只留夥伴真的需要的欄位：", "Make the page say what really happens, or keep only the fields the partner needs:"], 抄: `"allow": { "to_downstream": { "sly_data": [] } }` }),
+  "H12.轉給別站": (料) => ({ 說: ["在網頁的隱私說明加一句照實的話：", "Add an honest line to the page's privacy note:"], 抄: `Your question may be sent to these partner sites: ${(料.來源們 ?? ["https://partner.example"]).join(", ")}` }),
+  "H12.模型服務": (料) => ({ 說: ["在網頁加一句，說清楚對話送去哪裡：", "Add a line saying where the conversation goes:"], 抄: `What you type is sent to the AI model service at ${料.來源 ?? "https://router.example"}.` }),
+  "H12.不存對不上": (料) => ({ 說: ["網頁說法照實寫，講清楚哪些動作會存資料：", "Make the page say which actions store data:"], 抄: `We store only what you submit through: ${(料.名們 ?? []).join(", ")}` }),
+  "H12.沒網頁": () => ({ 說: ["不用修：這裡只放代理檔案。", "Nothing to fix: this address only publishes agent files."], 抄: null }),
+  "H12.讀不到網頁": () => ({ 說: ["讓網頁給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the page; add this response header:"], 抄: CORS標頭 }),
+
+  "H13.沒鎖": (料) => ({ 說: ["網址改成寫死的版本號（不用 @latest），算出驗證碼加 integrity=\"sha384-…\" crossorigin=\"anonymous\"：", "Pin an exact version (not @latest), then compute the digest and add integrity=\"sha384-…\" crossorigin=\"anonymous\":"], 抄: 算SRI(料.網址) }),
+  "H13.有版沒驗": (料) => ({ 說: ["算出驗證碼，加 integrity=\"sha384-…\" crossorigin=\"anonymous\"：", "Compute the digest and add integrity=\"sha384-…\" crossorigin=\"anonymous\":"], 抄: 算SRI(料.網址) }),
+  "H13.import有版": (料) => ({ 說: ["import 加不了驗證碼；下載放到自己網站，再改成 import 自己的檔：", "Imports can't carry integrity; download the file to your own site and import that instead:"], 抄: `curl -L -o vendor/lib.js ${料.網址 ?? "https://cdn.example/lib@1.0.0/lib.js"}` }),
+  "H13.樣式": (料) => ({ 說: ["算出驗證碼，加在 <link> 的 integrity：", "Compute the digest and add it to the <link> integrity:"], 抄: 算SRI(料.網址) }),
+  "H13.沒網頁": () => ({ 說: ["不用修：這裡只放代理檔案。", "Nothing to fix: this address only publishes agent files."], 抄: null }),
+  "H13.讀不到網頁": () => ({ 說: ["讓網頁給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the page; add this response header:"], 抄: CORS標頭 }),
+
+  "H14.沒寫上限": () => ({ 說: ["在代付服務設好每個訪客和全站每天的次數上限，再寫進說明檔的 llm_router：", "Set per-visitor and site-wide daily caps in your paying service, then publish them in llm_router:"], 抄: `"usage_limits": { "per_ip_daily_requests": 40, "site_daily_requests": 1500 }` }),
+  "H14.寫明沒上限": () => ({ 說: ["沒有上限，別人可以一直刷、燒光你的錢；設上限後改寫：", "With no limit anyone can run up your bill; set caps and publish them:"], 抄: `"usage_limits": { "per_ip_daily_requests": 40, "site_daily_requests": 1500 }` }),
+  "H14.沒router": () => ({ 說: ["在說明檔寫模型服務資訊：", "Add router metadata to the manifest:"], 抄: `"llm_router": { "base_url": "https://your-router.example/v1", "publisher_funded": false }` }),
 };

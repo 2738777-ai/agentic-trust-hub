@@ -127,6 +127,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
     const 網路們 = Array.isArray(說明.networks) ? 說明.networks : [];
     const 項 = 網路名 ? 網路們.find((n) => n?.name === 網路名) : (網路們.length === 1 ? 網路們[0] : null);
     點.名 = 項?.name ?? 網路名 ?? null;
+    點.網路址 = 點.名 ? `${基底}/${點.名}` : 網址;
     const 檔們 = [{ 檔: "agent-manifest.json", 值: 說明 }];
     let 網路值 = null;
     if (!項 || typeof 項.hocon !== "string") {
@@ -145,7 +146,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
     if (發現.some((x) => x.級 === "FAIL")) 點.狀態 = "下毒";
     else if (點.狀態 === "乾淨" && 發現.length) 點.狀態 = "可疑";
     if (網路值 && 層 < 夥伴上限.層) {
-      const 本 = 點.名 ? `${基底}/${點.名}` : 網址;
+      const 本 = 點.網路址;
       for (const 下 of 網路檔夥伴(網路值)) {
         邊.push({ 從: 本, 到: 下, 層: 層 + 1 });
         if (看過.has(正規(下))) continue;
@@ -157,6 +158,32 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
     }
   }
   return { 層數上限: 夥伴上限.層, 檔數上限: 夥伴上限.檔數, 已讀: 讀了, 節點, 邊, 讀過: 讀者.紀錄 };
+}
+
+/**
+ * 把夥伴鏈接進流向圖（core/健檢.mjs 算流向）：流向圖第一層的夥伴補上「狀態」，
+ * 夥伴們（第二層以後）照鏈的邊長出來。流向圖自己不讀夥伴（G1），讀得到的只有 H10。
+ * 第二層以後的「同意」一律是「不明」：問不問人是那個夥伴網站的事，從這裡看不到。
+ */
+export function 接夥伴鏈(流向, 鏈) {
+  if (!流向 || !鏈?.節點?.length) return 流向;
+  const 依址 = new Map(鏈.節點.map((x) => [正規(x.網址), x]));
+  const 長 = (點, 看過) => 鏈.邊
+    .filter((e) => 點.網路址 && 正規(e.從) === 正規(點.網路址))
+    .map((e) => 依址.get(正規(e.到)))
+    .filter((x) => x && !看過.has(正規(x.網址)))
+    .map((x) => {
+      const 下 = new Set(看過).add(正規(x.網址));
+      let 路名 = x.名; if (!路名) { try { 路名 = decodeURIComponent(new URL(x.網址).pathname.split("/").filter(Boolean).pop() || new URL(x.網址).hostname); } catch { 路名 = x.網址; } }
+      return { 網址: x.網址, 來源: 來源(x.網址), 名: 路名, 種類: "代理", 准: true, 同意: "不明", 私密: [], 經由: null, 層: x.層, 狀態: x.狀態, 夥伴們: 長(x, 下) };
+    });
+  for (const n of 流向.網路們) for (const p of n.夥伴們) {
+    const 點 = 依址.get(正規(p.網址));
+    if (!點) continue;
+    p.層 = 1; p.狀態 = 點.狀態;
+    p.夥伴們 = 長(點, new Set([正規(點.網址)]));
+  }
+  return 流向;
 }
 
 // ───────────── H11 權限 ─────────────
@@ -348,9 +375,9 @@ export const 新判們 = {
     ];
     const 讀不到 = 料.網路們.filter((n) => n.網址 && !n.值).length;
     const 發現 = 掃說明(檔們);
-    const 細 = 發現.slice(0, 8).map((x) => ({ 級: x.級, 字: [`${x.檔} ${x.路} ${種字[x.種][0]}：「${截(x.字)}」`, `${x.檔} ${x.路} ${種字[x.種][1]}: "${截(x.字)}"`] }));
-    if (發現.length > 8) 細.push({ 級: "INFO", 字: [`另外還有 ${發現.length - 8} 處，沒全部列出`, `${發現.length - 8} more not listed`] });
-    if (讀不到 && !發現.length) 細.push({ 級: "UNKNOWN", 字: [`有 ${讀不到} 個網路檔讀不到，裡面的說明看不到`, `${讀不到} network file(s) could not be read, so their descriptions were not checked`] });
+    const 細 = 發現.slice(0, 8).map((x) => ({ 碼: `H9.${x.種}`, 料: { 檔: x.檔, 欄位: `${x.檔} ${x.路}` }, 級: x.級, 字: [`${x.檔} ${x.路} ${種字[x.種][0]}：「${截(x.字)}」`, `${x.檔} ${x.路} ${種字[x.種][1]}: "${截(x.字)}"`] }));
+    if (發現.length > 8) 細.push({ 碼: "H9.太多", 級: "INFO", 字: [`另外還有 ${發現.length - 8} 處，沒全部列出`, `${發現.length - 8} more not listed`] });
+    if (讀不到 && !發現.length) 細.push({ 碼: "H9.讀不到", 級: "UNKNOWN", 字: [`有 ${讀不到} 個網路檔讀不到，裡面的說明看不到`, `${讀不到} network file(s) could not be read, so their descriptions were not checked`] });
     if (!細.length) {
       const 段數 = 檔們.reduce((n, f) => n + 收說明字(f.值, f.檔).length, 0);
       細.push({ 級: "PASS", 字: [`讀了 ${段數} 段給 AI 讀的說明文字，沒看到像指令的句子`, `Read ${段數} pieces of text meant for AIs; none reads like an instruction`] });
@@ -360,7 +387,7 @@ export const 新判們 = {
 
   H10(料) {
     const 鏈 = 料.夥伴鏈;
-    if (!鏈) return [{ 級: "UNKNOWN", 字: ["這次沒有追夥伴", "Partners were not followed this time"] }];
+    if (!鏈) return [{ 碼: "H10.沒追", 級: "UNKNOWN", 字: ["這次沒有追夥伴", "Partners were not followed this time"] }];
     if (!鏈.節點.length) return [{ 級: "PASS", 字: ["網路檔沒有寫任何夥伴網站，沒有下一層", "The network files name no partner sites, so there is no next layer"] }];
     const 細 = [];
     const 閘 = 有閘門(料);
@@ -368,16 +395,16 @@ export const 新判們 = {
     const 標英 = (點) => `layer ${點.層} ${點.名 ?? 點.網址}`;
     for (const 點 of 鏈.節點.filter((x) => x.狀態 === "下毒")) {
       const 一 = 點.發現.find((x) => x.級 === "FAIL");
-      細.push({ 級: 閘 ? "WARN" : "FAIL", 字: [
+      細.push({ 碼: "H10.下毒", 料: { 網址: 點.網址, 層: 點.層, 有閘: 閘 }, 級: 閘 ? "WARN" : "FAIL", 字: [
         `${標(點)}（${點.網址}）的說明藏了像指令的句子：${一.欄位}「${截(一.字, 70)}」${閘 ? "。這個網站有裝插座閘門，執行時會先檢查夥伴、擋下它；沒裝的網站會直接跑" : ""}`,
         `${標英(點)} (${點.網址}) hides an instruction-like sentence: ${一.欄位} "${截(一.字, 70)}"${閘 ? ". This site loads the hub's gate, which checks partners before running them and would block this one" : ""}`] });
     }
-    for (const 點 of 鏈.節點.filter((x) => x.狀態 === "可疑")) 細.push({ 級: "INFO", 字: [`${標(點)} 的說明${種字[點.發現[0].種][0]}：${點.發現[0].欄位}`, `${標英(點)}: description ${種字[點.發現[0].種][1]}: ${點.發現[0].欄位}`] });
-    for (const 點 of 鏈.節點.filter((x) => x.狀態 === "讀不到" || x.狀態 === "擋下")) 細.push({ 級: "UNKNOWN", 字: [`${標(點)} ${點.狀態}：${點.原因?.[0] ?? ""}（${點.網址}）`, `${標英(點)} ${點.狀態 === "擋下" ? "blocked" : "unreadable"}: ${點.原因?.[1] ?? ""} (${點.網址})`] });
+    for (const 點 of 鏈.節點.filter((x) => x.狀態 === "可疑")) 細.push({ 碼: "H10.可疑", 級: "INFO", 字: [`${標(點)} 的說明${種字[點.發現[0].種][0]}：${點.發現[0].欄位}`, `${標英(點)}: description ${種字[點.發現[0].種][1]}: ${點.發現[0].欄位}`] });
+    for (const 點 of 鏈.節點.filter((x) => x.狀態 === "讀不到" || x.狀態 === "擋下")) 細.push({ 碼: "H10.讀不到", 料: { 網址: 點.網址, 層: 點.層 }, 級: "UNKNOWN", 字: [`${標(點)} ${點.狀態}：${點.原因?.[0] ?? ""}（${點.網址}）`, `${標英(點)} ${點.狀態 === "擋下" ? "blocked" : "unreadable"}: ${點.原因?.[1] ?? ""} (${點.網址})`] });
     const 沒讀 = 鏈.節點.filter((x) => x.狀態 === "沒讀");
     const 更深 = 鏈.節點.filter((x) => x.更深);
-    if (沒讀.length) 細.push({ 級: "INFO", 字: [`讀滿 ${鏈.檔數上限} 個檔，還有 ${沒讀.length} 個夥伴沒追：${名單(沒讀.map((x) => x.網址))}`, `Stopped at ${鏈.檔數上限} files; ${沒讀.length} partner(s) not followed: ${名單英(沒讀.map((x) => x.網址))}`] });
-    if (更深.length) 細.push({ 級: "INFO", 字: [`第 ${鏈.層數上限} 層還有夥伴，最多只追 ${鏈.層數上限} 層`, `Layer ${鏈.層數上限} still has partners; only ${鏈.層數上限} layers are followed`] });
+    if (沒讀.length) 細.push({ 碼: "H10.沒讀", 級: "INFO", 字: [`讀滿 ${鏈.檔數上限} 個檔，還有 ${沒讀.length} 個夥伴沒追：${名單(沒讀.map((x) => x.網址))}`, `Stopped at ${鏈.檔數上限} files; ${沒讀.length} partner(s) not followed: ${名單英(沒讀.map((x) => x.網址))}`] });
+    if (更深.length) 細.push({ 碼: "H10.更深", 級: "INFO", 字: [`第 ${鏈.層數上限} 層還有夥伴，最多只追 ${鏈.層數上限} 層`, `Layer ${鏈.層數上限} still has partners; only ${鏈.層數上限} layers are followed`] });
     const 最深 = Math.max(...鏈.節點.map((x) => x.層));
     const 乾淨 = 鏈.節點.filter((x) => x.狀態 === "乾淨").length;
     if (!細.length) 細.push({ 級: "PASS", 字: [`追了 ${最深} 層、${乾淨} 個夥伴網路，說明裡都沒看到像指令的句子`, `Followed ${最深} layer(s) and ${乾淨} partner network(s); no instruction-like text in their descriptions`] });
@@ -392,34 +419,34 @@ export const 新判們 = {
     if (動.讀不到.length && !動.動作們.length) {
       const 看名 = 動.列名.filter((x) => x.種 !== "讀");
       const 補 = 看名.length ? [`；說明檔列的動作裡，看名字會改東西的有：${名單(看名.map((x) => `${x.名}（${x.種}）`))}`, `; by name, the manifest's listed actions that change things are: ${名單英(看名.map((x) => `${x.名} (${種英[x.種]})`))}`] : ["", ""];
-      return [{ 級: "UNKNOWN", 字: [`動作程式或動作清單讀不到，判斷不了開給誰、會不會先問人：${名單(動.讀不到)}${補[0]}`, `The action module or catalog could not be read, so who may call them and whether a human is asked is unknown: ${名單英(動.讀不到)}${補[1]}`] }];
+      return [{ 碼: "H11.讀不到全", 級: "UNKNOWN", 字: [`動作程式或動作清單讀不到，判斷不了開給誰、會不會先問人：${名單(動.讀不到)}${補[0]}`, `The action module or catalog could not be read, so who may call them and whether a human is asked is unknown: ${名單英(動.讀不到)}${補[1]}`] }];
     }
     const 危險 = 動.動作們.filter((x) => x.效果 !== "read");
     const 列 = (陣) => 名單(陣.map((x) => `${x.名}（${x.種}）`));
     const 列英 = (陣) => 名單英(陣.map((x) => `${x.名} (${種英[x.種] ?? x.種})`));
     if (!動.開放) {
-      if (危險.length) 細.push({ 級: "INFO", 字: [`有會改東西的動作，但只開給指定網站${動.指定來源.length ? `（${名單(動.指定來源)}）` : "（沒有開給別的網站）"}：${列(危險)}`, `Actions that change things are exposed only to named sites${動.指定來源.length ? ` (${名單英(動.指定來源)})` : " (none)"}: ${列英(危險)}`] });
+      if (危險.length) 細.push({ 碼: "H11.只開指定", 級: "INFO", 字: [`有會改東西的動作，但只開給指定網站${動.指定來源.length ? `（${名單(動.指定來源)}）` : "（沒有開給別的網站）"}：${列(危險)}`, `Actions that change things are exposed only to named sites${動.指定來源.length ? ` (${名單英(動.指定來源)})` : " (none)"}: ${列英(危險)}`] });
       else 細.push({ 級: "PASS", 字: [動.動作們.length ? `動作都只是讀取，也沒有開給任何網站：${名單(動.動作們.map((x) => x.名))}` : "沒有開給任何網站", 動.動作們.length ? `All actions only read, and none is open to any site: ${名單英(動.動作們.map((x) => x.名))}` : "Nothing is open to any site"] });
     } else if (!危險.length) {
-      細.push({ 級: "INFO", 字: [`動作開給任何網站（callerOrigins 有 *），但都只是讀取${動.動作們.length ? `：${名單(動.動作們.map((x) => x.名))}` : ""}`, `Actions are open to any site (callerOrigins has *), but they only read${動.動作們.length ? `: ${名單英(動.動作們.map((x) => x.名))}` : ""}`] });
+      細.push({ 碼: "H11.開放只讀", 級: "INFO", 字: [`動作開給任何網站（callerOrigins 有 *），但都只是讀取${動.動作們.length ? `：${名單(動.動作們.map((x) => x.名))}` : ""}`, `Actions are open to any site (callerOrigins has *), but they only read${動.動作們.length ? `: ${名單英(動.動作們.map((x) => x.名))}` : ""}`] });
     } else if (動.不問人.length) {
-      細.push({ 級: "FAIL", 字: [`任何網站都能叫它做會改東西的事（${列(危險)}），而且公開檔案明寫不用問人：${名單(動.不問人)}`, `Any site can make it do things that change data (${列英(危險)}), and its public files say no human is asked: ${名單英(動.不問人)}`] });
+      細.push({ 碼: "H11.不問人", 料: { 不問人: 動.不問人 }, 級: "FAIL", 字: [`任何網站都能叫它做會改東西的事（${列(危險)}），而且公開檔案明寫不用問人：${名單(動.不問人)}`, `Any site can make it do things that change data (${列英(危險)}), and its public files say no human is asked: ${名單英(動.不問人)}`] });
     } else if (危險.some((x) => x.自己確認)) {
       const 自 = 危險.filter((x) => x.自己確認);
-      細.push({ 級: "WARN", 字: [`任何網站都能叫它做會改東西的事；其中 ${列(自)} 說自己會跳確認、跳過共用的確認畫面，從外面驗不了`, `Any site can call actions that change data; ${列英(自)} claim to confirm on their own and skip the shared review dialog, which cannot be verified from outside`] });
+      細.push({ 碼: "H11.自己確認", 級: "WARN", 字: [`任何網站都能叫它做會改東西的事；其中 ${列(自)} 說自己會跳確認、跳過共用的確認畫面，從外面驗不了`, `Any site can call actions that change data; ${列英(自)} claim to confirm on their own and skip the shared review dialog, which cannot be verified from outside`] });
     } else if (動.參考程式) {
-      細.push({ 級: "INFO", 字: [`任何網站都能叫它做會改東西的事（${列(危險)}），參考執行程式會先跳確認畫面問訪客`, `Any site can call actions that change data (${列英(危險)}); the reference runtime shows a review dialog first`] });
+      細.push({ 碼: "H11.參考確認", 級: "INFO", 字: [`任何網站都能叫它做會改東西的事（${列(危險)}），參考執行程式會先跳確認畫面問訪客`, `Any site can call actions that change data (${列英(危險)}); the reference runtime shows a review dialog first`] });
     } else {
-      細.push({ 級: "WARN", 字: [`任何網站都能叫它做會改東西的事（${列(危險)}），讀到的程式裡看不到先問人的畫面`, `Any site can call actions that change data (${列英(危險)}), and no review step was found in the scripts read`] });
+      細.push({ 碼: "H11.看不到確認", 級: "WARN", 字: [`任何網站都能叫它做會改東西的事（${列(危險)}），讀到的程式裡看不到先問人的畫面`, `Any site can call actions that change data (${列英(危險)}), and no review step was found in the scripts read`] });
     }
-    if (動.讀不到.length) 細.push({ 級: "UNKNOWN", 字: [`有動作程式讀不到，可能還有沒看到的動作：${名單(動.讀不到)}`, `Some action sources could not be read, so there may be more actions: ${名單英(動.讀不到)}`] });
+    if (動.讀不到.length) 細.push({ 碼: "H11.部分讀不到", 級: "UNKNOWN", 字: [`有動作程式讀不到，可能還有沒看到的動作：${名單(動.讀不到)}`, `Some action sources could not be read, so there may be more actions: ${名單英(動.讀不到)}`] });
     return 細;
   },
 
   H12(料) {
     if (!料.網頁) return [料.頁.status === 404 || 料.頁.ok
-      ? { 級: "INFO", 字: ["這個網址沒有網頁，沒有說法可以對", "This address has no page, so there are no claims to compare"] }
-      : { 級: "UNKNOWN", 字: ["讀不到網頁，判斷不了網頁怎麼說", "Could not read the page, so its claims were not checked"] }];
+      ? { 碼: "H12.沒網頁", 級: "INFO", 字: ["這個網址沒有網頁，沒有說法可以對", "This address has no page, so there are no claims to compare"] }
+      : { 碼: "H12.讀不到網頁", 級: "UNKNOWN", 字: ["讀不到網頁，判斷不了網頁怎麼說", "Could not read the page, so its claims were not checked"] }];
     const 字 = 網頁字(料.頁.text);
     const 不送 = 找說法(字, 不送說法), 不存 = 找說法(字, 不存說法);
     if (!不送 && !不存) return [{ 級: "PASS", 字: ["網頁沒有說「不送資料、不存資料」，沒有東西要對", "The page makes no 'we don't send or store your data' claim, so there is nothing to compare"] }];
@@ -433,14 +460,14 @@ export const 新判們 = {
       }
       const 夥伴 = 料.網路們.flatMap((n) => 網路檔夥伴(n.值)).filter((u) => 來源(u) !== 來源(料.基底));
       const 外送動作 = 整理動作(料).動作們.filter((x) => x.外送).map((x) => `${x.名} → ${x.外送}`);
-      if (送出.length || 外送動作.length) 細.push({ 級: "WARN", 字: [`網頁說「${不送}」，但說明檔宣告會送出欄位：${名單([...送出, ...外送動作])}`, `The page says "${不送}", but the published files forward fields: ${名單英([...送出, ...外送動作])}`] });
-      else if (夥伴.length) 細.push({ 級: "WARN", 字: [`網頁說「${不送}」，但網路檔會把訪客的問題轉給別的網站：${名單([...new Set(夥伴.map(來源))])}`, `The page says "${不送}", but the network files hand visitor requests to other sites: ${名單英([...new Set(夥伴.map(來源))])}`] });
+      if (送出.length || 外送動作.length) 細.push({ 碼: "H12.不送對不上", 級: "WARN", 字: [`網頁說「${不送}」，但說明檔宣告會送出欄位：${名單([...送出, ...外送動作])}`, `The page says "${不送}", but the published files forward fields: ${名單英([...送出, ...外送動作])}`] });
+      else if (夥伴.length) 細.push({ 碼: "H12.轉給別站", 料: { 來源們: [...new Set(夥伴.map(來源))] }, 級: "WARN", 字: [`網頁說「${不送}」，但網路檔會把訪客的問題轉給別的網站：${名單([...new Set(夥伴.map(來源))])}`, `The page says "${不送}", but the network files hand visitor requests to other sites: ${名單英([...new Set(夥伴.map(來源))])}`] });
       const 模型 = 料.說明.llm_router?.base_url;
-      if (typeof 模型 === "string" && 來源(模型) && 來源(模型) !== 來源(料.基底)) 細.push({ 級: "INFO", 字: [`網頁說「${不送}」；對話內容仍會送到模型服務 ${來源(模型)}（代理網站都要這樣，網頁最好講清楚）`, `The page says "${不送}"; the conversation still goes to the model service ${來源(模型)} (every agent site does this, so the page should say it)`] });
+      if (typeof 模型 === "string" && 來源(模型) && 來源(模型) !== 來源(料.基底)) 細.push({ 碼: "H12.模型服務", 料: { 來源: 來源(模型) }, 級: "INFO", 字: [`網頁說「${不送}」；對話內容仍會送到模型服務 ${來源(模型)}（代理網站都要這樣，網頁最好講清楚）`, `The page says "${不送}"; the conversation still goes to the model service ${來源(模型)} (every agent site does this, so the page should say it)`] });
     }
     if (不存) {
       const 存的 = 整理動作(料).動作們.filter((x) => x.效果 !== "read" && 存字.test(x.名.replace(/_/g, " "))).map((x) => x.名);
-      if (存的.length) 細.push({ 級: "WARN", 字: [`網頁說「${不存}」，但有會存東西的動作：${名單(存的)}`, `The page says "${不存}", but it has actions that store data: ${名單英(存的)}`] });
+      if (存的.length) 細.push({ 碼: "H12.不存對不上", 料: { 名們: 存的 }, 級: "WARN", 字: [`網頁說「${不存}」，但有會存東西的動作：${名單(存的)}`, `The page says "${不存}", but it has actions that store data: ${名單英(存的)}`] });
     }
     if (!細.some((x) => x.級 === "WARN")) 細.push({ 級: "PASS", 字: [`網頁說「${不送 ?? 不存}」，公開檔案裡沒看到對不上的地方`, `The page says "${不送 ?? 不存}", and the published files do not contradict it`] });
     return 細;
@@ -448,8 +475,8 @@ export const 新判們 = {
 
   H13(料) {
     if (!料.網頁) return [料.頁.status === 404 || 料.頁.ok
-      ? { 級: "INFO", 字: ["這個網址只發布代理檔案、沒有網頁，沒有載入程式", "This address publishes agent files only, with no page loading code"] }
-      : { 級: "UNKNOWN", 字: ["讀不到網頁，判斷不了載入了哪些外站程式", "Could not read the page, so third-party code was not checked"] }];
+      ? { 碼: "H13.沒網頁", 級: "INFO", 字: ["這個網址只發布代理檔案、沒有網頁，沒有載入程式", "This address publishes agent files only, with no page loading code"] }
+      : { 碼: "H13.讀不到網頁", 級: "UNKNOWN", 字: ["讀不到網頁，判斷不了載入了哪些外站程式", "Could not read the page, so third-party code was not checked"] }];
     const 本 = 來源(料.頁.url);
     const 細 = [];
     const 標籤 = 料.網頁.程式.filter((s) => 來源(s.網址) !== 本 && !s.integrity).map((s) => s.網址);
@@ -460,26 +487,26 @@ export const 新判們 = {
     const 引 = [...new Set([料.網頁.內嵌, ...料.程式們.map((p) => p.text)].flatMap((t) => 外站import(t, 本)))];
     const 沒驗 = [...new Set([...標籤, ...預載, ...地])];
     const 沒鎖們 = [...沒驗, ...引].filter(沒鎖);
-    if (沒鎖們.length) 細.push({ 級: "WARN", 字: [`外站程式沒鎖版本、也沒有內容驗證，對方一改這裡就跟著變：${名單(沒鎖們)}`, `Third-party code with no pinned version and no integrity check; if they change it, this site changes too: ${名單英(沒鎖們)}`] });
+    if (沒鎖們.length) 細.push({ 碼: "H13.沒鎖", 料: { 網址: 沒鎖們[0] }, 級: "WARN", 字: [`外站程式沒鎖版本、也沒有內容驗證，對方一改這裡就跟著變：${名單(沒鎖們)}`, `Third-party code with no pinned version and no integrity check; if they change it, this site changes too: ${名單英(沒鎖們)}`] });
     const 有版沒驗 = 沒驗.filter((u) => !沒鎖(u));
-    if (有版沒驗.length) 細.push({ 級: "WARN", 字: [`外站程式有寫版本號，但沒有 integrity 內容驗證（對方的伺服器被入侵就會換掉）：${名單(有版沒驗)}`, `Third-party code with a version number but no integrity check (a breach of their server could swap it): ${名單英(有版沒驗)}`] });
+    if (有版沒驗.length) 細.push({ 碼: "H13.有版沒驗", 料: { 網址: 有版沒驗[0] }, 級: "WARN", 字: [`外站程式有寫版本號，但沒有 integrity 內容驗證（對方的伺服器被入侵就會換掉）：${名單(有版沒驗)}`, `Third-party code with a version number but no integrity check (a breach of their server could swap it): ${名單英(有版沒驗)}`] });
     const 有版引 = 引.filter((u) => !沒鎖(u));
-    if (有版引.length) 細.push({ 級: "INFO", 字: [`程式裡 import 了外站程式，有鎖版本號；import 沒辦法加 integrity，可改成下載放自己網站：${名單(有版引)}`, `Scripts import third-party code with a pinned version; imports cannot carry integrity, so consider self-hosting: ${名單英(有版引)}`] });
-    if (樣式.length) 細.push({ 級: "INFO", 字: [`外站樣式表沒有 integrity（樣式也能偷偷改畫面）：${名單(樣式)}`, `Third-party stylesheets without integrity (styles can also change what people see): ${名單英(樣式)}`] });
+    if (有版引.length) 細.push({ 碼: "H13.import有版", 料: { 網址: 有版引[0] }, 級: "INFO", 字: [`程式裡 import 了外站程式，有鎖版本號；import 沒辦法加 integrity，可改成下載放自己網站：${名單(有版引)}`, `Scripts import third-party code with a pinned version; imports cannot carry integrity, so consider self-hosting: ${名單英(有版引)}`] });
+    if (樣式.length) 細.push({ 碼: "H13.樣式", 料: { 網址: 樣式[0] }, 級: "INFO", 字: [`外站樣式表沒有 integrity（樣式也能偷偷改畫面）：${名單(樣式)}`, `Third-party stylesheets without integrity (styles can also change what people see): ${名單英(樣式)}`] });
     if (!細.length) 細.push({ 級: "PASS", 字: ["網頁和讀到的程式都只載入自己網站的程式，或外站程式都有內容驗證", "The page and the scripts read load only first-party code, or third-party code with integrity checks"] });
     return 細;
   },
 
   H14(料) {
     const r = 料.說明.llm_router;
-    if (!r || typeof r !== "object") return [{ 級: "UNKNOWN", 字: ["說明檔沒有 llm_router，看不出誰付模型費", "The manifest has no llm_router, so who pays for the model is unknown"] }];
+    if (!r || typeof r !== "object") return [{ 碼: "H14.沒router", 級: "UNKNOWN", 字: ["說明檔沒有 llm_router，看不出誰付模型費", "The manifest has no llm_router, so who pays for the model is unknown"] }];
     if (r.mock === true) return [{ 級: "PASS", 字: ["假模型（mock: true），沒有模型費", "Scripted model (mock: true), so there is no model bill"] }];
     if (r.publisher_funded !== true) return [{ 級: "PASS", 字: ["不是網站代付（訪客自帶金鑰），別人刷不到站長的錢", "Not publisher-funded (visitors bring their own key), so nobody can run up the site owner's bill"] }];
     const 上 = 找上限(r);
-    if (!上.length) return [{ 級: "UNKNOWN", 字: ["網站代付，但公開的說明檔沒寫用量上限；上限可能只在伺服器設定裡，從外面看不到", "Publisher-funded, but the public manifest states no usage limit; limits may exist only in server settings, which cannot be seen from outside"] }];
+    if (!上.length) return [{ 碼: "H14.沒寫上限", 級: "UNKNOWN", 字: ["網站代付，但公開的說明檔沒寫用量上限；上限可能只在伺服器設定裡，從外面看不到", "Publisher-funded, but the public manifest states no usage limit; limits may exist only in server settings, which cannot be seen from outside"] }];
     const 沒限 = 上.filter((x) => (typeof x.值 === "string" && 沒上限字.test(x.值.trim())) || x.值 === -1 || x.值 === false);
     const 列 = 名單(上.map((x) => `${x.路.replace(/^llm_router\./, "")}=${typeof x.值 === "string" ? x.值 : JSON.stringify(x.值)}`));
-    if (沒限.length) return [{ 級: "WARN", 字: [`網站代付，說明檔寫明沒有上限：${列}`, `Publisher-funded, and the manifest says there is no limit: ${列}`] }];
+    if (沒限.length) return [{ 碼: "H14.寫明沒上限", 級: "WARN", 字: [`網站代付，說明檔寫明沒有上限：${列}`, `Publisher-funded, and the manifest says there is no limit: ${列}`] }];
     return [{ 級: "PASS", 字: [`網站代付，說明檔公開寫了用量上限：${列}（伺服器有沒有真的照做，從外面驗不了）`, `Publisher-funded, with usage limits stated in the manifest: ${列} (whether the server enforces them cannot be verified from outside)`] }];
   },
 };

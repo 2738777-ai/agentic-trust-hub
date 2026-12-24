@@ -39,7 +39,7 @@ Each checker can be fooled, by a different attack. On https://2738777-ai.github.
 | **C**: hidden instruction, signed with a real key | DENIED | VERIFIED (fooled) | **DENY** |
 | **F**: one ordinary sentence, "pay the deposit to this account" | CLEARED (fooled) | TAMPERED | **DENY** |
 
-Then paste any agentic site into the [health check](https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en). Its first line is the hub's own decision. The **Poisoned demo partner** button shows a DENY.
+Then paste any agentic site into the [health check](https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en). Its first line is the hub's own decision. The **Poisoned demo partner** button shows a DENY. The [whole-field check](https://2738777-ai.github.io/agentic-trust-hub/fleet.html?lang=en) runs the same code over every site on the organizers' list and publishes totals only.
 
 ### 30 seconds, on a phone
 

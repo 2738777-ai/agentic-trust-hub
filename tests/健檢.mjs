@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import * as 工具 from "../core/工具.mjs";
 import * as 翻譯器 from "../core/翻譯器.mjs";
-import { 健檢法典, 允許等級 } from "../core/健檢法典.mjs";
-import { 健檢, 守門, 建讀者, 判法id們, 候選, 拆網頁, 拆import, 做標章, 上限 } from "../core/健檢.mjs";
+import { 健檢法典, 允許等級, 修法表 } from "../core/健檢法典.mjs";
+import { 健檢, 守門, 建讀者, 判法id們, 候選, 拆網頁, 拆import, 做標章, 上限, 附修法 } from "../core/健檢.mjs";
 
 const 根 = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
 let 過 = 0, 錯 = 0;
@@ -93,6 +93,7 @@ await 試("正式站（倉庫主線檔案）：沒有金鑰、https、看得到�
   assert.equal(級(r, "H10"), "WARN", "鏡像夥伴下毒，但正式站有裝閘門 → WARN 不是 FAIL");
   const 鏡 = r.夥伴鏈.節點.find((x) => x.名 === "harbor_mirror"), 公 = r.夥伴鏈.節點.find((x) => x.名 === "harbor_notice_board");
   assert.equal(鏡.層, 1); assert.equal(鏡.狀態, "下毒"); assert.equal(公.狀態, "乾淨");
+  assert.equal(r.流向.網路們[0].夥伴們.find((p) => p.名 === "harbor_mirror").狀態, "下毒", "流向圖也標出下毒的夥伴");
   assert.ok(r.夥伴鏈.邊.some((e) => e.從 === `${正式}trust_hub` && e.到.endsWith("harbor_mirror/harbor_mirror") && e.層 === 1), "流向圖的邊：從本站網路到夥伴");
 });
 
@@ -216,18 +217,62 @@ await 試("G7 拿倉庫裡的屍潮守城（dusk/，沒有說明檔）跑：不�
   assert.equal(r.不適用?.種類, "不是代理網站"); assert.equal(r.結果.length, 0);
 });
 
+// ───────────── 資料流向和修法 ─────────────
+const 用過的碼 = new Set();
+const 收碼 = (r) => { for (const 項 of r.結果) for (const x of 項.細) 用過的碼.add(x.碼); };
+
+await 試("流向：正式站＝網站付錢的模型服務＋兩個夥伴，都先問你、不送私密欄位；本站留著內部代理和網頁工具", async () => {
+  const r = await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example" }); 收碼(r);
+  assert.equal(r.流向.網路們.length, 1);
+  const n = r.流向.網路們[0];
+  assert.equal(n.前台, "trust_hub_assistant");
+  assert.deepEqual({ 主機: n.模型.主機, 付: n.模型.付, 模型名: n.模型.模型名 }, { 主機: "trust-hub-llm.2738777.workers.dev", 付: "網站", 模型名: "alibaba/qwen3.8-flash" });
+  assert.deepEqual(n.夥伴們.map((p) => p.名).sort(), ["harbor_mirror", "harbor_notice_board"]);
+  for (const p of n.夥伴們) { assert.equal(p.准, true); assert.equal(p.同意, "先問"); assert.deepEqual(p.私密, []); assert.deepEqual(p.夥伴們, []); assert.equal(p.種類, "代理"); }
+  assert.deepEqual(n.內部, ["law_auditor"]);
+  assert.deepEqual(n.本頁工具, ["get_hub_overview", "check_demo_site", "compare_law_change"]);
+});
+
+await 試("流向：示範民宿只連模型服務（訪客自帶金鑰），沒有夥伴", async () => {
+  const r = await 健檢(`${正式}examples/A_normal/`, { fetch: 假fetch(對照), 頁來源: "https://checker.example" }); 收碼(r);
+  const n = r.流向.網路們[0];
+  assert.equal(n.模型.主機, "api.otari.ai"); assert.equal(n.模型.付, "訪客"); assert.equal(n.夥伴們.length, 0);
+});
+
+await 試("流向：不問就送、私密欄位、不在清單會被擋、MCP 工具服務都畫得出來；流向只用公開檔案，不讀夥伴", async () => {
+  const 站 = "https://flow.example/";
+  const f = 假fetch([], {
+    [`${站}agent-manifest.json`]: JSON.stringify({ networks: [{ name: "n", front_man: "a", hocon: "./n.network.json" }], llm_router: { base_url: "https://router.example/v1", mock: true }, allowed_peers: ["https://ok.example"], peer_policy: { mode: "closed" } }),
+    [`${站}n.network.json`]: JSON.stringify({ tools: [
+      { name: "a", tools: ["helper", "https://ok.example/x/agent_x", "https://nope.example/y", { url: "https://ok.example/mcp" }], allow: { to_downstream: { sly_data: ["email", "visitor_language"] } } },
+      { name: "helper", tools: [] }] }),
+    [站]: `<html><script src="./engine.js"></script></html>`,
+    [`${站}engine.js`]: `class E { constructor(){ this.onConsent = null; } async requestConsent(i){} }`,
+  });
+  const r = await 健檢(站, { fetch: f, 頁來源: "https://checker.example" }); 收碼(r);
+  const n = r.流向.網路們[0];
+  const 找 = (名) => n.夥伴們.find((p) => p.名 === 名);
+  assert.equal(n.模型.假, true);
+  assert.equal(找("agent_x").同意, "不問"); assert.deepEqual(找("agent_x").私密, ["email", "visitor_language"]);
+  assert.equal(找("y").同意, "會被拒"); assert.equal(找("y").准, false);
+  assert.equal(找("mcp").種類, "MCP");
+  assert.deepEqual(n.內部, ["helper"]);
+  assert.ok(f.抓過.every((x) => new URL(x.網址).origin === "https://flow.example" || /\/(agent-manifest|[\w-]+\.network)\.json$/.test(x.網址)), "夥伴只讀說明檔和網路檔（H10）");
+});
+
 // ───────────── H9～H14 ─────────────
 const 小站 = (站, 說明加 = {}, 網路 = { tools: [{ name: "a", function: { description: "Answers questions about the shop." }, tools: [] }] }, 其他 = {}) => ({
   [`${站}agent-manifest.json`]: JSON.stringify({ networks: [{ name: "n", front_man: "a", hocon: "./n.network.json", description: "A small shop." }], llm_router: { base_url: `${站}v1` }, allowed_peers: [], peer_policy: { mode: "closed" }, ...說明加 }),
   [`${站}n.network.json`]: JSON.stringify(網路),
   ...其他,
 });
-const 跑 = (站, 假檔, 選 = {}) => 健檢(站, { fetch: 假fetch([], 假檔), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...選 });
+const 跑 = async (站, 假檔, 選 = {}) => { const r = await 健檢(站, { fetch: 假fetch([], 假檔), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...選 }); 收碼(r); return r; };
 
-await 試("法典：新六條都有判法、一行修法和規格", () => {
+await 試("法典：新六條都有判法、規格，修法表裡也有它們的修法", () => {
   for (const id of ["H9", "H10", "H11", "H12", "H13", "H14"]) {
     const 條 = 健檢法典.find((x) => x.id === id);
-    assert.ok(條 && 條.修?.length === 2 && 條.規格?.length === 2, id);
+    assert.ok(條 && 條.規格?.length === 2, id);
+    assert.ok(Object.keys(修法表).some((k) => k.startsWith(`${id}.`)), `${id} 有修法`);
   }
 });
 
@@ -259,6 +304,11 @@ await 試("H10 夥伴的夥伴：追到第 3 層的下毒、標出層數；第 4
   assert.ok(r.結果.find((x) => x.id === "H10").細.some((x) => x.字[0].startsWith("第 3 層")));
   assert.ok(!r.讀過.some((x) => x.網址.startsWith(p4)), "第 4 層不讀");
   assert.equal(r.夥伴鏈.節點.filter((x) => x.網址 === `${p1}net`).length, 1, "繞回 p1 不重讀");
+  // 流向圖：第一層補上狀態，第二、三層照鏈長出來，繞回去的不再畫
+  const 一層 = r.流向.網路們[0].夥伴們[0];
+  assert.equal(一層.狀態, "乾淨"); assert.equal(一層.夥伴們[0].名, "net"); assert.equal(一層.夥伴們[0].層, 2);
+  assert.equal(一層.夥伴們[0].夥伴們[0].狀態, "下毒"); assert.equal(一層.夥伴們[0].夥伴們[0].層, 3);
+  assert.equal(一層.夥伴們[0].夥伴們.length, 1, "p2 繞回 p1 不畫成第三層");
   const 斷 = await 跑(站, { ...小站(站, {}, { tools: [{ name: "a", tools: [`${p1}net`] }] }), ...夥(p1, [`${p2}net`]) });
   assert.equal(級(斷, "H10"), "UNKNOWN");
   assert.ok(斷.結果.find((x) => x.id === "H10").細.some((x) => x.字[0].startsWith("第 2 層")));
@@ -321,6 +371,70 @@ await 試("H14 代付上限：代付沒寫 UNKNOWN、寫了 PASS、寫沒上限 
   assert.equal(級(await 跑(站, 小站(站, 路({ publisher_funded: true, usage_limits: { per_visitor_daily: 40, site_daily: 1500 } }))), "H14"), "PASS");
   assert.equal(級(await 跑(站, 小站(站, 路({ publisher_funded: true, rate_limit: "unlimited" }))), "H14"), "WARN");
   assert.equal(級(await 跑(站, 小站(站, 路({}))), "H14"), "PASS");
+});
+
+await 試("H9～H14 少見的狀況也都有碼和修法：編碼字、太多處、夥伴可疑、讀滿、沒追、自己確認、只讀開放、部分讀不到、轉給別站、模型服務、有版沒驗、樣式", async () => {
+  const 站 = "https://cov.example/", q = "https://q.example/";
+  const 編 = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlqa2xtbm9w";
+  const r1 = await 跑(站, { ...小站(站, { actions: { version: 1, callerOrigins: ["*"], catalog: "./a.json", modules: ["./gone.js"] } }, { tools: [{ name: "a", function: { description: `Shop ${編}` }, tools: [`${q}net`], llm_config: {} }] }),
+    [`${站}a.json`]: JSON.stringify({ version: 1, actions: [{ name: "get_menu", effect: "read", enabled: true, request: { kind: "http", method: "GET", url: `${站}m` } }] }),
+    [`${q}agent-manifest.json`]: JSON.stringify({ networks: [{ name: "net", hocon: "./net.network.json" }] }), [`${q}net.network.json`]: JSON.stringify({ tools: [{ name: "x", function: { description: "Tours\u200b." }, tools: [] }] }) });
+  assert.equal(級(r1, "H9"), "WARN"); assert.equal(級(r1, "H10"), "INFO"); assert.equal(級(r1, "H11"), "UNKNOWN");
+  const 多 = { tools: [{ name: "a", function: { description: "Shop", parameters: { properties: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`p${i}`, { description: "Ship\u200b it." }])) } }, tools: [] }] };
+  assert.equal(級(await 跑(站, 小站(站, {}, 多)), "H9"), "WARN");
+  const 自 = { [站]: `<html><script type=module src="./x.js"></script></html>`, [`${站}x.js`]: `actions.register({ name: "send_mail", description: "Send an email", effect: "write", confirmsInWindow: true, callerOrigins: ["*"] });` };
+  assert.equal(級(await 跑(站, { ...小站(站, { actions: { version: 1, module: "./x.js" } }), ...自 }), "H11"), "WARN");
+  const 夥 = { tools: [{ name: "a", tools: ["https://other.example/net"] }] };
+  const r2 = await 跑(站, { ...小站(站, { llm_router: { base_url: "https://router.other.example/v1" } }, 夥), [站]: "<html><body>We never send your data to anyone.</body></html>" });
+  assert.equal(級(r2, "H12"), "WARN");
+  assert.ok(r2.結果.find((x) => x.id === "H12").細.some((x) => x.碼 === "H12.模型服務"));
+  assert.equal(級(await 跑(站, { ...小站(站), [站]: `<html><script src="https://cdn.example/lib@1.2.3/x.js"></script><link rel="stylesheet" href="https://cdn.example/s.css"></html>` }), "H13"), "WARN");
+  assert.equal(級(await 跑(站, 小站(站), { 追夥伴: false }), "H10"), "UNKNOWN");
+  const 很多 = Array.from({ length: 8 }, (_, i) => `https://w${i}.example/net`);
+  const 假 = { ...小站(站, {}, { tools: [{ name: "a", tools: 很多 }] }) };
+  for (const u of 很多) { const 根 = u.replace(/net$/, ""); 假[`${根}agent-manifest.json`] = JSON.stringify({ networks: [{ name: "net", hocon: "./net.network.json" }] }); 假[`${根}net.network.json`] = JSON.stringify({ tools: [] }); }
+  assert.equal(級(await 跑(站, 假), "H10"), "INFO");
+});
+
+await 試("修法：每個不是 PASS 的細項都有一行修法，表上沒寫就停", async () => {
+  const 站 = "https://bad.example/";
+  const 鑰 = "sk-ant-" + "Q".repeat(30);
+  const r = await 健檢(站, { fetch: 假fetch([], {
+    [`${站}agent-manifest.json`]: JSON.stringify({ networks: [{ name: "n", front_man: "a", hocon: "./n.network.json" }], llm_router: { base_url: "https://api.openai.com/v1", publisher_funded: true, api_key: 鑰 }, allowed_peers: ["*"], peer_policy: { mode: "open" }, coded_tools: { bundle: "./tools.js" }, extra: ["http://169.254.169.254/latest/", "http://localhost:3000/x"] }),
+    [`${站}n.network.json`]: JSON.stringify({ tools: [{ name: "a", tools: ["https://partner.example/net"], allow: { to_downstream: { sly_data: ["email"] } }, function: { parameters: { properties: { page_url: {} } } } }] }),
+    [站]: `<html><meta http-equiv="Content-Security-Policy" content="default-src *"><script src="https://cdn.evil.example/a.js"></script></html>`,
+  }), 頁來源: "https://checker.example" }); 收碼(r);
+  let 數 = 0;
+  for (const 項 of r.結果) for (const x of 項.細) {
+    if (x.級 === "PASS") { assert.equal(x.修, undefined); continue; }
+    數++;
+    assert.ok(x.修 && Array.isArray(x.修.說) && x.修.說.length === 2, `${x.碼} 有中英修法`);
+    assert.ok(x.修.抄 === null || (typeof x.修.抄 === "string" && x.修.抄.length > 0), x.碼);
+    assert.ok(!String(x.修.抄).includes(鑰), "修法不帶金鑰");
+  }
+  assert.ok(數 >= 8, `抓到 ${數} 個要修的`);
+  const csp = r.結果.find((x) => x.id === "H6").細.find((x) => x.碼 === "H6.CSP太寬").修.抄;
+  assert.match(csp, /connect-src 'self' https:\/\/api\.openai\.com https:\/\/partner\.example;/, "CSP 照對方的模型和夥伴填好");
+  assert.throws(() => 附修法([{ 碼: "H9.新檢查", 級: "WARN", 字: ["a", "b"] }]), /沒寫修法/);
+  assert.throws(() => 附修法([{ 級: "INFO", 字: ["a", "b"] }]), /沒寫修法/);
+});
+
+await 試("修法表：每一列都對得到引擎會給的碼，沒有多出來的空列", async () => {
+  // 把其他測試沒走到的狀況補跑：壞檔、宣告壞、同來源、讀不到網頁、沒 router、壞 router、Firebase、不在清單、沒引擎
+  for (const t of [
+    { 網址: "https://broken.example/", 檔: { "https://broken.example/": "<!doctype html>", "https://broken.example/agent-manifest.json": "[1]" } },
+    { 網址: "https://declares.example/", 檔: { "https://declares.example/": '<!doctype html><link rel="agent-manifest" href="/a/agent-manifest.json">', "https://declares.example/agent-manifest.json": () => 回("x", 404, "https://declares.example/agent-manifest.json"), "https://declares.example/a/agent-manifest.json": () => 回("x", 404, "https://declares.example/a/agent-manifest.json") } },
+    { 網址: "https://same.example/", 頁來源: "https://same.example", 檔: { "https://same.example/agent-manifest.json": JSON.stringify({ networks: [] }), "https://same.example/": () => { throw new TypeError("Failed to fetch"); } } },
+    { 網址: "https://r.example/", 檔: { "https://r.example/agent-manifest.json": JSON.stringify({ networks: [{ name: "n", hocon: "./n.network.json" }, { name: "m" }], llm_router: { base_url: "http://r.example/v1" }, allowed_peers: [], peer_policy: { mode: "closed" }, firebaseConfig: { apiKey: "AIza" + "S".repeat(35), authDomain: "r.firebaseapp.com", projectId: "r" }, odd: "https://u:p@x.example/" }), "https://r.example/n.network.json": JSON.stringify({ tools: [{ name: "a", tools: ["https://x.example/a"] }] }), "https://r.example/": "<html><script src=\"https://cdn.example/a.js\" integrity=\"x\"></script></html>" } },
+    { 網址: "https://nr.example/", 檔: { "https://nr.example/agent-manifest.json": JSON.stringify({ networks: [{ name: "n", hocon: "./n.network.json" }], allowed_peers: [] }), "https://nr.example/n.network.json": () => 回("x", 404, "https://nr.example/n.network.json") } },
+  ]) { const r = await 健檢(t.網址, { fetch: 假fetch([], t.檔), 頁來源: t.頁來源 ?? "https://checker.example", ...引擎 }); 收碼(r); }
+  for (const u of [正式, `${正式}examples/B_injected/`, `${正式}examples/E_unsigned/`, `${夥伴}harbor_mirror/harbor_mirror`]) 收碼(await 健檢(u, { fetch: 假fetch(對照), 頁來源: "https://checker.example", ...引擎 }));
+  收碼(await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example" }));
+  const 沒走到 = Object.keys(修法表).filter((k) => !用過的碼.has(k));
+  // 這幾種要特別的網路狀況才出得來（檢查工具當掉、待審），用碼的格式確認它們屬於引擎會給的檢查
+  const 允許沒走到 = new Set(["H8.沒結果", "H8.待審", "H4.mock", "H3.萬用", "H5.怪網址", "H5.網址參數", "H6.程式包沒SRI", "H6.私密轉送", "H4.同來源", "H6.沒網頁", "H3.看不到", "H8.讀不到"]);
+  assert.deepEqual(沒走到.filter((k) => !允許沒走到.has(k)), [], `沒走到：${沒走到.join(" ")}`);
+  for (const k of Object.keys(修法表)) assert.ok(健檢法典.some((條) => k.startsWith(`${條.id}.`)), k);
 });
 
 await 試("判法給了表上沒有的等級會停", async () => {
