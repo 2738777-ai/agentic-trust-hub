@@ -34,7 +34,8 @@ async function 排隊(主機) {
 }
 let 總讀 = 0;
 const 全程上限 = 12000;
-const 存 = new Map(), 准主機 = new Set(); let 名單外 = 0, 省下 = 0;
+const 存 = new Map(), 准主機 = new Set(["trust-hub-llm.2738777.workers.dev"]);   // 最後一個是我們自己的示範夥伴
+let 名單外 = 0, 省下 = 0;
 async function 慢讀(網址) {
   const 址 = String(網址?.url ?? 網址).split("#")[0], 主機 = new URL(址).host;
   if (!准主機.has(主機)) { 名單外++; throw new TypeError("off-list host, not read"); }

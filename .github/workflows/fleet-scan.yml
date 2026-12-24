@@ -23,8 +23,6 @@ jobs:
       - name: 抓主辦方公開名單
         run: curl -fsSL -o "$RUNNER_TEMP/list.md" https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/docs/agentic_websites.md
       - name: 慢速檢查（只讀公開檔案）
-        env:
-          SCAN_LIMIT: "6"
         run: node tools/全場體檢.mjs "$RUNNER_TEMP/list.md" "$RUNNER_TEMP/raw.json" https://2738777-ai.github.io/agentic-trust-hub/
       - name: 加密逐站結果並留在這個分支
         run: |
