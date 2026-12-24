@@ -86,8 +86,9 @@ await 試("正式站（倉庫主線檔案）：沒有金鑰、https、看得到�
   assert.equal(級(r, "H3"), "PASS");
   assert.equal(級(r, "H4"), "INFO");
   assert.ok(["UNKNOWN", "PASS", "INFO"].includes(級(r, "H6")));
-  // H10 是 G1 唯一的例外：夥伴只讀說明檔和網路檔
-  assert.ok(r.讀過.filter((x) => String(x.網址).startsWith(夥伴)).every((x) => x.夥伴 && /\/(agent-manifest|[\w-]+\.network)\.json$/.test(x.網址)), "夥伴只讀公開說明檔和網路檔");
+  // H10 是 G1 唯一的例外：夥伴只讀說明檔、網路檔，下毒的再讀簽章檔
+  assert.ok(r.讀過.filter((x) => String(x.網址).startsWith(夥伴)).every((x) => x.夥伴 && /\/(agent-manifest|agent-facts\.signed|[\w-]+\.network)\.json$/.test(x.網址)), "夥伴只讀公開說明檔、網路檔、簽章檔");
+  assert.ok(!r.讀過.some((x) => /harbor_notice_board\/agent-facts/.test(x.網址)), "沒下毒的夥伴不多讀簽章檔");
   assert.equal(級(r, "H14"), "PASS", "正式站公開寫了代付上限");
   assert.equal(級(r, "H9"), "PASS"); assert.equal(級(r, "H11"), "PASS"); assert.equal(級(r, "H12"), "PASS"); assert.equal(級(r, "H13"), "PASS");
   assert.equal(級(r, "H10"), "WARN", "鏡像夥伴下毒，但正式站有裝閘門 → WARN 不是 FAIL");
@@ -451,6 +452,12 @@ await 試("示範夥伴：宣告＋插座重跑判拒＋有閘門才降成 INFO�
   assert.equal(級(沒宣告, "H10"), "WARN", "沒宣告：照原本的 WARN");
   const 宣告別的 = await 健檢(正式, { fetch: 假fetch(對照, 換說明((m) => ({ ...m, demo_partners: ["https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board"] }))), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
   assert.equal(級(宣告別的, "H10"), "WARN", "宣告的不是下毒那個：不算");
+  // 由來：2026-12-24 吉士截圖，鏡像站明明有簽章，H10 卻寫 MISSING_FACTS（其實是沒去讀）
+  const 有讀 = await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
+  const 鏡 = 有讀.夥伴鏈.節點.find((x) => /harbor_mirror/.test(x.網址));
+  assert.match(鏡.示範.理由, /NandaSeal 說 VERIFIED/, "鏡像站的簽章是真的，不准說沒有");
+  const 章壞 = await 健檢(正式, { fetch: 假fetch(對照, { [`${夥伴}harbor_mirror/agent-facts.signed.json`]: () => { throw new TypeError("Failed to fetch"); } }), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
+  assert.equal(級(章壞, "H10"), "WARN", "簽章檔讀不到：不算驗過，也不說沒有簽章");
   const 沒引擎 = await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0 });
   assert.equal(級(沒引擎, "H10"), "WARN", "沒有插座引擎重跑：沒驗到，不降");
   const 沒閘 = await 健檢(`${正式}health.html`, { fetch: 假fetch(對照, { [`${正式}index.html`]: "<!doctype html><p>no agent</p>", [正式]: "<!doctype html><p>no agent</p>" }), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
