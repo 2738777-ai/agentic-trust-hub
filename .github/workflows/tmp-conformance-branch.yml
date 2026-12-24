@@ -17,11 +17,8 @@ jobs:
       - run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web "$RUNNER_TEMP/agentic-web"
       - name: 跑檢查（只查檔案）
         run: |
-          python3 -c "import http.server as h
-class H(h.SimpleHTTPRequestHandler):
-    def end_headers(self):
-        self.send_header('Access-Control-Allow-Origin','*'); super().end_headers()
-h.ThreadingHTTPServer(('127.0.0.1',8099),H).serve_forever()" >/dev/null 2>&1 &
+          npx --yes http-server -p 8099 --cors -s -c-1 . &
+          sleep 8
           sleep 1
           cd "$RUNNER_TEMP/agentic-web"
           git log -1 --format='主辦方版本：%h %ci'
