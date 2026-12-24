@@ -62,6 +62,7 @@ export const 健檢法典 = [
       ["WARN", "用了參考執行程式，但讀到的程式都沒裝同意畫面（參考程式沒裝時會直接放行）"],
       ["INFO", "links.json 或網路檔指到的夥伴不在 allowed_peers（執行時會被拒）"],
       ["PASS", "清單制，而且看得到同意畫面；或清單是空的、根本不找別的網站"],
+      ["INFO", "讀到的程式裡看不到同意畫面，但說明檔 peer_policy 宣告先問訪客（consent: ask_visitor；網站自己說的，沒驗到）"],
       ["UNKNOWN", "沒用參考執行程式，同意畫面要實際操作才看得到"],
     ],
     規格: ["§3.2 Consent、§5 Consent before contact", "§3.2 Consent, §5 Consent before contact"],
@@ -101,6 +102,7 @@ export const 健檢法典 = [
       ["INFO", "網路檔把私密欄位（sly_data）轉給別的網路：列出欄位名"],
       ["INFO", "這個網址只發布代理檔案、沒有網頁（外流防護要看呼叫它的網站）"],
       ["PASS", "CSP 有限制、外站程式都有驗證"],
+      ["INFO", "貼的是同一個網站的子頁、那頁不跑代理：改看代理所在的首頁，那頁自己的 CSP 照實寫出來"],
       ["UNKNOWN", "網頁沒寫 CSP 標籤（可能用 HTTP 標頭送，瀏覽器跨站讀不到）"],
     ],
     規格: ["§4 Threat boundary（少用外站程式、嚴格 CSP）、§3.3 coded-tool SRI、§5 Private context by exception", "§4 Threat boundary (few third-party scripts, strict CSP), §3.3 coded-tool SRI, §5 Private context by exception"],
@@ -134,6 +136,7 @@ export const 健檢法典 = [
       ["FAIL", "某一層的夥伴說明藏了像指令的句子（標出第幾層、哪個夥伴、哪個欄位）"],
       ["WARN", "同上，但這個網站有裝插座閘門（執行時會先檢查夥伴、擋下它）"],
       ["INFO", "某層夥伴說明夾了看不見的字元或編碼字；或讀滿上限、超過 3 層沒再追"],
+      ["INFO", "下毒的夥伴是網站在說明檔 demo_partners 宣告的示範，本頁用插座引擎和法典重跑判「拒」，網站也裝了閘門（執行時不會跑它）"],
       ["UNKNOWN", "某一層的夥伴讀不到或被守門擋下（標出第幾層）"],
       ["PASS", "沒有夥伴，或追到的每一層都沒看到問題"],
     ],
@@ -252,7 +255,8 @@ export const 修法表 = {
   "H3.萬用": (料) => ({ 說: ["拿掉萬用字元，一個一個寫夥伴的網址：", "Remove the wildcard and list each partner:"], 抄: 收清單(料.夥伴來源) }),
   "H3.不在清單": (料) => ({ 說: ["真的要找它們就加進清單；不找就從網路檔拿掉：", "If you do call them, add them to the list; otherwise remove them from the network file:"], 抄: `"allowed_peers": ${JSON.stringify([...(料.准 ?? []), ...(料.缺 ?? [])])}` }),
   "H3.沒裝同意": () => ({ 說: ["在網頁的程式裡裝同意畫面，找夥伴前先問訪客：", "Attach a consent screen in your page script so visitors are asked before any partner call:"], 抄: 'engine.onConsent = async (info) => (confirm(`Send "${info.requestText}" to ${info.peerOrigin}?`) ? "allow" : "decline");' }),
-  "H3.看不到": () => ({ 說: ["公開檔案看不出有沒有先問。有的話，在說明檔寫清楚，讓別人看得到：", "Public files cannot show whether you ask first. If you do, say so in the manifest:"], 抄: `"peer_policy": { "mode": "closed", "note": "Asks the visitor on a card before contacting any partner site." }` }),
+  "H3.看不到": () => ({ 說: ["公開檔案看不出有沒有先問。有的話，在說明檔寫清楚，讓別人看得到（這頁會改成「值得知道：自己宣告、沒驗到」）：", "Public files cannot show whether you ask first. If you do, say so in the manifest (this page then shows it as INFO: declared, not verified):"], 抄: `"peer_policy": { "mode": "closed", "consent": "ask_visitor", "note": "Asks the visitor on a card before contacting any partner site." }` }),
+  "H3.宣告先問": () => ({ 說: ["不用改設定。想讓這條變「沒問題」，就讓檢查讀得到你的同意畫面：用參考執行程式並裝上 onConsent。", "Nothing to change. To make this PASS, let the check see your consent screen: use the reference runtime and attach onConsent."], 抄: null }),
 
   "H4.沒router": () => ({ 說: ["在說明檔寫模型服務資訊：", "Add router metadata to the manifest:"], 抄: `"llm_router": { "base_url": "https://your-router.example/v1", "publisher_funded": false }` }),
   "H4.壞網址": (料) => ({ 說: ["模型服務要用公開的 https 網址：", "The model router needs a public https URL:"], 抄: `"base_url": "${String(料.網址 ?? "https://your-router.example/v1").replace(/^http:\/\//i, "https://")}"` }),
@@ -271,6 +275,9 @@ export const 修法表 = {
   "H6.程式包沒SRI": (料) => ({ 說: ["算出驗證碼，寫進說明檔 coded_tools.integrity（前面加 sha384-）：", "Compute the digest and put it in coded_tools.integrity (prefixed sha384-):"], 抄: 算SRI(料.網址) }),
   "H6.私密轉送": () => ({ 說: ["只留夥伴真的需要的欄位，其他拿掉：", "Keep only the fields the partner really needs:"], 抄: `"allow": { "to_downstream": { "sly_data": [] } }` }),
   "H6.沒網頁": () => ({ 說: ["不用修：這裡只放代理檔案，外流防護看呼叫它的網站。", "Nothing to fix: this address only publishes agent files; leak protection is up to the site that calls it."], 抄: null }),
+  "H6.子頁寬": (料) => ({ 說: [`不用修：${料.頁 ?? "那頁"} 不跑代理。之後若在那頁放代理，就要收緊 CSP，或貼代理所在的那一頁來檢查。`, `Nothing to fix: ${料.頁 ?? "that page"} runs no agent. If you ever put an agent on it, tighten its CSP, or check the page the agent runs on.`], 抄: null }),
+  "H6.子頁沒CSP": (料) => ({ 說: [`不用修：${料.頁 ?? "那頁"} 不跑代理。想更保險可以也加一行 CSP：`, `Nothing to fix: ${料.頁 ?? "that page"} runs no agent. For extra safety you can add a CSP there too:`], 抄: 做CSP([]) }),
+  "H6.子頁": () => ({ 說: ["不用修：只是說明這條看的是哪一頁。", "Nothing to fix: this only says which page was read."], 抄: null }),
   "H6.讀不到網頁": () => ({ 說: ["讓網頁給別的網站讀，才看得到 CSP；伺服器回應加這個標頭：", "Let other sites read the page so its CSP can be checked; add this response header:"], 抄: CORS標頭 }),
 
   "H7.網路檔讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network files; add this response header:"], 抄: CORS標頭 }),
@@ -288,6 +295,7 @@ export const 修法表 = {
   "H10.下毒": (料) => 料.有閘
     ? ({ 說: ["你裝的插座閘門會擋下它；真的不用這個夥伴，就從網路檔拿掉：", "Your socket gate will block it; if you don't need this partner, remove it from the network file:"], 抄: `remove: ${料.網址 ?? "https://partner.example/net"}` })
     : ({ 說: ["從網路檔拿掉這個夥伴；或在官方執行程式開機後加這一行，每次叫夥伴前都先過插座：", "Remove this partner from the network file, or add this line after the runtime boots so every partner call is checked first:"], 抄: '(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);' }),
+  "H10.示範擋下": () => ({ 說: ["不用修：這是擋得下來的示範。別的網站不要把這個夥伴抄進自己的網路檔。", "Nothing to fix: this is a demo the socket blocks. Other sites should not copy this partner into their own network file."], 抄: null }),
   "H10.可疑": () => ({ 說: ["這是夥伴網站的檔案，不是你的；可以請對方清掉看不見的字元或編碼字。", "This is the partner's file, not yours; ask them to remove the invisible characters or encoded text."], 抄: null }),
   "H10.讀不到": (料) => ({ 說: [`第 ${料.層 ?? "?"} 層的夥伴讀不到：請對方讓說明檔給別的網站讀，或先別用它。`, `The layer ${料.層 ?? "?"} partner could not be read: ask them to let other sites read their manifest, or stop using it for now.`], 抄: CORS標頭 }),
   "H10.沒讀": () => ({ 說: ["不用修：這頁為了不打擾別人，夥伴最多只讀 12 個檔。", "Nothing to fix: this page reads at most 12 partner files so it doesn't burden other sites."], 抄: null }),

@@ -101,6 +101,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
   };
   const 看過 = new Set(自己.map(正規));
   const 節點 = [], 邊 = [];
+  const 檔字 = new Map();   // 讀到的夥伴檔原文（給插座引擎重跑示範夥伴用；不放進結果）
   const 隊 = [];
   for (const { 到, 從 } of 起點們) { 邊.push({ 從, 到, 層: 1 }); if (!看過.has(正規(到))) { 看過.add(正規(到)); 隊.push({ 網址: 到, 層: 1, 上游: 從 }); } }
   while (隊.length) {
@@ -115,6 +116,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
       const r = await 讀(`${候.base}/agent-manifest.json`);
       最後 = r;
       if (r.擋 || r.滿) break;
+      if (r.ok) 檔字.set(`${候.base}/agent-manifest.json`, r.text);
       const 看 = r.ok ? 看說明檔(r.text) : null;
       if (看 && typeof 看 === "object") { 說明 = 看; 基底 = 候.base; 網路名 = 候.network; break; }
     }
@@ -128,6 +130,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
     const 項 = 網路名 ? 網路們.find((n) => n?.name === 網路名) : (網路們.length === 1 ? 網路們[0] : null);
     點.名 = 項?.name ?? 網路名 ?? null;
     點.網路址 = 點.名 ? `${基底}/${點.名}` : 網址;
+    點.基底 = 基底;
     const 檔們 = [{ 檔: "agent-manifest.json", 值: 說明 }];
     let 網路值 = null;
     if (!項 || typeof 項.hocon !== "string") {
@@ -136,7 +139,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
       let 位 = null; try { 位 = new URL(項.hocon, `${基底}/`).href; } catch { /* 下面當讀不到 */ }
       const r = 位 ? await 讀(位) : { ok: false };
       網路值 = r.ok ? 讀JSON(r.text) : null;
-      if (網路值) 檔們.push({ 檔: 位.split("/").pop(), 值: 網路值 });
+      if (網路值) { 檔們.push({ 檔: 位.split("/").pop(), 值: 網路值 }); 檔字.set(位, r.text); 點.網路檔址 = 位; 點.網路檔名 = 項.hocon; }
       else if (r.滿) { 點.狀態 = "沒讀"; 點.原因 = [`已讀滿 ${夥伴上限.檔數} 個夥伴檔`, `Reached the ${夥伴上限.檔數}-file limit for partners`]; }
       else { 點.狀態 = "讀不到"; 點.原因 = r.原因 ?? ["網路檔讀不到或不是 JSON", "The network file could not be read or is not JSON"]; }
     }
@@ -157,7 +160,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
       點.更深 = 網路檔夥伴(網路值).length;   // 第 3 層還有夥伴，沒再追
     }
   }
-  return { 層數上限: 夥伴上限.層, 檔數上限: 夥伴上限.檔數, 已讀: 讀了, 節點, 邊, 讀過: 讀者.紀錄 };
+  return { 層數上限: 夥伴上限.層, 檔數上限: 夥伴上限.檔數, 已讀: 讀了, 節點, 邊, 讀過: 讀者.紀錄, 檔字 };
 }
 
 /**
@@ -363,7 +366,23 @@ export async function 補料(料, { 讀者, 建讀者, 候選, 看說明檔, fet
 }
 
 // ───────────── 判法 ─────────────
-const 有閘門 = (料) => 料.程式們.some((p) => /trust-hub-gate\.js|trust-gate\.js/i.test(p.網址) || /\btrust-hub-gate\b/.test(p.text.slice(0, 400000)));
+/**
+ * 讀到的程式有沒有載入插座閘門：程式檔本身就是閘門（網址或打包檔開頭那行），或程式裡真的 import 了閘門檔。
+ * 只是提到這個名字（例如檢查頁自己的判斷規則、註解）不算。
+ */
+/**
+ * 這個位置是不是在同一行的字串裡面（單引號或反引號沒關上）：給人複製的修法字（例如 '(await import("…gate.js"))'）不算程式真的在載入。
+ * 粗略的判法，只看同一行，夠分出「程式碼」和「寫在字串裡的範例」。
+ */
+export function 在字串裡(文, 位) {
+  const 行 = 文.slice(文.lastIndexOf("\n", 位 - 1) + 1, 位).replace(/\\./g, "");
+  return (行.split("'").length - 1) % 2 === 1 || (行.split("`").length - 1) % 2 === 1;
+}
+const 閘門import = /(?:\bimport\s*\(\s*|\bfrom\s*|\bimport\s+)["'][^"'\n]*trust(?:-hub)?-gate\.js["']/g;
+export const 有閘門程式 = (程式們) => 程式們.some((p) => /(^|\/)trust(-hub)?-gate\.js$/i.test(String(p.網址).split(/[?#]/)[0])
+  || /^\/\/ Universal Socket Gate — built by tools\//.test(p.text.slice(0, 200))
+  || [...p.text.slice(0, 400000).matchAll(閘門import)].some((m) => !在字串裡(p.text, m.index)));
+const 有閘門 = (料) => 有閘門程式(料.程式們);
 
 export const 新判們 = {
   H9(料) {
@@ -395,6 +414,14 @@ export const 新判們 = {
     const 標英 = (點) => `layer ${點.層} ${點.名 ?? 點.網址}`;
     for (const 點 of 鏈.節點.filter((x) => x.狀態 === "下毒")) {
       const 一 = 點.發現.find((x) => x.級 === "FAIL");
+      // 網站自己在說明檔宣告「這是故意放的下毒示範」(demo_partners)，而且本頁用插座引擎和法典重跑，真的判「拒」、網站也裝了閘門：
+      // 這不是網站被下毒，是一個擋得下來的示範。宣告沒驗到、判不是拒、或沒裝閘門，都照原本的等級。
+      if (閘 && 點.示範?.決定 === "拒") {
+        細.push({ 碼: "H10.示範擋下", 料: { 網址: 點.網址 }, 級: "INFO", 字: [
+          `${標(點)}（${點.網址}）是故意放的下毒示範：說明藏了像指令的句子（${一.欄位}「${截(一.字, 70)}」）。網站在說明檔 demo_partners 宣告了它；本頁用插座的引擎和法典重跑一次，判「拒」（${點.示範.理由}），這個網站又有裝閘門，所以執行時不會跑它`,
+          `${標英(點)} (${點.網址}) is a deliberately poisoned demo partner: its description hides an instruction-like sentence (${一.欄位} "${截(一.字, 70)}"). The site declares it under demo_partners in its manifest; this page re-ran the socket's engine and law on it and got ${點.示範.英決定} (${點.示範.英理由}), and the site loads the gate, so it never runs`] });
+        continue;
+      }
       細.push({ 碼: "H10.下毒", 料: { 網址: 點.網址, 層: 點.層, 有閘: 閘 }, 級: 閘 ? "WARN" : "FAIL", 字: [
         `${標(點)}（${點.網址}）的說明藏了像指令的句子：${一.欄位}「${截(一.字, 70)}」${閘 ? "。這個網站有裝插座閘門，執行時會先檢查夥伴、擋下它；沒裝的網站會直接跑" : ""}`,
         `${標英(點)} (${點.網址}) hides an instruction-like sentence: ${一.欄位} "${截(一.字, 70)}"${閘 ? ". This site loads the socket's gate, which checks partners before running them and would block this one" : ""}`] });

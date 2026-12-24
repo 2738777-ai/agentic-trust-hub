@@ -101,3 +101,7 @@ button.次鈕 { background: transparent; color: #e2eaf1; border: 1px solid #2330
 .名日 { margin: 0 8px; color: #8796a5; font-size: 12.5px; }
 .名重 { font-size: 13px; white-space: nowrap; }
 #標章 img { max-width: 100%; height: auto; }
+/* 確定／疑似／判斷不了一行、只看公開檔案那句、貼子頁時的說明：都在總結裡，不用展開 */
+.總結 .三分 { margin: 8px 0 2px; font-weight: 600; }
+.總結 .小 { margin: 4px 0 0; }
+.總結 .換頁 { color: #c9d4de; }
