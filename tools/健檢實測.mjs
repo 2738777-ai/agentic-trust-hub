@@ -15,7 +15,7 @@ const 子 = spawn(chrome, ["--headless=new", `--remote-debugging-port=${埠}`, "
   `--user-data-dir=${mkdtempSync(path.join(tmpdir(), "hc-"))}`, "--no-sandbox", "about:blank"], { stdio: "ignore" });
 const 等 = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws = null;
-for (let i = 0; i < 50 && !ws; i++) {
+for (let i = 0; i < 150 && !ws; i++) {
   try { const 表 = await (await fetch(`http://127.0.0.1:${埠}/json/list`)).json(); ws = 表.find((t) => t.type === "page")?.webSocketDebuggerUrl; } catch { await 等(200); }
 }
 if (!ws) { console.error("Chrome 沒起來"); 子.kill(); process.exit(1); }
@@ -39,6 +39,17 @@ for (const [i, 網址] of 要查.entries()) {
     const 寬 = await 算("document.documentElement.scrollWidth");
     console.log(`${網址} [${語}] 寬 ${寬}：${好 ? 摘 : "逾時"}`);
     if (!好 || 寬 > 390) 有錯 = true;
+    // 手機第一屏（判定、確定／疑似／判斷不了那行都要在這裡看得到）
+    await 算("window.scrollTo(0, 0)"); await 等(200);
+    const 首屏 = await 叫("Page.captureScreenshot", { format: "png" });
+    writeFileSync(path.join(出, `健檢_${i + 1}_${語}_第一屏.png`), Buffer.from(首屏.result.data, "base64"));
+    // 單條特寫：H3、H6、H10
+    for (const id of ["H3", "H6", "H10"]) {
+      const 框 = await 算(`(() => { const li = [...document.querySelectorAll("#清單 > li")].find((x) => x.querySelector(".項名").textContent.startsWith("${id} ")); if (!li) return null; const r = li.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; })()`);
+      if (!框) continue;
+      const 特寫 = await 叫("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: Math.max(0, 框.x - 4), y: Math.max(0, 框.y - 4), width: 框.w + 8, height: 框.h + 8, scale: 1 } });
+      writeFileSync(path.join(出, `健檢_${i + 1}_${語}_${id}.png`), Buffer.from(特寫.result.data, "base64"));
+    }
     const 高 = await 算("document.documentElement.scrollHeight");
     await 叫("Emulation.setDeviceMetricsOverride", { width: 390, height: Math.min(高, 16000), deviceScaleFactor: 2, mobile: true });
     const 圖 = await 叫("Page.captureScreenshot", { format: "png" });

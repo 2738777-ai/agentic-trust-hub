@@ -125,6 +125,19 @@ function 畫(r) {
   總.append(元素("div", null, 選(
     `${n.PASS} 沒問題、${n.INFO} 值得知道、${n.WARN} 建議修、${n.FAIL} 有破口、${n.UNKNOWN} 判斷不了（${new Date().toISOString().slice(0, 10)}）`,
     `${n.PASS} pass, ${n.INFO} info, ${n.WARN} warn, ${n.FAIL} fail, ${n.UNKNOWN} unknown (${new Date().toISOString().slice(0, 10)})`)));
+  // 確定／疑似／判斷不了：固定放在最上面，不藏在展開裡
+  總.append(元素("p", "三分", 選(
+    `確定的破口 ${n.FAIL} 項、疑似要修 ${n.WARN} 項、判斷不了 ${n.UNKNOWN} 項。`,
+    `Confirmed holes: ${n.FAIL}. Suspected, worth fixing: ${n.WARN}. Cannot tell: ${n.UNKNOWN}.`)));
+  總.append(元素("p", "小", 選(
+    "以下只看公開檔案。同意畫面這類要實際操作才看得到的，標成「判斷不了」，不猜。",
+    "Everything below comes from public files only. Anything that can only be seen by using the site, such as a consent screen, is marked “cannot tell” rather than guessed.")));
+  if (r.換頁) {
+    const 名 = (() => { try { return decodeURIComponent(new URL(r.換頁.原).pathname.split("/").pop()); } catch { return r.換頁.原; } })();
+    總.append(元素("p", "小 換頁", 選(
+      `你貼的是子頁 ${名}，那頁不跑代理，所以頁面相關的檢查看的是代理所在的首頁 ${r.換頁.用}。${名} 自己的設定寫在 H6。`,
+      `You pasted the sub-page ${名}, which runs no agent, so the page checks read the agent page ${r.換頁.用}. ${名}'s own settings are listed under H6.`)));
+  }
   const 插 = r.結果.find((x) => x.id === "H8");
   if (插) 總.prepend(元素("div", `判語 ${插.級}`, 選(...判語[插.級])));
   requestAnimationFrame(() => 總.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));   // 判定一出來就捲到看得到的地方
