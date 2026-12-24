@@ -25,6 +25,9 @@ function 夥伴點(p) {
   const 頭 = 元素("div", "點頭");
   頭.append(元素("span", `章 ${p.同意}`, 選(...同意字[p.同意])), 元素("span", "點名", `${p.種類 === "MCP" ? 選("工具服務", "Tool service") : 選("夥伴代理", "Partner agent")} ${p.名}`));
   li.append(頭, 元素("div", "點址", 主機名(p.來源)));
+  // 夥伴鏈（H10 讀了夥伴的公開檔）：標出這一層有沒有藏指令、讀不讀得到
+  const 鏈字 = { 下毒: ["這一層的說明藏了像指令的句子（H10）", "This layer's description hides an instruction-like sentence (H10)"], 可疑: ["說明夾了看不見的字或編碼字（H10）", "Its description has invisible or encoded text (H10)"], 讀不到: ["讀不到它的公開檔（H10）", "Its public files could not be read (H10)"], 擋下: ["網址不安全，沒去讀（H10）", "Unsafe address, not read (H10)"], 沒讀: ["超過讀檔上限，沒再追（H10）", "Past the file limit, not followed (H10)"] };
+  if (鏈字[p.狀態]) li.append(元素("div", `送 鏈 ${p.狀態}`, `${p.層 ? 選(`第 ${p.層} 層：`, `Layer ${p.層}: `) : ""}${選(...鏈字[p.狀態])}`));
   if (p.同意 === "會被拒") li.append(元素("div", "送", 選("不會送出：它不在這個網站自己的夥伴清單，執行時會被擋下", "Nothing is sent: it is not on the site's own partner list, so the runtime refuses it")));
   else {
     const [私, 色] = 私密字(p.私密);

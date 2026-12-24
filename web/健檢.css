@@ -76,6 +76,7 @@ a { color: #58a6ff; }
 .點.本站 { background: transparent; border-style: dashed; }
 .點.模型.不明 { color: #f5b041; }
 .私.好 { color: #58d68d; } .私.注意 { color: #f5b041; } .私.壞 { color: #ff6b6b; font-weight: 700; }
+.鏈.下毒 { color: #ff6b6b; font-weight: 700; } .鏈.可疑, .鏈.讀不到, .鏈.擋下 { color: #f5b041; } .鏈.沒讀 { color: #aab7b8; }
 
 /* 每個細項底下的修法 */
 .修 { margin: 5px 0 8px; padding: 6px 8px; border-left: 3px solid #58a6ff; background: #0e151c; border-radius: 0 6px 6px 0; font-size: 13px; }

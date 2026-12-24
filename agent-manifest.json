@@ -25,7 +25,14 @@
     "base_url": "https://trust-hub-llm.2738777.workers.dev/v1",
     "publisher_funded": true,
     "mock": false,
-    "byok_router": "https://api.otari.ai/api/v1"
+    "byok_router": "https://api.otari.ai/api/v1",
+    "usage_limits": {
+      "per_ip_daily_requests": 40,
+      "site_daily_requests": 1500,
+      "max_tokens_per_reply": 1024,
+      "when_used_up": "HTTP 429; visitors can add their own key",
+      "hard_cap": "prepaid model account balance"
+    }
   },
   "allowed_peers": [
     "https://trust-hub-llm.2738777.workers.dev"

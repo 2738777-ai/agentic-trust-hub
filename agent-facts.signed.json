@@ -4,27 +4,27 @@
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://2738777-ai.github.io",
     "publisher": "Agentic Trust Hub",
-    "issued_at": "2026-12-23T14:59:14.033Z",
-    "expires_at": "2027-03-23T14:59:14.033Z",
+    "issued_at": "2026-12-23T17:01:03.613Z",
+    "expires_at": "2027-03-23T17:01:03.613Z",
     "network_name": "trust_hub",
     "front_man": "trust_hub_assistant",
-    "manifest_sha256": "030e6c56ed629b7923d1fbf3c50b2275cdefef174982ce9008379acf9ba89d52",
+    "manifest_sha256": "c54f7e364325b4bc58ea5d42a52e5a586ed0cf5244ad64e1544a055757eb1947",
     "network_sha256": "00f81690a3db7ef7f43a0fbc25574a8fc2c96d076671834c0c13a4ac42cba0d8",
     "peer_policy_mode": "closed",
     "allowed_peers": [
       "https://trust-hub-llm.2738777.workers.dev"
     ],
-    "key_fingerprint": "sha256:4aaba81d8ab7a369ea345f892f49019e"
+    "key_fingerprint": "sha256:63481fc6707eb3d277b550a69a3cdb92"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "6erRco3t7oQOFrWoZx3XwD0zRlJM368TuFkmUqRJsMw",
-      "y": "KnSP943HL0hj8O57TWPsAZYiCWRffAiPVJw-w_6XqIM",
+      "x": "30kin5S88W6iNHY2GvT1qmUVvjI3uDlrBZaAa8ag-ZA",
+      "y": "Up0PhY4k6Mp6cylKEdiMP7XubjdCIHOuOIavl6pODqQ",
       "crv": "P-256"
     },
-    "signature_b64url": "EiU3nx7GDG4MWgANmRB-qS_Cv7oS6qLKmjjS1j_iVfm46SFvletSIkDc6N_pO07GObsgMcKCUTofZML3fTiQvA"
+    "signature_b64url": "Ug19Ffk2JnpxEcN3L77PDUWGu38TVJGNk1J1YTGo3jxJOKavWO7nenvYsMit5MNCJ4iipc13FDO56mpZhyD2zg"
   }
 }

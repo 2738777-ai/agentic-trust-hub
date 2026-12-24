@@ -40,7 +40,7 @@ for (const [i, 網址] of 要查.entries()) {
     console.log(`${網址} [${語}] 寬 ${寬}：${好 ? 摘 : "逾時"}`);
     if (!好 || 寬 > 390) 有錯 = true;
     const 高 = await 算("document.documentElement.scrollHeight");
-    await 叫("Emulation.setDeviceMetricsOverride", { width: 390, height: Math.min(高, 6000), deviceScaleFactor: 2, mobile: true });
+    await 叫("Emulation.setDeviceMetricsOverride", { width: 390, height: Math.min(高, 16000), deviceScaleFactor: 2, mobile: true });
     const 圖 = await 叫("Page.captureScreenshot", { format: "png" });
     writeFileSync(path.join(出, `健檢_${i + 1}_${語}.png`), Buffer.from(圖.result.data, "base64"));
     await 叫("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
