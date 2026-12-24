@@ -16,7 +16,7 @@
 </header>
 <main>
   <h1 data-字="大標">這個代理網站安全嗎？有沒有常見的破口？</h1>
-  <p class="副" data-字="副標">貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不存任何東西、不呼叫模型。</p>
+  <p class="副" data-字="副標">貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不呼叫模型。我們只記一個不含網址的匿名次數。</p>
 
   <form id="表" autocomplete="off">
     <label for="網址" data-字="網址標">網站網址</label>
@@ -30,6 +30,7 @@
     <button type="button" class="連" data-試="https://2738777-ai.github.io/agentic-trust-hub/examples/A_normal/" data-字="試示範">正常的示範民宿</button>
     <button type="button" class="連" data-試="https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror" data-字="試夥伴">被下毒的示範夥伴</button>
   </details>
+  <p id="統計行" class="小 統計行" hidden></p>
 
   <section id="狀態" class="狀態" aria-live="polite" hidden></section>
   <section id="結果" hidden>
@@ -37,13 +38,22 @@
     <div id="總結" class="總結"></div>
     <ol id="清單" class="清單"></ol>
     <details class="讀過"><summary data-字="讀過標">這次讀了哪些檔</summary><ul id="讀過"></ul></details>
+    <div class="留名區" id="留名區" hidden>
+      <h2 data-字="留名標">要把這個網站公開在名單上嗎？</h2>
+      <p class="小" data-字="留名說明">按了才會送出這一個網址到我們的伺服器。名單公開，只放網址和日期，不放檢查結果；別人按「重新檢查」會在他自己的瀏覽器重跑一次。</p>
+      <p class="留名址"><code id="留名址"></code></p>
+      <button type="button" id="留名" data-字="留名鈕">把這個網站加進已檢查名單</button>
+      <p id="留名狀態" class="小" aria-live="polite"></p>
+    </div>
     <div class="標章區" id="標章區">
-      <h2 data-字="標章標">插座守護標章（自我檢查）</h2>
-      <p class="小" data-字="標章說明">這是網站主人自己跑的公開檔案檢查結果，不是認證，也不保證網站安全。標章不連回任何紀錄，因為我們什麼都不存。</p>
+      <h2 data-字="標章標">檢查徽章</h2>
+      <p class="小" data-字="標章說明">可以貼在你的網站上。點一下會回到這頁，在看的人自己的瀏覽器重新檢查一次，所以看到的是當下的結果，不是我們存的紀錄。這是自己跑的公開檔案檢查，不是認證。</p>
       <div id="標章"></div>
+      <code id="徽章碼" class="徽章碼"></code>
       <div class="列">
-        <button type="button" id="複製標章" data-字="複製標章">複製標章（SVG）</button>
-        <button type="button" id="下載標章" data-字="下載標章">下載標章</button>
+        <button type="button" id="複製徽章碼" data-字="複製徽章碼">複製一行 HTML</button>
+        <button type="button" id="複製標章" class="次鈕" data-字="複製標章">複製 SVG</button>
+        <button type="button" id="下載標章" class="次鈕" data-字="下載標章">下載圖片</button>
       </div>
     </div>
   </section>
@@ -56,7 +66,19 @@
       <li data-字="說3">不登入、不送表單、不呼叫模型、不碰夥伴網站（夥伴網址只當文字看）。不記錄你貼的網址或結果。</li>
       <li data-字="說4">判斷不了的寫「判斷不了」，不猜。完整的規格合格檢查請用主辦方的 conformance/check_site.mjs；這頁只看安全。</li>
       <li data-字="說5">金鑰規則和主辦方檢查程式用同一份（secret_scan）。每條檢查的判法寫在 core/健檢法典.mjs。</li>
+      <li data-字="說6">送到我們伺服器的只有兩樣：每次檢查完一個匿名的 +1，只帶插座的判語和哪幾條沒過（例如 H3），不帶網址、不帶你是誰；還有你自己按「加進名單」時的那一個網址。限速用的 IP 打亂過、隔天就刪。規矩寫在 worker/名冊法典.js。</li>
     </ul>
+  </details>
+  <details class="名冊" id="名冊" hidden>
+    <summary><span data-字="名冊標">自願公開的網站</span>（<span id="名冊數">0</span>）</summary>
+    <p class="小" data-字="名冊說明">這些網站的主人自己按鈕加進來。我們沒有存它們的檢查結果；按「重新檢查」會在你的瀏覽器重跑。</p>
+    <p class="小" id="名冊空" data-字="名冊空">還沒有網站。檢查完你自己的網站就可以加進來。</p>
+    <ol id="名冊清單" class="名冊清單"></ol>
+  </details>
+  <details class="名冊" id="常見" hidden>
+    <summary data-字="常見標">大家最常踩到的破口</summary>
+    <p class="小" data-字="常見說明">所有人檢查的匿名加總，只有檢查編號和次數。</p>
+    <ol id="常見清單"></ol>
   </details>
   <p class="小 尾"><a href="./" data-字="回首頁">← 萬用插座</a> · <a href="fleet.html" data-帶語言 data-字="去全場">全場體檢：284 個參賽網站</a> · <a href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/core/%E5%81%A5%E6%AA%A2%E6%B3%95%E5%85%B8.mjs" data-字="看法典">看檢查法典</a></p>
 </main>
