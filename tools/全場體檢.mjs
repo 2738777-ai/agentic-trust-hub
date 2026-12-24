@@ -89,3 +89,15 @@ console.log(`完成 ${網址們.length} 個；適用 ${計((x) => x.結果?.leng
 console.log(`實際抓 ${總讀} 次、重複省下 ${省下} 次、名單外沒讀 ${名單外} 次`);
 const 表 = {}; for (const x of 結果們) for (const c of x.結果 ?? []) { (表[c.id] ??= {})[c.級] = (表[c.id]?.[c.級] ?? 0) + 1; }
 console.log("總數（不點名）", JSON.stringify(表));
+// 留原文（只進加密檔）：全部網站的 JSON；有紅字或黃字的網站連網頁和程式一起留。之後改規則可以離線重放，不必再去讀別人的網站。
+const 要細看 = new Set(結果們.filter((x) => (x.結果 ?? []).some((c) => /^H(8|9|10|11|12|13)$/.test(c.id) && /WARN|FAIL/.test(c.級))).map((x) => new URL(x.網址).host));
+const 原文 = {};
+for (const [址, p] of 存) {
+  const x = await p;
+  if (x.錯) { 原文[址] = { 錯: x.錯 }; continue; }
+  const 型 = x.頭.find(([k]) => k === "content-type")?.[1] ?? "", 小 = x.字.length <= 600000;
+  if (小 && (/\.json(\?|$)/.test(址) || /json/.test(型) || 要細看.has(new URL(址).host))) 原文[址] = { 碼: x.碼, 落地: x.落地, 頭: x.頭, 字: x.字.toString("utf8") };
+  else 原文[址] = { 碼: x.碼, 落地: x.落地, 頭: x.頭, 略: x.字.length };
+}
+writeFileSync(輸出, JSON.stringify({ 時間: new Date().toISOString(), 來源頁, 網址數: 網址們.length, 總讀, 結果們, 原文 }));
+console.log(`留下原文 ${Object.values(原文).filter((x) => x.字 != null).length} 個檔`);
