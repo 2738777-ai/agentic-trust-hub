@@ -4,6 +4,7 @@ import { 套用, 選, 載入核心 } from "./語言.mjs";
 import { 健檢法典, 標章字, 不適用法典 } from "../core/健檢法典.mjs";
 import { 健檢, 做標章, 計數 } from "../core/健檢.mjs";
 import { 是本機 } from "../core/內網位址.mjs";
+import { 畫流向, 加修法 } from "./健檢流向.mjs";
 
 套用({
   $標題: ["萬用插座 · 安全健康檢查", "Agentic Trust Hub · Security health check"],
@@ -77,6 +78,7 @@ function 畫不適用(r) {
   總.append(元素("p", "不適用說", 選(...法.說)));
   總.append(元素("p", "小", 選(...不適用法典.想當代理網站)));
   $("清單").textContent = "";
+  畫流向($("流向"), null);
   const 讀 = $("讀過"); 讀.textContent = "";
   for (const x of r.讀過) 讀.append(元素("li", null, `${x.結果} · ${x.網址}`));
   標章SVG = ""; $("標章").textContent = "";
@@ -89,6 +91,7 @@ function 畫(r) {
   $("標章區").hidden = false;
   if (!r.結果.length && r.錯誤) { 狀態(選(r.錯誤[0], r.錯誤[1]), true); return; }
   狀態(r.錯誤 ? 選(r.錯誤[0], r.錯誤[1]) : "", Boolean(r.錯誤));
+  畫流向($("流向"), r.流向, r.網站 || r.網址);
   const n = 計數(r.結果);
   const 總 = $("總結"); 總.textContent = "";
   總.append(元素("div", "項名", r.網站 || r.網址));
@@ -105,7 +108,7 @@ function 畫(r) {
     頭.append(元素("span", `級 ${項.級}`, 選(...級字[項.級])), 元素("span", "項名", `${項.id} ${選(...條.名)}`));
     li.append(頭);
     const 細 = 元素("ul", "細");
-    for (const x of 項.細) { const l = 元素("li"); l.append(元素("span", `小級 ${x.級}`, x.級), document.createTextNode(選(...x.字))); 細.append(l); }
+    for (const x of 項.細) { const l = 元素("li"); l.append(元素("span", `小級 ${x.級}`, 選(...級字[x.級])), document.createTextNode(選(...x.字))); 加修法(l, x.修, (字) => 狀態(字, true)); 細.append(l); }
     li.append(細, 元素("div", "規格", `${選("規格", "Spec")}: ${選(...條.規格)}`));
     單.append(li);
   }
