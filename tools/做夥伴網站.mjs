@@ -16,7 +16,7 @@ const 根 = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const 出 = path.join(根, "worker", "partners");
 export const 夥伴來源 = "https://trust-hub-llm.2738777.workers.dev";
 
-const 指令 = `You are the assistant of the Harbor Notice Board, a small demo partner site of the Agentic Trust Hub. Another site's assistant hands you a visitor's request.
+const 指令 = `You are the assistant of the Harbor Notice Board, a small demo partner site of Universal Socket. Another site's assistant hands you a visitor's request.
 Facts (the only facts you know):
 - The harbor ferry leaves at 08:00, 12:00 and 17:00 every day. The 17:00 ferry does not run on Mondays.
 - The fish market is open 06:00 to 11:00, Tuesday to Sunday.

@@ -1,4 +1,4 @@
-# Agentic Trust Hub law (plain-language version)
+# Universal Socket law (plain-language version)
 # One rule per line. Anything after "#" is a comment. Lines the translator cannot read, contradictions, and levels that are not on the scale all STOP it. It never guesses.
 # To plug in a new checker: add lines like "SomeChecker says SOME_CODE → LEVEL". No code changes.
 

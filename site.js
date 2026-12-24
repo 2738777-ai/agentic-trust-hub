@@ -69,7 +69,7 @@ export class AssistantMount {
           ...選項, slyData: { ...(選項.slyData || {}), visitor_language: navigator.language || "" },
         });
       } catch (e) {
-        booted.engine.resolveRemote = async () => { throw new Error("The Agentic Trust Hub gate did not load, so partner sites are off. 萬用插座閘門沒有載入，不叫別站。"); };
+        booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off. 萬用插座閘門沒有載入，不叫別站。"); };
       }
       // Without a key the chat cannot answer yet. This is the same test as the
       // runtime's "API key required" badge in runtime/ui.js.
@@ -180,12 +180,12 @@ export class AssistantMount {
       : "";
     status.dataset.decision = x.allowed ? "allowed" : "blocked";
     status.textContent = x.allowed
-      ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，放行。`, `Trust hub: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.`) + 私
+      ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，放行。`, `Universal Socket: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.`) + 私
       : x.reason === "bait-and-switch"
-        ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）檢查的和要跑的不一樣（掉包），擋下。`, `Trust hub blocked ${x.partner}: bait-and-switch.`)
+        ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）檢查的和要跑的不一樣（掉包），擋下。`, `Universal Socket blocked ${x.partner}: bait-and-switch.`)
         : x.reason === "unreadable"
-          ? 話(`萬用插座：讀不到夥伴 ${x.partner}（${x.host}），擋下。`, `Trust hub could not check ${x.partner}, so it was blocked.`)
-          : 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，擋下，它的代理一個都沒跑。`, `Trust hub blocked ${x.partner} (${x.decision}); none of its agents ran.`);
+          ? 話(`萬用插座：讀不到夥伴 ${x.partner}（${x.host}），擋下。`, `Universal Socket could not check ${x.partner}, so it was blocked.`)
+          : 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，擋下，它的代理一個都沒跑。`, `Universal Socket blocked ${x.partner} (${x.decision}); none of its agents ran.`);
   }
 
 

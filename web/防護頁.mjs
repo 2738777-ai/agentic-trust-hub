@@ -1,8 +1,8 @@
 // 一行保護普通網站的說明頁：中英切換＋複製那一行。
 import { 套用 } from "./語言.mjs";
 套用({
-  $標題: ["萬用插座 · 一行保護普通網站", "Agentic Trust Hub · Guard any website in one line"],
-  回: ["萬用插座", "Agentic Trust Hub"],
+  $標題: ["萬用插座 · 一行保護普通網站", "Universal Socket · Guard any website in one line"],
+  回: ["萬用插座", "Universal Socket"],
   大標: ["你的網站沒有代理說明書，AI 代理照樣會來讀。", "Your website has no agent files. AI agents read it anyway."],
   一句: ["貼一行就好：拿掉網頁裡騙 AI 的藏字，代理付款前先停下來，翻到誘餌的代理直接鎖住。", "Paste one line. It removes hidden text that tricks AI agents, makes agents stop before paying, and locks out agents that take a decoy."],
   複製: ["複製", "Copy"],

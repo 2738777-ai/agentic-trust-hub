@@ -1,4 +1,4 @@
-# For judges: 3 minutes · 評審三分鐘
+# Universal Socket (萬用插座) · For judges: 3 minutes · 評審三分鐘
 
 [English](#english) · [中文](#中文)
 

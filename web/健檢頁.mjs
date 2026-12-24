@@ -9,8 +9,8 @@ import { 做徽章 } from "../core/徽章.mjs";
 import { 送計數, 準備留名, 開始 as 開始名冊 } from "./名冊.mjs";
 
 套用({
-  $標題: ["萬用插座 · 安全健康檢查", "Agentic Trust Hub · Security health check"],
-  小標: ["萬用插座 · 安全健康檢查", "Agentic Trust Hub · Security health check"],
+  $標題: ["萬用插座 · 安全健康檢查", "Universal Socket · Security health check"],
+  小標: ["萬用插座 · 安全健康檢查", "Universal Socket · Security health check"],
   大標: ["這個代理網站安全嗎？有沒有常見的破口？", "Is this agentic website poisoned, tampered with, or leaking?"],
   副標: ["貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不呼叫模型。我們只記一個不含網址的匿名次數。",
     "Paste the URL of an open agentic website. It reads only the files the site already publishes, runs in your own browser and calls no model. We only keep an anonymous count, without the URL."],
@@ -37,7 +37,7 @@ import { 送計數, 準備留名, 開始 as 開始名冊 } from "./名冊.mjs";
     "What public files can't show is marked UNKNOWN, not guessed. For full spec conformance use the organizers' conformance/check_site.mjs; this page looks at security only."],
   說5: ["金鑰規則和主辦方檢查程式用同一份（secret_scan）。每條檢查的判法寫在 core/健檢法典.mjs。",
     "Key detection uses the same rules as the organizers' checker (secret_scan). How each check decides is written in core/健檢法典.mjs."],
-  回首頁: ["← 萬用插座", "← Agentic Trust Hub"],
+  回首頁: ["← 萬用插座", "← Universal Socket"],
   看法典: ["看檢查法典", "Read the check law"],
   去全場: ["全場體檢：284 個參賽網站", "Whole-field check: 284 contest sites"],
   說6: ["送到我們伺服器的只有兩樣：每次檢查完一個匿名的 +1，只帶插座的判語和哪幾條沒過（例如 H3），不帶網址、不帶你是誰；還有你自己按「加進名單」時的那一個網址。限速用的 IP 打亂過、隔天就刪。規矩寫在 worker/名冊法典.js。",

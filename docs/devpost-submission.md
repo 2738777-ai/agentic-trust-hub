@@ -1,8 +1,12 @@
 # Devpost submission text
 
+## Project name
+
+Universal Socket (萬用插座)
+
 ## Tagline
 
-One checker can be fooled. This hub makes independent checkers decide together, under one law you can read.
+Not another checker. Universal Socket makes several checkers answer to one law you can read, and it remembers the attacks it has seen.
 
 ## Inspiration
 

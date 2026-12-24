@@ -8,6 +8,6 @@ import { generatePublisherKeyPair, signAgentFacts } from "../vendor/nanda-seal/c
 
 const 根 = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const 讀 = async (f) => JSON.parse(await readFile(path.join(根, f), "utf8"));
-const 章 = await signAgentFacts({ siteOrigin: "https://2738777-ai.github.io", publisherName: "Agentic Trust Hub", manifest: await 讀("agent-manifest.json"), network: await 讀("trust_hub.network.json"), ttlHours: 24 * 90, ...(await generatePublisherKeyPair()) });
+const 章 = await signAgentFacts({ siteOrigin: "https://2738777-ai.github.io", publisherName: "Universal Socket", manifest: await 讀("agent-manifest.json"), network: await 讀("trust_hub.network.json"), ttlHours: 24 * 90, ...(await generatePublisherKeyPair()) });
 await writeFile(path.join(根, "agent-facts.signed.json"), JSON.stringify(章, null, 2) + "\n");
 console.log(`簽好了：agent-facts.signed.json，到期 ${章.claims.expires_at}`);

@@ -3,14 +3,14 @@ import { 套用, 選, 語 } from "./語言.mjs";
 import { 健檢法典 } from "../core/健檢法典.mjs";
 
 套用({
-  $標題: ["萬用插座 · 全場體檢", "Agentic Trust Hub · Whole-field check"],
-  小標: ["萬用插座 · 全場體檢", "Agentic Trust Hub · Whole-field check"],
+  $標題: ["萬用插座 · 全場體檢", "Universal Socket · Whole-field check"],
+  小標: ["萬用插座 · 全場體檢", "Universal Socket · Whole-field check"],
   八條標: ["八條檢查，全場的結果", "The eight checks across the field"],
   常見標: ["最常見的三個問題，和一行修法", "The three most common problems, with a one-line fix"],
   我們標: ["同一把尺量我們自己", "The same ruler on our own site"],
   我們說: ["這裡可以點名，因為是我們自己的網站。兩個「值得知道」不是破口：模型服務和示範夥伴放在同一個來源，而全場體檢是從我們自己的來源去讀的。", "We can name this one: it is ours. The two \"worth knowing\" notes are not holes: our model service shares an origin with our demo partner, and the whole-field run read from our own origin."],
   怎麼量標: ["怎麼量的、沒做什麼", "How we measured, and what we did not do"],
-  回首頁: ["← 萬用插座", "← Agentic Trust Hub"],
+  回首頁: ["← 萬用插座", "← Universal Socket"],
   去健檢: ["檢查一個代理網站", "Check one agentic site"],
   看程式: ["看全場體檢的程式", "Read the whole-field script"],
 });

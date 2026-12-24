@@ -3,8 +3,8 @@
 import { 是英文, 選, 套用, 載入核心 } from "./語言.mjs";
 
 套用({
-  $標題: ["萬用插座 直播：駭客出手，當場被抓", "Agentic Trust Hub — Live: an attack, caught on the spot"],
-  小標: ["萬用插座 · 模擬攻擊，檢查是真的在跑", "Agentic Trust Hub · simulated attack, real checkers"],
+  $標題: ["萬用插座 直播：駭客出手，當場被抓", "Universal Socket — Live: an attack, caught on the spot"],
+  小標: ["萬用插座 · 模擬攻擊，檢查是真的在跑", "Universal Socket · simulated attack, real checkers"],
   標題: ["駭客出手，當場被抓", "An attack, caught on the spot"],
   幕0: ["平常", "Normal"], 幕1: ["駭客出手", "Attack"], 幕2: ["當場被抓", "Caught"], 幕3: ["結果", "Result"],
   場景標籤: ["代理、萬用插座、民宿網站", "Agent, hub and guesthouse site"],
@@ -54,7 +54,7 @@ function 搭場景() {
     S("text", { x: 232, y: 76, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: 色.紅 }, 選("駭客", "Attacker")));
   // 插座和三盞燈
   const 插座 = S("g", {}, S("rect", { x: 92, y: 164, width: 176, height: 112, rx: 14, fill: "#0e151c", stroke: 色.金, "stroke-width": 2.2 }),
-    S("text", { x: 180, y: 183, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: 色.金 }, 選("萬用插座", "Trust hub")));
+    S("text", { x: 180, y: 183, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: 色.金 }, 選("萬用插座", "Universal Socket")));
   const 燈們 = {};
   [["進門", 128, 選("進門檢查", "Entry")], ["真偽", 180, 選("真偽檢查", "Signature")], ["法典", 232, 選("白話法典", "Law")]].forEach(([k, x, 名]) => {
     const 圈 = S("circle", { cx: x, cy: 234, r: 14, fill: 色.灰, stroke: "#0b1015", "stroke-width": 2 });

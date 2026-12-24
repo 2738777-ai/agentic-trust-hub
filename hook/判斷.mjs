@@ -142,6 +142,6 @@ export async function 判這一下({ 工具, 參數 = {}, cwd, 紀錄, 紀錄檔
   const { 決定, 理由 } = 判定(法, 結果);
   const 壞 = 理由.filter((r) => r.格 !== "綠" && r.格 !== "黃");
   const 句 = `萬用插座：${決定}。` + 壞.map((r) => `${說明[r.器]?.[r.代碼] ?? r.代碼}（法典第 ${r.行} 行）`).join("；") + (主機.length ? `。目的地：${主機.join("、")}` : "");
-  const 英句 = `Agentic Trust Hub: ${權限對照[決定] ?? "deny"}. ` + 壞.map((r) => `${說明英[r.器]?.[r.代碼] ?? r.代碼} (law line ${r.行})`).join("; ") + (主機.length ? `. Destination: ${主機.join(", ")}` : "");
+  const 英句 = `Universal Socket: ${權限對照[決定] ?? "deny"}. ` + 壞.map((r) => `${說明英[r.器]?.[r.代碼] ?? r.代碼} (law line ${r.行})`).join("; ") + (主機.length ? `. Destination: ${主機.join(", ")}` : "");
   return { 決定, 權限: 權限對照[決定] ?? "deny", 理由, 結果, 主機, 句, 英句 };
 }

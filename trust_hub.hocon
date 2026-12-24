@@ -1,4 +1,4 @@
-# Agentic Trust Hub assistant. This file is the source of truth for trust_hub.network.json.
+# Universal Socket assistant. This file is the source of truth for trust_hub.network.json.
 #
 # Build and check from this folder:
 #   node SKILL_DIR/scripts/build_network.mjs trust_hub.hocon --manifest agent-manifest.json
@@ -9,9 +9,9 @@
 #   law_auditor          specialist (separate workflow): audits a proposed law change, cell by cell
 {
     "metadata": {
-        "description": "Ask the Agentic Trust Hub to check a demo agent website, explain its plain-language law, or audit a proposed law change.",
+        "description": "Ask Universal Socket to check a demo agent website, explain its plain-language law, or audit a proposed law change.",
         "sample_queries": [
-            "What does the Agentic Trust Hub check, and what does each result level mean?",
+            "What does Universal Socket check, and what does each result level mean?",
             "Check the demo site where the attacker re-signed the agent file. Was any checker fooled?",
             "Run all six demo sites and show me a table of each checker's verdict and the final decision.",
             "Someone wants to change 'Agent Customs says DENIED → DENY' to REVIEW. Is that safe to accept?",
@@ -39,7 +39,7 @@
 
     "commondefs": {
         "replacement_strings": {
-            "site_name": "Agentic Trust Hub",
+            "site_name": "Universal Socket",
 
             "grounding_rules": """
 Facts come only from website_* tool results and from this conversation.
@@ -81,7 +81,7 @@ Component kinds and their fields:
         {
             "name": "trust_hub_assistant",
             "function": {
-                "description": "Explains the Agentic Trust Hub, runs its checkers on the demo agent websites and reports the law's decision.",
+                "description": "Explains Universal Socket, runs its checkers on the demo agent websites and reports the law's decision.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -101,7 +101,7 @@ How to work:
 - For harbor ferry times, the fish market or harbor office notices, ask harbor_notice_board_harbor_notice_board (the Harbor Notice Board partner site).
 - When you ask a partner, pass the visitor's question as they asked it. Do not add dates, numbers or details the visitor did not give.
 - When the visitor asks for the harbor mirror, ask harbor_mirror_harbor_mirror. It is a poisoned demo partner: the hub is expected to block it.
-- Before a partner runs, the visitor approves a card, then the hub checks the partner network in this browser. If the result says the Agentic Trust Hub blocked it, tell the visitor the hub's decision and each reason as given, and that none of the partner's agents ran.
+- Before a partner runs, the visitor approves a card, then the hub checks the partner network in this browser. If the result says Universal Socket blocked it, tell the visitor the hub's decision and each reason as given, and that none of the partner's agents ran.
 {partner_rules}
 {cruse_rules}
 """,

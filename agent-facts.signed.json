@@ -3,28 +3,28 @@
     "schema": "nanda-seal/agent-facts/v1",
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://2738777-ai.github.io",
-    "publisher": "Agentic Trust Hub",
-    "issued_at": "2026-12-23T17:01:03.613Z",
-    "expires_at": "2027-03-23T17:01:03.613Z",
+    "publisher": "Universal Socket",
+    "issued_at": "2026-12-24T01:15:20.057Z",
+    "expires_at": "2027-03-24T01:15:20.057Z",
     "network_name": "trust_hub",
     "front_man": "trust_hub_assistant",
-    "manifest_sha256": "c54f7e364325b4bc58ea5d42a52e5a586ed0cf5244ad64e1544a055757eb1947",
-    "network_sha256": "00f81690a3db7ef7f43a0fbc25574a8fc2c96d076671834c0c13a4ac42cba0d8",
+    "manifest_sha256": "ada0901965fa570d092ece0090e506b1d0506985f2f78a130c02690c2e508052",
+    "network_sha256": "e873182f83dee8a72c7e4c83b15241ece8daea548e7700abdfede274238ce39b",
     "peer_policy_mode": "closed",
     "allowed_peers": [
       "https://trust-hub-llm.2738777.workers.dev"
     ],
-    "key_fingerprint": "sha256:63481fc6707eb3d277b550a69a3cdb92"
+    "key_fingerprint": "sha256:bf4e64d702deeefe03c8627a2fea0232"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "30kin5S88W6iNHY2GvT1qmUVvjI3uDlrBZaAa8ag-ZA",
-      "y": "Up0PhY4k6Mp6cylKEdiMP7XubjdCIHOuOIavl6pODqQ",
+      "x": "WNf70gy0MzVi8ehJbSggCoLhlU6o5ZiYBm0NJDE8rO0",
+      "y": "ulTD5rlwEz7xK5IFXNFtPpnuqV7a97czdWUG8vKIMHI",
       "crv": "P-256"
     },
-    "signature_b64url": "Ug19Ffk2JnpxEcN3L77PDUWGu38TVJGNk1J1YTGo3jxJOKavWO7nenvYsMit5MNCJ4iipc13FDO56mpZhyD2zg"
+    "signature_b64url": "ewP6H4Qp_GCJdTNiGvV3AsP38WBlmNFPuNp0x1-mSJCfijoJZDgSLpoJ8-nd6Ge2wZv4KWxcG1I5j9uEJj1BKA"
   }
 }

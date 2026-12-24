@@ -128,7 +128,7 @@ test("T5 改不了路由：別站描述檔把 llm_router 指向壞人的網址�
     const 核 = await import("../../web/核心包.js");
     const 法典 = await readFile(path.join(根, "core", "法典.en.txt"), "utf8");
     安裝閘門(e2, { 載入核心: async () => 核, 讀法典: async () => 法典, pageOrigin: 我們 });
-    await assert.rejects(e2.resolveRemote(`${敵來源}/harbor_notice_board/harbor_notice_board`, [], null), /Agentic Trust Hub blocked/);
+    await assert.rejects(e2.resolveRemote(`${敵來源}/harbor_notice_board/harbor_notice_board`, [], null), /Universal Socket blocked/);
   } finally { 敵意.close(); }
 });
 

@@ -1,6 +1,6 @@
 // 萬用插座・模型代付服務（Cloudflare Worker＋Durable Object 計數器）
 // 讓評審和訪客不用自己的金鑰就能跟助手聊天（官方規格第 4 節「預設推論」、manifest 的 publisher_funded）。
-// Publisher-funded default router for the Agentic Trust Hub (spec §4 "Default inference").
+// Publisher-funded default router for Universal Socket (spec §4 "Default inference").
 //
 // 規矩表（先訂規矩，程式照表走；每一條都有測試 tests/代付.mjs）：
 //  1. 只收 POST /v1/chat/completions（OpenAI 格式、串流）；GET /v1/models 只列允許的模型。其他一律 404。
@@ -50,7 +50,7 @@ export const 規矩 = {
 
 const 用完了 = "Today's free allowance on this site is used up. To keep going, add your own key in ⚙ AI model settings. 今天的免費額度用完了，要繼續請在「AI model settings」填你自己的金鑰。";
 const 太多了 = "You have used this site's free allowance for today. To keep going, add your own key in ⚙ AI model settings. 你今天的免費次數用完了，要繼續請在「AI model settings」填你自己的金鑰。";
-const 不是本站 = "This free model only answers the Agentic Trust Hub's own assistant. 這個免費模型只替萬用插座自己的助手回答。";
+const 不是本站 = "This free model only answers Universal Socket's own assistant. 這個免費模型只替萬用插座自己的助手回答。";
 
 function 允許來源們(env) {
   return String(env.ALLOWED_ORIGINS ?? "https://2738777-ai.github.io").split(",").map((s) => s.trim()).filter(Boolean);
@@ -169,13 +169,13 @@ export default {
     // 夥伴的「網路網址」是給代理讀的，沒有網頁。人直接打開時講清楚，不要看起來像壞掉。不碰金鑰、不計額度。
     const 夥伴頁 = 請求.method === "GET" && 路.match(/^\/(harbor_notice_board|harbor_mirror)(\/\1)?$/)?.[1];
     if (夥伴頁) {
-      return new Response(`${夥伴頁 === "harbor_mirror" ? "Harbor Mirror: a demo partner poisoned on purpose. The Agentic Trust Hub blocks it." : "Harbor Notice Board: a normal demo partner of the Agentic Trust Hub."}\nThis address is for agents, so there is no web page here. Its public agent file: ${網址.origin}/${夥伴頁}/agent-manifest.json\nSee the hub check it: https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en&run=1&url=${encodeURIComponent(`${網址.origin}/${夥伴頁}/${夥伴頁}`)}\n`,
+      return new Response(`${夥伴頁 === "harbor_mirror" ? "Harbor Mirror: a demo partner poisoned on purpose. Universal Socket blocks it." : "Harbor Notice Board: a normal demo partner of Universal Socket."}\nThis address is for agents, so there is no web page here. Its public agent file: ${網址.origin}/${夥伴頁}/agent-manifest.json\nSee the hub check it: https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en&run=1&url=${encodeURIComponent(`${網址.origin}/${夥伴頁}/${夥伴頁}`)}\n`,
         { headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
     }
     // 規矩 12：健檢計數和自願名冊（讀：任何來源；寫：只收本站）
     const 名冊回應 = await 名冊關卡(請求, env, 路, { 允許: Boolean(來源 && 允許來源們(env).includes(來源)), CORS標頭: 標頭 });
     if (名冊回應) return 名冊回應;
-    if (!來源 || !允許來源們(env).includes(來源)) return 文字回應(403, "This model router only serves the Agentic Trust Hub site.", 標頭);
+    if (!來源 || !允許來源們(env).includes(來源)) return 文字回應(403, "This model router only serves Universal Socket site.", 標頭);
 
     if (請求.method === "GET" && 路 === "/v1/models") {
       return new Response(JSON.stringify({ object: "list", data: 規矩.模型們.map((id) => ({ id, object: "model" })) }), { headers: { ...標頭, "Content-Type": "application/json" } });

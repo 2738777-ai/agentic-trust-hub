@@ -70,7 +70,7 @@ test("六個示範網站當別站：A 綠、E 黃放行；B、C、D、F 擋下�
     略過橋接(e, 別站來源, 版本);
     請求紀錄.length = 0;
     if (該擋) {
-      await assert.rejects(e.resolveRemote(網址(別站來源, 版本), [], null), /Agentic Trust Hub blocked/, 版本);
+      await assert.rejects(e.resolveRemote(網址(別站來源, 版本), [], null), /Universal Socket blocked/, 版本);
       assert.equal(e.registry.cache.size, 0, `${版本} 不准留在快取`);
       assert.equal(回報們[0].擋下, true);
       assert.equal(e.原被呼叫(), 0, `${版本} 擋下時官方的 resolveRemote（會去抓、編譯、執行）一次都不該被叫到`);

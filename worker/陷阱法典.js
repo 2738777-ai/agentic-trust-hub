@@ -1,5 +1,5 @@
 // 萬用插座・誘餌陷阱法典（先訂表，程式 worker/陷阱.js 照表走；檢查器 tests/陷阱.mjs 會窮舉檢查這張表）
-// Decoy-trap law table for the Agentic Trust Hub worker. The engine (worker/陷阱.js) only follows this table.
+// Decoy-trap law table for Universal Socket worker. The engine (worker/陷阱.js) only follows this table.
 //
 // 想法：攻擊者的掃描程式最愛翻 .env、.git、備份檔、密碼設定檔。這些路徑本來就不該有人碰，
 // 所以不只擋，而是回一份假檔，裡面放一把「每次都不一樣、只有我們認得出來」的假鑰匙：

@@ -3,8 +3,8 @@
 import { 是英文, 選, 套用, 載入核心 } from "./語言.mjs";
 
 套用({
-  $標題: ["萬用插座 側面：訊號是怎麼進來的", "Agentic Trust Hub — Side view"],
-  標題: ["萬用插座 <span>側面</span>", "Agentic Trust Hub <span>side view</span>"],
+  $標題: ["萬用插座 側面：訊號是怎麼進來的", "Universal Socket — Side view"],
+  標題: ["萬用插座 <span>側面</span>", "Universal Socket <span>side view</span>"],
   副: ["正面只看到結果；這裡是剖開的管子：每個從外面進來的訊號，一進門就被包進一個<b>泡泡</b>，一路蓋章、串成因果鏈。",
     "The front only shows the verdict. This is the pipe cut open: every signal that comes in is wrapped in a <b>bubble</b> at the door, stamped at each check, and chained by cause."],
   回正面: ["← 回到正面（試打台）", "← Back to the front"],

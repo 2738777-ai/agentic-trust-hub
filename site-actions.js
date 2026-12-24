@@ -1,5 +1,5 @@
 // 萬用插座・代理網站動作：把插座本來就有的檢查功能，註冊成官方執行程式看得懂的「網站動作」。
-// Registers the Agentic Trust Hub's own checks as site actions for the agent runtime.
+// Registers Universal Socket's own checks as site actions for the agent runtime.
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
 //
@@ -69,7 +69,7 @@ class TrustHubActions {
   static overviewAction() {
     return {
       name: "get_hub_overview",
-      description: "Read what the Agentic Trust Hub is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
+      description: "Read what Universal Socket is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the hub or listing the demo sites.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: TrustHubActions.overview,
