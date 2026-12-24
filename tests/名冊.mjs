@@ -63,6 +63,20 @@ await 試("R2＋R9 送一次 +1：統計多一次，判語和常見破口記到�
   assert.deepEqual(s.常見破口, [{ 檢查: "H3", 次: 1 }]);
   assert.ok(!JSON.stringify(s).includes("http"), "統計裡出現網址");
 });
+await 試("R10 起算日和規矩表不一樣：計數表清空從零重算，名冊不動；一樣就不清", async () => {
+  const 環 = 新環境();
+  await 數(環); await 數(環);
+  assert.equal((await 留(環, "https://shop.example.com/", "198.51.100.9")).status, 200);
+  assert.equal((await 讀統計(環)).總, 2);
+  // 模擬部署前的舊資料：起算日是更早的一天
+  環.LIMITS.db.prepare("UPDATE 計數起算 SET 日 = '2026-12-01' WHERE 編 = 1").run();
+  const s = await 讀統計(環);
+  assert.equal(s.總, 0); assert.equal(s.今天, 0); assert.deepEqual(s.常見破口, []);
+  assert.equal(s.名冊數, 1, "名冊不動");
+  await 數(環);
+  assert.equal((await 讀統計(環)).總, 1, "起算日對齊後照常累加，不會每次都清");
+  assert.equal(環.LIMITS.db.prepare("SELECT 日 FROM 計數起算").get().日, 法.計數起算);
+});
 await 試("R3 伺服器裡沒有原本的 IP：限速鍵是打亂過的，隔天整張限速表和鹽一起刪掉", async () => {
   const 環 = 新環境();
   await 數(環);

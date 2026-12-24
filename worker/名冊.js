@@ -59,7 +59,16 @@ export const 名冊表SQL = [
   "CREATE TABLE IF NOT EXISTS 名冊限速 (鍵 TEXT PRIMARY KEY, 數 INTEGER NOT NULL, 日 TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS 名冊鹽 (日 TEXT PRIMARY KEY, 鹽 TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS 名冊 (網址 TEXT PRIMARY KEY, 主機 TEXT NOT NULL, 首次 TEXT NOT NULL, 日 TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS 計數起算 (編 INTEGER PRIMARY KEY CHECK (編 = 1), 日 TEXT NOT NULL)",
 ];
+
+// R10：起算日和規矩表不一樣，就清空計數表、從零重算（名冊、限速不動）
+function 對齊起算(sql) {
+  const 有 = sql.exec("SELECT 日 FROM 計數起算 WHERE 編 = 1").toArray()[0]?.日;
+  if (有 === 法.計數起算) return;
+  sql.exec("DELETE FROM 健檢計數");
+  sql.exec("INSERT INTO 計數起算 (編, 日) VALUES (1, ?) ON CONFLICT(編) DO UPDATE SET 日 = excluded.日", 法.計數起算);
+}
 const 天前 = (日, n) => new Date(Date.parse(日 + "T00:00:00Z") - n * 864e5).toISOString().slice(0, 10);
 const 十六 = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -81,6 +90,7 @@ async function 打亂(鹽, ip) {
  *  讀和寫中間不 await（打亂 IP 先做完），所以同一個物件裡的限速是原子的。 */
 export async function 名冊帳(sql, 要) {
   const 日 = 要.日;
+  對齊起算(sql);
   const 讀 = (表, k) => sql.exec(`SELECT 數 FROM ${表} WHERE 鍵 = ?`, k).toArray()[0]?.數 ?? 0;
   const 加 = (表, k, 日值) => sql.exec(`INSERT INTO ${表} (鍵, 數, 日) VALUES (?, 1, ?) ON CONFLICT(鍵) DO UPDATE SET 數 = 數 + 1`, k, 日值);
 
