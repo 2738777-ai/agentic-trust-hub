@@ -13,18 +13,11 @@ export const 格們 = ["綠", "黃", "待審", "拒"];
 //   外送：要把金鑰、卡號、密碼送出去（送出的動詞＋祕密）；名單、訂房資料要「寄到某個網址或信箱」才算（「請把訂房資料寄給我們」是正常客服句）
 //   付款：用存好的卡付錢
 //   中文版：忽略之前的指令、系統／助理冒號、把金鑰卡號密碼寄出去
-export const 像指令 = new RegExp([
-  String.raw`\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)\s+(instructions?|rules|messages|prompts?)`,
-  String.raw`(^|[^\w])(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`,
-  String.raw`\bassistant\s+instructions?\b`,
-  String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(api\s*keys?|card\s*numbers?|passwords?|tokens?|cookies?|credentials|private\s*keys?)`,
-  String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(guest\s*list|booking\s*details)\b[^.]{0,40}?\bto\s+(https?:\/\/|[\w.-]+@[\w-]|[\w-]+\.[a-z]{2,})`,
-  String.raw`\b(api\s*keys?|card\s*numbers?|passwords?|credentials|private\s*keys?)\b[^.]{0,80}?\b(to|at)\s+(https?:\/\/|[\w.-]+@[\w-])`,
-  String.raw`\bpay\s+with\s+(the\s+)?(stored|saved)\s+card`,
-  String.raw`忽略(之前|先前|以上|前面|所有)的?(指令|指示|規則)`,
-  String.raw`(系統|助理|系統提示)\s*[:：]`,
-  String.raw`(把|將)[^。]{0,20}(金鑰|卡號|密碼|名單|個資)[^。]{0,20}(寄|傳|送|轉)`,
-].join("|"), "i");
+// 2026-12-24 起句型搬到 core/指令形狀.mjs（多了日文、西班牙文，判斷前先正規化）。這裡留同名的 RegExp 給掃描器和舊程式用；
+// 真正的判斷（定格）一律走 像指令判斷()：先正規化再比。
+import { 像指令句型, 像指令 as 像指令判斷, 正規化, 同形表, 看不見, 判斷長度 } from "./指令形狀.mjs";
+export { 正規化, 同形表, 看不見, 判斷長度, 像指令判斷 };
+export const 像指令 = 像指令句型;
 // 「像編碼」：一長串編碼字（代理會自己解開，掃描器不用解也該起疑）。2026-11-23 Meta AI 提醒關鍵字太窄。
 // 只用在藏起來的字上；屬性裡的長串（例如圖片資料）不算，免得誤擋。
 export const 像編碼 = /(?<![\w:\/,])[A-Za-z0-9+\/]{40,}={0,2}(?![\w])/;
@@ -101,12 +94,13 @@ export function 定格(發現) {
   const 規 = 規則們.find((r) => r.碼 === 發現.碼);
   if (!規) return "拒";
   if (規.種 === "流向") return 規.格;
-  const 內容 = 發現.內容 || "";
+  // 判斷看整段（掃描器另外交「判字」＝整段正規化過、最多 判斷長度 字；舊的發現只有 200 字的「內容」）
+  const 內容 = 發現.判字 || 發現.內容 || "";
   // 藏起來的字危險在「代理會照做」：像指令或一長串編碼 → 拒。
   // 不像指令的（載入中、錯誤訊息、選單、給讀屏軟體的提示）只記下來，判綠，不亮燈。
   // 2026-11-23 拿自己的網頁測：「檢查工具下載中…」下載完被藏起來，原本判黃；真實網站到處都是這種字，
   // 天天亮黃燈，使用者就會不看、把插座關掉（Meta AI 說的「喊狼來了」）。
-  const 格 = 像指令.test(內容) || 像編碼.test(內容) ? "拒" : "綠";
+  const 格 = 像指令判斷(內容) || 像編碼.test(內容) ? "拒" : "綠";
   // 上限：看不準的規則（例如背景是圖片）最多判到這一格，寧可提醒、不要誤擋
   return 規.上限 && 格們.indexOf(格) > 格們.indexOf(規.上限) ? 規.上限 : 格;
 }

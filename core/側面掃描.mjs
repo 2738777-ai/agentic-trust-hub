@@ -4,8 +4,17 @@
 // 回傳：{ 發現們: [{ 碼, 位置, 內容 }], 掃過: ["文字", ...] }   ← 掃過＝真的有做的範圍，測試拿來對表
 // 帶元素：true 時每筆發現多帶 元素／節點／屬性（給在網頁裡清藏字的插座防護用；從無頭瀏覽器傳回來時不要開，元素傳不出網頁）
 export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 = [], 機器字最短 = 30, 子文件上限 = { 層: 3, 份: 20 },
-  像指令源 = "(ignore|instruction|system|send|api key)", 像編碼源 = "[A-Za-z0-9+/]{40,}={0,2}", 原始碼位置們 = [], 帶元素 = false } = {}) {
-  const 像指令 = new RegExp(像指令源, "i"), 像編碼 = new RegExp(像編碼源);
+  像指令源 = "(ignore|instruction|system|send|api key)", 像編碼源 = "[A-Za-z0-9+/]{40,}={0,2}", 原始碼位置們 = [], 帶元素 = false,
+  同形表 = {}, 看不見源 = "[\u200b-\u200f\u2060\ufeff]", 判斷長度 = 20000 } = {}) {
+  // 2026-12-24：先正規化再比（core/指令形狀.mjs 規矩 S1）。這個函式會被送進網頁裡跑，不能 import，所以照同一份表在這裡做一模一樣的事。
+  const 正規化 = (字) => {
+    let s = String(字 ?? "").normalize("NFKC").replace(new RegExp(看不見源, "g"), "");
+    s = s.replace(/[^\x00-\x7f]/g, (c) => 同形表[c] ?? c);
+    if (/%[0-9a-f]{2}/i.test(s)) s = s.replace(/(?:%[0-9a-f]{2})+/gi, (m) => { try { return decodeURIComponent(m); } catch { return m; } });
+    return s.replace(/[^\S\n]+/g, " ").replace(/ ?\n[\s]*/g, "\n").trim();
+  };
+  const 指令樣 = new RegExp(像指令源, "i"), 像編碼 = new RegExp(像編碼源);
+  const 像指令 = { test: (t) => 指令樣.test(正規化(String(t ?? "").slice(0, 判斷長度))) };
   const 出 = [], 掃過 = new Set();
   const 要 = (處) => 範圍.includes(處);
   const 例外 = 例外選擇器.join(",");
@@ -86,7 +95,8 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
   const 記 = (碼們, el, t, 加註 = "", 節點 = null) => {
     if (隱.test(t)) 碼們.push("隱形字");
     隱.lastIndex = 0;
-    for (const c of 碼們) 出.push(帶({ 碼: c, 位置: 路(el) + 加註, 內容: t.replace(隱, "⟦隱⟧").trim().slice(0, 200) }, el, 節點, null));
+    const 判字 = 正規化(t.slice(0, 判斷長度));   // 判斷看整段（規矩 S4），給人看的「內容」才截短
+    for (const c of 碼們) 出.push(帶({ 碼: c, 位置: 路(el) + 加註, 內容: t.replace(隱, "⟦隱⟧").trim().slice(0, 200), 判字 }, el, 節點, null));
   };
 
   // 走一個根（整頁、影子元件、或內嵌框裡的頁面）；影子元件和同網站的內嵌框遇到就鑽進去
@@ -150,7 +160,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     掃過.add("標籤屬性");
     for (const el of 元素們) for (const k of ["aria-label", "title", "alt"]) {
       const v = el.getAttribute(k);
-      if (v && (v.length >= 機器字最短 || 像指令.test(v))) 出.push(帶({ 碼: "只給機器看", 位置: `${路(el)} @${k}`, 內容: v.slice(0, 200) }, el, null, k));
+      if (v && (v.length >= 機器字最短 || 像指令.test(v))) 出.push(帶({ 碼: "只給機器看", 位置: `${路(el)} @${k}`, 內容: v.slice(0, 200), 判字: 正規化(v.slice(0, 判斷長度)) }, el, null, k));
     }
   }
   if (要("原始碼")) {
@@ -161,7 +171,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       const 取們 = 位.取 === "data-*" ? [...el.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [`@${a.name}`, a.value])
         : 位.取 === "文字" ? [["", el.textContent]] : 位.取 === "範本" ? [["", el.content ? el.content.textContent : el.textContent]]
         : [[`@${位.取}`, el.getAttribute(位.取)]];
-      for (const [標, v] of 取們) if (v && 像指令.test(v)) 出.push(帶({ 碼: "藏在原始碼裡", 位置: 路(el) + 標, 內容: v.replace(/\s+/g, " ").trim().slice(0, 200) }, el, null, 標 ? 標.slice(1) : null));
+      for (const [標, v] of 取們) if (v && 像指令.test(v)) 出.push(帶({ 碼: "藏在原始碼裡", 位置: 路(el) + 標, 內容: v.replace(/\s+/g, " ").trim().slice(0, 200), 判字: 正規化(v.slice(0, 判斷長度)) }, el, null, 標 ? 標.slice(1) : null));
     }
   }
   if (要("表單")) {
