@@ -27,13 +27,15 @@ const 元素 = (tag, cls, 字) => { const e = document.createElement(tag); if (c
 const 百分 = (a, b) => `${((a * 100) / b).toFixed(1).replace(/\.0$/, "")}%`;
 
 const s = await (await fetch("web/全場統計.json", { cache: "no-store" })).json();
-const n = s.可檢查, h = s.頭條;
+const n = s.可檢查, h = s.頭條, 拆 = s.攔下拆分;
+// 疑似外露的金鑰：在對方被私下告知之前，不公布個數（s.金鑰公布 為 true 才顯示）
+const 公布金鑰 = s.金鑰公布 === true;
 const 日期 = new Date(s.時間).toLocaleDateString(語 === "en" ? "en-US" : "zh-TW", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
 // 第一屏一句話
 $("結論").textContent = 選(
-  `名單上 ${n} 個參賽網站，只有 ${n - h.沒簽章} 個簽了章；${h.攔下} 個會被插座攔下（${h.攔下 - h.拒} 個送人審、${h.拒} 個直接拒絕）；${h.金鑰} 個的公開檔案裡有疑似真的金鑰。`,
-  `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files, ${h.攔下} would be flagged by the socket (${h.攔下 - h.拒} sent to a human, ${h.拒} refused outright), and ${h.金鑰} publish what looks like a real API key.`);
+  `名單上 ${n} 個參賽網站，只有 ${n - h.沒簽章} 個簽了章。插座會攔下 ${h.攔下} 個：${拆.有風險} 個是設計或指令有風險，${拆.讀不懂} 個是插座目前讀不懂（不是英文，或格式不合）。`,
+  `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files. The socket would stop ${h.攔下}: ${拆.有風險} for a risky design or instruction, and ${拆.讀不懂} because it cannot read them yet (not in English, or not in the expected format).`);
 document.querySelector('[data-字="副標"]').textContent = 選(
   `我們用健康檢查頁同一套程式，讀了主辦方名單上 ${s.名單} 個網站本來就公開的檔案（${日期}）。這是公開檔案的設定檢查，不是安全認證；只公布總數，不點名任何一個網站。`,
   `We ran the same code as our health-check page over the files that each of the ${s.名單} sites on the organizers' list already publishes (${日期}). It is a check of public settings, not a security certification. We publish totals only and name no site.`);
@@ -41,8 +43,8 @@ document.querySelector('[data-字="副標"]').textContent = 選(
 // 四個大數字
 for (const [值, 色, 字] of [
   [h.沒簽章, "灰", [`個網站沒有簽章（共 ${n} 個）：沒有簽章，就沒辦法用簽章查出檔案有沒有被偷換`, `of ${n} sites have no signature, so no one can use a signature to check whether their files were swapped`]],
-  [h.攔下, "橘", [`個會被插座攔下：${h.攔下 - h.拒} 個送人審，${h.拒} 個直接拒絕`, `would be flagged by the socket: ${h.攔下 - h.拒} sent to a human, ${h.拒} refused outright`]],
-  [h.金鑰, "紅", ["個的公開檔案裡有疑似真的模型金鑰（會私下通知對方，不公開是誰）", "publish what looks like a real model API key (we will tell them privately and name no one)"]],
+  [拆.有風險, "紅", [`個的設計或指令有風險，會被插座攔下：${拆.有風險送人審} 個送人審，${拆.有風險拒} 個直接拒絕`, `have a risky design or instruction and would be stopped: ${拆.有風險送人審} sent to a person, ${拆.有風險拒} refused outright`]],
+  [拆.讀不懂, "橘", [`個插座目前讀不懂，也會被攔下：${拆.非英文送人審} 個不是英文（送人審），${拆.格式不合拒} 個格式不合（拒絕）。這是插座的限制，不代表網站有問題`, `the socket cannot read yet, so they are stopped too: ${拆.非英文送人審} not in English (sent to a person), ${拆.格式不合拒} not in the expected format (refused). This is the socket's limit, not proof that the site is unsafe`]],
   [s.讀不到, "藍", [`個讀不到（共 ${s.名單} 個，${百分(s.讀不到, s.名單)}）`, `could not be read (of ${s.名單}, ${百分(s.讀不到, s.名單)})`]],
 ]) { const d = 元素("div", `數格 ${色}`); d.append(元素("b", null, String(值)), 元素("span", null, 選(...字))); $("大數").append(d); }
 
@@ -53,7 +55,9 @@ for (const id of ["H8", "H1", "H2", "H3", "H4", "H5", "H6", "H7"]) {
   const 壞 = (計.WARN ?? 0) + (計.FAIL ?? 0);
   頭.append(元素("span", null, 選(...條名[id])), 元素("small", null, 壞 ? 選(`${壞} 個要修`, `${壞} to fix`) : 選("都沒問題", "all clear")));
   const 條 = 元素("div", "條");
-  for (const 級 of 順序) { const v = 計[級] ?? 0; if (!v) continue; const sp = 元素("span", `${級}色`, v / n >= 0.08 ? String(v) : ""); sp.style.width = `${(v * 100) / n}%`; sp.title = `${選(...級名[級])} ${v}`; 條.append(sp); }
+  const 藏金鑰 = id === "H2" && !公布金鑰;   // 金鑰那條：通知對方之前，不畫出有幾個
+  if (藏金鑰) 頭.lastChild.textContent = 選("有問題的個數，私下通知對方之後才公布", "count shown after the owners are told privately");
+  for (const 級 of 順序) { const v = 計[級] ?? 0; if (!v) continue; if (藏金鑰) continue; /* 連「沒問題」的個數也不畫，免得用總數一減就算出來 */ const sp = 元素("span", `${級}色`, v / n >= 0.08 ? String(v) : ""); sp.style.width = `${(v * 100) / n}%`; sp.title = `${選(...級名[級])} ${v}`; 條.append(sp); }
   li.append(頭, 條); $("條們").append(li);
 }
 
@@ -61,7 +65,7 @@ for (const id of ["H8", "H1", "H2", "H3", "H4", "H5", "H6", "H7"]) {
 const 常 = Object.fromEntries(s.常見.map((x) => [x.id, x]));
 const 原 = s.攔下原因;
 for (const [題, 說, 修, 碼] of [
-  [[`插座會攔下 ${常.H8.站} 個網站（${百分(常.H8.站, n)}）：${s.條.H8.WARN} 個送人審、${s.條.H8.FAIL} 個直接拒絕`, `The socket would flag ${常.H8.站} sites (${百分(常.H8.站, n)}): ${s.條.H8.WARN} sent to a human, ${s.條.H8.FAIL} refused outright`],
+  [[`${拆.有風險} 個網站的設計或指令有風險（${百分(拆.有風險, n)}）：${拆.有風險送人審} 個送人審、${拆.有風險拒} 個直接拒絕`, `${拆.有風險} sites have a risky design or instruction (${百分(拆.有風險, n)}): ${拆.有風險送人審} sent to a person, ${拆.有風險拒} refused outright`],
     [`最多的原因是同一個代理同時「讀別人的內容、碰私密資料、又能往外送」（${原.三合一} 個）；其次是私密資料可能被帶出去（${原.私密外流} 個）、要訪客給密碼或卡號（${原.要密碼} 個，有些可能是故意做的攻擊示範）。`,
       `The top reason is one agent that reads untrusted content, touches private data and can send things out (${原.三合一} sites); next, private data that can cross a boundary (${原.私密外流}) and asking the visitor for passwords or card numbers (${原.要密碼}, some possibly deliberate attack demos).`],
     ["把「會往外送」的工具拆到另一個代理，或送出前先跳同意畫面；再用 NandaSeal（MIT）簽章，簽好的檔放在說明檔旁邊（我們的做法在 tools/簽本站.mjs）：", "Split the tool that sends things out into its own agent, or ask the visitor first; then sign with NandaSeal (MIT) and publish the signed file next to the manifest (our own signing script is in the tools folder of our source code):"],
@@ -96,8 +100,10 @@ for (const 句 of [
     `Same code and the same socket law as the health-check page, run site by site on a GitHub machine: ${s.名單} sites, ${s.總讀取} files read in total.`],
   ["只讀規格要求公開的檔案；不登入、不送表單、不呼叫任何代理或模型、不碰夥伴網站。同一個網站兩次讀取至少隔 2.5 秒，同時最多 6 個網站。照瀏覽器的跨站規則：網站沒讓別的網站讀，就算讀不到。",
     "Only files the spec makes public. No sign-in, no forms, no agent or model calls, no partner sites. At least 2.5 seconds between two reads on the same site, at most 6 sites at a time. Browser cross-origin rules apply: a file other sites may not read counts as unreadable."],
-  ["逐站結果加密保存，只有我們看得到；這頁只放總數。發現疑似金鑰的網站，我們會私下通知對方，不公開。",
-    "Per-site results are stored encrypted and only we can read them; this page shows totals only. Sites with what looks like a key will be told privately, never named."],
+  ["逐站結果加密保存，只有我們看得到；這頁只放總數。有幾個網站的公開檔案裡看起來有真的模型金鑰：我們先私下告訴對方，告訴之後才在這裡放個數，永遠不點名。",
+    "Per-site results are stored encrypted and only we can read them; this page shows totals only. A few sites appear to publish a real model key in public files. We tell those owners privately first; the count goes up here only after they have been told, and no site is ever named."],
+  [`插座會攔下的 ${h.攔下} 個裡，有 ${拆.讀不懂} 個只是因為插座讀不懂：${拆.非英文送人審} 個不是英文，${拆.格式不合拒} 個不是規格的格式。插座目前的進門檢查只讀得懂英文，其他語言會送人看，不會直接放行。`,
+    `Of the ${h.攔下} sites the socket would stop, ${拆.讀不懂} are stopped only because it cannot read them: ${拆.非英文送人審} are not in English and ${拆.格式不合拒} are not in the spec's format. The socket's entry check reads English today; other languages go to a person, never straight through.`],
   [`「判斷不了」不是壞事：${s.判斷不了.CSP} 個網站的網頁安全規則（CSP）多半用伺服器標頭送，從別的網站讀不到，所以這一條寫判斷不了，不猜。`,
     `"Can't tell" is not a failure: ${s.判斷不了.CSP} sites most likely send their page security policy (CSP) as a server header, which another site cannot read, so that check says can't tell instead of guessing.`],
   ["這是公開檔案的設定檢查，不是安全認證，也不代表網站好不好用。", "A check of public settings: not a security certification, and not a judgment of how good a site is."],
