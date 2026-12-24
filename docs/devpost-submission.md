@@ -53,7 +53,7 @@ More checkers, more holes in the site check, and packaged versions of the hook a
 
 ## Built with
 
-JavaScript, Node.js, the official open agentic web runtime, Agent Customs, NandaSeal, Cloudflare Workers, GitHub Pages, MCP, Claude Code hooks
+JavaScript, Node.js, the official open agentic web runtime, Agent Customs, NandaSeal, Cloudflare Workers, GitHub Pages, Mozilla Otari, MCP, Claude Code hooks
 
 ## Try it
 
@@ -63,3 +63,18 @@ JavaScript, Node.js, the official open agentic web runtime, Agent Customs, Nanda
 - Whole-field check (284 contest sites): https://2738777-ai.github.io/agentic-trust-hub/fleet.html?lang=en
 - Be the attacker: https://2738777-ai.github.io/agentic-trust-hub/arena.html?lang=en
 - Judges' checklist: https://github.com/2738777-ai/agentic-trust-hub/blob/main/JUDGES.md
+
+## Testing instructions (for judges)
+
+No key or sign-in is needed. The site pays for a capped free model. If the day's public allowance is ever used up, open the judge link below instead: it uses a separate allowance kept for judges, and nothing else changes.
+
+- Judge link: https://2738777-ai.github.io/agentic-trust-hub/?lang=en&judge=JUDGE_CODE
+  (寫給吉士：JUDGE_CODE 換成你在 Cloudflare 後台設的祕密 JUDGE_CODE，至少 16 個英數字。只貼在 Devpost 給評審看的欄位，不要放進倉庫或公開貼文。)
+- Without any model calls: `node tools/沙盤推演.mjs` replays eight scenes against the real page and runtime; the real-model run of 23 Dec 2026 is recorded in `docs/網站真模型實測紀錄.json`.
+
+## Mozilla Otari (required form fields)
+
+- Otari account email: （吉士自己填你 Otari 帳號的信箱）
+- A problem we faced, and how Otari could improve:（下面是草稿，請你確認每一句都是你真的遇到的，再貼）
+  "Our site pays for visitors' model calls, so the Otari account balance is our only hard spending cap. We had to build our own per-visitor and per-day counter in a Cloudflare Worker to keep one visitor from using it all. A per-key daily request cap and an allowed-origin list inside Otari would let small publisher-funded sites like ours skip that extra piece."
+
