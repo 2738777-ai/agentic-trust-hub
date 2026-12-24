@@ -8,7 +8,7 @@ export class 法典錯誤 extends Error {
 
 export const 英文對照 = {
   格: { GREEN: "綠", YELLOW: "黃", REVIEW: "待審", DENY: "拒" },
-  器: { "Agent Customs": "進門檢查（Agent Customs）", NandaSeal: "真偽檢查（NandaSeal）" },
+  器: { "Agent Customs": "進門檢查（Agent Customs）", NandaSeal: "真偽檢查（NandaSeal）", "Socket content check": "內容檢查（萬用插座）" },
   合成: { "worst wins": "最壞的贏" },
 };
 const 反查 = (表, 值) => Object.keys(表).find((k) => 表[k] === 值);
@@ -25,9 +25,16 @@ export function 翻譯(文字) {
     const 行 = 原行.split("#")[0].trim();
     if (!行) return;
     let m;
-    if ((m = 行.match(/^(?:尺：|scale:)\s*(.+)$/i))) { 尺 = m[1].split("<").map((s) => 標準格(s.trim())).filter(Boolean); return; }
-    if ((m = 行.match(/^(?:合成：|combine:)\s*(.+)$/i))) { 合成 = 英文對照.合成[m[1].trim().toLowerCase()] ?? m[1].trim(); return; }
-    if ((m = 行.match(/^(?:讀不到結果：|unreadable:)\s*(.+)$/i))) { 讀不到 = 標準格(m[1].trim()); return; }
+    // 尺、合成、讀不到結果各只准寫一次：寫第二次就停（2026-12-24 ChatGPT：後面那行能把尺換掉，窮舉又照新尺驗自己，抓不到）
+    const 只准一次 = (已有, 中名, 英名) => { if (已有 != null) throw new 法典錯誤(`第 ${i + 1} 行又寫了一次「${中名}」，只准寫一次`, `Line ${i + 1} sets "${英名}" a second time; it may appear only once`); };
+    if ((m = 行.match(/^(?:尺：|scale:)\s*(.+)$/i))) {
+      只准一次(尺, "尺", "scale");
+      尺 = m[1].split("<").map((s) => 標準格(s.trim())).filter(Boolean);
+      if (new Set(尺).size !== 尺.length) throw new 法典錯誤(`第 ${i + 1} 行的尺有重複的格`, `Line ${i + 1}: the scale repeats a level`);
+      return;
+    }
+    if ((m = 行.match(/^(?:合成：|combine:)\s*(.+)$/i))) { 只准一次(合成, "合成", "combine"); 合成 = 英文對照.合成[m[1].trim().toLowerCase()] ?? m[1].trim(); return; }
+    if ((m = 行.match(/^(?:讀不到結果：|unreadable:)\s*(.+)$/i))) { 只准一次(讀不到, "讀不到結果", "unreadable"); 讀不到 = 標準格(m[1].trim()); return; }
     if ((m = 行.match(/^(.+?)說\s+(\S+)\s*→\s*(\S+)$/) || 行.match(/^(.+?)\s+says\s+(\S+)\s*(?:→|->)\s*(\S+)$/i))) {
       const 器 = 標準器(m[1].trim()), 表 = (轉接[器] ??= {}), 格 = 標準格(m[3]);
       if (m[2] in 表) throw new 法典錯誤(`第 ${i + 1} 行和前面矛盾或重複：${器} 的 ${m[2]} 已經寫成「${表[m[2]]}」`,
@@ -51,8 +58,12 @@ export function 翻譯(文字) {
 }
 
 // 合成：每個工具的代碼換到尺上的格，最壞的那一格贏；查不到的代碼一律當「讀不到結果」。
+// 法典接了的工具一個都不能缺：沒交結果的，也當「讀不到結果」（2026-12-24 ChatGPT：少一個工具的結果原本照樣判綠）。
+export const 沒有回報 = "NO_RESULT";
 export function 判定(法, 結果們) {
-  const 理由 = Object.entries(結果們).map(([器, 代碼]) => {
+  const 全部 = { ...結果們 };
+  for (const 器 of Object.keys(法.轉接)) if (!(器 in 全部)) 全部[器] = 沒有回報;
+  const 理由 = Object.entries(全部).map(([器, 代碼]) => {
     const 格 = 法.轉接[器]?.[代碼];
     return { 器, 代碼, 格: 格 ?? 法.讀不到, 行: 格 ? 法.來源行[`${器}|${代碼}`] : null };
   });
@@ -82,5 +93,11 @@ export function 窮舉檢查(法) {
     for (const 碼 of 選項[i]) 走(i + 1, { ...組, [器們[i]]: 碼 });
   };
   走(0, {});
+  // 每一個工具缺席（其他工具都給最寬的結果），決定都必須是最嚴
+  for (const 缺 of 器們) {
+    const 組 = {};
+    for (const 器 of 器們) if (器 !== 缺) 組[器] = Object.keys(法.轉接[器]).find((c) => 法.轉接[器][c] === 法.尺[0]) ?? Object.keys(法.轉接[器])[0];
+    if (判定(法, 組).決定 !== 最嚴) 違反.push(["少了一個工具的結果，卻沒有判最嚴", { ...組, [缺]: "（缺席）" }]);
+  }
   return { 工具數: 器們.length, 規則數: Object.values(法.轉接).reduce((n, t) => n + Object.keys(t).length, 0), 組合數, 違反 };
 }

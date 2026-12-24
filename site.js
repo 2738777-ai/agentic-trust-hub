@@ -89,6 +89,8 @@ export class AssistantMount {
         閘門.install(booted.engine, {
           // T6：沒有點名任何欄位，所以夥伴只收得到訪客問的那句話，私有資料一格都不送。
           privateContext: {},
+          // 港口公告欄本來就有簽章：有人把它的簽章拿掉，閘門判拒，不是黃燈
+          signedPartners: ["https://trust-hub-llm.2738777.workers.dev/harbor_notice_board"],
           onReport: AssistantMount.gateReport,
         });
         // T6 示範用的私有資料：訪客瀏覽器的語言放在這裡，證明它不會跟著出去（官方介面本來也帶 backend_token 這個示範欄位）
