@@ -17,9 +17,12 @@ jobs:
       - run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web "$RUNNER_TEMP/agentic-web"
       - name: 跑檢查（只查檔案）
         run: |
-          python3 -m http.server 8099 >/dev/null 2>&1 &
+          python3 -c "import http.server as h
+class H(h.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Access-Control-Allow-Origin','*'); super().end_headers()
+h.ThreadingHTTPServer(('127.0.0.1',8099),H).serve_forever()" >/dev/null 2>&1 &
           sleep 1
           cd "$RUNNER_TEMP/agentic-web"
           git log -1 --format='主辦方版本：%h %ci'
-          node conformance/check_site.mjs --help 2>&1 | head -30 || true
           node conformance/check_site.mjs http://localhost:8099/ 2>&1 | tail -60
