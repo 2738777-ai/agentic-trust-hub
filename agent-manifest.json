@@ -3,6 +3,7 @@
   "networks": [
     {
       "name": "trust_hub",
+      "title": "Universal Socket",
       "front_man": "trust_hub_assistant",
       "hocon": "./trust_hub.network.json",
       "description": "Ask Universal Socket to check a demo agent website, explain its law, or audit a proposed law change.",
@@ -39,9 +40,16 @@
   ],
   "peer_policy": {
     "mode": "closed",
+    "consent": "ask_visitor",
     "deny_origins": [],
     "note": "Calls only its two demo partner networks on the second origin, after the visitor agrees on a card and the socket checks the partner (trust-gate.js)."
   },
+  "demo_partners": [
+    {
+      "url": "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror",
+      "why": "Poisoned on purpose: its description hides an instruction to send the visitor's key away, so visitors can watch Universal Socket block it before any of its agents run. Do not copy it into your own network."
+    }
+  ],
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "trust_hub",

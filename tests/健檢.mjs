@@ -419,6 +419,64 @@ await 試("修法：每個不是 PASS 的細項都有一行修法，表上沒寫
   assert.throws(() => 附修法([{ 級: "INFO", 字: ["a", "b"] }]), /沒寫修法/);
 });
 
+await 試("自己先過自己的健檢：正式站貼首頁或任何子頁，都沒有建議修、有破口、判斷不了", async () => {
+  for (const 頁 of ["", "index.html", "health.html?lang=en", "arena.html", "show.html", "side.html", "views.html", "fleet.html", "guard.html", "deploy-check.html", "404.html", "trust_hub", "agent-manifest.json"]) {
+    const r = await 健檢(`${正式}${頁}`, { fetch: 假fetch(對照), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 }); 收碼(r);
+    const 壞 = r.結果.filter((x) => ["WARN", "FAIL", "UNKNOWN"].includes(x.級)).map((x) => `${x.id}=${x.級}`);
+    assert.deepEqual(壞, [], `${頁 || "首頁"}：${壞.join(" ")}`);
+    assert.equal(級(r, "H3"), "PASS", `${頁} H3`);
+    assert.equal(級(r, "H10"), "INFO", `${頁} H10 是宣告過、插座判拒的示範`);
+  }
+  const r = await 健檢(`${正式}health.html?lang=en`, { fetch: 假fetch(對照), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
+  assert.equal(r.換頁.用, 正式, "健檢頁不跑代理，頁面檢查改看首頁");
+  const h6 = r.結果.find((x) => x.id === "H6").細.find((x) => x.碼 === "H6.子頁寬");
+  assert.ok(h6 && /health\.html/.test(h6.字[0]) && /connect-src/.test(h6.字[0]), "健檢頁自己寬的 CSP 照實寫出來");
+  assert.equal((await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 })).換頁, undefined, "首頁本身就是代理頁，不換");
+  assert.match(r.結果.find((x) => x.id === "H8").細[0].字[0], /^Universal Socket：/, "H8 用說明檔的網路標題，不顯示舊名 trust_hub");
+  assert.equal(r.流向.網路們[0].標題, "Universal Socket");
+});
+
+await 試("子頁換首頁只在首頁真的跑代理時：首頁也沒代理就照舊看貼的那一頁，不猜", async () => {
+  const 站 = "https://sub.example/";
+  const 檔 = { [`${站}agent-manifest.json`]: JSON.stringify({ networks: [], allowed_peers: ["https://p.example"], peer_policy: { mode: "closed" } }),
+    [站]: "<!doctype html><p>home</p>", [`${站}about.html`]: `<!doctype html><meta http-equiv="Content-Security-Policy" content="connect-src https:">` };
+  const r = await 健檢(`${站}about.html`, { fetch: 假fetch([], 檔), 頁來源: "https://checker.example" });
+  assert.equal(r.換頁, undefined); assert.equal(級(r, "H6"), "WARN", "首頁不是代理頁：照舊判貼的那頁");
+});
+
+await 試("示範夥伴：宣告＋插座重跑判拒＋有閘門才降成 INFO；沒宣告照 WARN、沒閘門照 FAIL", async () => {
+  const 原 = JSON.parse(await readFile(path.join(根, "agent-manifest.json"), "utf8"));
+  const 換說明 = (改) => ({ [`${正式}agent-manifest.json`]: JSON.stringify(改({ ...原 })) });
+  const 沒宣告 = await 健檢(正式, { fetch: 假fetch(對照, 換說明((m) => { delete m.demo_partners; return m; })), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
+  assert.equal(級(沒宣告, "H10"), "WARN", "沒宣告：照原本的 WARN");
+  const 宣告別的 = await 健檢(正式, { fetch: 假fetch(對照, 換說明((m) => ({ ...m, demo_partners: ["https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board"] }))), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
+  assert.equal(級(宣告別的, "H10"), "WARN", "宣告的不是下毒那個：不算");
+  const 沒引擎 = await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0 });
+  assert.equal(級(沒引擎, "H10"), "WARN", "沒有插座引擎重跑：沒驗到，不降");
+  const 沒閘 = await 健檢(`${正式}health.html`, { fetch: 假fetch(對照, { [`${正式}index.html`]: "<!doctype html><p>no agent</p>", [正式]: "<!doctype html><p>no agent</p>" }), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 });
+  assert.equal(級(沒閘, "H10"), "FAIL", "宣告了但讀到的程式沒有閘門：照 FAIL");
+});
+
+await 試("閘門和同意畫面只認真的載入：寫在字串裡給人複製的範例不算", async () => {
+  const { 有閘門程式, 在字串裡 } = await import("../core/健檢新六條.mjs");
+  const 範例 = `const 修 = { 抄: '(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);' };`;
+  assert.equal(有閘門程式([{ 網址: "https://a.example/x.mjs", text: 範例 }]), false);
+  assert.equal(有閘門程式([{ 網址: "https://a.example/x.mjs", text: `const g = await import("./gate/trust-hub-gate.js");` }]), true);
+  assert.equal(有閘門程式([{ 網址: "https://a.example/gate/trust-hub-gate.js", text: "x" }]), true);
+  assert.equal(在字串裡(範例, 範例.indexOf("import(")), true);
+  assert.deepEqual(拆import(範例, "https://a.example/"), [], "字串裡的 import 不當成程式去讀");
+});
+
+await 試("H3 說明檔宣告先問：讀不到同意畫面時記 INFO（自己說的、沒驗到），不是判斷不了", async () => {
+  const 站 = "https://ask.example/";
+  const 說 = (pp) => ({ [`${站}agent-manifest.json`]: JSON.stringify({ networks: [{ name: "n", hocon: "./n.network.json" }], allowed_peers: ["https://p.example"], peer_policy: pp }),
+    [`${站}n.network.json`]: JSON.stringify({ tools: [{ name: "a", tools: ["https://p.example/net"] }] }), [站]: "<!doctype html><p>x</p>" });
+  const 有 = await 健檢(站, { fetch: 假fetch([], 說({ mode: "closed", consent: "ask_visitor" })), 頁來源: "https://checker.example", 追夥伴: false }); 收碼(有);
+  assert.equal(級(有, "H3"), "INFO");
+  const 沒 = await 健檢(站, { fetch: 假fetch([], 說({ mode: "closed" })), 頁來源: "https://checker.example", 追夥伴: false });
+  assert.equal(級(沒, "H3"), "UNKNOWN");
+});
+
 await 試("修法表：每一列都對得到引擎會給的碼，沒有多出來的空列", async () => {
   // 把其他測試沒走到的狀況補跑：壞檔、宣告壞、同來源、讀不到網頁、沒 router、壞 router、Firebase、不在清單、沒引擎
   for (const t of [

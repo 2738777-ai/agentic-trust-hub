@@ -69,7 +69,7 @@ export function 畫流向(容器, 流向, 網站) {
     塊.append(元素("div", "點 你", 選("你（訪客）", "You (visitor)")));
     塊.append(元素("div", "直線", 選("你打的字", "what you type")));
     const 代 = 元素("div", "點 代理");
-    代.append(元素("div", "點名", `${選("代理", "Agent")} ${n.前台 ?? n.名 ?? "?"}`), 元素("div", "點址", 主機名(網站)));
+    代.append(元素("div", "點名", `${選("代理", "Agent")} ${n.標題 ?? n.前台 ?? n.名 ?? "?"}`), 元素("div", "點址", 主機名(網站)));
     塊.append(代);
     const 項們 = [];
     if (n.模型) {
