@@ -61,7 +61,7 @@ const 說明頁 = (名, 章) => `<!doctype html>
 <p>This is a demo copy of the official example guesthouse. It publishes agent files only, so there is no assistant on this page. Universal Socket uses it to show what each checker says.</p>
 <nav class="三鈕" aria-label="What you can do here">
 <a class="大鈕 主" href="../../health.html?lang=en&amp;run=1&amp;url=https%3A%2F%2F2738777-ai.github.io%2Fagentic-trust-hub%2Fexamples%2F${名}%2F">Check this site now</a>
-<a class="大鈕" href="../../?lang=en">Back to the hub</a>
+<a class="大鈕" href="../../?lang=en">Back to the socket</a>
 </nav>
 <h2>Its agent files</h2>
 <ul>

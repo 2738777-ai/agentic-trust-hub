@@ -1,4 +1,4 @@
-# 動手前關卡：把萬用插座裝在真的 AI 代理上 · Put the hub in front of a real agent
+# 動手前關卡：把萬用插座裝在真的 AI 代理上 · Put the socket in front of a real agent
 
 萬用插座最常見的用法：**AI 代理每次要連網、要把東西送出去之前，先過一張白話法典。**
 這裡是給 [Claude Code](https://code.claude.com/docs/en/hooks) 的掛勾版本（工具執行前的 `PreToolUse` 掛勾）。

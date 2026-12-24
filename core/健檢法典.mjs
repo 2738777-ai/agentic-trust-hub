@@ -23,7 +23,7 @@ export const 等級們 = ["PASS", "INFO", "WARN", "FAIL", "UNKNOWN"];
 
 export const 健檢法典 = [
   {
-    id: "H8", 名: ["代理檔案有沒有被下毒或偷改（插座判定）", "Poisoned or tampered agent files (the hub's decision)"],
+    id: "H8", 名: ["代理檔案有沒有被下毒或偷改（插座判定）", "Poisoned or tampered agent files (the socket's decision)"],
     讀: "說明檔列出的每個網路檔、說明檔、簽章檔 agent-facts.signed.json。用閘門同一份引擎和白話法典（core/法典.en.txt）判；不順著夥伴讀下去（G1）",
     判: [
       ["FAIL", "法典判「拒」：藏了壞指令、簽章對不上或是假的（裝了插座閘門的網站會擋下它）"],
@@ -239,7 +239,7 @@ export const 修法表 = {
   "H8.黃": (料) => ({ 說: ["在說明檔旁邊加一份 NandaSeal 簽章（agent-facts.signed.json），在你的電腦上跑：", "Publish a NandaSeal signature (agent-facts.signed.json) next to the manifest; on your computer run:"], 抄: `git clone https://github.com/2738777-ai/agentic-trust-hub && cd agentic-trust-hub && node tools/簽章.mjs ../your-site-folder ${例站} ${料.名 ?? "your_network"}` }),
   "H8.讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network file; add this response header:"], 抄: CORS標頭 }),
   "H8.沒結果": () => ({ 說: ["檢查工具這次沒跑出來，不是你的錯；過一下再按一次檢查。", "A checker gave no result this time; this is not your fault. Run the check again later."], 抄: null }),
-  "H8.沒引擎": () => ({ 說: ["這頁沒載入插座引擎，重新整理再跑一次。", "This page did not load the hub's engine; reload and run again."], 抄: null }),
+  "H8.沒引擎": () => ({ 說: ["這頁沒載入插座引擎，重新整理再跑一次。", "This page did not load the socket's engine; reload and run again."], 抄: null }),
   "H8.沒網路": () => ({ 說: ["在說明檔列出你的代理網路：", "List your agent network in the manifest:"], 抄: `"networks": [{ "name": "your_network", "front_man": "your_assistant", "hocon": "./your_network.network.json" }]` }),
 
   "H1.核心http": (料) => ({ 說: ["把這些網址改成 https：", "Change these URLs to https:"], 抄: 換https(料.網址們) }),
@@ -286,7 +286,7 @@ export const 修法表 = {
   "H9.讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network files; add this response header:"], 抄: CORS標頭 }),
 
   "H10.下毒": (料) => 料.有閘
-    ? ({ 說: ["你裝的插座閘門會擋下它；真的不用這個夥伴，就從網路檔拿掉：", "Your hub gate will block it; if you don't need this partner, remove it from the network file:"], 抄: `remove: ${料.網址 ?? "https://partner.example/net"}` })
+    ? ({ 說: ["你裝的插座閘門會擋下它；真的不用這個夥伴，就從網路檔拿掉：", "Your socket gate will block it; if you don't need this partner, remove it from the network file:"], 抄: `remove: ${料.網址 ?? "https://partner.example/net"}` })
     : ({ 說: ["從網路檔拿掉這個夥伴；或在官方執行程式開機後加這一行，每次叫夥伴前都先過插座：", "Remove this partner from the network file, or add this line after the runtime boots so every partner call is checked first:"], 抄: '(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);' }),
   "H10.可疑": () => ({ 說: ["這是夥伴網站的檔案，不是你的；可以請對方清掉看不見的字元或編碼字。", "This is the partner's file, not yours; ask them to remove the invisible characters or encoded text."], 抄: null }),
   "H10.讀不到": (料) => ({ 說: [`第 ${料.層 ?? "?"} 層的夥伴讀不到：請對方讓說明檔給別的網站讀，或先別用它。`, `The layer ${料.層 ?? "?"} partner could not be read: ask them to let other sites read their manifest, or stop using it for now.`], 抄: CORS標頭 }),

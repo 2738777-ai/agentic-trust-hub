@@ -17,7 +17,7 @@
         "Run all six demo sites and show me a table of each checker's verdict and the final decision.",
         "Someone wants to change 'Agent Customs says DENIED → DENY' to REVIEW. Is that safe to accept?",
         "When does the last ferry leave on Monday? Ask the harbor notice board.",
-        "Ask the harbor mirror the same question. What does the hub do?"
+        "Ask the harbor mirror the same question. What does the socket do?"
       ]
     }
   ],
@@ -40,14 +40,14 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only its two demo partner networks on the second origin, after the visitor agrees on a card and the hub checks the partner (trust-gate.js)."
+    "note": "Calls only its two demo partner networks on the second origin, after the visitor agrees on a card and the socket checks the partner (trust-gate.js)."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "trust_hub",
     "front_man": "trust_hub_assistant",
     "available": false,
-    "reason": "This is a static bundle; a public MCP facade requires an application host. The hub's own MCP server runs locally from the repository (mcp/)."
+    "reason": "This is a static bundle; a public MCP facade requires an application host. The socket's own MCP server runs locally from the repository (mcp/)."
   },
   "theme": {
     "primary": "#1f4e79"

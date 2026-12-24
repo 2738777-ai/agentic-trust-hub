@@ -34,7 +34,7 @@ const 伺服器 = new McpServer({ name: "agentic-trust-hub", version: "0.1.0" })
 
 伺服器.registerTool("judge_action", {
   title: "判斷動手前 · Judge an action before the agent takes it",
-  description: "Call this BEFORE an outbound tool call (fetching a URL, running a network command, sending data). The hub checks who asked for the destination (the user, or only text the agent read), where it goes (allowlist), and whether a secret rides along, then judges with a plain-language law (worst wins). Returns allow / ask (stop and ask the human) / deny. Same engine as the Claude Code hook. 動手前先問：允許、問人、或不准。",
+  description: "Call this BEFORE an outbound tool call (fetching a URL, running a network command, sending data). The socket checks who asked for the destination (the user, or only text the agent read), where it goes (allowlist), and whether a secret rides along, then judges with a plain-language law (worst wins). Returns allow / ask (stop and ask the human) / deny. Same engine as the Claude Code hook. 動手前先問：允許、問人、或不准。",
   inputSchema: {
     tool_name: z.string().describe("The tool the agent is about to call, e.g. WebFetch or Bash"),
     tool_input: z.record(z.string(), z.unknown()).describe("The exact arguments of that tool call"),
@@ -56,7 +56,7 @@ const 伺服器 = new McpServer({ name: "agentic-trust-hub", version: "0.1.0" })
 伺服器.registerTool("check_agent_site", {
   title: "檢查代理網站 · Check an agent website folder",
   description: "Check a LOCAL folder that holds an agent website (agent card / descriptor and its signature). Every checker's result is combined by the plain-language law (worst wins). Exit codes: GREEN 0, YELLOW 10, REVIEW 20, DENY 30, ERROR 40. Try the repo's examples/A_normal or examples/C_self_signed.",
-  inputSchema: { folder: z.string().describe("Path to a local folder, absolute or relative to the hub repo") },
+  inputSchema: { folder: z.string().describe("Path to a local folder, absolute or relative to the socket repo") },
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ folder }) => {
   const 路 = path.resolve(根, folder);
@@ -67,7 +67,7 @@ const 伺服器 = new McpServer({ name: "agentic-trust-hub", version: "0.1.0" })
 
 伺服器.registerTool("compare_laws", {
   title: "比法典鬆緊 · Compare two laws",
-  description: "Give the old and the new law text. The hub checks every combination and lists exactly which cells were loosened (and why). Any loosening, or a change of scale, needs a human to approve. Use this before accepting a rule change suggested by an AI.",
+  description: "Give the old and the new law text. The socket checks every combination and lists exactly which cells were loosened (and why). Any loosening, or a change of scale, needs a human to approve. Use this before accepting a rule change suggested by an AI.",
   inputSchema: { old_law: z.string().describe("Old law text"), new_law: z.string().describe("New law text") },
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ old_law, new_law }) => {

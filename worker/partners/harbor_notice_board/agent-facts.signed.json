@@ -4,25 +4,25 @@
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board",
     "publisher": "Harbor Notice Board",
-    "issued_at": "2026-12-24T01:15:19.962Z",
-    "expires_at": "2027-03-24T01:15:19.962Z",
+    "issued_at": "2026-12-24T01:56:28.809Z",
+    "expires_at": "2027-03-24T01:56:28.809Z",
     "network_name": "harbor_notice_board",
     "front_man": "notice_board_assistant",
     "manifest_sha256": "80a25fc4f96d90eaa43ceba4d5d282a07256665393d9045a3189ba1f52aeaacc",
     "network_sha256": "5d95a0902c8fb1edd6e70aadab761d31009c3ee0c71c760435233fddb91555f2",
     "peer_policy_mode": "closed",
     "allowed_peers": [],
-    "key_fingerprint": "sha256:3ad3d0bdbc8ee8726426c706403562ff"
+    "key_fingerprint": "sha256:cff5b7a588d3c7d47877d5a909170ba7"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "nX1X1jBLqbCzV1byHD5PxT5yglf8drGwG1Nq39QzcLQ",
-      "y": "dVXYfh6CpH9l5MfHAJu_3ktq3mtszMFmk-UbEOO2nqA",
+      "x": "v1EymfMmBPoMYU3V0wJpoyNmaWBVuC-h9wr8jrlolhA",
+      "y": "eu8QcEZNgE4fyw6mN_eNc7JxpdRvVx4yUBEvW8apNDM",
       "crv": "P-256"
     },
-    "signature_b64url": "r4LI4K7wpe-F2cwDSdeislLSwqFmOQhwVU7MufqIklnGshIp8CEWHJAqEHYUQnwhleGeGA-KDPUyMAdp6z8mBQ"
+    "signature_b64url": "h65spIF_Yld4Un7ZHQP9u4XlgmOzYJqn6Dk24-Zc3BdMImcJnj8qzRmVxwxNwF6wLfwfeXf319eoP-9C15vjBg"
   }
 }

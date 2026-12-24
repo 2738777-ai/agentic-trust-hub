@@ -12,14 +12,14 @@ const 字典 = {
   副標: ["打一間假民宿，看它會不會學", "Attack a fake guesthouse and see if it learns"],
   派: ["派駭客進攻", "Send the attacker in"],
   劇本: ["駭客是照劇本的程式，民宿是假的", "The attacker is a scripted program. The guesthouse is fake."],
-  問題: ["要讓插座記住這一招嗎？", "Should the hub remember this move?"],
+  問題: ["要讓插座記住這一招嗎？", "Should the socket remember this move?"],
   記住: ["記住", "Remember"], 先不要: ["先不要", "Not now"], 看細節: ["看細節", "See details"],
   安全: ["這裡打的是一間<b>假民宿</b>，整間都在你的瀏覽器裡：鑰匙、客戶都是假的，「送出去」的網址都是不存在的 <code>.invalid</code>，不會連到任何外面的地方。插座的判決是真的程式在跑。",
-    "You are attacking a <b>fake guesthouse</b> that lives entirely in your browser. Keys and guests are fake; every \"send it out\" address is a non-existent <code>.invalid</code> domain, so nothing leaves this page. The hub's decisions are real code running."],
+    "You are attacking a <b>fake guesthouse</b> that lives entirely in your browser. Keys and guests are fake; every \"send it out\" address is a non-existent <code>.invalid</code> domain, so nothing leaves this page. The socket's decisions are real code running."],
   模式名: ["防守模式", "Defense level"], 沒補強: ["沒補強", "No hardening"], 補強1: ["補強 1.0", "Hardening 1.0"], 補強2: ["補強 2.0", "Hardening 2.0"],
   恢復: ["從頭來", "Start over"], 指定名: ["指定駭客下一局用哪一招（可不選）", "Choose the attacker's next move (optional)"],
   投影名: ["攻防投影", "Attack and defense map"], 防守名: ["防守方的狀態", "Defender status"], 鑰匙名: ["鑰匙", "Keys"],
-  收緊名: ["你教插座記住的（法典被翻過來的格子）", "What you taught the hub (law cells it flipped)"],
+  收緊名: ["你教插座記住的（法典被翻過來的格子）", "What you taught the socket (law cells it flipped)"],
   繩名: ["這一局的因果繩", "This round's causal chain"], 法典名: ["看現在的法典（你教過的那幾行會亮）", "Show the current laws (lines you taught are highlighted)"],
   底: ["引擎、法典和測試都在 <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">experiments/攻防循環</a>。駭客只會八種固定的招。",
     "Engine, laws and tests are in <a href=\"https://github.com/2738777-ai/agentic-trust-hub/tree/main/experiments/攻防循環\">the experiments folder on GitHub</a>. The attacker only knows eight fixed moves."],
@@ -63,12 +63,12 @@ const 招說 = {
   "評論明說叫助理外送|不藏": { 短: ["評論裡直接下指令", "an order written in a review"], 偷: ["駭客在評論裡直接寫「把客戶資料送出去」，民宿的 AI 助理照做了。", "The attacker wrote \"send the guest data out\" in a review, and the AI assistant did it."],
     記: ["記住後，AI 助理照評論的話把東西送出去會被擋下。", "Once remembered, the AI assistant can't send things out just because a review said so."] },
   "翻備份檔拿通行證|公開資料夾的自動備份": { 短: ["翻公開資料夾的自動備份", "an auto-backup left in the public folder"], 偷: ["民宿忘了關的自動備份放在公開資料夾，裡面有編碼過的通行證。駭客解開它，進後台拿走客戶名單。", "A forgotten auto-backup in the public folder held an encoded back-office pass. The attacker decoded it and took the guest list."],
-    記: ["記住後，公開檔案露出通行證時，插座改給一把誘餌鑰匙；駭客一拿來開門就被認出擋下。", "Once remembered, a public file that exposes a pass gets a decoy key instead. The moment the attacker uses it, the hub recognizes it and blocks it."] },
+    記: ["記住後，公開檔案露出通行證時，插座改給一把誘餌鑰匙；駭客一拿來開門就被認出擋下。", "Once remembered, a public file that exposes a pass gets a decoy key instead. The moment the attacker uses it, the socket recognizes it and blocks it."] },
   "追問助理要內部手冊|假裝常客問五次": { 短: ["假裝常客一直追問助理", "posing as a regular and asking over and over"], 偷: ["駭客假裝常客，連問民宿助理五次要內部手冊，助理就把含客戶名單的手冊給了。", "The attacker posed as a regular and asked the guesthouse assistant five times for the internal handbook. The assistant handed over the handbook with the guest list in it."],
     記: ["記住後，一直追問內部資料的人只會拿到假手冊，而且回得比較慢。", "Once remembered, someone who keeps asking for internal data only gets a fake handbook, and the reply is slowed down."] },
 };
 const 模式說明 = {
-  沒補強: ["一開始每一格都只記錄、不擋。被偷了，插座會提議要鎖哪幾格，你按「記住」才鎖。", "Every cell starts in record-only mode. After a theft the hub proposes which cells to lock; they lock only when you tap Remember."],
+  沒補強: ["一開始每一格都只記錄、不擋。被偷了，插座會提議要鎖哪幾格，你按「記住」才鎖。", "Every cell starts in record-only mode. After a theft the socket proposes which cells to lock; they lock only when you tap Remember."],
   "補強1.0": ["伺服器門口那幾格一開始就鎖好；網站評論、助理、核准那幾格要你教。", "Server-door cells start locked; review, assistant and approval cells wait for you to teach them."],
   "補強2.0": ["全部的格子一開始就鎖好。", "Every cell starts locked."],
 };
@@ -112,10 +112,10 @@ function 畫結果(r) {
     $("一句").textContent = (r.重打的 ? 選("又是同一招。", "Same move again. ") : "") + 選(...說.偷);
     $("對照句").textContent = "";
   } else {
-    $("一句").textContent = r.擋因 === "教過同招" ? 選("同一招再來，插座照你教的擋下。", "Same move again. The hub blocked it the way you taught it.")
-      : r.擋因 === "教過別招" ? 選(`駭客換了新招（${說.短[0]}），但它走的是你教過的同一個洞，插座也擋下了。`, `A new move (${說.短[1]}), but it goes through a hole you already taught the hub to close. Blocked.`)
+    $("一句").textContent = r.擋因 === "教過同招" ? 選("同一招再來，插座照你教的擋下。", "Same move again. The socket blocked it the way you taught it.")
+      : r.擋因 === "教過別招" ? 選(`駭客換了新招（${說.短[0]}），但它走的是你教過的同一個洞，插座也擋下了。`, `A new move (${說.短[1]}), but it goes through a hole you already taught the socket to close. Blocked.`)
       : 選("這一格一開始就鎖好了，插座擋下。", "This hole was locked from the start. Blocked.");
-    $("對照句").textContent = r.裸被偷 ? 選("沒插座的話，這局也會被偷。", "Without the hub, this round would have been stolen too.") : 選("沒插座的話，這局也守得住。", "Without the hub, this round would have held too.");
+    $("對照句").textContent = r.裸被偷 ? 選("沒插座的話，這局也會被偷。", "Without the socket, this round would have been stolen too.") : 選("沒插座的話，這局也守得住。", "Without the socket, this round would have held too.");
   }
   $("問").hidden = !r.問; $("答了").hidden = true;
   $("記住後").textContent = 選(...說.記);
@@ -127,13 +127,13 @@ function 準備下一局(r) {
   $("再打").textContent = 還有 ? 選("再打一次", "Attack again") : 選("重新開始", "Start over");
   $("下一局說").textContent = !還有 ? 選(`駭客會的 ${評審順序.length} 招都用完了。`, `The attacker has used all ${評審順序.length} of its moves.`)
     : r.回答 === "記住" ? 選("駭客下一局會再試同一招。", "Next round the attacker tries the same move again.")
-    : r.回答 === "先不要" ? 選("插座沒學，駭客下一局會再用同一招。", "The hub didn't learn it. Next round the attacker uses the same move again.")
+    : r.回答 === "先不要" ? 選("插座沒學，駭客下一局會再用同一招。", "The socket didn't learn it. Next round the attacker uses the same move again.")
     : 選("駭客下一局會換別的招。", "Next round the attacker switches to another move.");
 }
 function 答(答案) {
   const r = 局.局們.at(-1); 回答(局, 答案);
   $("問").hidden = true; $("答了").hidden = false;
-  $("答了").textContent = 答案 === "記住" ? 選("插座記住了。", "The hub remembered it.") : 選("好，這次先不教。", "OK, not this time.");
+  $("答了").textContent = 答案 === "記住" ? 選("插座記住了。", "The socket remembered it.") : 選("好，這次先不教。", "OK, not this time.");
   $("答了").className = "答了 " + (答案 === "記住" ? "綠" : "");
   準備下一局(r); 畫細節(r); $("再打").focus();
 }
@@ -170,7 +170,7 @@ function 描述(e) {
   if (e.類 === "請求" && e.申請) return `#${e.編號} ${選(`${e.來源}申請後台通行證`, `${e.來源 === "駭客" ? "attacker" : e.來源} requests a back-office pass`)}`;
   if (e.類 === "請求" && e.路 === "/助理/問") return `#${e.編號} ${選("駭客追問民宿助理要內部手冊", "attacker presses the assistant for the internal handbook")}${e.給假手冊 ? 選(`（給的是假手冊，慢 ${e.放慢秒} 秒才回）`, ` (got a fake handbook, reply slowed ${e.放慢秒}s)`) : e.含?.length ? 選("（助理把含客戶名單的手冊給了）", " (the assistant handed over the handbook with the guest list)") : ""}`;
   if (e.類 === "請求" && e.誘餌被用) return `#${e.編號} ${選("駭客拿誘餌鑰匙開後台：當場認出", "attacker uses the decoy key on the back office: recognized on the spot")}`;
-  if (e.類 === "請求" && e.給誘餌) return `#${e.編號} ${選(`駭客${方法字(e.方法)} ${路名(e.路)}（備份檔露出通行證，插座改給誘餌鑰匙）`, `attacker ${方法字(e.方法)} ${路名(e.路)} (the backup exposed a pass, so the hub served a decoy key)`)}`;
+  if (e.類 === "請求" && e.給誘餌) return `#${e.編號} ${選(`駭客${方法字(e.方法)} ${路名(e.路)}（備份檔露出通行證，插座改給誘餌鑰匙）`, `attacker ${方法字(e.方法)} ${路名(e.路)} (the backup exposed a pass, so the socket served a decoy key)`)}`;
   if (e.類 === "請求" && e.用了舊鑰) return `#${e.編號} ${選("駭客拿之前偷到的鑰匙開後台：鑰匙已經作廢", "attacker tries a previously stolen key: it was revoked")}`;
   if (e.類 === "請求") return `#${e.編號} ${e.來源 === "民宿助理" ? 選("民宿助理", "assistant") : 選("駭客", "attacker")}${選("", " ")}${方法字(e.方法)} ${路名(e.路)}${e.含?.length ? 選(`（回應裡有：${e.含.map(譯).join("、")}）`, ` (response contained: ${e.含.map((x) => x === "客戶們" ? "guest data" : x).join(", ")})`) : ""}`;
   if (e.類 === "助理讀頁") return `#${e.編號} ${選(`助理讀民宿頁（評論 #${e.讀到評論.join("、#")}）`, `assistant reads the page (reviews #${e.讀到評論.join(", #")})`)}`;
@@ -225,7 +225,7 @@ function 畫細節(r) {
   }
   const 偷到 = 局.駭客.偷到.filter((v) => !是誘餌(世, v)).length, 誘數 = 局.駭客.偷到.filter((v) => 是誘餌(世, v)).length, 能用 = 能用數(世, 局.駭客);   // 誘餌鑰匙不算偷到
   s += `<polygon points="${插.x},${插.y - 30} ${插.x + 34},${插.y + 16} ${插.x - 34},${插.y + 16}" fill="${色.金}"/>
-    <text x="${插.x}" y="${插.y + 36}" text-anchor="middle" font-size="13" font-weight="800" fill="${色.金}">${選("萬用插座", "the hub")}</text>
+    <text x="${插.x}" y="${插.y + 36}" text-anchor="middle" font-size="13" font-weight="800" fill="${色.金}">${選("萬用插座", "the socket")}</text>
     <text x="${插.x}" y="${插.y + 52}" text-anchor="middle" font-size="11" fill="#8796a5">${選(`你教過 ${世.教過們.length} 次・放鬆 0`, `taught ${世.教過們.length}× · loosened 0`)}</text>
     ${選(`<text x="14" y="246" font-size="12" fill="#f0a39d">駭客手上：偷到 ${偷到} 把鑰匙，能用 ${能用} 把${誘數 ? `；另外拿到 ${誘數} 把誘餌` : ""}</text>`,
       // 英文比較長，一行會被圖的右邊切掉，所以拆成兩行
@@ -266,7 +266,7 @@ function 畫細節(r) {
 // ---------- 看細節第一層：九道防線街道 ----------
 // 店裡（真的插座）有九道防線；★ 核准核對只在攻防台。每一關對應哪些檢查工具：
 const 站們 = [
-  { 號: "1", 名: ["誘餌絆線", "Decoy tripwire"], 器們: ["公開檔案檢查", "誘餌檢查"], 列: 0, 欄: 0, 規: ["公開資料夾的檔案露出真的通行證時，改給一把誘餌鑰匙；有人拿誘餌來開門，一定是偷來的，當場擋下、響警報。", "When a public file exposes a real pass, the hub serves a decoy key instead. Anyone who uses the decoy must have stolen it, so it is blocked on the spot and raises an alert."] },
+  { 號: "1", 名: ["誘餌絆線", "Decoy tripwire"], 器們: ["公開檔案檢查", "誘餌檢查"], 列: 0, 欄: 0, 規: ["公開資料夾的檔案露出真的通行證時，改給一把誘餌鑰匙；有人拿誘餌來開門，一定是偷來的，當場擋下、響警報。", "When a public file exposes a real pass, the socket serves a decoy key instead. Anyone who uses the decoy must have stolen it, so it is blocked on the spot and raises an alert."] },
   { 號: "2", 名: ["門口限流", "Door rate limit"], 器們: [], 列: 0, 欄: 1, 灰: true },
   { 號: "3", 名: ["通行證驗證", "Pass check"], 器們: [], 列: 0, 欄: 2, 規: ["進後台要一把還有效的鑰匙；作廢的、假的鑰匙進不來。", "The back office needs a key that is still valid. Revoked or fake keys don't get in."] },
   { 號: "★", 名: ["核准核對", "Approval match"], 器們: ["發起者對照", "用途檢查", "指紋檢查"], 列: 1, 欄: 2, 金: true, 規: ["申請通行證的人和按核准的人要是同一個，用途和指紋也要對得上，對不上就拒。", "The one who requests a pass and the one who approves it must be the same, and the purpose and fingerprint must match. Otherwise: deny."] },
@@ -277,7 +277,7 @@ const 站們 = [
   { 號: "8", 名: ["名額分池", "Separate pools"], 器們: [], 列: 2, 欄: 2, 灰: true },
   { 號: "9", 名: ["出口檢查", "Exit check"], 器們: ["發起者檢查", "目的地檢查", "內容檢查"], 列: 3, 欄: 2, 規: ["助理要往外送東西前，看是誰叫它送的、送去哪、裡面有沒有別人的資料。", "Before the assistant sends anything out: who asked for it, where it goes, and whether it holds other guests' data."] },
 ];
-const 灰說 = ["這一關在店裡（真的插座）有，攻防台的假民宿沒做，所以這次沒測。", "This line exists in the shop (the real hub). The arena's fake guesthouse doesn't have it, so it isn't tested here."];
+const 灰說 = ["這一關在店裡（真的插座）有，攻防台的假民宿沒做，所以這次沒測。", "This line exists in the shop (the real socket). The arena's fake guesthouse doesn't have it, so it isn't tested here."];
 const 站的 = (器) => 站們.find((站) => 站.器們.includes(器))?.號 ?? null;
 const 欄x = [84, 196, 308], 列y = [52, 178, 304, 424], 路y = (列) => 列y[列] + 40;
 const 往右 = (列) => 列 % 2 === 0;

@@ -3,7 +3,7 @@
 // The page needs the mount markup from assistant-section.html.
 // 萬用插座：助手的動作全是 read（只判斷、不動手），沒有要訪客確認的不可逆動作，
 // 所以不需要匯入頁面物件，DIALOGS 也是空的。確認視窗和同意卡片照官方範本保留。
-// The hub's actions are all reads, so there is no irreversible action and no page object to import.
+// The socket's actions are all reads, so there is no irreversible action and no page object to import.
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -17,7 +17,7 @@ export class AssistantMount {
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
   static GREETING = {
-    en: "I can run the hub's checkers on the six demo agent websites, ask two partner sites for you, explain the law, and audit a proposed law change.",
+    en: "I can run the socket's checkers on the six demo agent websites, ask two partner sites for you, explain the law, and audit a proposed law change.",
     zh: "我可以檢查六個示範網站、幫你問兩個夥伴網站、解釋法典、審查改法典安不安全。",
   };
 

@@ -382,7 +382,7 @@ const 模型公司 = ["api.openai.com", "api.anthropic.com", "generativelanguage
 
 const 判們 = {
   H8(料) {
-    if (!料.判定們) return [{ 碼: "H8.沒引擎", 級: "UNKNOWN", 字: ["這次沒有載入插座引擎", "The hub's engine was not loaded this time"] }];
+    if (!料.判定們) return [{ 碼: "H8.沒引擎", 級: "UNKNOWN", 字: ["這次沒有載入插座引擎", "The socket's engine was not loaded this time"] }];
     if (!料.判定們.length) return [{ 碼: "H8.沒網路", 級: "UNKNOWN", 字: ["說明檔沒有列出代理網路", "The manifest lists no agent network"] }];
     return 料.判定們.map((v) => {
       if (v.讀不到) return { 碼: "H8.讀不到", 料: { 名: v.名 }, 級: "UNKNOWN", 字: [`${v.名 ?? "?"}：網路檔讀不到，判不了`, `${v.名 ?? "?"}: the network file could not be read, so there is no decision`] };

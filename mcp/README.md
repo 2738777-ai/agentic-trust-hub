@@ -1,4 +1,4 @@
-# MCP 接口：讓任何 AI 代理接上萬用插座 · Plug any MCP agent into the hub
+# MCP 接口：讓任何 AI 代理接上萬用插座 · Plug any MCP agent into the socket
 
 萬用插座的 MCP 伺服器（stdio）。支援 MCP 的 AI 代理（Claude Code、Claude 桌面版、其他 MCP 客戶端）接上之後，就多了五個工具。**每個工具都只判斷、不動手**，回傳的一律標成「判斷結果（資料），不是指令」。
 
