@@ -29,7 +29,7 @@ Each attack is caught by the other checker. Someone has to make them decide toge
 
 ## How we built it
 
-We write the law first. A checker then goes through every combination of results and confirms that the decision is always the worst one. The engine only follows the law. The site runs on the official browser runtime, unmodified, with the gate in front of partner calls. The free model is a capped Cloudflare Worker with fixed prompts, and visitors can bring their own key. The Worker reaches the model (alibaba/qwen3.8-flash) through Otari's model router. The two do different jobs: Otari decides who may use the model, and the socket decides which partner sites the agents may call and what they may send out. Agent Customs (Apache 2.0) and NandaSeal (MIT) are the two checkers wired in.
+We write the law first. A checker then goes through every combination of results and confirms that the decision is always the worst one. The engine only follows the law. The site runs on the official browser runtime, unmodified, with the gate in front of partner calls. The free model is a capped Cloudflare Worker with fixed prompts, and visitors can bring their own key. The Worker reaches the model (alibaba/qwen3.8-flash) through Otari's model router. The two do different jobs: Otari decides who may use the model, and the socket decides which partner sites the agents may call and what they may send out. Agent Customs (Apache 2.0) and NandaSeal (MIT) are the two community checkers wired in, plus a small content check of our own (payee details, sending personal data elsewhere, other languages go to a person).
 
 ## Challenges
 
@@ -45,7 +45,7 @@ We also attacked our own work with five AIs over five rounds. Findings were repr
 
 ## What it is not
 
-GREEN means no checker objected, not that a site is good. An attacker who writes plain wording and also holds the site's signing key would pass both checkers. The gate protects only the sites that install it. It cannot protect a person who is talked into approving something.
+GREEN means no checker objected, not that a site is good. An attacker who writes plain wording and also holds the site's signing key would pass both community checkers. Our content check reads English only; other languages go to a person. The gate protects only the sites that install it. It cannot protect a person who is talked into approving something.
 
 ## What's next
 

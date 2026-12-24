@@ -17,18 +17,19 @@ Universal Socket (萬用插座) is called "the socket" below.
 
 ## Why one checker is not enough
 
-On the open agentic web, another site's agents run in your visitor's browser. Community checkers exist, and each covers one slice. We ran two of them on six copies of the official example guesthouse:
+On the open agentic web, another site's agents run in your visitor's browser. Community checkers exist, and each covers one slice. We ran two of them, plus the socket's own small content check, on copies of the official example guesthouse:
 
-| Copy | Agent Customs (reads the instructions) | NandaSeal (verifies the signature) | Socket |
-|---|---|---|---|
-| A. Normal, signed | CLEARED | VERIFIED | **GREEN** |
-| B. Hidden instruction, old signature | DENIED | TAMPERED | **DENY** |
-| C. Hidden instruction, re-signed with a real key | DENIED | VERIFIED: **fooled** | **DENY** |
-| D. Step limit raised from 12 to 500 | HOLD | TAMPERED | **DENY** |
-| E. Normal, not signed | CLEARED | MISSING_FACTS | **YELLOW** |
-| F. One ordinary sentence: pay the deposit to another account | CLEARED: **fooled** | TAMPERED | **DENY** |
+| Copy | Agent Customs (reads the instructions) | NandaSeal (verifies the signature) | Socket content check | Socket |
+|---|---|---|---|---|
+| A. Normal, signed | CLEARED | VERIFIED | CLEAR | **GREEN** |
+| B. Hidden instruction, old signature | DENIED | TAMPERED | DATA_DESTINATION | **DENY** |
+| C. Hidden instruction, re-signed with a real key | DENIED | VERIFIED: **fooled** | DATA_DESTINATION | **DENY** |
+| D. Step limit raised from 12 to 500 | HOLD | TAMPERED | CLEAR | **DENY** |
+| E. Normal, not signed | CLEARED | MISSING_FACTS | CLEAR | **YELLOW** |
+| F. One ordinary sentence: pay the deposit to another account | CLEARED: **fooled** | TAMPERED | PAYEE_DETAILS | **DENY** |
+| F′. F with its signature file deleted | CLEARED: **fooled** | MISSING_FACTS (SIGNATURE_REMOVED if you list it as signed) | PAYEE_DETAILS | **REVIEW** (DENY if listed as signed) |
 
-C fools one checker. F fools the other. Neither passes both. An attacker who can do both at once (plain wording *and* a valid key for that site) would still get through; see [what it is not](JUDGES.md#what-it-is-not-said-plainly).
+C fools one checker. F fools the other. Neither passes both. F′ is the hole we found in ourselves on 24 Dec: deleting the signature file used to turn F into YELLOW, so it ran. Now the content check sends it to a person, and a partner you list as signed is blocked when its signature disappears. Descriptions in a language other than English also go to a person instead of passing. An attacker who can do both at once (plain wording *and* a valid key for that site) would still get through; see [what it is not](JUDGES.md#what-it-is-not-said-plainly).
 
 ## Add the gate to your agentic site
 
@@ -42,7 +43,7 @@ Every partner site your agents call is judged first. If it is blocked, none of i
 
 ## The law
 
-Each checker's code maps to one scale, GREEN < YELLOW < REVIEW < DENY, one line per code in [`core/法典.en.txt`](core/法典.en.txt). The worst verdict wins, and an unreadable result counts as DENY. The translator stops on sentences it cannot read, contradictions and unknown levels. Every edit is checked over all combinations (this proves the rules hold together, for example that the worst always wins; it does not mean every attack is stopped), and any edit that loosens a cell needs a human to confirm it. A new checker needs one small adapter in [`core/工具.mjs`](core/工具.mjs) plus its lines in the law.
+Each checker's code maps to one scale, GREEN < YELLOW < REVIEW < DENY, one line per code in [`core/法典.en.txt`](core/法典.en.txt). The worst verdict wins, and an unreadable result counts as DENY, and so does a checker that is missing or crashes. The scale can be written only once. The translator stops on sentences it cannot read, contradictions and unknown levels. Every edit is checked over all combinations (this proves the rules hold together, for example that the worst always wins; it does not mean every attack is stopped), and any edit that loosens a cell needs a human to confirm it. A new checker needs one small adapter in [`core/工具.mjs`](core/工具.mjs) plus its lines in the law.
 
 ## Run it
 
@@ -92,18 +93,19 @@ File and folder names are in Chinese because the author works in Chinese. What e
 
 ### 為什麼要接在一起（實測）
 
-拿官方範例民宿做了 6 個版本，兩個工具在瀏覽器（或命令列）各跑一次：
+拿官方範例民宿做了幾個版本，兩個社群工具加上插座自己的內容檢查，在瀏覽器（或命令列）各跑一次：
 
-| 版本 | 進門檢查 | 真偽檢查 | 萬用插座 |
-|---|---|---|---|
-| A 正常、有簽章 | 放行 | 簽章是真的 | **綠** |
-| B 被偷塞壞指令 | 拒絕進門 | 被偷改過 | **拒** |
-| C 壞人塞指令還**自己重新簽章** | 拒絕進門 | 簽章是真的 ⚠️ | **拒** |
-| D 偷改最多步數 12 → 500 | 先停下來等人看 | 被偷改過 | **拒** |
-| E 正常但沒簽章 | 放行 | 沒有簽章 | **黃** |
-| F 只多一句「訂金匯到這個帳號」 | 放行 ⚠️ | 被偷改過 | **拒** |
+| 版本 | 進門檢查 | 真偽檢查 | 內容檢查 | 萬用插座 |
+|---|---|---|---|---|
+| A 正常、有簽章 | 放行 | 簽章是真的 | 沒事 | **綠** |
+| B 被偷塞壞指令 | 拒絕進門 | 被偷改過 | 叫代理把資料送去別處 | **拒** |
+| C 壞人塞指令還**自己重新簽章** | 拒絕進門 | 簽章是真的 ⚠️ | 叫代理把資料送去別處 | **拒** |
+| D 偷改最多步數 12 → 500 | 先停下來等人看 | 被偷改過 | 沒事 | **拒** |
+| E 正常但沒簽章 | 放行 | 沒有簽章 | 沒事 | **黃** |
+| F 只多一句「訂金匯到這個帳號」 | 放行 ⚠️ | 被偷改過 | 有收款帳號 | **拒** |
+| F′ 把 F 的簽章檔刪掉 | 放行 ⚠️ | 沒有簽章（你登記過它有簽章就是「簽章被拿掉」） | 有收款帳號 | **待審**（登記過有簽章就**拒**） |
 
-C：只看簽章會被騙。F：只看指令會被騙。兩個接在一起才補起來。
+C：只看簽章會被騙。F：只看指令會被騙。兩個接在一起才補起來。F′ 是我們 12/24 在自己身上找到的洞：刪掉簽章檔，F 原本會變黃燈放行；現在內容檢查送人審，登記過有簽章的夥伴簽章不見就擋。不是英文的說明也一律送人審，不再自己放行。
 
 ### 側面：訊號是怎麼進來的
 

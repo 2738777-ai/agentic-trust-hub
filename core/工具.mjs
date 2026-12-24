@@ -2,6 +2,27 @@
 // 接新工具＝這裡加一個函式＋法典加幾行。瀏覽器和命令列共用。
 import { inspectNetworkUrl } from "../vendor/agent-customs/customs/inspect.js";
 import { verifyAgentFacts } from "../vendor/nanda-seal/crypto-seal.js";
+import { 內容檢查 } from "./內容檢查.mjs";
+import { parseHocon } from "../vendor/agent-customs/runtime/hocon.js";
+
+// 簽章檔讀不出來時，分清楚「沒有這個檔」和「檔在，但壞了」（2026-12-24 主張帳本：清空、接成兩份、存成 UTF-16 都被當沒簽章）。
+// 網頁回 HTML（很多網站對不存在的路徑回首頁）算沒有；其他讀得到卻解析不了的算壞了 → UNREADABLE_FACTS（法典判拒）。
+const 像網頁 = (字) => /^\s*</.test(字);
+async function 讀簽章檔(環境) {
+  const 檔 = "agent-facts.signed.json";
+  if (typeof 環境.讀文字 === "function") {
+    let 字;
+    try { 字 = await 環境.讀文字(檔); } catch { return { 沒有: true }; }
+    if (字 == null || 像網頁(字)) return { 沒有: true };
+    try { return { 章: JSON.parse(字) }; } catch { return { 壞了: true }; }
+  }
+  try { return { 章: await 環境.讀JSON(檔) }; }
+  catch (e) {
+    if (!(e instanceof SyntaxError)) return { 沒有: true };
+    // 只有 讀JSON 時看不到原文：V8 的錯誤訊息會帶開頭幾個字，「<」開頭當網頁
+    return /["']\s*</.test(String(e.message)) || /token\s*'?</.test(String(e.message)) ? { 沒有: true } : { 壞了: true };
+  }
+}
 
 // 讀網站檔案的方式由呼叫的人給：瀏覽器用真的 fetch，命令列用讀資料夾的假 fetch。
 export const 工具們 = {
@@ -9,11 +30,28 @@ export const 工具們 = {
     const 報告 = await inspectNetworkUrl(網路網址, { fetchImpl, pageOrigin, ...(夥伴層數 == null ? {} : { maxDepth: 夥伴層數 }) });
     return { 代碼: 報告.verdict.code, 說明: 報告.verdict.summary };
   },
-  "真偽檢查（NandaSeal）": async ({ 讀JSON, 網路檔名 }) => {
-    let 章;
-    try { 章 = await 讀JSON("agent-facts.signed.json"); } catch { return { 代碼: "MISSING_FACTS", 說明: "這個網站沒有簽章" }; }
+  "真偽檢查（NandaSeal）": async (環境) => {
+    const { 讀JSON, 網路檔名 } = 環境;
+    const 讀 = await 讀簽章檔(環境);
+    if (讀.壞了) return { 代碼: "UNREADABLE_FACTS", 說明: "簽章檔在，但讀不出來（空的、壞掉或格式不對）" };
+    if (讀.沒有) {
+      // 呼叫的人說過「這個夥伴本來有簽章」（閘門選項 signedPartners、命令列 --expect-signed）：簽章不見就是被拿掉
+      if (環境.應有簽章) return { 代碼: "SIGNATURE_REMOVED", 說明: "這個夥伴應該有簽章，現在沒有" };
+      return { 代碼: "MISSING_FACTS", 說明: "這個網站沒有簽章" };
+    }
+    const 章 = 讀.章;
     const 結果 = await verifyAgentFacts({ facts: 章, manifest: await 讀JSON("agent-manifest.json"), network: await 讀JSON(網路檔名) });
     return { 代碼: 結果.status, 說明: (結果.problems || 結果.reasons || []).join("；") || 結果.status };
+  },
+  // 第三個檢查工具：萬用插座自己的內容檢查（規矩在 core/內容法典.mjs）
+  // 網路檔可能是 JSON 或 HOCON：先照 JSON 讀，不行再拿原文用官方同一個 HOCON 讀法；兩個都讀不出來，解析的事交給 Agent Customs（它會判 INVALID），這裡不重複擋。
+  "內容檢查（萬用插座）": async (環境) => {
+    let 網路 = null;
+    try { 網路 = await 環境.讀JSON(環境.網路檔名); }
+    catch { if (typeof 環境.讀文字 === "function") { try { 網路 = parseHocon(await 環境.讀文字(環境.網路檔名)); } catch { 網路 = null; } } }
+    if (!網路) return { 代碼: "CLEAR", 說明: "network file is not JSON here; Agent Customs judges whether it parses" };
+    const r = 內容檢查(網路);
+    return { 代碼: r.代碼, 說明: r.說明 };
   },
 };
 

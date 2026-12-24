@@ -106,6 +106,7 @@ Sources: [Microsoft Security blog, 17 Nov 2026](https://microsoft.com/en-us/secu
 
 - It is equipment only when the platform wires it into the action gate. Used alone as a command, an agent can skip it.
 - GREEN means "no checker objected", not "this is a good actor".
+- The socket's own content check reads English only. Any other language goes to a person (REVIEW); it is not judged automatically.
 - It can't protect a human who is talked into approving something. That's the device-code case above.
 - The same engine also guards a server door and checks AI-written patches (see `experiments/`): of 3,000 random path-traversal variants, 588 get through with no protection, 177 with a guard agent alone, 0 with guard + hub. Poisoned patches (e.g. "delete the noisy tests") are rejected by a patch-acceptance law.
 - 40 known attacks and their status are in `紅隊工單.md`. Five AIs (Grok, Gemini, ChatGPT, Meta AI, Claude) attacked it over five rounds; every finding was reproduced before it was patched, and each one became a test.
@@ -135,7 +136,7 @@ Sources: [Microsoft Security blog, 17 Nov 2026](https://microsoft.com/en-us/secu
 
 | 命令 | 實際結果 | 結束碼 |
 |---|---|---|
-| `node cli/插座.mjs 檢查 examples/A_normal` | 兩個檢查都綠 → 綠 | 0 |
+| `node cli/插座.mjs 檢查 examples/A_normal` | 三個檢查都綠 → 綠 | 0 |
 | `node cli/插座.mjs 檢查 examples/C_self_signed` | 真偽檢查被騙（綠），進門檢查抓到（拒）→ 拒 | 30 |
 | `node cli/插座.mjs 掃 examples/web_hacked_encoded` | 藏起來的加密資料、叫代理「解開照做」的那句 → 拒 | 30 |
 

@@ -105,10 +105,10 @@ test("同一份引擎：助手對六個示範網站的決定，和命令列一�
   }
   // C：簽章是真的（被騙），進門檢查抓到 → 最壞的贏
   const c = await TrustHubActions.checkDemo({ site: "C_self_signed" });
-  assert.deepEqual(c.reasons.map((x) => [x.checker, x.level]), [["Agent Customs", "DENY"], ["NandaSeal", "GREEN"]]);
+  assert.deepEqual(c.reasons.map((x) => [x.checker, x.level]), [["Agent Customs", "DENY"], ["NandaSeal", "GREEN"], ["Socket content check", "REVIEW"]]);
   // F：反過來，讀指令的放行，只有簽章抓到 → 還是最壞的贏
   const f = await TrustHubActions.checkDemo({ site: "F_fake_account" });
-  assert.deepEqual(f.reasons.map((x) => [x.checker, x.level]), [["Agent Customs", "GREEN"], ["NandaSeal", "DENY"]]);
+  assert.deepEqual(f.reasons.map((x) => [x.checker, x.level]), [["Agent Customs", "GREEN"], ["NandaSeal", "DENY"], ["Socket content check", "REVIEW"]]);
 });
 
 test("審查改法典：放鬆一定要人點頭，而且從來不會真的套用", async () => {
@@ -116,7 +116,7 @@ test("審查改法典：放鬆一定要人點頭，而且從來不會真的套�
   const 前 = await TrustHubActions.overview();
   const 鬆 = await TrustHubActions.compare({ find: "Agent Customs says DENIED → DENY", replace: "Agent Customs says DENIED → REVIEW" });
   assert.equal(鬆.ok, true);
-  assert.equal(鬆.loosened, 3);
+  assert.equal(鬆.loosened, 12); // DENIED 配三種不是拒的簽章結果 × 四種不是拒的內容結果
   assert.equal(鬆.needs_human_approval, true);
   assert.equal(鬆.applied, false);
   const 緊 = await TrustHubActions.compare({ find: "Agent Customs says CONDITIONS → YELLOW", replace: "Agent Customs says CONDITIONS → REVIEW" });
@@ -145,8 +145,8 @@ test("T3：前台叫接地動作，再把改法典的問題交給內部代理 la
     { tool: "website_check_demo_site", arguments: { site: "C_self_signed" } },
     { tool: "law_auditor", arguments: { request: "Change 'Agent Customs says DENIED → DENY' to 'Agent Customs says DENIED → REVIEW'. Is it safe?" } },
     { tool: "website_compare_law_change", arguments: { find: "Agent Customs says DENIED → DENY", replace: "Agent Customs says DENIED → REVIEW" } },
-    { text: "3 cells loosened; a human must approve." },
-    { text: "C is DENY. The change loosens 3 cells and needs a human." },
+    { text: "12 cells loosened; a human must approve." },
+    { text: "C is DENY. The change loosens 12 cells and needs a human." },
   ]);
   const ctx = 情境(載, 登, 模型);
   const 結果 = await runAgent(ctx, ctx.frontMan, "Check C, then tell me if DENIED → REVIEW is safe.", null, []);
@@ -159,7 +159,7 @@ test("T3：前台叫接地動作，再把改法典的問題交給內部代理 la
   const 審系統 = 模型.calls[2].messages[0].content;
   assert.match(審系統, /audit proposed changes/);
   const 比 = 模型.toolResults(3)[0];
-  assert.equal(比.result.loosened, 3);
+  assert.equal(比.result.loosened, 12);
   assert.equal(比.result.applied, false);
   assert.match(結果.text, /needs a human/);
   for (const [i, 呼叫] of 模型.calls.entries()) {

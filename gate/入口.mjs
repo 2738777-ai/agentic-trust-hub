@@ -58,7 +58,7 @@ function 寫狀態(元素, x) {
  * Install the Universal Socket gate on an official agentic-web runtime engine.
  * Fails closed: if anything here throws, partner calls are switched off and the error is rethrown.
  */
-export function install(engine, { law = 預設法典, privateContext = {}, statusElement = null, onReport = null } = {}) {
+export function install(engine, { law = 預設法典, privateContext = {}, signedPartners = [], statusElement = null, onReport = null } = {}) {
   try {
     const 缺 = 檢查引擎(engine);
     if (缺.length) throw new Error(`Universal Socket gate does not recognise this runtime (missing: ${缺.join(", ")}).`);
@@ -76,6 +76,7 @@ export function install(engine, { law = 預設法典, privateContext = {}, statu
       讀法典: async () => law,
       pageOrigin: typeof location !== "undefined" ? location.origin : undefined,
       私有資料白名單: privateContext,
+      簽章夥伴們: Array.isArray(signedPartners) ? signedPartners.map(String) : [],   // 這些夥伴本來有簽章：簽章不見就判拒
       回報: (r) => { const x = 英文回報(r); 寫狀態(statusElement, x); onReport?.(x); },
     });
     return { version: VERSION };

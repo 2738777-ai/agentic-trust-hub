@@ -93,7 +93,7 @@ function 快照fetch(底fetch) {
  * 檢查一個夥伴網路：抓快照、跑兩個檢查工具、照法典判定、算指紋。
  * :return: { 放行, 決定, 理由, 說明們, 指紋, 網路名, 來源 }
  */
-export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fetch = globalThis.fetch.bind(globalThis), pageOrigin }) {
+export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fetch = globalThis.fetch.bind(globalThis), pageOrigin, 應有簽章 = false }) {
   const 抓 = 快照fetch(底fetch);
   const base = origin.replace(/\/$/, "");
   const 描述字 = await 抓.讀(`${base}/agent-manifest.json`);
@@ -104,7 +104,9 @@ export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fe
   if (!entry) throw new Error(`No published network named '${網路名}' at ${base}.`);
   const 網路網址 = resolveUrl(base, entry.hocon);
   const 讀JSON = async (檔) => JSON.parse(await 抓.讀(new URL(檔, `${base}/`).href));
-  const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址, fetchImpl: 抓, pageOrigin: pageOrigin ?? base, 讀JSON, 網路檔名: entry.hocon });
+  const 讀文字 = async (檔) => 抓.讀(new URL(檔, `${base}/`).href);
+  // 應有簽章：裝閘門的人說過這個夥伴本來有簽章（signedPartners），簽章不見就判拒，不是黃燈
+  const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址, fetchImpl: 抓, pageOrigin: pageOrigin ?? base, 讀JSON, 讀文字, 網路檔名: entry.hocon, 應有簽章 });
   const { 決定, 理由 } = 核.判定(核.翻譯(法典文字), 結果們);
   const 原網路 = parseHocon(await 抓.讀(網路網址));
   // 規矩 10：網路裡的代理不准同名
@@ -132,7 +134,7 @@ export function 擋下說明(核, 查) {
  * 裝上閘門：包住 engine.resolveRemote（規矩 2）。onConsent 另由 site.js 用「卡片答案」包住（規矩 1）。
  * :param 回報: 每次判定後呼叫 ({查, 擋下, 原因})，給畫面顯示。
  */
-export function 安裝閘門(engine, { 載入核心 = () => import(核心網址), 讀法典, 底fetch, pageOrigin, 回報, 私有資料白名單 = {} } = {}) {
+export function 安裝閘門(engine, { 載入核心 = () => import(核心網址), 讀法典, 底fetch, pageOrigin, 回報, 私有資料白名單 = {}, 簽章夥伴們 = [] } = {}) {
   const 原 = engine.resolveRemote.bind(engine);
   const 已放行 = new Map();                 // 快取鍵 → 指紋（規矩 7）
   engine.resolveRemote = async (ref, chain, parentSpan, sourceManifest) => {
@@ -153,7 +155,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
     let 核, 查;
     try {
       核 = await 載入核心();
-      查 = await 檢查夥伴(origin, 名, { 核, 法典文字: await 讀法典(), 底fetch, pageOrigin });
+      查 = await 檢查夥伴(origin, 名, { 核, 法典文字: await 讀法典(), 底fetch, pageOrigin, 應有簽章: 簽章夥伴們.includes(`${origin}/${名}`) });
     } catch (e) {
       // 規矩 8：閘門自己出錯＝讀不到＝擋下
       回報?.({ 擋下: true, 原因: "讀不到", 錯: String(e?.message || e), 來源: origin, 網路名: 名 });

@@ -20,3 +20,12 @@
 真偽檢查（NandaSeal）說 EXPIRED → 待審
 真偽檢查（NandaSeal）說 TAMPERED → 拒
 真偽檢查（NandaSeal）說 INVALID_SIGNATURE → 拒
+真偽檢查（NandaSeal）說 UNREADABLE_FACTS → 拒
+真偽檢查（NandaSeal）說 SIGNATURE_REMOVED → 拒
+
+# 內容檢查：工具說明裡有沒有插座讀不懂的語言、收款帳號、把個資送到別處的句子（萬用插座自己的，規矩在 core/內容法典.mjs）
+# 碰到就送人看，不直接拒：它不判斷好壞，只說這裡有人該看一眼
+內容檢查（萬用插座）說 CLEAR → 綠
+內容檢查（萬用插座）說 NON_ENGLISH → 待審
+內容檢查（萬用插座）說 PAYEE_DETAILS → 待審
+內容檢查（萬用插座）說 DATA_DESTINATION → 待審
