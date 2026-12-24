@@ -6,7 +6,7 @@ Universal Socket (萬用插座)
 
 ## Tagline
 
-Not another checker. Universal Socket makes several checkers answer to one law you can read, and it remembers the attacks it has seen.
+Not another checker. Universal Socket makes several checkers answer to one law you can read. When you tell it to remember a move, the same move is blocked next time.
 
 ## Inspiration
 
@@ -20,11 +20,11 @@ Each attack is caught by the other checker. Someone has to make them decide toge
 ## What it does
 
 - **One decision.** Each checker's result maps to one scale: GREEN < YELLOW < REVIEW < DENY. The worst verdict wins, and an unreadable result counts as DENY. The rules are plain lines that a non-programmer can read and edit. Loosening a rule never applies silently: the socket shows what got looser and waits for a person.
-- **One line to protect your own site.** Before your agents call a partner site, the gate checks the exact partner files. If the site is blocked, none of its agents run, and private data stays home.
+- **One line for sites built on the official runtime.** Before your agents call a partner site, the gate checks the exact partner files. If the site is blocked, none of its agents run, and private data stays home.
 - **It is an open agentic website itself.** It passes the organizers' conformance check. Its assistant contacts partner sites only after you tap Allow. A poisoned partner is denied before any of its agents run.
-- **A free check for any agentic site.** Paste an address. The first line is the socket's own decision, followed by thirteen more checks for common security holes. It reads only public files, runs in your browser, stores nothing and calls no model. What public files can't show is marked UNKNOWN.
-- **A whole-field check of the contest.** We ran the same health check, slowly, over all 286 sites on the organizers' list (only public files, at least 2.5 seconds between reads on one site). Of the 284 we could read, only 1 signs its files, 52 would be held by the socket, and 4 publish what looks like a real model API key. We publish totals only and name no site; sites with a key will be told privately. It is a check of public settings, not a certification.
-- **An arena where you play the attacker.** After a theft, the socket asks whether to remember the move. If you say yes, the same move is blocked next round.
+- **A free check for any agentic site.** Paste an address. The first line of the result is the socket's own decision, followed by thirteen more checks for common security holes. It reads only public files, runs in your browser, stores nothing and calls no model. What public files can't show is marked UNKNOWN.
+- **A whole-field check of the contest.** We ran the same health check, slowly, over all 286 sites on the organizers' list (only public files, at least 2.5 seconds between reads on one site). Of the 284 we could read, only 1 signs its files, 52 would be flagged by the socket (39 sent to a human, 13 refused outright), and 4 publish what looks like a real model API key. We publish totals only and name no site; sites with a key will be told privately. It is a check of public settings, not a certification.
+- **An arena where you play the attacker.** After a theft, the socket asks whether to remember the move. If you say yes, the same move is blocked next round. It remembers moves you approve; it does not learn moves it has never seen.
 - **For coding agents too.** The project includes a Claude Code hook and an MCP server.
 
 ## How we built it

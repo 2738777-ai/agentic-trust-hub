@@ -21,6 +21,16 @@ body { background: transparent; color: var(--全字); }
 .金鈕:hover { filter: brightness(1.06); }
 .金鈕:focus-visible, .輕鈕:focus-visible { outline: 2px solid var(--全藍); outline-offset: 3px; }
 .首屏 .誠實 { font-size: 13.5px; color: var(--全淡); margin: 10px auto 0; text-wrap: balance; line-break: strict; }
+.實證 { box-sizing: border-box; display: block; width: 100%; max-width: 460px; margin: -14px auto 18px; padding: 10px 12px; background: var(--全板); border: 1px solid var(--全邊); border-radius: 12px; color: var(--全字); font: inherit; cursor: pointer; text-align: center; }
+.實證:hover { border-color: var(--全藍); }
+.實證:focus-visible, .全場列:focus-visible { outline: 2px solid var(--全藍); outline-offset: 3px; }
+.實證列 { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 8px; font-size: 15px; font-weight: 600; }
+.實證格 { white-space: nowrap; }
+.實證隔 { color: var(--全淡); }
+.實證 small { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--全淡); text-wrap: balance; }
+.綠字 { color: var(--全綠); } .拒字 { color: var(--全拒); }
+.全場列 { display: block; text-align: center; font-size: 14px; line-height: 1.5; color: var(--全次字); text-decoration: none; padding: 6px 4px 0; text-wrap: balance; }
+.全場列:hover { color: var(--全字); text-decoration: underline; }
 .輕列 { display: flex; justify-content: center; gap: 4px 18px; flex-wrap: wrap; padding: 10px 0 4px; }
 .輕鈕 { font: 400 15px/1.4 var(--全字型); color: var(--全淡); background: transparent; border: 0; padding: 10px 6px; cursor: pointer; text-decoration: none; }
 .輕鈕:hover { color: var(--全字); }

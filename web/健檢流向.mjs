@@ -99,7 +99,7 @@ export function 畫流向(容器, 流向, 網站) {
 }
 
 /** 在一個細項底下加修法；修＝{ 說: [中, 英], 抄 }（core/健檢法典.mjs 修法表） */
-export function 加修法(li, 修, 報) {
+export function 加修法(li, 修, 報, 條名 = "") {
   if (!修) return;
   const 盒 = 元素("div", "修");
   const 說 = 元素("div", "修說");
@@ -110,6 +110,8 @@ export function 加修法(li, 修, 報) {
     const 碼 = 元素("code", "修碼", 修.抄);
     const 鈕 = 元素("button", "修鈕", 選("複製", "Copy"));
     鈕.type = "button";
+    // 一頁會有好幾顆「複製」：報讀軟體要聽得出是哪一條的修法
+    鈕.setAttribute("aria-label", 條名 ? 選(`複製修法：${條名}`, `Copy the fix for ${條名}`) : 選("複製修法", "Copy the fix"));
     // 先用剪貼簿介面；不准時改用選取＋copy（舊手機瀏覽器）；都不行就把字選好讓人長按
     const 選好 = () => { const 範 = document.createRange(); 範.selectNodeContents(碼); const 選取 = getSelection(); 選取.removeAllRanges(); 選取.addRange(範); };
     鈕.addEventListener("click", async () => {

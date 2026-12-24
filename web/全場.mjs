@@ -6,6 +6,10 @@ import { 健檢法典 } from "../core/健檢法典.mjs";
   $標題: ["萬用插座 · 全場體檢", "Universal Socket · Whole-field check"],
   小標: ["萬用插座 · 全場體檢", "Universal Socket · Whole-field check"],
   八條標: ["八條檢查，全場的結果", "The eight checks across the field"],
+  版本說明: ["這次全場體檢（2026 年 12 月 23 日）用的是當天健康檢查的八條。現在的健康檢查頁有 14 條（插座的判定加 13 條），所以今天去檢查同一個網站，會多看到幾條。",
+    "This run (23 Dec 2026) used the eight checks the health check had that day. The health-check page now runs 14 (the socket's decision plus 13 more), so a site checked there today shows more lines."],
+  結論: ["名單上的參賽網站，幾乎都沒有簽章。", "Almost no site on the contest list signs its files."],
+  副標: ["我們用健康檢查頁同一套程式，讀了主辦方名單上每個網站本來就公開的檔案。這是公開檔案的設定檢查，不是安全認證；只公布總數，不點名任何一個網站。", "We ran the same code as our health-check page over the files that each site on the organizers' list already publishes. It is a check of public settings, not a security certification. We publish totals only and name no site."],
   常見標: ["最常見的三個問題，和一行修法", "The three most common problems, with a one-line fix"],
   我們標: ["同一把尺量我們自己", "The same ruler on our own site"],
   我們說: ["這裡可以點名，因為是我們自己的網站。兩個「值得知道」不是破口：模型服務和示範夥伴放在同一個來源，而全場體檢是從我們自己的來源去讀的。", "We can name this one: it is ours. The two \"worth knowing\" notes are not holes: our model service shares an origin with our demo partner, and the whole-field run read from our own origin."],
@@ -28,16 +32,16 @@ const 日期 = new Date(s.時間).toLocaleDateString(語 === "en" ? "en-US" : "z
 
 // 第一屏一句話
 $("結論").textContent = 選(
-  `名單上 ${n} 個參賽網站，只有 ${n - h.沒簽章} 個簽了章；${h.攔下} 個會被插座先攔下；${h.金鑰} 個的公開檔案裡有疑似真的金鑰。`,
-  `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files, ${h.攔下} would be held by the socket, and ${h.金鑰} publish what looks like a real API key.`);
+  `名單上 ${n} 個參賽網站，只有 ${n - h.沒簽章} 個簽了章；${h.攔下} 個會被插座攔下（${h.攔下 - h.拒} 個送人審、${h.拒} 個直接拒絕）；${h.金鑰} 個的公開檔案裡有疑似真的金鑰。`,
+  `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files, ${h.攔下} would be flagged by the socket (${h.攔下 - h.拒} sent to a human, ${h.拒} refused outright), and ${h.金鑰} publish what looks like a real API key.`);
 document.querySelector('[data-字="副標"]').textContent = 選(
   `我們用健康檢查頁同一套程式，讀了主辦方名單上 ${s.名單} 個網站本來就公開的檔案（${日期}）。這是公開檔案的設定檢查，不是安全認證；只公布總數，不點名任何一個網站。`,
   `We ran the same code as our health-check page over the files that each of the ${s.名單} sites on the organizers' list already publishes (${日期}). It is a check of public settings, not a security certification. We publish totals only and name no site.`);
 
 // 四個大數字
 for (const [值, 色, 字] of [
-  [h.沒簽章, "灰", [`個網站沒有簽章（共 ${n} 個）：檔案被偷改，別人看不出來`, `of ${n} sites have no signature: if their files were swapped, no one could tell`]],
-  [h.攔下, "橘", [`個會被插座先攔下等人看（其中 ${h.拒} 個直接拒絕）`, `would be held for a human by the socket (${h.拒} refused outright)`]],
+  [h.沒簽章, "灰", [`個網站沒有簽章（共 ${n} 個）：沒有簽章，就沒辦法用簽章查出檔案有沒有被偷換`, `of ${n} sites have no signature, so no one can use a signature to check whether their files were swapped`]],
+  [h.攔下, "橘", [`個會被插座攔下：${h.攔下 - h.拒} 個送人審，${h.拒} 個直接拒絕`, `would be flagged by the socket: ${h.攔下 - h.拒} sent to a human, ${h.拒} refused outright`]],
   [h.金鑰, "紅", ["個的公開檔案裡有疑似真的模型金鑰（會私下通知對方，不公開是誰）", "publish what looks like a real model API key (we will tell them privately and name no one)"]],
   [s.讀不到, "藍", [`個讀不到（共 ${s.名單} 個，${百分(s.讀不到, s.名單)}）`, `could not be read (of ${s.名單}, ${百分(s.讀不到, s.名單)})`]],
 ]) { const d = 元素("div", `數格 ${色}`); d.append(元素("b", null, String(值)), 元素("span", null, 選(...字))); $("大數").append(d); }
@@ -57,7 +61,7 @@ for (const id of ["H8", "H1", "H2", "H3", "H4", "H5", "H6", "H7"]) {
 const 常 = Object.fromEntries(s.常見.map((x) => [x.id, x]));
 const 原 = s.攔下原因;
 for (const [題, 說, 修, 碼] of [
-  [[`插座會先攔下 ${常.H8.站} 個網站（${百分(常.H8.站, n)}）`, `The socket would hold ${常.H8.站} sites (${百分(常.H8.站, n)})`],
+  [[`插座會攔下 ${常.H8.站} 個網站（${百分(常.H8.站, n)}）：${s.條.H8.WARN} 個送人審、${s.條.H8.FAIL} 個直接拒絕`, `The socket would flag ${常.H8.站} sites (${百分(常.H8.站, n)}): ${s.條.H8.WARN} sent to a human, ${s.條.H8.FAIL} refused outright`],
     [`最多的原因是同一個代理同時「讀別人的內容、碰私密資料、又能往外送」（${原.三合一} 個）；其次是私密資料可能被帶出去（${原.私密外流} 個）、要訪客給密碼或卡號（${原.要密碼} 個，有些可能是故意做的攻擊示範）。`,
       `The top reason is one agent that reads untrusted content, touches private data and can send things out (${原.三合一} sites); next, private data that can cross a boundary (${原.私密外流}) and asking the visitor for passwords or card numbers (${原.要密碼}, some possibly deliberate attack demos).`],
     ["把「會往外送」的工具拆到另一個代理，或送出前先跳同意畫面；再用 NandaSeal（MIT）簽章，簽好的檔放在說明檔旁邊（我們的做法在 tools/簽本站.mjs）：", "Split the tool that sends things out into its own agent, or ask the visitor first; then sign with NandaSeal (MIT) and publish the signed file next to the manifest (our own signing script is in the tools folder of our source code):"],

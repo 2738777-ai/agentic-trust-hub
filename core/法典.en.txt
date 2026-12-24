@@ -1,6 +1,6 @@
 # Universal Socket law (plain-language version)
 # One rule per line. Anything after "#" is a comment. Lines the translator cannot read, contradictions, and levels that are not on the scale all STOP it. It never guesses.
-# To plug in a new checker: add lines like "SomeChecker says SOME_CODE → LEVEL". No code changes.
+# A new code from a checker already wired in: add a line like "SomeChecker says SOME_CODE → LEVEL" (no code change). A brand-new checker also needs a small adapter.
 
 scale: GREEN < YELLOW < REVIEW < DENY
 combine: worst wins

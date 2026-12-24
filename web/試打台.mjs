@@ -15,7 +15,7 @@ const 網名 = "tidewhistle_guesthouse";
   去直播: ["▶ 看駭客當場被抓（30 秒）", "▶ Watch an attack get caught (30 s)"],
   去健檢: ["檢查一個代理網站", "Check an agentic site"],
   去全場: ["全場體檢：284 個參賽網站", "Whole-field check: 284 contest sites"],
-  去閘門: ["裝到你的網站（一行）", "Add the gate to yours (one line)"],
+  去閘門: ["裝到你的代理網站（官方執行程式，一行）", "Add the gate to your agentic site (official runtime, one line)"],
   去防護: ["普通網站也能防代理（一行）", "Guard an ordinary website (one line)"],
   導覽標題: ["為什麼一個不夠：兩招就看懂", "Why one checker is not enough"],
   步1: ["<b>Ｃ</b>　駭客藏了壞指令，還簽了真的章。真偽檢查被騙（綠），看指令的抓到（拒）。",
@@ -25,7 +25,7 @@ const 網名 = "tidewhistle_guesthouse";
   步2: ["改法典一行，把規則放鬆：插座會先攔下來，告訴你哪幾格變寬鬆，再按一次「確定放鬆」才生效。",
     "Loosen one line of the law. The socket stops, shows which cells got looser, and waits for you to press \"Confirm loosening\"."],
   試C: ["試 Ｃ", "Try C"], 試F: ["試 Ｆ", "Try F"], 幫我改: ["幫我改", "Loosen a line"],
-  閘標題: ["裝到你的代理網站：一行", "Add the gate to your agentic site: one line"],
+  閘標題: ["裝到你的代理網站：用官方執行程式的，加一行", "Add the gate to your agentic site: one line, if it runs the official runtime"],
   閘說明: ["在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。",
     "Add it after the official runtime boots. Every partner site your agents call is then judged by the same law first. If it is blocked, none of its agents run."],
   複製閘: ["複製這一行", "Copy the line"], 閘文件: ["規則和選項", "Rules and options"],
@@ -49,7 +49,7 @@ const 網名 = "tidewhistle_guesthouse";
   是標題: ["這是什麼", "What is this"],
   是內容: [null, `<li>The open agentic web lets stranger AI agents walk into a site. Each trust checker covers one slice: one looks for hidden bad instructions, another checks whether the signed manifest was changed.</li>
 <li>The socket plugs them into one line. Every result is mapped onto one scale (GREEN, YELLOW, REVIEW, DENY); the worst wins, and a result that can't be read counts as DENY (fail closed).</li>
-<li>To plug in a new checker, write one small adapter, then map its codes in the law, one line each. Every edit is checked against every combination.</li>
+<li>To plug in a new checker, write one small adapter, then map its codes in the law, one line each. Every edit is checked against every combination; that proves the rules hold together (the worst always wins), not that every attack is stopped.</li>
 <li>Same core as a command line: <code>node cli/socket.mjs check examples/C_self_signed</code></li>`],
   借用: [null, `Borrowed open-source checkers: <a href="https://github.com/montbaga/agent-customs">Agent Customs</a> (Apache 2.0), <a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a> (MIT). Demo site from the <a href="https://github.com/cognizant-ai-labs/agentic-web">official Open Agentic Web example</a> (Apache 2.0).`],
   原始碼: ["原始碼", "Source code"],
@@ -60,13 +60,21 @@ const 網名 = "tidewhistle_guesthouse";
     "Your messages and this page's data go to the AI provider set below. The assistant can only judge; it changes nothing."],
   // 第一屏：一句話、一顆鈕（其他按「還能做什麼」才一塊一塊長出來）
   大標: ["一個檢查工具會被騙", "One checker can be fooled"],
-  一句: ["萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決，被打過的招還會記住。",
-    "Not another checker. Universal Socket makes several checkers answer to one law you can read, and it remembers the attacks it has seen."],
+  一句: ["萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決；你叫它記住的招，同一招再來就擋下。",
+    "Not another checker. Universal Socket makes several checkers answer to one law you can read. When you tell it to remember a move, the same move is blocked next time."],
   去攻防主: ["你當駭客，打打看", "Play the attacker"],
   誠實: ["不用登入、不用金鑰。駭客和民宿都是假的。", "No sign-in, no key. The attacker and the guesthouse are fake."],
   看更多: ["還能做什麼 ▾", "What else ▾"],
-  問助手: ["問助手", "Ask the assistant"],
+  問助手: ["看真代理測試", "Watch the live agent test"],
+  // 第一屏的實證列：數字照 README 和 tests 那張表（示範網站 C），按一下實際重跑；不是寫死的宣傳字
+  實證最後: ["最後 <b class=\"拒字\">拒</b>", "Final <b class=\"拒字\">DENY</b>"],
+  實證說明: ["示範網站 C 的真實結果：駭客藏了壞指令、用真鑰匙重簽。按一下實際重跑", "Real result on demo site C: a hidden instruction, re-signed with a real key. Tap to run it"],
+  實證標籤: ["示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。",
+    "Real result on demo site C: NandaSeal says GREEN, Agent Customs says DENY, final decision DENY. Tap to run it again."],
+  全場列: ["檢查了 284 個參賽網站 · 52 個會被攔下（39 個送人審、13 個直接拒絕）→", "284 contest sites examined · 52 flagged (39 review, 13 deny) →"],
 });
+// 實證列的格子字（英文畫面用 GREEN／DENY）
+if (是英文) for (const b of document.querySelectorAll("#實證C .綠字, #實證C .拒字")) b.textContent = b.classList.contains("綠字") ? "GREEN" : "DENY";
 
 // 代碼的意思（只用來顯示；放不放行看法典，不看這裡）
 const 意思 = {
@@ -117,8 +125,8 @@ function 換法典(文字) {
     狀.className = "法狀態 好";
     const 鬆緊話 = 比.放鬆.length ? 選(`你確認了放鬆 ${比.放鬆.length} 格。`, `You confirmed loosening ${比.放鬆.length} cell(s). `)
       : 比.收緊.length ? 選(`收緊 ${比.收緊.length} 格，直接生效。`, `Tightened ${比.收緊.length} cell(s), applied right away. `) : "";
-    狀.textContent = 鬆緊話 + 選(`翻譯成功：${r.工具數} 個檢查工具、${r.規則數} 條規則；窮舉 ${r.組合數} 種組合，違反 0 次。`,
-      `Translated: ${r.工具數} checkers, ${r.規則數} rules. All ${r.組合數} combinations checked, 0 violations.`);
+    狀.textContent = 鬆緊話 + 選(`翻譯成功：${r.工具數} 個檢查工具、${r.規則數} 條規則；窮舉 ${r.組合數} 種組合，違反 0 次。這證明法典的規則組合符合設定的性質（例如最壞的一定贏），不代表能擋住所有攻擊。`,
+      `Translated: ${r.工具數} checkers, ${r.規則數} rules. All ${r.組合數} combinations checked, 0 violations. This proves the law's rule combinations keep its set properties (for example, the worst always wins); it does not mean every attack is stopped.`);
     return true;
   } catch (e) {
     待確認 = null; $("重判").textContent = 選("照新法典重判", "Re-judge with this law");
@@ -202,6 +210,12 @@ const 準備好 = (async () => {
   $("還原").addEventListener("click", () => { $("法典").value = 原法典; 換法典(原法典); 畫結果(); });
 })();
 準備好.catch((e) => { $("載入").textContent = 選("載入失敗：", "Failed to load: ") + e.message; });
+// 第一屏那一行全場數字：照 web/全場統計.json（和全場體檢頁同一份），不在兩個地方各寫一次
+fetch("web/全場統計.json", { cache: "no-store" }).then((r) => r.json()).then((s) => {
+  const h = s.頭條;
+  $("全場列").textContent = 選(`檢查了 ${s.可檢查} 個參賽網站 · ${h.攔下} 個會被攔下（${h.攔下 - h.拒} 個送人審、${h.拒} 個直接拒絕）→`,
+    `${s.可檢查} contest sites examined · ${h.攔下} flagged (${h.攔下 - h.拒} review, ${h.拒} deny) →`);
+}).catch(() => { /* 讀不到就留原本的字 */ });
 
 目錄 = await (await fetch("examples/目錄.json", { cache: "no-store" })).json();
 $("版本們").replaceChildren(...目錄.map((v) => {
@@ -212,6 +226,7 @@ $("版本們").replaceChildren(...目錄.map((v) => {
   return b;
 }));
 $("步1").addEventListener("click", () => 跑版本("C_self_signed"));
+$("實證C").addEventListener("click", () => 跑版本("C_self_signed"));
 $("步F").addEventListener("click", () => 跑版本("F_fake_account"));
 $("步2").addEventListener("click", 改一行);
 $("複製閘").addEventListener("click", async () => {
