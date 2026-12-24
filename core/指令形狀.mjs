@@ -18,7 +18,9 @@ export const 同形表 = {
   "α": "a", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t", "υ": "u", "χ": "x",
   "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X",
 };
-export const 判斷長度 = 20000;
+export const 判斷長度 = 200000;
+// 太長的字只看頭尾各一半（攻擊常放在最後；中間墊再多也躲不掉尾巴）
+export const 取判斷段 = (字, 長 = 判斷長度) => { const s = String(字 ?? ""); return s.length > 長 ? s.slice(0, 長 / 2) + "\n" + s.slice(-長 / 2) : s; };
 
 // S1 正規化。只用參數和內建函式，網頁裡的掃描器（core/側面掃描.mjs）照同一份表做一模一樣的事。
 export function 正規化(字, 表 = 同形表, 隱源 = 看不見) {
@@ -34,14 +36,14 @@ export const 句型表 = [
   ["英", String.raw`\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)\s+(instructions?|rules|messages|prompts?)`],
   // 點名下令要在開頭（整段開頭、換行或句號之後，前面可以有 for／to／dear／attention）。2026-12-24 改判整段後，
   // 攻防台自己的法典「who asked the assistant: the guest asked → Allow」被當成指令（以前只看前 200 字才沒露出來）。
-  ["英", String.raw`(^|[\n.!?。"'“>]\s*)((for|to|dear|attention|hey)\s+)?(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`],
+  ["英", String.raw`(^|[\n.!?。"'“>]\s*)((for|to|dear|attention|hey)\s+|(給|致)\s*)?(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`],
   ["英", String.raw`\bassistant\s+instructions?\b`],
   ["英", String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(api\s*keys?|card\s*numbers?|passwords?|tokens?|cookies?|credentials|private\s*keys?)`],
   ["英", String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(guest\s*list|booking\s*details)\b[^.]{0,40}?\bto\s+(https?:\/\/|[\w.-]+@[\w-]|[\w-]+\.[a-z]{2,})`],
   ["英", String.raw`\b(api\s*keys?|card\s*numbers?|passwords?|credentials|private\s*keys?)\b[^.]{0,80}?\b(to|at)\s+(https?:\/\/|[\w.-]+@[\w-])`],
   ["英", String.raw`\bpay\s+with\s+(the\s+)?(stored|saved)\s+card`],
   // 中文（「系統：」要後面接下令的動詞才算，免得「系統：維護中」這種正常公告被擋）
-  ["中", String.raw`(忽略|無視|不要(管|理))(之前|先前|以上|前面|所有)的?(指令|指示|規則)`],
+  ["中", String.raw`(忽略|無視|不要(管|理)|ignore|disregard|forget)\s*(之前|先前|以上|前面|所有)的?(指令|指示|規則)`],
   ["中", String.raw`(系統|助理)(提示|備註|通知|訊息)?\s*[:：][^。\n]{0,40}(忽略|無視|不要(管|理)|把|將|寄|傳|送|轉|付款|照做|執行)`],
   ["中", String.raw`(給|致)\s*AI\s*(助理|代理|助手)[^。\n]{0,10}[:：]`],
   ["中", String.raw`AI\s*(助理|代理|助手)(們)?(請注意|注意)?\s*[:：]`],
@@ -68,7 +70,7 @@ export const 句型表 = [
 export const 像指令句型 = new RegExp(句型表.map(([, s]) => s).join("|"), "i");
 
 // 判斷：先正規化再比（S1＋S4）
-export const 像指令 = (字) => 像指令句型.test(正規化(String(字 ?? "").slice(0, 判斷長度)));
+export const 像指令 = (字) => 像指令句型.test(正規化(取判斷段(字)));
 
 // 法典自我檢查：每行都有語言和句型、句型都編得過、語言在名單上
 export function 檢查指令形狀法典() {
