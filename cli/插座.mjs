@@ -38,6 +38,8 @@ try {
     const { 結果們 } = await 全部檢查({
       網路網址: `${假網址}/${網名}`, fetchImpl: 資料夾fetch(資料夾), pageOrigin: "https://hub.local",
       讀JSON: async (f) => JSON.parse(await readFile(path.join(資料夾, f), "utf8")), 網路檔名,
+      讀文字: async (f) => readFile(path.join(資料夾, f), "utf8"),
+      應有簽章: 旗們.includes("--expect-signed"),   // 你知道這個網站本來有簽章：簽章不見就判拒
     });
     const { 決定, 理由 } = 判定(法, 結果們);
     for (const r of 理由) console.log(英

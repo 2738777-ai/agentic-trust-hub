@@ -20,3 +20,12 @@ NandaSeal says MISSING_FACTS → YELLOW
 NandaSeal says EXPIRED → REVIEW
 NandaSeal says TAMPERED → DENY
 NandaSeal says INVALID_SIGNATURE → DENY
+NandaSeal says UNREADABLE_FACTS → DENY
+NandaSeal says SIGNATURE_REMOVED → DENY
+
+# Content check: non-English text the socket cannot read, payee details, or a sentence that sends personal data elsewhere (the socket's own, rules in core/內容法典.mjs)
+# A hit sends it to a person; it does not deny on its own
+Socket content check says CLEAR → GREEN
+Socket content check says NON_ENGLISH → REVIEW
+Socket content check says PAYEE_DETAILS → REVIEW
+Socket content check says DATA_DESTINATION → REVIEW

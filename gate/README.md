@@ -7,20 +7,20 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v1/trust-hub-gate.js":"sha384-H8UmPCOML3kj/KU7py1hFEvTVxKRK1A7nknhUiYb345HshWU88f1syRdxirvrifJ"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v2/trust-hub-gate.js":"sha384-BnlDrdaNQ2wW7lFnhqRktrT0R3wbjkTC5v39iE6+lHRA6gqoIES1zvEm6CoBCeHt"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v1/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v2/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }
 ```
 
-- Files under `gate/v1/` never change. An update ships as a new folder (`v2`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
+- Files under `gate/v1/`, `gate/v2/` never change. An update ships as a new folder (`v2`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
 - If the file is swapped, the browser refuses to load it (the `integrity` line), and the `catch` turns partner calls off. Without the `catch`, a gate that fails to load would leave partner calls ungated or stop your `site.js`.
 - Your page's Content-Security-Policy must allow scripts from `https://2738777-ai.github.io` (or copy the file into your own site and import it from there).
 
@@ -37,14 +37,14 @@ try {
 | 1 | The consent card counts only `allow`, `always` and `decline`. Anything else is `decline`. | The runtime treats a missing answer as allow. |
 | 2 | The check runs where the runtime fetches the partner network, not in the consent card. | After *Always allow* the card never shows again, but every fetch still passes here. |
 | 3 | Before contacting a partner, the runtime's own `allowed_peers` and cycle checks run. | A partner you did not allow is never touched. |
-| 4 | Each partner file is fetched once; both checkers read that one snapshot. | A partner cannot show each checker something different. |
+| 4 | Each partner file is fetched once; every checker reads that one snapshot. | A partner cannot show each checker something different. |
 | 5 | The law decides: GREEN and YELLOW run; REVIEW, DENY and unreadable are blocked, and none of the partner's agents run. | One plain-language decision, worst verdict wins. |
 | 6 | The snapshot's fingerprint must match the files the runtime compiled. | Stops "show the checker one version, run another". |
 | 7 | A blocked network never stays in the runtime's cache. | *Always allow* cannot bring it back. |
 | 8 | If the gate cannot read the law or meets a runtime it does not know, partner calls are off. If the file itself cannot load, the `catch` in the recommended install turns them off. | Fails closed. |
 | 9 | Private context (`sly_data`) reaches a partner only if your agent's `allow.to_downstream` names the field **and** you name that partner for it. | Per-destination, not one list for every site. |
 
-The checkers are [Agent Customs](https://github.com/montbaga/agent-customs) (hidden instructions in a network) and [NandaSeal](https://github.com/cocvn157/nanda-seal) (manifest integrity and signatures). The default law is [`core/法典.en.txt`](../core/法典.en.txt).
+The checkers are [Agent Customs](https://github.com/montbaga/agent-customs) (hidden instructions in a network), [NandaSeal](https://github.com/cocvn157/nanda-seal) (manifest integrity and signatures) and the socket's own content check (payee details, sending personal data elsewhere; other languages go to a person). The default law is [`core/法典.en.txt`](../core/法典.en.txt).
 
 ## Options
 
@@ -54,6 +54,7 @@ const gate = (await import(".../trust-hub-gate.js")).install(booted.engine, {
   privateContext: {                     // rule 9: which partner may receive which named field
     "https://partner.example/their_network": ["visitor_language"],
   },
+  signedPartners: ["https://partner.example/their_network"],  // these partners were signed: if the signature file disappears, DENY instead of YELLOW
   statusElement: document.querySelector("#assistant-status"),  // writes each decision there
   onReport: (r) => console.log(r),      // { partner, host, allowed, decision, reason, reasons[], privateContextSent? }
 });
