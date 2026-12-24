@@ -265,7 +265,7 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
   }
 
   const 本機站 = 准本機 && 是本機(new URL(基底).hostname);   // 判法只對「被檢查的網站本身在本機」放寬 localhost
-  // 5. H9～H14 要多讀的：動作清單（本站的公開檔）、夥伴鏈（H10，夥伴的說明檔和網路檔，另有上限）
+  // 5. H9～H14 要多讀的：動作清單（本站的公開檔）、夥伴鏈（H10，夥伴的說明檔和網路檔，下毒的再讀簽章檔，另有上限）
   const links夥伴 = links ? 挑網址(links, "links.json").map((x) => x.值).filter((v) => /^https?:\/\//i.test(v)) : [];
   const 加 = await 補料({ 說明, 基底, 網路們, 程式們 }, { 讀者, 建讀者, 候選, 看說明檔, fetch: 抓, 准本機, 夥伴們: links夥伴, 等毫秒: 夥伴間隔毫秒, 追: 追夥伴 });
   if (核 && 法典文字 && 加.夥伴鏈) await 重跑示範夥伴(核, 核.翻譯(法典文字), 說明, 加.夥伴鏈, 來源(基底));
@@ -324,6 +324,7 @@ async function 重跑示範夥伴(核, 法, 說明, 鏈, 本來源) {
   const 示範 = 示範夥伴們(說明);
   if (!示範.size) return;
   for (const 點 of 鏈.節點) {
+    if (點.簽章沒讀到) continue;   // 少一份檔就不算驗過，照原本的等級
     if (點.狀態 !== "下毒" || !點.網路檔址 || !示範.has(String(點.網址).replace(/\/$/, ""))) continue;
     const 拿 = (網址) => (鏈.檔字.has(網址) ? { status: 200, text: 鏈.檔字.get(網址) } : { status: 404, text: "" });
     const fetchImpl = async (目標) => { const r = 拿(new URL(typeof 目標 === "string" ? 目標 : 目標.url).href); return new Response(r.text, { status: r.status }); };
