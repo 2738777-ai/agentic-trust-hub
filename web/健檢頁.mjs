@@ -35,6 +35,7 @@ import { 是本機 } from "../core/內網位址.mjs";
     "Key detection uses the same rules as the organizers' checker (secret_scan). How each check decides is written in core/健檢法典.mjs."],
   回首頁: ["← 萬用插座", "← Agentic Trust Hub"],
   看法典: ["看檢查法典", "Read the check law"],
+  去全場: ["全場體檢：284 個參賽網站", "Whole-field check: 284 contest sites"],
 });
 
 const $ = (id) => document.getElementById(id);

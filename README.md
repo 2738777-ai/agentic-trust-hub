@@ -8,6 +8,7 @@
 |---|---|
 | Watch an attack get caught (30 s) | https://2738777-ai.github.io/agentic-trust-hub/show.html?lang=en |
 | Check any agentic site | https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en |
+| The same check across all 284 contest sites | https://2738777-ai.github.io/agentic-trust-hub/fleet.html?lang=en |
 | The live site and its assistant | https://2738777-ai.github.io/agentic-trust-hub/?lang=en |
 | Be the attacker | https://2738777-ai.github.io/agentic-trust-hub/arena.html?lang=en |
 | Judges' checklist | [JUDGES.md](JUDGES.md) |
