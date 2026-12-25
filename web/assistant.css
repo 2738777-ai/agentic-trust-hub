@@ -21,6 +21,9 @@
 /* 萬用插座：全站是深色；官方執行程式的聊天元件有很多寫死的白底，所以整塊當成一張白色的「螢幕」放在深色頁面裡，字不會看不見。 */
 #agent-app { background: #ffffff; color: #1f2328; color-scheme: light; border-radius: 14px; padding: 12px; margin-top: 12px; }
 #agent-app a { color: #0b57d0; }
+/* 全站的 code 是深底淺字；放進白色聊天框會變成一塊黑、字看不見，所以這裡改回淺底深字（2026-12-25 正式網站實走抓到） */
+#agent-app code, body > dialog code { background: #e7ebef; color: #1f2328; }
+#agent-app pre code { background: none; padding: 0; }
 
 .assistant-panels {
   display: grid;
