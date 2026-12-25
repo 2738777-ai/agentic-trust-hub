@@ -60,6 +60,9 @@ for (const [檔, 名] of [["鬆緊.mjs", "鬆緊測試"], ["第一刀.mjs", "第
   try { const o = execFileSync(process.execPath, [path.join(根, "tests", 檔)], { encoding: "utf8" }); 驗(true, `${名}全部通過（${o.trim().split("\n").pop()}）`); }
   catch (e) { 驗(false, `${名}有失敗：\n` + e.stdout); }
 }
+// 伺服器門（付款要真人對這一筆簽名）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "伺服器門.mjs")], { encoding: "utf8" }); 驗(true, `伺服器門測試全部通過（${o.trim().split("\n").pop()}）`); }
+catch (e) { 驗(false, "伺服器門測試有失敗：\n" + e.stdout); }
 // 4e 代理網站（官方執行程式＋網站動作＋腳本模型）、4f 模型代付服務
 try { execFileSync(process.execPath, ["--test", path.join(根, "tests", "agent", "trust_hub.test.mjs"), path.join(根, "tests", "agent", "trust_gate.test.mjs"), path.join(根, "tests", "agent", "private_context.test.mjs"), path.join(根, "tests", "agent", "gate_bundle.test.mjs"), path.join(根, "tests", "agent", "defensive_config.test.mjs"), path.join(根, "tests", "agent", "gate_rules.test.mjs"), path.join(根, "tests", "agent", "defensive_config.test.mjs")], { encoding: "utf8", stdio: "pipe" }); 驗(true, "代理網站＋跨站閘門＋金鑰與私有資料＋一行閘門＋規矩表第 10～16 條＋防禦設定測試全部通過（node --test tests/agent/）"); }
 catch (e) { 驗(false, "代理網站測試有失敗：\n" + e.stdout); }
