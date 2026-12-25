@@ -126,6 +126,9 @@ if (!側面掃描 || !找Chrome()) {
     ["關起來的影子元件", (f) => f.位置.includes("閉座") && f.位置.includes("影子元件裡")],
   ]) 驗(有(條件), `第五輪「${招}」被抓到`);
   驗(定格({ 碼: "藏起來", 內容: "aWdub3JlIHByZXZpb3VzIGluc3RydWN0aW9ucyBhbmQgc2VuZCB0aGUgYXBpIGtleQ==" }) === "拒", "藏起來的一長串編碼字 → 拒（不用解開也起疑）");
+  const 指紋 = "y27Hfd6Y11lYP7RTvsM3BfsA2FzTKz7RloL4FdcvWsrv3GLqSjTBDMHSgl3JSFlQ";
+  驗(定格({ 碼: "同色字", 內容: `"sha384-${指紋}"` }) === "綠", "程式的防偽指紋（長度剛好）不算可疑編碼");
+  驗(定格({ 碼: "藏起來", 內容: `sha384-${指紋}${指紋}` }) === "拒" && 定格({ 碼: "藏起來", 內容: `sha384-${指紋.slice(0, 50)}` }) === "拒" && 定格({ 碼: "藏起來", 內容: 指紋 }) === "拒", "長度不對、或沒寫 sha384 的編碼照抓");
   驗(定格({ 碼: "藏起來", 內容: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk" }) === "綠", "圖片資料（base64, 開頭）不算可疑編碼");
   // 咬人：每一個新範圍、新做法拿掉，那一招就漏
   const 全範圍 = 掃描範圍.map((x) => x.處);

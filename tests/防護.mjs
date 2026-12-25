@@ -28,6 +28,7 @@ const 驗 = (c, 名) => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失�
 驗(法.檢查防護法典([...規則們.map((r) => r.碼), "新招"]).some((p) => p.includes("新招")), "咬人：側面法典加了新的碼卻沒寫清法 → 自我檢查抓到");
 // 認敏感動作：按鈕字的形狀
 驗(["Pay NT$450", "Checkout", "Delete my account", "立即付款", "刪除帳號", "Place order"].every((t) => 法.敏感字.test(t)), "認得付款、刪帳號這類按鈕");
+驗(!["what it is and how to wire it up", "Wire up your agent"].some((t) => 法.敏感字.test(t)) && ["Wire the money", "Wire $450 now", "Wire deposit up front", "Wire transfer"].every((t) => 法.敏感字.test(t)), "wire it up（接上）不是匯款；真的匯款照認（2026-12-25 全場體檢）");
 驗(法.敏感字.test("付款方式說明") === true, "誠實記下：標題「付款方式說明」單看字會被認成敏感，所以引擎只看按鈕和表單上的字，不看標題");
 驗(!["Add to cart", "Search", "加入購物車", "Read more"].some((t) => 法.敏感字.test(t)), "加入購物車、搜尋不算敏感");
 // 示範小店：裝和沒裝只差一行

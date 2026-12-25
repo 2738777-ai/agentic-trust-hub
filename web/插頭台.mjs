@@ -103,7 +103,8 @@ async function 判(p) {
   await 備好;
   const 底 = new URL(`examples/${p.夾}/`, location.href);
   const 讀JSON = async (f) => { const r = await fetch(new URL(f, 底), { cache: "no-store" }); if (!r.ok) throw new Error(`${f} (${r.status})`); return r.json(); };
-  const { 結果們 } = await 核.全部檢查({ 網路網址: new URL(網名, 底).href, fetchImpl: globalThis.fetch.bind(globalThis), pageOrigin: location.origin, 讀JSON, 網路檔名: `${網名}.network.json` });
+  const 讀文字 = async (f) => { const r = await fetch(new URL(f, 底), { cache: "no-store" }); if (!r.ok) throw new Error(`${f} (${r.status})`); return r.text(); };
+  const { 結果們 } = await 核.全部檢查({ 網路網址: new URL(網名, 底).href, fetchImpl: globalThis.fetch.bind(globalThis), pageOrigin: location.origin, 讀JSON, 讀文字, 網路檔名: `${網名}.network.json` });
   return 核.判定(法, 結果們);
 }
 const 格字 = (格) => (是英文 ? 核.英文格(格) : 格);

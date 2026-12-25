@@ -177,9 +177,10 @@ async function 檢查(版本) {
     if (!r.ok) throw new Error(`${f} (${r.status})`);
     return r.json();
   };
+  const 讀文字 = async (f) => { const r = await fetch(new URL(f, 基底), { cache: "no-store" }); if (!r.ok) throw new Error(`${f} (${r.status})`); return r.text(); };
   const 結果 = await 核.全部檢查({
     網路網址: new URL(網名, 基底).href, fetchImpl: globalThis.fetch.bind(globalThis), pageOrigin: location.origin,
-    讀JSON, 網路檔名: 版本.網路,
+    讀JSON, 讀文字, 網路檔名: 版本.網路,
   });
   if (選中 !== 版本.名) return;   // 檢查途中又點了別的
   上次結果 = 結果;

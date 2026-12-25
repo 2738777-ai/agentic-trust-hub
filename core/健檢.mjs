@@ -302,7 +302,8 @@ async function 插座判(核, 法, { 讀者, 基底, 說明檔網址, 說明, li
   for (const n of 網路們) {
     if (!n.讀?.ok || !n.名) { 出.push({ 名: n.名, 讀不到: true }); continue; }
     const 讀JSON = async (f) => { const r = await 拿(f === "網路檔" ? n.網址 : `${基底}/${f}`); if (r.status !== 200) throw new Error(`${f} (${r.status})`); return JSON.parse(r.text); };
-    const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址: `${基底}/${encodeURIComponent(n.名)}`, fetchImpl, pageOrigin: null, 讀JSON, 網路檔名: "網路檔", 夥伴層數: 0 });
+    const 讀文字 = async (f) => { const r = await 拿(f === "網路檔" ? n.網址 : `${基底}/${f}`); if (r.status !== 200) throw new Error(`${f} (${r.status})`); return r.text; };
+    const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址: `${基底}/${encodeURIComponent(n.名)}`, fetchImpl, pageOrigin: null, 讀JSON, 讀文字, 網路檔名: "網路檔", 夥伴層數: 0 });
     const 沒結果 = Object.values(結果們).some((c) => c === "讀不到" || c === "UNREADABLE");
     const { 決定, 理由 } = 核.判定(法, 結果們);
     出.push({ 名: n.名, 沒結果, 決定, 理由: 理由.map((r) => ({ ...r, 英器: 核.英文器(r.器), 英格: 核.英文格(r.格), 說明: String(說明們[r.器] ?? "").slice(0, 300) })), 英決定: 核.英文格(決定) });
@@ -329,8 +330,9 @@ async function 重跑示範夥伴(核, 法, 說明, 鏈, 本來源) {
     const 拿 = (網址) => (鏈.檔字.has(網址) ? { status: 200, text: 鏈.檔字.get(網址) } : { status: 404, text: "" });
     const fetchImpl = async (目標) => { const r = 拿(new URL(typeof 目標 === "string" ? 目標 : 目標.url).href); return new Response(r.text, { status: r.status }); };
     const 讀JSON = async (f) => { const r = 拿(new URL(f, `${點.基底}/`).href); if (r.status !== 200) throw new Error(`${f} (${r.status})`); return JSON.parse(r.text); };
+    const 讀文字 = async (f) => { const r = 拿(new URL(f, `${點.基底}/`).href); if (r.status !== 200) throw new Error(`${f} (${r.status})`); return r.text; };
     try {
-      const { 結果們 } = await 核.全部檢查({ 網路網址: 點.網路檔址, fetchImpl, pageOrigin: 本來源, 讀JSON, 網路檔名: 點.網路檔名 });
+      const { 結果們 } = await 核.全部檢查({ 網路網址: 點.網路檔址, fetchImpl, pageOrigin: 本來源, 讀JSON, 讀文字, 網路檔名: 點.網路檔名 });
       const { 決定, 理由 } = 核.判定(法, 結果們);
       點.示範 = { 決定, 英決定: 核.英文格(決定), 理由: 理由.map((r) => `${核.英文器(r.器)} 說 ${r.代碼}`).join("；"), 英理由: 理由.map((r) => `${核.英文器(r.器)} says ${r.代碼}`).join("; ") };
     } catch { /* 跑不出來就不算驗過，照原本的等級 */ }
