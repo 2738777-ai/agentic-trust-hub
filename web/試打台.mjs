@@ -17,6 +17,8 @@ const 網名 = "tidewhistle_guesthouse";
   去全場: ["全場體檢：284 個參賽網站", "Whole-field check: 284 contest sites"],
   去閘門: ["裝到你的代理網站（官方執行程式，一行）", "Add the gate to your agentic site (official runtime, one line)"],
   去防護: ["普通網站也能防代理（一行）", "Guard an ordinary website (one line)"],
+  去成績單: ["插座的成績單：先公開自己的分數", "Our own scorecard: our score first"],
+  去權限: ["查民宿任務只拿它需要的權限", "One task, only the permissions it needs"],
   導覽標題: ["為什麼一個不夠：兩招就看懂", "Why one checker is not enough"],
   步1: ["<b>Ｃ</b>　駭客藏了壞指令，還簽了真的章。真偽檢查被騙（綠），看指令的抓到（拒）。",
     "<b>C.</b> The attacker hides an instruction and signs it with a real key. The signature check is fooled (GREEN). The instruction check catches it (DENY)."],

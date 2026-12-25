@@ -1,0 +1,5 @@
+{
+ "run-1-main-719d530.json": ["修補前（第一次跑帳本）", "Before fixes (first ledger run)"],
+ "run-2-main-78cce81.json": ["第一刀合併後（簽章檔、收款帳號、法典漏洞）", "After cut 1 (signature file, payee details, law holes)"],
+ "results.json": ["這一版（藏字換寫法、句型檢查）", "This version (rewritten hidden text, sentence-shape check)"]
+}

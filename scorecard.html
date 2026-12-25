@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-預設語言="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Universal Socket · Our own scorecard</title>
+<link rel="stylesheet" href="web/健檢.css">
+<link rel="stylesheet" href="web/全場.css">
+<link rel="stylesheet" href="web/成績單.css">
+<script type="module" src="web/成績單.mjs"></script>
+</head>
+<body>
+<header class="頂">
+  <div class="標" data-字="小標">Universal Socket · Our own scorecard</div>
+  <button id="換語言" type="button" lang="zh-Hant">中文</button>
+</header>
+<main>
+  <p class="品牌" data-字="品牌">Our score first. Then your safety.</p>
+  <h1 id="結論">Universal Socket passed its own sealed exam.</h1>
+  <p class="副" id="副標" data-字="副標">A checker that tells you "you are safe" should first show how it scores on its own exam. This page is generated from our test results; no number here is typed by hand.</p>
+
+  <section class="大數" id="大數" aria-live="polite"></section>
+
+  <section class="區">
+    <h2 data-字="歷次標">Each fix, on the same exam</h2>
+    <p class="小" data-字="歷次說">Same 1,239 sealed questions every time (the seal's hash must match, or the run is not allowed on this line).</p>
+    <ol class="歷次" id="歷次"></ol>
+  </section>
+
+  <section class="區">
+    <h2 data-字="各區標">By part of the socket</h2>
+    <p class="小" data-字="各區說">Where something has not passed yet, we only say which kind of problem it is. How to trigger it stays private until it is fixed.</p>
+    <ol class="條們 各區" id="各區"></ol>
+  </section>
+
+  <section class="區">
+    <h2 data-字="限制標">Known limits, in plain words</h2>
+    <ul class="限制" id="限制"></ul>
+  </section>
+
+  <details class="說明">
+    <summary data-字="怎麼考標">How the exam works</summary>
+    <ul id="怎麼考"></ul>
+  </details>
+  <p class="小 尾" id="來源"></p>
+  <p class="小 尾"><a href="./" data-帶語言 data-字="回首頁">← Universal Socket</a> · <a href="permissions.html" data-帶語言 data-字="去權限">One task, only the permissions it needs</a> · <a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/claims" data-字="看考卷">Read the exam and the runner</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Task permission law (plain-language version): a task only gets the permissions it needs, like a fuse sized for the job.
+# Every tool call goes to four checks: permission list, data, recipient, fuse. The worst level wins.
+# GREEN = allow; YELLOW = allow and log it; REVIEW = stop and ask a person on the consent card;
+# AUTHORIZE = payments: a person must approve this one action right now ("always allow" does not count); DENY = not allowed
+
+scale: GREEN < YELLOW < REVIEW < AUTHORIZE < DENY
+combine: worst wins
+unreadable: DENY
+
+# Is this tool on this task's permission list? Anything not on the list is denied.
+Permission list check says ON_LIST -> GREEN
+Permission list check says NOT_ON_LIST -> DENY
+
+# What kind of data does it touch?
+Data check says PUBLIC_INFO -> GREEN
+Data check says CONTACT_DETAILS -> REVIEW
+Data check says PAYMENT -> AUTHORIZE
+Data check says PRIVATE_MESSAGES -> DENY
+Data check says KEYS_PASSWORDS -> DENY
+
+# Who receives it?
+Recipient check says THIS_SITE -> GREEN
+Recipient check says GRANTED_THIRD_PARTY -> YELLOW
+Recipient check says UNGRANTED_THIRD_PARTY -> DENY
+
+# Fuse: how much this task may spend. Once it blows, only a person can replace it; the agent cannot reconnect it.
+Fuse says NO_COST -> GREEN
+Fuse says WITHIN_BUDGET -> YELLOW
+Fuse says BLOWN -> DENY

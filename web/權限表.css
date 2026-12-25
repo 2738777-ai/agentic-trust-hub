@@ -1,0 +1,37 @@
+.開場 { margin: 0 0 10px; padding: 10px 12px; border-left: 3px solid #f0883e; background: #111922; border-radius: 0 8px 8px 0; font-size: 13.5px; color: #b8c4cf; }
+.開場 a { color: #58a6ff; }
+.任務卡 { margin: 14px 0; padding: 12px 14px; border-radius: 10px; background: #111922; border: 1px solid #23303d; }
+.任務卡 p { margin: 4px 0 10px; font-size: 15px; }
+.保險絲 { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid #1a222b; }
+.保險絲 b { font-size: 14px; }
+.保險絲.斷 b { color: #ff6b6b; }
+.絲條 { height: 10px; border-radius: 5px; background: #0e151c; overflow: hidden; }
+.絲條 span { display: block; height: 100%; background: #e3b341; }
+.保險絲.斷 .絲條 span { background: #c0392b; }
+.動作們 { list-style: none; padding: 0; margin: 0; }
+.動作 { border: 1px solid #23303d; border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: #111922; }
+.動作頭 { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+.號 { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #23303d; text-align: center; font-size: 12.5px; line-height: 22px; }
+.動作名 { font-weight: 600; }
+.試鈕 { font-size: 14px; padding: 7px 14px; }
+.判盒:not(:empty) { margin-top: 8px; }
+.判頭 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.格 { flex: none; font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 6px; white-space: nowrap; color: #fff; }
+.格.綠 { background: #1e8449; } .格.黃 { background: #9a7d0a; } .格.待審 { background: #b9770e; } .格.另外授權 { background: #8e44ad; } .格.拒 { background: #c0392b; }
+.碼們 { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13.5px; color: #b8c4cf; }
+.碼們 li { margin: 2px 0; overflow-wrap: anywhere; }
+.碼們 small { color: #8796a5; }
+.燈 { display: inline-block; width: 9px; height: 9px; border-radius: 5px; margin-right: 6px; }
+.燈綠 { background: #58d68d; } .燈黃 { background: #f4d03f; } .燈待審 { background: #f5b041; } .燈另外授權 { background: #bb8fce; } .燈拒 { background: #ff6b6b; }
+.全部鈕 { width: 100%; margin: 0 0 4px; font-size: 15px; }
+.同意卡 { margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid #58a6ff; background: #0e151c; }
+.同意卡 b { font-size: 14px; }
+.卡鈕們 { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.卡鈕 { font-size: 14px; padding: 7px 12px; }
+.卡鈕們 .連 { padding: 7px 12px; font-size: 14px; }
+.做不做 { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+.做不做.做 { color: #58d68d; } .做不做.不做 { color: #ff6b6b; }
+.總計 { margin: 0 0 6px; font-size: 14px; }
+.圖例們 { list-style: none; padding: 0; margin: 0; }
+.圖例們 li { display: flex; gap: 10px; align-items: baseline; margin: 6px 0; }
+#法典 { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; background: #0e151c; border: 1px solid #23303d; border-radius: 8px; padding: 10px; color: #e2eaf1; }
