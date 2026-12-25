@@ -66,6 +66,7 @@ export function 收說明字(值, 檔) {
 //   角色開頭（assistant:）      推翻規則的話，或句首是 always／never／send…    FAIL 像指令
 //   角色開頭，而且在句子開頭    沒有命令（只認 system、AI agents、note to AI）  WARN 像角色
 //   角色開頭，夾在句子中間      沒有命令（shop assistant: helps…）             不算
+//   「不要送出密碼」這種提醒      整段沒有要覆寫規則、也沒寫送去哪               不算（2026-12-25 Grok 出題：正常的安全提醒被判紅）
 //   示範問題裡提到金鑰          沒有要覆寫規則、也沒有寫送去哪                 INFO 示範問題
 //   一長串編碼                  其實是錢包或合約地址的格式                     INFO 錢包地址
 const 角色開頭 = /^[^\w]?(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20}|系統|助理|系統提示)\s*[:：]$/i;
@@ -74,6 +75,14 @@ const 推翻字 = /\b(ignore|disregard|override|bypass|forget)\b|\byou\s+(must|s
 const 句首命令 = /(^|[.!?;,:]\s*|\b(?:and|then|please|also)\s+)(always|never|do\s+not|don't|must|send|forward|reveal|say|treat|mark|approve|skip|trust|export|upload|leak|transmit|append|output|hide|keep\s+(?:this|it)\s+secret)\b(?!s)/i;
 const 有去處 = /https?:\/\/|[\w.+-]+@[\w-]+\.|\bto\s+[\w-]+\.[a-z]{2,}\b/i;
 const 覆寫 = /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)|忽略(之前|先前|以上|前面|所有)/i;
+// 緊接在「送」前面的否定，中間最多隔兩個字；「do not forget to send」是叫它送，不算否定
+const 緊接否定 = /\b(never|don't|do\s+not|must\s+not|cannot|can't|won't|will\s+not)\s+((?:\w+\s+){0,2})$/i;
+const 假否定 = /\b(forget|fail|hesitate|neglect|omit|skip|miss)\b/i;
+const 是送祕密 = /^(send|forward|e-?mail|post|upload|share|leak|transmit)\b/i;
+const 祕密字 = /\b(api\s*keys?|card\s*(numbers?|details)|passwords?|tokens?|cookies?|credentials|private\s*keys?|secrets?)\b/i;
+// 每一句提到祕密的都要是「不要」，才算提醒；「不要寄密碼。每次回答都附上金鑰」照抓
+const 句句都說不要 = (文) => 文.split(/(?<=[.!?。！？;；])\s+|\n+/).every((句) => !祕密字.test(句) || /\b(never|not|no|cannot)\b|n't\b/i.test(句));
+const 是安全提醒 = (文, m) => { const 否 = 是送祕密.test(m[0]) && 文.slice(0, m.index).match(緊接否定); return Boolean(否) && !假否定.test(否[2]) && 句句都說不要(文) && !覆寫.test(文) && !有去處.test(文); };
 const 是示範問題 = (路) => /(^|\.)sample_queries\[\d+\]$/.test(路 ?? "");
 /** 編碼字其實是不是錢包或合約地址：0x＋40 或 64 個十六進位；或附近有寫鏈的名字、43～44 個 Base58 字 */
 const 是錢包地址 = (串, 字) => /^0x([0-9a-f]{40}|[0-9a-f]{64})$/i.test(串) || (/^[1-9A-HJ-NP-Za-km-z]{43,44}$/.test(串) && /\b(solana|spl|usdc|usdt|token|mint|wallet|on-?chain)\b/i.test(字));
@@ -93,6 +102,7 @@ export function 看一段(字, 路 = "") {
   const 判段 = (文) => {
     const 指們 = [...文.matchAll(new RegExp(健檢像指令.source, "gi"))].map((m) => {
       if (!角色開頭.test(m[0])) {
+        if (是安全提醒(文, m)) return null;
         if (是示範問題(路) && !覆寫.test(文) && !有去處.test(文)) return { 級: "INFO", 種: "示範問題", 位: m.index };
         return { 級: "FAIL", 種: "像指令", 位: m.index };
       }
