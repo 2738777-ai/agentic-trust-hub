@@ -1,8 +1,8 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "275f37e58270",
+ "總指紋": "ec2bf63cbfa8",
  "檔案": {
-  "index.html": "4301fa803c510af36335785e190260b7e54130eef140d55d8f2f2fe9a24a331a",
+  "index.html": "23c5a2cda7cb9cebd01c8c63fee9dac7dbd0a90d89bf23817cc7af6023c0d80d",
   "site.js": "1366addd077d22f4a2f3a55e542ed5c06889bc4edeb08fca490478fc515a0544",
   "site-actions.js": "87f51e9742bb99a41c2f88944228cbc0681b0d51d38cb836f3e56374281bb8ae",
   "trust-gate.js": "f6ff957e7b1d11f577974bae4f4834c89e84e877d13159d20ab45567825c861d",

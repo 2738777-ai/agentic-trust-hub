@@ -52,20 +52,30 @@ body { background: transparent; color: var(--全字); }
 }
 @media (prefers-reduced-motion: reduce) { .長出來, .長出來 > * { animation: none; } }
 
-/* 插座臉：兩個檢查工具是眼睛（插孔），法典是嘴，判決是下巴，夥伴和你的代理是兩邊插進來的插頭 */
-.插座臉 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 250px) minmax(0, 1fr); align-items: center; width: 100%; max-width: 480px; margin: 0 auto; padding: 0; background: none; border: 0; color: var(--全字); font: inherit; cursor: pointer; }
-.插座臉 .插頭 { position: relative; font-size: 13px; line-height: 1.35; color: var(--全次字); padding: 14px 4px; border: 1.5px solid var(--全藍); border-radius: 10px; background: var(--全板); text-align: center; }
-.插座臉 .插頭:first-child { border-right: 0; border-radius: 10px 0 0 10px; } .插座臉 .插頭:last-child { border-left: 0; border-radius: 0 10px 10px 0; }
-.插座臉 .臉 { display: block; background: var(--全板); border: 3px solid var(--全金); border-radius: 44px; padding: 18px 14px 14px; transition: background .2s; }
-.插座臉:hover .臉 { background: #16202b; } .插座臉:focus-visible { outline: 2px solid var(--全藍); outline-offset: 6px; border-radius: 44px; }
-.插座臉 .眼們 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.插座臉 .眼 { display: flex; flex-direction: column; align-items: center; line-height: 1.35; }
-.插座臉 .孔 { width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; border: 4px solid currentColor; background: radial-gradient(circle, currentColor 0 8px, #070b10 9px); margin-bottom: 6px; }
-.插座臉 .綠眼 .孔 { color: var(--全綠); } .插座臉 .紅眼 .孔 { color: var(--全拒); }
-.插座臉 .眼 b { font-size: 16px; font-weight: 800; } .插座臉 .器名 { font-size: 13px; } .插座臉 .器說 { font-size: 13px; color: var(--全淡); }
-.插座臉 .嘴 { display: block; margin: 12px 0 8px; padding: 6px 8px; border-radius: 6px; background: #070b10; font-size: 14px; font-weight: 600; }
-.插座臉 .下巴 { display: block; margin: 0 auto; max-width: 170px; padding: 7px 10px; border-radius: 8px 8px 24px 24px; background: var(--全拒); color: #15080a; font-size: 18px; font-weight: 800; } .插座臉 .下巴 .拒字 { color: inherit; }
-.首屏 .臉說 { font-size: 13px; line-height: 1.5; color: var(--全淡); margin: 8px auto 0; text-wrap: balance; }
+/* 插頭台：入口是一個動作。插頭是網站，插座是三個檢查加一部法典（web/插頭台.mjs） */
+.插頭圖 { display: block; width: 100%; max-width: 440px; max-height: 56svh; margin: 0 auto; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.插頭圖 text { fill: var(--全字); text-anchor: middle; font-family: var(--全字型); }
+.插頭圖 .插黑 { fill: #0b1015; } .插頭圖 .插墨 { fill: #33414e; } .插頭圖 .插牌 { fill: #15202b; }
+.插頭圖 .插騙 { fill: #a3201c; font-weight: 800; }
+.插頭 { cursor: grab; touch-action: none; outline: none; } .插頭:active { cursor: grabbing; }
+.插頭:hover .插身 { stroke: var(--全金); } .插頭:focus-visible .插身 { stroke: var(--全藍); stroke-width: 3.5; }
+.插近 { transition: transform .7s cubic-bezier(.3, .7, .2, 1), opacity .4s; } .插遠 { transition: opacity .5s; pointer-events: none; }
+.在遠 .插近 { transform: translate(151px, 0) scale(.16); pointer-events: none; } .在遠 .插遠 { opacity: 1; }
+.插點 { transition: cx .8s, cy .8s, fill .4s; }
+@keyframes 招 { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: translateY(-14px); } 30% { transform: translateY(-2px); } }
+.招手 .插頭[data-夾="C_self_signed"] .插動 { animation: 招 1.6s ease-in-out 1s 2; }
+.插說 { min-height: 100px; }
+.首屏 .插標 { font-size: 20px; font-weight: 800; line-height: 1.35; margin: 4px 0 4px; text-wrap: balance; }
+.首屏 .插話 { font-size: 15px; line-height: 1.55; color: var(--全次字); margin: 0 auto; max-width: 32em; text-wrap: pretty; }
+.插註 { display: block; margin-top: 4px; font-size: 13px; color: var(--全金); }
+.插下步 { display: flex; flex-wrap: wrap; gap: 8px; box-sizing: border-box; width: 100%; max-width: 460px; margin: 10px auto 0; } .插下步:empty { display: none; }
+.插鈕 { box-sizing: border-box; flex: 1 1 auto; min-height: 46px; display: flex; align-items: center; justify-content: center; text-align: center; font: 600 15px/1.35 var(--全字型); color: var(--全字); background: var(--全板); border: 1px solid #344556; border-radius: 12px; padding: 9px 12px; cursor: pointer; text-decoration: none; }
+.插鈕.主 { flex-basis: 100%; font-size: 18px; font-weight: 800; color: #15120a; background: var(--全金); border-color: var(--全金); } .插鈕.主:hover { filter: brightness(1.06); }
+.插鈕:not(.主):hover { border-color: var(--全藍); } .插鈕[aria-pressed="true"] { border-color: var(--全金); color: var(--全金); }
+.插鈕:focus-visible { outline: 2px solid var(--全藍); outline-offset: 2px; }
+.插表 { flex: 1 1 100%; min-width: 0; }
+.首屏:has(.插頭圖) .中段 { justify-content: flex-start; padding-top: 8px; } .首屏:has(.插頭圖) h1 { font-size: 24px; margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { .插近, .插遠, .插點 { transition: none; } .招手 .插動 { animation: none !important; } }
 
 /* 一條路：從上往下三步，不用選頁面 */
 .一條路 { list-style: none; counter-reset: 步; margin: 22px auto 18px; padding: 0; width: 100%; max-width: 560px; }
@@ -74,7 +84,7 @@ body { background: transparent; color: var(--全字); }
 .一條路 li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--全邊); }
 .一條路 h2 { font-size: 18px; line-height: 30px; margin: 0 0 8px; border: 0; padding: 0; }
 .一條路 p { font-size: 14px; line-height: 1.55; color: var(--全次字); margin: 8px 0 0; } .一條路 p a { color: var(--全藍); }
-.一條路 .金鈕 { max-width: none; font-size: 21px; padding: 15px 12px; border-radius: 12px; }
+.一條路 .金鈕 { max-width: none; font-size: 18px; padding: 12px; border-radius: 12px; background: transparent; color: var(--全金); border: 1.5px solid var(--全金); }   /* 金色實心鈕只留給插完的下一步 */
 .貼網址 { display: flex; gap: 8px; margin: 0; }
 .貼網址 input { flex: 1; min-width: 0; box-sizing: border-box; font: 400 16px/1.4 var(--全字型); color: var(--全字); background: #070b10; border: 1px solid var(--全淡); border-radius: 10px; padding: 11px 12px; }
 .貼網址 button { font: 700 16px/1.4 var(--全字型); color: var(--全金); background: transparent; border: 1.5px solid var(--全金); border-radius: 10px; padding: 11px 18px; cursor: pointer; white-space: nowrap; }
@@ -88,5 +98,5 @@ body { background: transparent; color: var(--全字); }
   .首頁:has(.一條路) { max-width: 1120px; }
   .首屏:has(.一條路) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto auto; column-gap: 56px; align-items: center; }
   .首屏:has(.一條路) > .頂列, .首屏:has(.一條路) > .全場列, .首屏:has(.一條路) > .代理列, .首屏:has(.一條路) > .輕列 { grid-column: 1 / -1; }
-  .首屏:has(.一條路) h1 { font-size: 40px; } .首屏:has(.一條路) .一句話 { font-size: 17px; }
+  .首屏:has(.一條路) h1 { font-size: 32px; }
 }

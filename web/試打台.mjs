@@ -59,12 +59,11 @@ const 網名 = "tidewhistle_guesthouse";
   助注意: ["你打的字和這一頁的資料會送到你在下方設定選的 AI 服務。助手只能判斷，不能改任何東西。",
     "Your messages and this page's data go to the AI provider set below. The assistant can only judge; it changes nothing."],
   // 第一屏：一句話、一顆鈕（其他按「還能做什麼」才一塊一塊長出來）
-  大標: ["一個檢查工具會被騙", "One checker can be fooled"],
-  一句: ["萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決；你叫它記住的招，同一招再來就擋下。",
-    "Not another checker. Universal Socket makes several checkers answer to one law you can read. When you tell it to remember a move, the same move is blocked next time."],
+  大標: ["你的 AI 要連網站，先插這裡", "Before your AI connects, plug the site in here"],
+  插頭標籤: ["萬用插座和五個網站插頭", "The Universal Socket and five website plugs"],
+  插標: ["往上拖，或點一下", "Drag one up, or tap it"],
+  插話: ["看它通電，還是被彈出來。民宿和駭客是假的，檢查是真的在跑。", "It powers on, or gets thrown out. The inn and the attacker are fake; the checks really run."],
   去攻防主: ["你當駭客，打打看", "Play the attacker"],
-  臉夥伴: ["夥伴<br>網站", "Partner<br>site"], 臉代理: ["你的<br>代理", "Your<br>agent"],
-  臉被騙: ["被騙了", "fooled"], 臉抓到: ["抓到了", "caught it"], 臉嘴: ["同一本法典：最壞的贏", "One law: the worst wins"],
   路1: ["當駭客，偷一次", "Be the attacker"],
   路1說: ["教插座記住，再打一次就被擋。民宿和駭客都是假的。", "Steal once, teach the socket, attack again: blocked. The guesthouse and the attacker are fake."],
   路2: ["換成檢查你的網站", "Check your own site"], 路2框: ["你的代理網站網址", "Your agentic site's URL"], 路2鈕: ["檢查", "Check"],
@@ -75,15 +74,8 @@ const 網名 = "tidewhistle_guesthouse";
   誠實: ["不用登入、不用金鑰。駭客和民宿都是假的。", "No sign-in, no key. The attacker and the guesthouse are fake."],
   看更多: ["還能做什麼 ▾", "What else ▾"],
   問助手: ["看真代理測試", "Watch the live agent test"],
-  // 第一屏的實證列：數字照 README 和 tests 那張表（示範網站 C），按一下實際重跑；不是寫死的宣傳字
-  實證最後: ["最後 <b class=\"拒字\">拒</b>", "Final <b class=\"拒字\">DENY</b>"],
-  實證說明: ["真實結果：駭客藏了壞指令，還用真鑰匙重簽。按臉可以重跑。還有第三個檢查專看收款帳號和個資外送", "Real result: a hidden instruction, re-signed with a real key. Tap the face to run it. A third check looks for payment accounts and personal data being sent out"],
-  實證標籤: ["示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。",
-    "Real result on demo site C: NandaSeal says GREEN, Agent Customs says DENY, final decision DENY. Tap to run it again."],
   全場列: ["我們讀了 284 個參賽網站的公開檔案（12/23）· 37 個設計有風險、15 個插座還讀不懂 →", "We checked the public files of 284 contest sites (Dec 23) · 37 risky designs, 15 the socket can't read yet →"],
 });
-// 實證列的格子字（英文畫面用 GREEN／DENY）
-if (是英文) for (const b of document.querySelectorAll("#實證C .綠字, #實證C .拒字")) b.textContent = b.classList.contains("綠字") ? "GREEN" : "DENY";
 
 // 代碼的意思（只用來顯示；放不放行看法典，不看這裡）
 const 意思 = {
@@ -236,7 +228,6 @@ $("版本們").replaceChildren(...目錄.map((v) => {
   return b;
 }));
 $("步1").addEventListener("click", () => 跑版本("C_self_signed"));
-$("實證C").addEventListener("click", () => 跑版本("C_self_signed"));
 $("步F").addEventListener("click", () => 跑版本("F_fake_account"));
 $("步2").addEventListener("click", 改一行);
 $("複製閘").addEventListener("click", async () => {
