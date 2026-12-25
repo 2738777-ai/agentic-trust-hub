@@ -29,7 +29,6 @@ jobs:
       - name: 慢速檢查（只讀公開檔案）
         env:
           OLD_DIR: ${{ github.workspace }}/old
-          SCAN_LIMIT: "6"
         run: node tools/全場體檢.mjs "$RUNNER_TEMP/list.md" "$RUNNER_TEMP/raw.json" https://2738777-ai.github.io/agentic-trust-hub/
       - name: 加密逐站結果並留在這個分支
         run: |
