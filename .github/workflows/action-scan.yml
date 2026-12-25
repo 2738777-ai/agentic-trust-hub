@@ -1,0 +1,42 @@
+# 動作標籤掃描：每站只讀說明檔和動作程式這幾個公開檔，慢速。
+# 逐站結果先用公開金鑰加密才留下（只有網站主人能解開），執行紀錄只印總數，不點名任何網站。
+name: 動作標籤掃描
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/action-scan-1225]
+    paths: [tools/動作標籤掃描.mjs, .github/workflows/action-scan.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 抓主辦方公開名單
+        run: curl -fsSL -o "$RUNNER_TEMP/list.md" https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/docs/agentic_websites.md
+      - name: 慢速檢查（只讀公開檔案）
+        run: node tools/動作標籤掃描.mjs "$RUNNER_TEMP/list.md" "$RUNNER_TEMP/raw.json"
+      - name: 加密逐站結果並留在這個分支
+        run: |
+          cd "$RUNNER_TEMP"
+          openssl rand -hex 32 > k.txt
+          gzip -9 -c raw.json > raw.json.gz
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in raw.json.gz -out raw.enc -pass file:k.txt
+          openssl pkeyutl -encrypt -pubin -inkey "$GITHUB_WORKSPACE/.github/scan/scan_public.pem" -pkeyopt rsa_padding_mode:oaep -in k.txt -out k.enc
+          rm -f k.txt raw.json raw.json.gz
+          mkdir -p "$GITHUB_WORKSPACE/.github/scan/out"
+          cp raw.enc k.enc "$GITHUB_WORKSPACE/.github/scan/out/"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/scan/out
+          git commit -m "動作標籤掃描：加密的逐站結果"
+          git push origin HEAD:claude/action-scan-1225
