@@ -75,7 +75,7 @@ const 判語 = {
   FAIL: ["插座會擋下這個網站的代理。原因看第一條。", "The socket would block this site's agents. See the first check for why."],
   WARN: ["插座會先擋下來，等人看過。原因看第一條。", "The socket would hold this site's agents for a human. See the first check for why."],
   INFO: ["插座會放行，但少一樣證明（看第一條）。", "The socket would let its agents run, with one proof missing (see the first check)."],
-  PASS: ["插座會放行：兩個檢查工具都沒有反對。這不等於保證安全。", "The socket would let its agents run: neither checker objected. That is not a guarantee."],
+  PASS: ["插座會放行：所有檢查工具都沒有反對。這不等於保證安全。", "The socket would let its agents run: no checker objected. That is not a guarantee."],
   UNKNOWN: ["插座判不了這個網站的代理檔案。", "The socket could not decide on this site's agent files."],
 };
 

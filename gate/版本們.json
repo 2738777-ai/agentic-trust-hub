@@ -11,7 +11,13 @@
    "integrity": "sha384-BnlDrdaNQ2wW7lFnhqRktrT0R3wbjkTC5v39iE6+lHRA6gqoIES1zvEm6CoBCeHt",
    "日期": "2026-12-24",
    "改了什麼": "第三道內容檢查、簽章檔被刪或壞掉判拒（signedPartners）、法典的尺只准寫一次、檢查沒到齊判拒"
+  },
+  "v3": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v3/trust-hub-gate.js",
+   "integrity": "sha384-+mLHiS76ny8RCst3AUR3E8pmwlT57FLiRIFGjW7+dMok7RFynQVo8zkbocazCfnV",
+   "日期": "2026-12-25",
+   "改了什麼": "內容檢查收緊：斷句、否定、沒寫 https 的去處、示範問題欄"
   }
  },
- "最新": "v2"
+ "最新": "v3"
 }
