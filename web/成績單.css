@@ -1,0 +1,10 @@
+.品牌 { margin: 2px 0 2px; font-size: 14px; font-weight: 700; color: #e3b341; letter-spacing: .02em; }
+.數格.綠 b { color: #58d68d; }
+.歷次 { list-style: none; padding: 0; margin: 0; }
+.歷次 > li { margin: 12px 0; }
+.註 { margin-top: 4px; }
+.提交 { color: #58a6ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.各區 > li { margin: 12px 0; }
+.限制 { padding-left: 20px; font-size: 14.5px; }
+.限制 li { margin: 8px 0; }
+.尾 code { font-size: 11.5px; color: #b8c4cf; }

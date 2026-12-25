@@ -498,7 +498,7 @@ await 試("修法：每個不是 PASS 的細項都有一行修法，表上沒寫
 });
 
 await 試("自己先過自己的健檢：正式站貼首頁或任何子頁，都沒有建議修、有破口、判斷不了", async () => {
-  for (const 頁 of ["", "index.html", "health.html?lang=en", "arena.html", "show.html", "side.html", "views.html", "fleet.html", "guard.html", "deploy-check.html", "404.html", "trust_hub", "agent-manifest.json"]) {
+  for (const 頁 of ["", "index.html", "health.html?lang=en", "arena.html", "show.html", "side.html", "views.html", "fleet.html", "guard.html", "scorecard.html", "permissions.html", "deploy-check.html", "404.html", "trust_hub", "agent-manifest.json"]) {
     const r = await 健檢(`${正式}${頁}`, { fetch: 假fetch(對照), 頁來源: "https://checker.example", 夥伴間隔毫秒: 0, ...引擎 }); 收碼(r);
     const 壞 = r.結果.filter((x) => ["WARN", "FAIL", "UNKNOWN"].includes(x.級)).map((x) => `${x.id}=${x.級}`);
     assert.deepEqual(壞, [], `${頁 || "首頁"}：${壞.join(" ")}`);
