@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-預設語言="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Universal Socket · One task, only the permissions it needs</title>
+<link rel="stylesheet" href="web/健檢.css">
+<link rel="stylesheet" href="web/站內列.css">
+<script type="module" src="web/站內列.mjs"></script>
+<link rel="stylesheet" href="web/權限表.css">
+<script type="module" src="web/權限表.mjs"></script>
+</head>
+<body>
+<header class="頂">
+  <div class="標" data-字="小標">Universal Socket · Task permissions</div>
+  <button id="換語言" type="button" lang="zh-Hant">中文</button>
+</header>
+<main>
+  <p class="開場" id="開場"></p>
+  <h1 data-字="大標">One task gets only the permissions it needs</h1>
+  <p class="副" data-字="副標">Like a fuse sized for one appliance: enough for the job, and if something pulls too much, it blows instead of burning the house. Tap each step; the socket's engine judges it live in your browser.</p>
+
+  <section class="任務卡">
+    <div class="小" data-字="任務標">The task</div>
+    <p id="任務"></p>
+    <div class="保險絲" id="保險絲" aria-live="polite"></div>
+  </section>
+
+  <ol class="動作們" id="動作們"></ol>
+
+  <section class="區 圖例區">
+    <h2 data-字="圖例標">What the five levels mean</h2>
+    <ul class="圖例們" id="圖例們"></ul>
+  </section>
+
+  <details class="說明">
+    <summary data-字="法典標">The permission law the engine reads (plain words)</summary>
+    <pre id="法典"></pre>
+  </details>
+  <details class="說明">
+    <summary data-字="怎麼判標">How this is judged</summary>
+    <ul id="怎麼判"></ul>
+  </details>
+  <p class="小 尾"><a href="./" data-帶語言 data-字="回首頁">← Universal Socket</a> · <a href="scorecard.html" data-帶語言 data-字="去成績單">Our own scorecard</a> · <a href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/core/%E4%BB%BB%E5%8B%99%E6%AC%8A%E9%99%90.mjs" data-字="看程式">Read the code</a></p>
+</main>
+</body>
+</html>
