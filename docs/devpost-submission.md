@@ -47,6 +47,8 @@ We also attacked our own work with five AIs over five rounds. Findings were repr
 
 GREEN means no checker objected, not that a site is good. An attacker who writes plain wording and also holds the site's signing key would pass both community checkers. Our content check reads sentence shapes in English, Chinese, Japanese and Spanish only; other languages go to a person. The gate protects only the sites that install it. It cannot protect a person who is talked into approving something.
 
+The gate checks a partner's published files before the call. It does not yet check what the partner answers while it runs.
+
 ## What's next
 
 More checkers, more holes in the site check, and packaged versions of the hook and the MCP server.

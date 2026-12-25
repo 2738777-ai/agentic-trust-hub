@@ -131,3 +131,7 @@ p.淡 { margin-left: 0; }
   .街區 > .卡 { margin: 12px 0; }
   .街區 .站卡 { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
 }
+
+.下一站 { display: inline-block; margin-top: 10px; padding: 10px 14px; color: #e3b341; font-weight: 700; font-size: 16px; text-decoration: none; border: 1.5px solid #e3b341; border-radius: 10px; }
+.下一站[hidden] { display: none; }
+.下一站:focus-visible { outline: 2px solid #58a6ff; outline-offset: 3px; }

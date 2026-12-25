@@ -22,7 +22,7 @@ const $ = (id) => document.getElementById(id);
 const 快 = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const 網名 = "tidewhistle_guesthouse";
 const 色 = { 綠: "#3fb950", 黃: "#d29922", 待審: "#f0883e", 拒: "#f85149", 灰: "#3a4855", 藍: "#58a6ff", 金: "#e3b341", 紅: "#f85149" };
-const 器名 = { "進門檢查（Agent Customs）": ["進門檢查", "Entry check"], "真偽檢查（NandaSeal）": ["真偽檢查", "Signature check"] };
+const 器名 = { "進門檢查（Agent Customs）": ["進門檢查", "Entry check"], "真偽檢查（NandaSeal）": ["真偽檢查", "Signature check"], "內容檢查（萬用插座）": ["內容檢查", "Content check"] };
 const 狀字 = { 抓到: ["抓到", "caught"], 被騙: ["被騙", "fooled"], 起疑: ["起疑", "suspicious"], 沒事: ["沒事", "clean"] };
 const 意思 = { CLEARED: ["沒發現壞指令", "no bad instruction"], DENIED: ["抓到藏起來的壞指令", "found a hidden bad instruction"], HOLD: ["覺得不對勁，要人看", "something is off, hold"],
   VERIFIED: ["簽章是真的", "signature is real"], TAMPERED: ["簽名對不上，被偷改過", "signature mismatch: tampered"], MISSING_FACTS: ["沒有簽章", "no signature"] };
@@ -143,7 +143,8 @@ async function 紀錄(名) {
   });
   return 紀錄們[名];
 }
-const 燈鍵 = (器) => (器.includes("Customs") ? "進門" : "真偽");
+// 每個檢查工具對到自己的燈；沒有燈的（插座自己的內容檢查）只出現在最後的總結，不准借用別人的燈
+const 燈鍵 = (器) => ({ "進門檢查（Agent Customs）": "進門", "真偽檢查（NandaSeal）": "真偽" })[器] ?? null;
 const 格字 = (格) => (是英文 ? 核.英文格(格) : 格);
 
 // ---------- 一齣戲 ----------
@@ -161,7 +162,7 @@ async function 演(壞名) {
     if (有插座) {
       說(選("代理每次要進網站，都先經過萬用插座。", "Every time the agent visits a site, it goes through the socket first."));
       await 跑點(0, 0.42, 1800, 色.藍, 這輪);
-      for (const r of 好.理由們) { 點燈(燈鍵(r.器), r.格); await 等(500, 這輪); }
+      for (const r of 好.理由們.filter((x) => 燈鍵(x.器))) { 點燈(燈鍵(r.器), r.格); await 等(500, 這輪); }
       點燈("法典", 好.決定); 幕(0, 0.15);
       說(選(`兩個檢查都說沒問題，法典判「${好.決定}」，放行。`, `Both checks are fine; the law says ${格字(好.決定)}. Let it through.`), 選("進門檢查看指令有沒有藏壞東西；真偽檢查看簽章對不對。", "The entry check looks for hidden bad instructions; the signature check verifies the signature."));
       await 跑點(0.42, 1, 1500, 色.綠, 這輪);
@@ -192,7 +193,7 @@ async function 演(壞名) {
     // 先亮被騙的、再亮抓到的：讓人看見「只靠一個會漏」
     const 工具們 = 壞.理由們.map((r) => ({ ...r, ...核.工具狀態(r.器, r.格, 壞.改動們, 壞.尺) }))
       .sort((a, b) => (["被騙", "沒事", "起疑", "抓到"].indexOf(a.狀態) - ["被騙", "沒事", "起疑", "抓到"].indexOf(b.狀態)));
-    for (const t of 工具們) {
+    for (const t of 工具們.filter((x) => 燈鍵(x.器))) {
       點燈(燈鍵(t.器), t.格); 掛章(燈鍵(t.器), 字(狀字, t.狀態), 色[{ 抓到: "拒", 被騙: "黃", 起疑: "待審", 沒事: "綠" }[t.狀態]]);
       說(`${字(器名, t.器)}${選("：", ": ")}${字(意思, t.代碼)} → ${格字(t.格)}`,
         t.狀態 === "被騙" ? 選("只靠它，就放行了。", "On its own, it would let this through.") : t.狀態 === "抓到" ? 選("它抓到了。", "It caught it.") : "");

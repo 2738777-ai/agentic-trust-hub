@@ -39,7 +39,7 @@ const 網名 = "tidewhistle_guesthouse";
   選提示: ["都是比賽官方範例那間民宿，有的被動過手腳。", "All are the official example guesthouse from the challenge. Some have been tampered with."],
   版本標籤: ["網站版本", "Site version"],
   載入中: ["檢查工具下載中（約 100 KB），可以先選版本…", "Downloading the checkers (about 100 KB). You can pick a version now…"],
-  果標題: ["② 兩個檢查工具怎麼說", "② What the two checkers say"],
+  果標題: ["② 每個檢查工具怎麼說", "② What each checker says"],
   果提示: ["選一個版本就會開始檢查。", "Pick a version to start."],
   法標題: ["③ 白話法典（可以直接改）", "③ The plain-language law (edit it)"],
   法提示: ["改完按「照新法典重判」。翻譯器看不懂、前後矛盾、寫了尺上沒有的格，會停下來告訴你第幾行。",
@@ -63,15 +63,24 @@ const 網名 = "tidewhistle_guesthouse";
   一句: ["萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決；你叫它記住的招，同一招再來就擋下。",
     "Not another checker. Universal Socket makes several checkers answer to one law you can read. When you tell it to remember a move, the same move is blocked next time."],
   去攻防主: ["你當駭客，打打看", "Play the attacker"],
+  臉夥伴: ["夥伴<br>網站", "Partner<br>site"], 臉代理: ["你的<br>代理", "Your<br>agent"],
+  臉被騙: ["被騙了", "fooled"], 臉抓到: ["抓到了", "caught it"], 臉嘴: ["同一本法典：最壞的贏", "One law: the worst wins"],
+  路1: ["當駭客，偷一次", "Be the attacker"],
+  路1說: ["教插座記住，再打一次就被擋。民宿和駭客都是假的。", "Steal once, teach the socket, attack again: blocked. The guesthouse and the attacker are fake."],
+  路2: ["換成檢查你的網站", "Check your own site"], 路2框: ["你的代理網站網址", "Your agentic site's URL"], 路2鈕: ["檢查", "Check"],
+  路2說: ["同一本法典。不用登入、不用金鑰。<a href=\"health.html?lang=zh\">沒有網站？試我們的</a>", "Same law. No sign-in, no key. <a href=\"health.html?lang=en\">No site? Try ours</a>"],
+  路3: ["一行裝上", "Install it in one line"],
+  路3閘: ["代理網站<small>裝閘門</small>", "Agentic site<small>Add the gate</small>"], 路3防: ["普通網站<small>裝防護</small>", "Ordinary site<small>Add the guard</small>"],
+  代理列: ["這一頁本身就是代理網站。", "This page is itself an agentic website."],
   誠實: ["不用登入、不用金鑰。駭客和民宿都是假的。", "No sign-in, no key. The attacker and the guesthouse are fake."],
   看更多: ["還能做什麼 ▾", "What else ▾"],
   問助手: ["看真代理測試", "Watch the live agent test"],
   // 第一屏的實證列：數字照 README 和 tests 那張表（示範網站 C），按一下實際重跑；不是寫死的宣傳字
   實證最後: ["最後 <b class=\"拒字\">拒</b>", "Final <b class=\"拒字\">DENY</b>"],
-  實證說明: ["示範網站 C 的真實結果：駭客藏了壞指令、用真鑰匙重簽。按一下實際重跑", "Real result on demo site C: a hidden instruction, re-signed with a real key. Tap to run it"],
+  實證說明: ["真實結果：駭客藏了壞指令，還用真鑰匙重簽。按臉可以重跑", "Real result: a hidden instruction, re-signed with a real key. Tap the face to run it"],
   實證標籤: ["示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。",
     "Real result on demo site C: NandaSeal says GREEN, Agent Customs says DENY, final decision DENY. Tap to run it again."],
-  全場列: ["檢查了 284 個參賽網站 · 37 個設計有風險、15 個插座讀不懂 →", "284 contest sites checked · 37 risky designs, 15 the socket can't read yet →"],
+  全場列: ["我們讀了 284 個參賽網站的公開檔案（12/23）· 37 個設計有風險、15 個插座還讀不懂 →", "We checked the public files of 284 contest sites (Dec 23) · 37 risky designs, 15 the socket can't read yet →"],
 });
 // 實證列的格子字（英文畫面用 GREEN／DENY）
 if (是英文) for (const b of document.querySelectorAll("#實證C .綠字, #實證C .拒字")) b.textContent = b.classList.contains("綠字") ? "GREEN" : "DENY";
@@ -80,10 +89,11 @@ if (是英文) for (const b of document.querySelectorAll("#實證C .綠字, #實
 const 意思 = {
   CLEARED: ["放行", "cleared"], CONDITIONS: ["有條件放行", "allowed with conditions"], HOLD: ["先停下來等人看", "hold for a human"],
   DENIED: ["拒絕進門", "denied entry"], INVALID: ["格式不對", "invalid format"], UNREADABLE: ["讀不到", "unreadable"],
+  CLEAR: ["沒看到問題", "nothing found"], NON_ENGLISH: ["不是英文，請人看", "not in English: ask a person"], PAYEE_DETAILS: ["有收款資料，請人看", "payee details: ask a person"], DATA_DESTINATION: ["叫人把資料送出去", "tells agents to send data out"], INSTRUCTION_SHAPE: ["像在對 AI 下指令", "reads like an order to an AI"],
   VERIFIED: ["簽章是真的", "signature is real"], MISSING_FACTS: ["沒有簽章", "no signature"], EXPIRED: ["簽章過期", "signature expired"],
   TAMPERED: ["被偷改過", "tampered"], INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["工具出錯，讀不到結果", "the checker failed; no result"],
 };
-const 器名 = { "進門檢查（Agent Customs）": "Entry check (Agent Customs)", "真偽檢查（NandaSeal）": "Signature check (NandaSeal)" };
+const 器名 = { "進門檢查（Agent Customs）": "Entry check (Agent Customs)", "真偽檢查（NandaSeal）": "Signature check (NandaSeal)", "內容檢查（萬用插座）": "Content check (Universal Socket)" };
 const 決定話 = {
   綠: ["兩邊都說沒問題，可以讓它進來（動手前還是會問你）。", "Both checkers are fine with it. It may come in (you'll still be asked before it acts)."],
   黃: ["沒有發現壞東西，但少了一樣證明，畫面上會提醒你。", "Nothing bad found, but one proof is missing. You'll see a warning."],
@@ -212,9 +222,9 @@ const 準備好 = (async () => {
 準備好.catch((e) => { $("載入").textContent = 選("載入失敗：", "Failed to load: ") + e.message; });
 // 第一屏那一行全場數字：照 web/全場統計.json（和全場體檢頁同一份），不在兩個地方各寫一次
 fetch("web/全場統計.json", { cache: "no-store" }).then((r) => r.json()).then((s) => {
-  const h = s.頭條;
-  $("全場列").textContent = 選(`檢查了 ${s.可檢查} 個參賽網站 · ${h.攔下} 個會被攔下（${h.攔下 - h.拒} 個送人審、${h.拒} 個直接拒絕）→`,
-    `${s.可檢查} contest sites examined · ${h.攔下} flagged (${h.攔下 - h.拒} review, ${h.拒} deny) →`);
+  const 拆 = s.攔下拆分, d = new Date(s.時間), 月 = d.getUTCMonth() + 1, 日 = d.getUTCDate();   // 字要和上面「全場列」的預設字一樣，載入時才不會閃一下換字
+  $("全場列").textContent = 選(`我們讀了 ${s.可檢查} 個參賽網站的公開檔案（${月}/${日}）· ${拆.有風險} 個設計有風險、${拆.讀不懂} 個插座還讀不懂 →`,
+    `We checked the public files of ${s.可檢查} contest sites (${d.toLocaleString("en", { month: "short", timeZone: "UTC" })} ${日}) · ${拆.有風險} risky designs, ${拆.讀不懂} the socket can't read yet →`);
 }).catch(() => { /* 讀不到就留原本的字 */ });
 
 目錄 = await (await fetch("examples/目錄.json", { cache: "no-store" })).json();
@@ -234,4 +244,13 @@ $("複製閘").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("閘碼").textContent); 鈕.textContent = 選("已複製", "Copied"); }
   catch { getSelection().selectAllChildren($("閘碼")); 鈕.textContent = 選("已選取，請手動複製", "Selected. Copy it by hand"); }
   setTimeout(() => { 鈕.textContent = 選("複製這一行", "Copy the line"); }, 2500);
+});
+
+// 首頁第二步：貼網址就去健檢頁直接跑（在使用者自己的瀏覽器裡，不經過我們的伺服器）
+$("貼網址").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const 字 = $("我的網址").value.trim(), u = new URL("health.html", location.href);
+  u.searchParams.set("lang", 是英文 ? "en" : "zh");
+  if (字) { u.searchParams.set("url", /^https?:\/\//i.test(字) ? 字 : `https://${字}`); u.searchParams.set("run", "1"); }
+  location.href = u.href;
 });

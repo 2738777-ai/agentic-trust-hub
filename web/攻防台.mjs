@@ -119,6 +119,8 @@ function 畫結果(r) {
   }
   $("問").hidden = !r.問; $("答了").hidden = true;
   $("記住後").textContent = 選(...說.記);
+  // 擋住了：同一條路的下一步，換成檢查自己的網站
+  $("下一站").hidden = r.被偷; $("下一站").textContent = 選("下一步：檢查你自己的網站 →", "Next: check your own site →"); $("下一站").href = `health.html?lang=${是英文 ? "en" : "zh"}`;
   if (r.問) { $("再打").hidden = true; $("下一局說").textContent = ""; } else 準備下一局(r);
 }
 function 準備下一局(r) {

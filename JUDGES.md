@@ -108,6 +108,7 @@ Sources: [Microsoft Security blog, 17 Nov 2026](https://microsoft.com/en-us/secu
 - GREEN means "no checker objected", not "this is a good actor".
 - The socket's own content check reads English, Chinese, Japanese and Spanish by sentence shape: text shaped like an order to an AI (after undoing full-width letters, zero-width characters, look-alike letters and URL encoding) goes to a person (REVIEW). A normal description in those languages is not stopped for its language. Any other language still goes to a person; it is not judged automatically.
 - It can't protect a human who is talked into approving something. That's the device-code case above.
+- The gate checks a partner's published files before the call. It does not yet check what the partner answers while it runs.
 - The same engine also guards a server door and checks AI-written patches (see `experiments/`): of 3,000 random path-traversal variants, 588 get through with no protection, 177 with a guard agent alone, 0 with guard + hub. Poisoned patches (e.g. "delete the noisy tests") are rejected by a patch-acceptance law.
 - 40 known attacks and their status are in `紅隊工單.md`. Five AIs (Grok, Gemini, ChatGPT, Meta AI, Claude) attacked it over five rounds; every finding was reproduced before it was patched, and each one became a test.
 

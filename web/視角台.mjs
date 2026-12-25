@@ -19,7 +19,7 @@ const 動 = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const 視角鍵 = { 駭客: "hacker", 地圖: "map", 矩陣: "matrix", 時間: "time" };
 const 視角字 = { 駭客: ["駭客", "Attacker"], 地圖: ["地圖", "Map"], 矩陣: ["矩陣", "Matrix"], 時間: ["時間", "Timeline"] };
 const 檔字 = { 代理網路描述檔: ["代理網路描述檔", "agent network file"], 網站描述檔: ["網站描述檔", "site manifest"], 簽章檔: ["簽章檔", "signature file"] };
-const 器字 = { "進門檢查（Agent Customs）": ["進門檢查", "Entry check", "Agent Customs"], "真偽檢查（NandaSeal）": ["真偽檢查", "Signature check", "NandaSeal"] };
+const 器字 = { "進門檢查（Agent Customs）": ["進門檢查", "Entry check", "Agent Customs"], "真偽檢查（NandaSeal）": ["真偽檢查", "Signature check", "NandaSeal"], "內容檢查（萬用插座）": ["內容檢查", "Content check", "Universal Socket"] };
 const 狀字 = { 抓到: ["抓到", "CAUGHT"], 被騙: ["被騙", "FOOLED"], 起疑: ["起疑", "SUSPECT"], 沒事: ["沒事", "CLEAN"] };
 const 狀色 = { 抓到: "拒", 被騙: "黃", 起疑: "待審", 沒事: "綠" };
 const 事字 = { 包: ["包", "wrap"], 蓋章: ["蓋章", "stamp"], 判定: ["判定", "judge"], 剪斷: ["剪斷", "cut"] };
@@ -27,6 +27,7 @@ const 意思 = {
   CLEARED: ["放行", "cleared"], CONDITIONS: ["有條件", "conditions"], HOLD: ["先停下來", "hold"], DENIED: ["拒絕進門", "denied"],
   INVALID: ["格式不對", "invalid"], UNREADABLE: ["讀不到", "unreadable"], VERIFIED: ["簽章是真的", "signature real"],
   MISSING_FACTS: ["沒有簽章", "no signature"], EXPIRED: ["簽章過期", "expired"], TAMPERED: ["被偷改過", "tampered"],
+  CLEAR: ["沒看到問題", "nothing found"], NON_ENGLISH: ["不是英文", "not in English"], PAYEE_DETAILS: ["有收款資料", "payee details"], DATA_DESTINATION: ["叫人送資料", "sends data out"], INSTRUCTION_SHAPE: ["像在下指令", "reads like an order"],
   INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["讀不到", "unreadable"],
 };
 const 字 = (表, k) => 選(...(表[k] || [k, k]));
@@ -98,7 +99,7 @@ function 畫駭客(模) {
       `${騙.join(", ")} alone would be fooled: its input was changed, yet it said fine. Combined, the worst wins: ${格字(模.決定)}.`)
     : 模.改動們.length
       ? 選(`沒有工具被騙。合起來判「${模.決定}」。`, `No checker was fooled. Combined: ${格字(模.決定)}.`)
-      : 選("沒有改動，兩個工具都說沒問題。", "Nothing changed; both checkers are fine with it.");
+      : 選("沒有改動，每個工具都說沒問題。", "Nothing changed; every checker is fine with it.");
   盒.append(結);
   return 盒;
 }
@@ -107,7 +108,7 @@ function 畫駭客(模) {
 function 畫地圖(模) {
   const 位 = {
     代理網路描述檔: [60, 40], 網站描述檔: [180, 40], 簽章檔: [300, 40],
-    "進門檢查（Agent Customs）": [100, 175], "真偽檢查（NandaSeal）": [262, 175], 法典: [180, 300], 出口: [180, 405],
+    "進門檢查（Agent Customs）": [180, 175], "真偽檢查（NandaSeal）": [297, 175], "內容檢查（萬用插座）": [63, 175], 法典: [180, 300], 出口: [180, 405],
   };
   const 半高 = { 檔: 24, 器: 30, 法典: 22, 出口: 22 };
   const 節 = Object.fromEntries(模.節點們.map((n) => [n.id, n]));
@@ -117,7 +118,10 @@ function 畫地圖(模) {
   const 線層 = SVG("g"), 點層 = SVG("g"), 節層 = SVG("g");
   圖.append(線層, 節層, 點層);
 
-  for (const e of 模.邊們) {
+  // 內容檢查讀的是代理網路描述檔，把這條路也畫出來
+  const 內容 = "內容檢查（萬用插座）", 網檔 = "代理網路描述檔";
+  const 邊們 = 節[內容] && !模.邊們.some((e) => e.到 === 內容) ? [...模.邊們, { 從: 網檔, 到: 內容, 帶毒: Boolean(節[網檔]?.改) }] : 模.邊們;
+  for (const e of 邊們) {
     const d = 曲(底(e.從), 頂(e.到));
     const 顏 = e.帶毒 ? "#f85149" : e.格 ? 色值[e.格] : "#3a4855";
     const 線 = SVG("path", { d, fill: "none", stroke: 顏, "stroke-width": e.帶毒 || e.格 ? 2.2 : 1.4, "stroke-opacity": e.帶毒 || e.格 ? 0.9 : 0.6 });
@@ -126,7 +130,7 @@ function 畫地圖(模) {
   }
   // 紅點：從被動過的檔出發；被擋下就停在檢查站，被騙就一路溜到法典
   let 號 = 0;
-  for (const e of 模.邊們.filter((x) => x.帶毒)) {
+  for (const e of 邊們.filter((x) => x.帶毒)) {
     const 器 = 節[e.到], 溜過 = 器.狀態 === "被騙";
     let d = 曲(底(e.從), 頂(e.到));
     if (溜過) d += ` L${底(e.到)[0]},${底(e.到)[1]} ` + 曲(底(e.到), 頂("法典")).replace(/^M[^C]+/, "");
@@ -156,7 +160,7 @@ function 畫地圖(模) {
     if (n.類 === "檔") 方(n.id, 108, 48, n.改 ? (n.改 === "缺檔" ? "#d29922" : "#f85149") : "#3a4855",
       [字(檔字, n.id).replace(/描述檔$/, 選("描述檔", "")), n.改 ? 選({ 改了: "被動過", 缺檔: "不見了", 多出來: "多出來" }[n.改], { 改了: "changed", 缺檔: "missing", 多出來: "extra" }[n.改]) : 選("沒動", "untouched")],
       n.改 === "改了" ? { 字: 選("駭", "HACK"), 色: "#f85149" } : null);
-    if (n.類 === "器") 方(n.id, 150, 60, 色值[n.格], [字(器字, n.id), `${字(意思, n.代碼)} → ${格字(n.格)}`, 器字[n.id]?.[2] ?? ""],
+    if (n.類 === "器") 方(n.id, 112, 60, 色值[n.格], [字(器字, n.id), 字(意思, n.代碼), `→ ${格字(n.格)}`],
       { 字: 字(狀字, n.狀態), 色: 色值[狀色[n.狀態]] });
     if (n.類 === "法典") 方("法典", 170, 44, 色值[n.格], [選("白話法典：最壞的贏", "Law: worst wins"), `→ ${格字(n.格)}`]);
     if (n.類 === "出口") 方("出口", 200, 44, 色值[n.格], [n.格 === "拒" ? 選("出口：整條繩剪斷", "Exit: rope cut") : n.格 === "綠" ? 選("出口：放行", "Exit: pass") : 選("出口：提醒後放行", "Exit: pass with warning")]);
