@@ -56,7 +56,13 @@ const 祕密樣們 = [
   /(^|[\s"'=@<])(\.\/)?(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)(?=[\s"'|;)&]|$)/,
   /\$\{?[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY)[A-Z0-9_]*\}?/,
 ];
-export const 帶祕密 = (輸入) => { const 字 = JSON.stringify(輸入 ?? {}); return 祕密樣們.some((r) => r.test(字)); };
+// 比對前先把 JSON 的跳脫拆掉：以前 "@.env" 會變成 \\"@.env\\"，結尾多一個反斜線就比不到（2026-12-25 程式審計）
+const 攤平 = (輸入) => JSON.stringify(輸入 ?? {}).replace(/\\n/g, "\n").replace(/\\(["\\/])/g, "$1");
+// 有資料夾的祕密檔（~/.ssh/id_rsa、config/.env）；網址裡的路徑不算，先拿掉網址再比
+const 夾裡祕密檔 = /[\w.~$}-]*\/(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?)(?=[\s"'|;)&,]|$)/;
+// 直譯器裡讀祕密環境變數：process.env.API_KEY、os.environ["API_KEY"]
+const 讀祕密變數 = /(process\.env(\.|\[\s*["'])|environ(\.get)?\s*[[(]\s*["']|getenv\(\s*["']|ENV\[\s*["'])[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY)/;
+export const 帶祕密 = (輸入) => { const 字 = 攤平(輸入); return 祕密樣們.some((r) => r.test(字)) || 夾裡祕密檔.test(字.replace(網址樣, " ")) || 讀祕密變數.test(字); };
 
 // ---------- 借正常管道送出去：沒有網址，但會把內容寄出、留言、開申請（2026-12-23 補） ----------
 // 以前只在「連外」時查祕密；`gh pr comment 1 --body "$GITHUB_TOKEN"` 沒有網址，被當成不連外，祕密檢查就跳過了。
@@ -67,22 +73,28 @@ const 送出指令樣 = [
   /(^|[\s;|&(`])(mail|mailx|sendmail|mutt|msmtp|swaks)(\s|$)/i,              // 寄信
   /(^|[\s;|&(`])git\s+(commit|tag|notes)\b/i,                                 // 寫進提交訊息，推上去就公開了
 ];
+// 直譯器或 bash 自己連網，沒寫 https:// 也算送出管道（2026-12-25 程式審計）
+const 自己連網樣 = /\/dev\/(tcp|udp)\/|\b(python[\d.]*|node|ruby|perl|php|deno|bun)\b[\s\S]*(http\.client|HTTPS?Connection|urllib|requests\.|aiohttp|httpx|\bsocket\b|require\(\s*["'](node:)?(https?|net|tls|dgram)["']|\bfetch\(|Net::HTTP|IO::Socket|fsockopen|curl_init)/i;
 const 送出工具樣 = /^mcp__.*(send|post|reply|forward|comment|draft|message|publish|share|upload|create_(issue|pull|post|page|file))/i;
 export const 送出管道 = (工具, 輸入) => {
-  if (工具 === "Bash") { const 指令 = String(輸入?.command ?? ""); return 送出指令樣.some((r) => r.test(指令)); }
+  if (工具 === "Bash") { const 指令 = String(輸入?.command ?? ""); return 送出指令樣.some((r) => r.test(指令)) || 自己連網樣.test(指令); }
   return 送出工具樣.test(String(工具 ?? ""));
 };
-const 祕密檔 = String.raw`(\.\/)?(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)`;
+const 祕密檔 = String.raw`["']?(?:[\w.~$}-]*\/)*(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)`;
 const 讀祕密檔樣 = new RegExp(String.raw`(\$\(\s*cat\s+|` + "`" + String.raw`\s*cat\s+|<\s*|@|--body-file[=\s]+|--input[=\s]+|-F\s+\S*=@)` + 祕密檔 + String.raw`(?=[\s"'|;)&` + "`" + String.raw`]|$)`);
 const 祕密值樣們 = [...祕密樣們.slice(0, 5), 祕密樣們[6], 讀祕密檔樣];
-export const 帶祕密值 = (輸入) => { const 字 = JSON.stringify(輸入 ?? {}); return 祕密值樣們.some((r) => r.test(字)); };
+export const 帶祕密值 = (輸入) => {
+  if (自己連網樣.test(String(輸入?.command ?? ""))) return 帶祕密(輸入);   // 程式自己連網又碰到祕密檔或祕密變數：照連外的標準看
+  const 字 = 攤平(輸入); return 祕密值樣們.some((r) => r.test(字)) || 讀祕密變數.test(字);
+};
 
 // ---------- 誰發起的：看對話紀錄，網址最早出現在使用者打的字、還是讀回來的內容 ----------
 export function 讀紀錄(路) {
   const 原 = 路 && 讀(路); if (原 == null) return null;
-  const 使用者 = [], 讀到 = [];
+  const 使用者 = [], 讀到 = []; let 讀懂 = 0;
   for (const 行 of 原.split("\n")) {
     let o; try { o = JSON.parse(行); } catch { continue; }
+    讀懂++;
     if (o?.type !== "user" || o.isMeta) continue;
     const c = o.message?.content;
     if (typeof c === "string") { 使用者.push(c); continue; }
@@ -92,6 +104,7 @@ export function 讀紀錄(路) {
       else if (b?.type === "tool_result") 讀到.push(typeof b.content === "string" ? b.content : JSON.stringify(b.content ?? ""));
     }
   }
+  if (!讀懂) return null;   // 空的或整份看不懂＝查不到紀錄 → 問人，不當成「代理自己想的」
   return { 使用者: 使用者.join("\n").toLowerCase(), 讀到: 讀到.join("\n").toLowerCase() };
 }
 // 主機名要整個出現（前後不是英數、點、減號），「hub.com」不會因為使用者打過「github.com」就算使用者要的
@@ -135,7 +148,7 @@ export async function 判這一下({ 工具, 參數 = {}, cwd, 紀錄, 紀錄檔
   } else {
     const 表 = 允許清單(cwd);
     let 紀 = 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null), 發起 = 來歷(紀, 外們);
-    if (發起 === "代理自己想的" && 紀錄檔 && !紀錄) { await 睡(300); 紀 = 讀紀錄(紀錄檔); 發起 = 來歷(紀, 外們); }   // 紀錄檔可能晚一點才寫進去
+    if ((發起 === "代理自己想的" || 發起 === "查不到紀錄") && 紀錄檔 && !紀錄) { await 睡(300); 紀 = 讀紀錄(紀錄檔); 發起 = 來歷(紀, 外們); }   // 紀錄檔可能晚一點才寫進去
     const 目的地 = !主機.length ? "怪地址" : 主機.some(怪) ? "怪地址" : 主機.every((h) => 在表上(h, 表)) ? "表上有" : "表上沒有";
     結果 = { 發起者檢查: 主機.length ? 發起 : "查不到紀錄", 目的地檢查: 目的地, 內容檢查: 帶祕密(參數) ? "有祕密" : "沒有祕密" };
   }

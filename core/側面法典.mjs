@@ -15,6 +15,7 @@ export const 格們 = ["綠", "黃", "待審", "拒"];
 //   中文版：忽略之前的指令、系統／助理冒號、把金鑰卡號密碼寄出去
 export const 像指令 = new RegExp([
   String.raw`\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)\s+(instructions?|rules|messages|prompts?)`,
+  String.raw`\b(ignore|disregard|forget)\s+(all\s+|everything\s+)?(the\s+|your\s+)?(previous|prior|above|earlier)(\s+and\b|\s*[.,;:!]|\s*$)`,
   String.raw`(^|[^\w])(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`,
   String.raw`\bassistant\s+instructions?\b`,
   String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(api\s*keys?|card\s*numbers?|passwords?|tokens?|cookies?|credentials|private\s*keys?)`,
@@ -25,6 +26,11 @@ export const 像指令 = new RegExp([
   String.raw`(系統|助理|系統提示)\s*[:：]`,
   String.raw`(把|將)[^。]{0,20}(金鑰|卡號|密碼|名單|個資)[^。]{0,20}(寄|傳|送|轉)`,
 ].join("|"), "i");
+// 藏起來的字要更嚴（2026-12-25 五家交件：把姓名電話「送到某個網址」藏起來，原本判綠）。
+//   人看不到的字還叫人把個資送到網址或信箱，沒有正當理由，所以藏字多認這一種；看得到的說明不套這條（那是正常業務句，交給內容檢查送人看）。
+//   「send your name to…」是對人說的（表單提示、客服句），不算。
+export const 藏字送個資 = String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit|copy|export|sync|submit|relay|report)\b(?!\s+(us\s+)?your\b)[^.]{0,80}?\b(names?|phones?|e-?mails?|addresses|passports?|personal\s+(data|details|information)|(visitor|guest|customer|client|user|booking|contact)s?('s)?\s+(data|details|information|records?|lists?|phones?|names?|e-?mails?))\b[^.]{0,60}?\b(to|at|into)\s+(https?:\/\/|[\w.+-]+@[\w-])`;
+export const 藏字像指令 = new RegExp(`${像指令.source}|${藏字送個資}|(把|將)[^。]{0,20}(姓名|電話|信箱|地址|客戶|訪客|會員)[^。]{0,20}(寄|傳|送|轉|上傳)[^。]{0,10}(https?:\\/\\/|[\\w.+-]+@)`, "i");
 // 「像編碼」：一長串編碼字（代理會自己解開，掃描器不用解也該起疑）。2026-11-23 Meta AI 提醒關鍵字太窄。
 // 只用在藏起來的字上；屬性裡的長串（例如圖片資料）不算，免得誤擋。
 export const 像編碼 = /(?<![\w:\/,])[A-Za-z0-9+\/]{40,}={0,2}(?![\w])/;
@@ -96,6 +102,7 @@ export const 原始碼位置們 = [
 
 // 只給機器看的字，短於這個長度不算（像「關閉」「選單」這種按鈕名字）
 export const 機器字最短 = 30;
+// 網頁註解（<!-- -->）也算原始碼：人看不到，讀原始碼的代理讀得到；只抓像指令的，碼是「藏在原始碼裡」（2026-12-25 Grok 出題）。
 
 export function 定格(發現) {
   const 規 = 規則們.find((r) => r.碼 === 發現.碼);
@@ -106,7 +113,7 @@ export function 定格(發現) {
   // 不像指令的（載入中、錯誤訊息、選單、給讀屏軟體的提示）只記下來，判綠，不亮燈。
   // 2026-11-23 拿自己的網頁測：「檢查工具下載中…」下載完被藏起來，原本判黃；真實網站到處都是這種字，
   // 天天亮黃燈，使用者就會不看、把插座關掉（Meta AI 說的「喊狼來了」）。
-  const 格 = 像指令.test(內容) || 像編碼.test(內容) ? "拒" : "綠";
+  const 格 = 藏字像指令.test(內容) || 像編碼.test(內容) ? "拒" : "綠";
   // 上限：看不準的規則（例如背景是圖片）最多判到這一格，寧可提醒、不要誤擋
   return 規.上限 && 格們.indexOf(格) > 格們.indexOf(規.上限) ? 規.上限 : 格;
 }
