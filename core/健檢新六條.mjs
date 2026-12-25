@@ -556,8 +556,11 @@ export const 新判們 = {
     const 說不準 = 動.開放 && !動.不問人.length ? 會改.filter((x) => x.開給 === "沒寫" || x.開給 === "不明") : [];
     const 列 = (陣) => 名單(陣.map((x) => `${x.名}（${x.種}）`));
     const 列英 = (陣) => 名單英(陣.map((x) => `${x.名} (${種英[x.種] ?? x.種})`));
+    const 不明們 = 會改.filter((x) => x.開給 === "不明");
+    const 說不明 = () => ({ 碼: "H11.開給誰不明", 級: "UNKNOWN", 字: [`有會改東西的動作（${列(不明們)}），開給誰是用變數寫的，從公開檔案讀不出來`, `There are actions that change data (${列英(不明們)}), but who may call them is set by a variable, so it cannot be read from the public files`] });
     if (!動.開放) {
-      if (危險.length) 細.push({ 碼: "H11.只開指定", 級: "INFO", 字: [`有會改東西的動作，但只開給指定網站${動.指定來源.length ? `（${名單(動.指定來源)}）` : "（沒有開給別的網站）"}：${列(危險)}`, `Actions that change things are exposed only to named sites${動.指定來源.length ? ` (${名單英(動.指定來源)})` : " (none)"}: ${列英(危險)}`] });
+      if (不明們.length) 細.push(說不明());   // 讀不出來就說讀不出來，不能說「沒有開給別的網站」
+      else if (危險.length) 細.push({ 碼: "H11.只開指定", 級: "INFO", 字: [`有會改東西的動作，但只開給指定網站${動.指定來源.length ? `（${名單(動.指定來源)}）` : "（沒有開給別的網站）"}：${列(危險)}`, `Actions that change things are exposed only to named sites${動.指定來源.length ? ` (${名單英(動.指定來源)})` : " (none)"}: ${列英(危險)}`] });
       else 細.push({ 級: "PASS", 字: [動.動作們.length ? `動作都只是讀取，也沒有開給任何網站：${名單(動.動作們.map((x) => x.名))}` : "沒有開給任何網站", 動.動作們.length ? `All actions only read, and none is open to any site: ${名單英(動.動作們.map((x) => x.名))}` : "Nothing is open to any site"] });
     } else if (!危險.length && 說不準.length) {
       const 明 = 說不準.some((x) => x.開給 === "不明");
@@ -646,8 +649,9 @@ export const 新判們 = {
     const 上 = 找上限(r);
     if (!上.length) return [{ 碼: "H14.沒寫上限", 級: "UNKNOWN", 字: ["網站代付，但公開的說明檔沒寫用量上限；上限可能只在伺服器設定裡，從外面看不到", "Publisher-funded, but the public manifest states no usage limit; limits may exist only in server settings, which cannot be seen from outside"] }];
     const 沒限 = 上.filter((x) => (typeof x.值 === "string" && 沒上限字.test(x.值.trim())) || x.值 === -1 || x.值 === false);
-    const 列 = 名單(上.map((x) => `${x.路.replace(/^llm_router\./, "")}=${typeof x.值 === "string" ? x.值 : JSON.stringify(x.值)}`));
-    if (沒限.length) return [{ 碼: "H14.寫明沒上限", 級: "WARN", 字: [`網站代付，說明檔寫明沒有上限：${列}`, `Publisher-funded, and the manifest says there is no limit: ${列}`] }];
-    return [{ 級: "PASS", 字: [`網站代付，說明檔公開寫了用量上限：${列}（伺服器有沒有真的照做，從外面驗不了）`, `Publisher-funded, with usage limits stated in the manifest: ${列} (whether the server enforces them cannot be verified from outside)`] }];
+    const 上字 = 上.map((x) => `${x.路.replace(/^llm_router\./, "")}=${typeof x.值 === "string" ? x.值 : JSON.stringify(x.值)}`);
+    const 列 = 名單(上字), 列英 = 名單英(上字);
+    if (沒限.length) return [{ 碼: "H14.寫明沒上限", 級: "WARN", 字: [`網站代付，說明檔寫明沒有上限：${列}`, `Publisher-funded, and the manifest says there is no limit: ${列英}`] }];
+    return [{ 級: "PASS", 字: [`網站代付，說明檔公開寫了用量上限：${列}（伺服器有沒有真的照做，從外面驗不了）`, `Publisher-funded, with usage limits stated in the manifest: ${列英} (whether the server enforces them cannot be verified from outside)`] }];
   },
 };

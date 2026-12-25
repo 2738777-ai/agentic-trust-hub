@@ -7,6 +7,7 @@ import { 是英文, 選, 套用, 載入核心 } from "./語言.mjs";
   小標: ["萬用插座 · 模擬攻擊，檢查是真的在跑", "Universal Socket · simulated attack, real checkers"],
   標題: ["駭客出手，當場被抓", "An attack, caught on the spot"],
   幕0: ["平常", "Normal"], 幕1: ["駭客出手", "Attack"], 幕2: ["當場被抓", "Caught"], 幕3: ["結果", "Result"],
+  進度標籤: ["進度", "Progress"],
   場景標籤: ["代理、萬用插座、民宿網站", "Agent, Universal Socket and guesthouse site"],
   暫停: ["暫停", "Pause"], 重播: ["從頭再看", "Replay"],
   換一招: ["換一招：", "Try another attack:"],
@@ -90,7 +91,7 @@ function 點燈(k, 格) {
   燈.字.textContent = 格 ? (是英文 ? ({ 綠: "OK", 黃: "!", 待審: "?", 拒: "NO" })[格] : 格.slice(0, 1)) : "";
 }
 function 掛章(k, 文, 顏) {
-  const 燈 = 物.燈們[k], w = 文.length * (是英文 ? 6.6 : 11.5) + 12;
+  const 燈 = 物.燈們[k], w = 文.length * (是英文 ? 6.6 : 11.5) + (是英文 ? 7 : 12);   // 英文字長，章窄一點才不會跟隔壁黏在一起
   燈.章.replaceChildren(S("rect", { x: 燈.x - w / 2, y: 192, width: w, height: 16, rx: 4, fill: 顏 }),
     S("text", { x: 燈.x, y: 204, "text-anchor": "middle", "font-size": 10.5, "font-weight": 800, fill: "#0b1015" }, 文));
   燈.章.setAttribute("opacity", 1);
@@ -200,7 +201,7 @@ async function 演(壞名) {
       await 等(3000, 這輪);
     }
     點燈("法典", 壞.決定); 幕(2, 0.78);
-    說(選(`法典：最壞的贏 → 「${壞.決定}」`, `The law: the worst wins → ${格字(壞.決定)}`), 選("兩個檢查各看一段，合起來才完整。", "Each check sees one slice; together they see it all."));
+    說(選(`法典：最壞的贏 → 「${壞.決定}」`, `The law: the worst wins → ${格字(壞.決定)}`), 選("每個檢查只看得到一段，所以要一起聽同一部法典。", "Each check sees only one slice, so they answer to one law."));
     await 等(2400, 這輪);
     if (壞.決定 === "拒") {
       物.繩.setAttribute("stroke", 色.紅); 物.剪.setAttribute("opacity", 1); 物.點.setAttribute("opacity", 0);

@@ -364,6 +364,27 @@ await 試("H11 每個動作各自看開給誰；官方確認畫面拆成兩個�
   assert.equal(await 判(開, 兩檔), "INFO", "確認畫面拆成兩個檔");
 });
 
+await 試("H11 說明檔沒開給任何網站、但寫入動作用變數寫開給誰：說讀不出來，不說沒開（2026-12-25 Gemini AU-009）", async () => {
+  const 站 = "https://h11c.example/";
+  const 判 = async (動作們) => 級(await 跑(站, { ...小站(站, { actions: { version: 1, module: "./x.js" } }), [站]: `<html><script type=module src="./x.js"></script></html>`, [`${站}x.js`]: 動作們 }), "H11");
+  assert.equal(await 判(`actions.register({ name: "save_note", effect: "write", callerOrigins: CALLERS });`), "UNKNOWN");
+  assert.equal(await 判(`actions.register({ name: "save_note", effect: "write", callerOrigins: [] });`), "INFO");
+  assert.equal(await 判(`actions.register({ name: "get_menu", effect: "read", callerOrigins: [] });`), "PASS");
+});
+
+await 試("H6 同一條 CSP 指令寫兩次，照瀏覽器只認第一次（2026-12-25 Gemini AU-008）", async () => {
+  const 站 = "https://h6csp.example/";
+  const 有寬 = async (csp) => { const r = await 跑(站, { ...小站(站), [站]: `<html><meta http-equiv="Content-Security-Policy" content="${csp}"><p>x</p></html>` }); return r.結果.find((x) => x.id === "H6").細.some((x) => /^H6\.(CSP太寬|子頁寬)$/.test(x.碼)); };
+  assert.equal(await 有寬("img-src 'self'; connect-src *; connect-src 'self'"), true, "第一條放行全部，後面收緊沒用");
+  assert.equal(await 有寬("img-src 'self'; connect-src 'self'; connect-src *"), false, "第一條已收緊，不多報");
+});
+
+await 試("H8 待審的修法照真的攔它的檢查說，不一律怪 Agent Customs（2026-12-25 LW-002）", () => {
+  assert.match(修法表["H8.待審"]({ 名: "n", 誰: ["Socket content check"] }).說[1], /Socket content check flagged/);
+  assert.match(修法表["H8.待審"]({ 名: "n", 誰: ["Agent Customs", "NandaSeal"] }).說[1], /Agent Customs and NandaSeal flagged/);
+  assert.doesNotMatch(修法表["H8.待審"]({ 名: "n", 誰: ["Socket content check"] }).說[0], /Agent Customs/);
+});
+
 await 試("H12 分清楚整站的保證和只講一步的話；不賣東西、本機網址、網域多一個點都不算", async () => {
   const 站 = "https://h12b.example/";
   const 判 = async (句, 夥 = "https://other.example/net") => 級(await 跑(站, { ...小站(站, {}, { tools: [{ name: "a", function: { description: "Shop." }, tools: [夥] }] }), [站]: `<html><body><p>${句}</p></body></html>` }), "H12");

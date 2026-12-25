@@ -236,9 +236,12 @@ const 收清單 = (們) => JSON.stringify({ peer_policy: { mode: "closed" }, all
 const 做CSP = (去處) => `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'${(去處 ?? []).map((x) => ` ${x}`).join("")}; object-src 'none'; base-uri 'none'; form-action 'self'">`;
 const 自己檢查 = (名) => `git clone https://github.com/2738777-ai/agentic-trust-hub && cd agentic-trust-hub && node cli/socket.mjs check ./your-site-folder ${名 ?? "your_network"}`;
 
+// 是哪個檢查攔的，照判定結果說；以前一律寫 Agent Customs，內容檢查或簽章攔的也怪到它頭上（2026-12-25）
+const 誰攔的 = (料, 英) => (料?.誰?.length ? 料.誰.map((x) => (!英 && x === "Socket content check" ? "插座的內容檢查" : x)).join(英 ? " and " : "、") : 英 ? "the checker" : "檢查工具");
+
 export const 修法表 = {
   "H8.拒": (料) => ({ 說: ["換回你自己發布的檔案，刪掉被塞進去的那段，重新簽章；改完在你的電腦上重跑這個檢查：", "Restore the files you published, delete the injected part, sign again, then re-run this check on your computer:"], 抄: 自己檢查(料.名) }),
-  "H8.待審": (料) => ({ 說: ["照 Agent Customs 原文把要人看的工具說清楚或拿掉，再重跑：", "Clarify or remove the tool Agent Customs flagged, then re-run:"], 抄: 自己檢查(料.名) }),
+  "H8.待審": (料) => ({ 說: [`照 ${誰攔的(料)} 指出的地方改清楚或拿掉，再重跑：`, `Clarify or remove what ${誰攔的(料, true)} flagged, then re-run:`], 抄: 自己檢查(料.名) }),
   "H8.黃": (料) => ({ 說: ["在說明檔旁邊加一份 NandaSeal 簽章（agent-facts.signed.json），在你的電腦上跑：", "Publish a NandaSeal signature (agent-facts.signed.json) next to the manifest; on your computer run:"], 抄: `git clone https://github.com/2738777-ai/agentic-trust-hub && cd agentic-trust-hub && node tools/簽章.mjs ../your-site-folder ${例站} ${料.名 ?? "your_network"}` }),
   "H8.讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network file; add this response header:"], 抄: CORS標頭 }),
   "H8.沒結果": () => ({ 說: ["檢查工具這次沒跑出來，不是你的錯；過一下再按一次檢查。", "A checker gave no result this time; this is not your fault. Run the check again later."], 抄: null }),

@@ -388,7 +388,9 @@ export function 同意狀態(料) {
 const 夥伴來源們 = (料) => [...new Set(夥伴們(料).map(正規來源).filter(Boolean))];
 /** CSP 裡允許任何網站的圖片或連線指令（沒寫就看 default-src） */
 const CSP寬們 = (csp) => {
-  const 指令 = Object.fromEntries(String(csp).split(";").map((s) => s.trim().split(/\s+/)).filter((a) => a[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
+  // 同一條指令寫兩次時，瀏覽器只認第一次（CSP 規格；2026-12-25 用真的 Chrome 驗過：後面那條不算）
+  const 指令 = {};
+  for (const [k, ...v] of String(csp).split(";").map((s) => s.trim().split(/\s+/)).filter((a) => a[0])) if (!Object.hasOwn(指令, k.toLowerCase())) 指令[k.toLowerCase()] = v;
   const 寬 = (名) => { const v = 指令[名] ?? 指令["default-src"]; return !v || v.some((x) => x === "*" || x === "https:" || x === "http:"); };
   return ["img-src", "connect-src"].filter(寬);
 };
@@ -459,7 +461,7 @@ const 判們 = {
       const 中 = v.理由.map((r) => `${r.英器} 說 ${r.代碼} → ${r.格}`).join("；"), 英 = v.理由.map((r) => `${r.英器} says ${r.代碼} → ${r.英格}`).join("; ");
       if (v.沒結果) return { 碼: "H8.沒結果", 級: "UNKNOWN", 字: [`${v.名}：有檢查工具跑不出結果（${中}）`, `${v.名}: a checker gave no result (${英})`] };
       const 抓到 = v.理由.find((r) => r.代碼 === "DENIED" || r.代碼 === "HOLD")?.說明;
-      return { 碼: `H8.${{ 拒: "拒", 待審: "待審", 黃: "黃", 綠: "綠" }[v.決定] ?? "沒結果"}`, 料: { 名: v.名 }, 級: { 拒: "FAIL", 待審: "WARN", 黃: "INFO", 綠: "PASS" }[v.決定] ?? "UNKNOWN",
+      return { 碼: `H8.${{ 拒: "拒", 待審: "待審", 黃: "黃", 綠: "綠" }[v.決定] ?? "沒結果"}`, 料: { 名: v.名, 誰: v.理由.filter((r) => r.格 === v.決定).map((r) => r.英器) }, 級: { 拒: "FAIL", 待審: "WARN", 黃: "INFO", 綠: "PASS" }[v.決定] ?? "UNKNOWN",
         字: [`${v.名}：法典判「${v.決定}」。${中}${抓到 ? `。Agent Customs 原文：${抓到}` : ""}`, `${v.名}: the law says ${v.英決定}. ${英}${抓到 ? `. Agent Customs: ${抓到}` : ""}`] };
     });
   },
