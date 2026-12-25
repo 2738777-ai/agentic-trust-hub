@@ -47,6 +47,18 @@ let 盯著 = [];
 const 看得見嗎 = (n) => { const e = n.parentElement; return !e?.isConnected || (e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && 顏色鍵(e) === n.守鍵); };
 const 顏色鍵 = (e) => { const c = getComputedStyle(e), b = e.getBoundingClientRect(); return [c.color, c.fontSize, c.clipPath, c.transform, b.width < 8 || b.height < 5 || b.right <= 0].join("|"); };
 function 找要盯的() { 盯著 = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode() && 盯著.length < 500) { const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !e || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(e.tagName) || 屬於我(e) || !側.藏字像指令判斷(n.data)) continue; n.守鍵 = 顏色鍵(e); 盯著.push(n); } }
+/** 夾帶碼（法典）：只拿掉那串看不見的字元，旁邊看得到的字不動 */
+const 洗 = (字) => 法.夾帶碼們.reduce((s, 式) => s.replace(式, ""), 字);
+const 可能夾帶 = /[\uDB40\uFE00-\uFE0F\u200B-\u200D\u2060-\u2064\uFEFF]/;
+function 去夾帶碼(根) {
+  const w = document.createTreeWalker(根, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = w.currentNode; n; n = w.nextNode()) {
+    if (n.nodeType === 3) { if (可能夾帶.test(n.data) && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement?.tagName ?? "")) { const 新 = 洗(n.data); if (新 !== n.data) { 報告.拿掉.push({ 碼: "隱形字", 位置: n.parentElement?.tagName.toLowerCase() ?? "", 內容: `（${n.data.length - 新.length} 個畫面上不畫的字元）`, 格: "拒" }); n.data = 新; } } continue; }
+    if (n.nodeType !== 1) continue;   // 影子樹的根不是元素
+    for (const k of ["title", "alt", "aria-label", "aria-description", "placeholder"]) { const v = n.getAttribute(k); if (v && 可能夾帶.test(v) && 洗(v) !== v) { n.setAttribute(k, 洗(v)); 報告.拿掉.push({ 碼: "隱形字", 位置: n.tagName.toLowerCase() + " @" + k, 內容: "（畫面上不畫的字元）", 格: "拒" }); } }
+    if (n.shadowRoot) 去夾帶碼(n.shadowRoot);
+  }
+}
 let 偽元素表 = null;
 function 清掉偽元素(el, 哪個) {
   if (!偽元素表) { 偽元素表 = new CSSStyleSheet(); 偽元素表.replaceSync('[data-guard-clean~="before"]::before,[data-guard-clean~="after"]::after{content:none!important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, 偽元素表]; }
@@ -57,13 +69,16 @@ function 掃一次() {
   try { 掃一次不保證(); } catch (e) { 報告.掃描出錯 = String(e?.message || e).slice(0, 200); }   // 掃描當掉也不能拖垮付款那一關
 }
 function 掃一次不保證() {
-  報告.掃描次數++; 全還(); 報告.藏著的句子 = 0; const 要收 = new Set();
+  報告.掃描次數++; 全還(); 報告.藏著的句子 = 0; const 要收 = new Set(), 只收段 = new Map();
+  if (!只回報) 去夾帶碼(document.body);
   const { 發現們 } = 掃描頁面({
     範圍: 側.掃描範圍.map((x) => x.處), 例外選擇器: 側.例外們.map((e) => e.選), 例外條件: 側.例外條件們.map((x) => x.名),
     機器字最短: 側.機器字最短, 子文件上限: 側.子文件上限, 像指令源: 側.藏字像指令.source, 像編碼源: 側.像編碼.source, 同形表: 側.同形表, 看不見源: 側.看不見, 判斷長度: 側.判斷長度,
     原始碼位置們: 側.原始碼位置們, 帶元素: true, 嚴格, 句最短: 法.藏句最短,
   });
   for (const f of 發現們) {
+    if (嚴格 && f.段 && f.節點 && !屬於我(f.元素)) { 只收段.set(f.節點, f.段); 要收.add(f.節點); continue; }
+    if (嚴格 && f.節點?.nodeType === 3 && 法.收得走的碼.includes(f.碼) && 法.清法們[f.碼] === "只回報" && !屬於我(f.元素)) 要收.add(f.節點);   // 像指令的更要收，不是只報告
     if (f.元素 && 屬於我(f.元素)) continue;
     if (f.碼 === "外來程式" && f.內容 === 本來源) continue;   // 防護自己就是外來程式，不報自己
     const 格 = 側.定格(f);
@@ -80,7 +95,7 @@ function 掃一次不保證() {
     if (法子 === "拿屬性" && f.元素 && f.屬性 && !法.不拿的屬性.test("@" + f.屬性)) { f.元素.removeAttribute(f.屬性); 報告.拿掉.push(紀錄); continue; }
     if (!報告.只回報.some((x) => x.位置 === 紀錄.位置 && x.內容 === 紀錄.內容)) 報告.只回報.push(紀錄);
   }
-  for (const n of 要收) if (n.data) { const 換 = n.parentElement?.checkVisibility() ? 留位子(n.data) : ""; 收著.set(n, { 原: n.data, 換 }); n.data = 換; }
+  for (const n of 要收) if (n.data) { const 段 = 只收段.get(n), 換 = 段 ? 段.reduce((s, [a, b]) => s.slice(0, a) + 留位子(s.slice(a, b)) + s.slice(b), n.data) : n.parentElement?.checkVisibility() ? 留位子(n.data) : ""; 收著.set(n, { 原: n.data, 換 }); n.data = 換; }
   報告.收起來 = 收著.size;
   if (!只回報) 找要盯的();
 }
@@ -261,6 +276,7 @@ function 開始() {
   開看();
   // 動畫、樣式表、滑鼠移過去才出現的選單，都不一定會改到網頁結構，所以另外盯
   for (const 事 of ["animationstart", "animationend", "transitionrun", "transitionend"]) document.addEventListener(事, () => { 快還(); clearTimeout(計時); 計時 = setTimeout(重看, Math.max(0, 上次掃 + 法.盯字間隔 - Date.now())); }, true);
+  document.addEventListener("load", (e) => { if (/^I?FRAME$/.test(e.target?.tagName ?? "")) { clearTimeout(計時); 計時 = setTimeout(重看, 0); } }, true);   // 框裡的頁面比外面晚到
   document.fonts?.addEventListener?.("loadingdone", () => { clearTimeout(計時); 計時 = setTimeout(重看, 0); });   // 字型載好以後，字可能變成空白
   let 追到 = 0; const 追 = () => { 快還(); if (收著.size && Date.now() < 追到) requestAnimationFrame(追); };
   if (嚴格) for (const 事 of ["pointerover", "focusin", "click", "keydown", "toggle", "touchstart"]) document.addEventListener(事, () => { const 在追 = Date.now() < 追到; 追到 = Date.now() + 600; if (!在追) requestAnimationFrame(追); }, { capture: true, passive: true });
