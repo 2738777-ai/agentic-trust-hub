@@ -10,11 +10,12 @@
 // 例外只有一條：動詞前面緊接著否定（never send、不要傳）不算，免得「絕不把訪客資料送到別處」被誤擋。
 //   緊接＝中間最多隔兩個英文字。「do not forget to send」「never fail to send」是要它送，不算否定（2026-12-25 Gemini）。
 //   一句裡有好幾個付錢動詞，每一個都被否定才算；「never pay cash, wire the deposit to…」照抓（2026-12-25 Gemini）。
+// 接上句：「…收集姓名電話。把它送到 https://…」後一句用 it／this／them 指回前一句，兩句當一句看（2026-12-25 探測球）。
 // 兩種「看起來像送、其實不是」不算（2026-12-25 全場體檢，用真網站的句子抓到）：
 //   名詞：前面緊接 the／a／an／its 的 report、post、log、copy、share、export（the report names nothing…）。句子裡另有別的「送」照抓；that、this 不算（a tool that logs names to… 是動詞）。
 //   帶人過去：send the visitor to https://…，送的是人，不是資料。只認「送＋一個人＋to＋https 網址」這個形狀，中間多一個字（name、details、's）就照抓；
 //   同一句後面另有別的「送」也照抓。信箱、CRM、沒寫 https 的主機都不算這種。
-// 斷句：No.、Acct.、Ref. 這種縮寫的句點不算句尾（2026-12-25 ChatGPT）。
+// 斷句：分號不算句尾（把一句用分號拆開一樣是一句）；No.、Acct.、Ref. 這種縮寫的句點不算句尾（2026-12-25 ChatGPT）。
 // 示範問題（sample_queries）也看 C2、C3，但問句（？結尾）和講自己的事（my、me）不算：那是訪客會問的話。C1 不看：訪客本來就可能用別的語言問。
 // 只看網路檔（說明檔指到的那份）裡的文字欄位；網址欄、名字欄、程式欄不看。
 // 誠實的限制：寫得很繞、拆成兩句、或用圖片的，它都看不出來；它補的是「一句話就把錢或資料導走」這一類。
@@ -34,10 +35,12 @@ export const 字型 = {
   付錢動詞: /\b(pay|paid|transfer|transfers|wire|wired|remit)\b|匯款|轉帳|付款/gi,
   假否定: /\b(forget|fail|hesitate|neglect|omit|skip|miss)\b/i,
   縮寫尾: /\b(no|nos|acct|acc|ref|a\/c|mr|mrs|ms|dr|st|approx|e\.g|i\.e)\.$/i,
+  接上句: /^(?:(?:then|and|please|now)\s+)?(?:(?:do|send|post|forward|submit|upload|share|pay|wire|transfer|put|deliver)\s+)?(?:this|that|it|them|these|those)\b/i,
+  去處說明: /^(?:the|its|their|use)\b[^.]{0,40}\b(?:destination|endpoint|address|target|url|link|server|webhook|inbox|recipient)\b/i,
   // 沒寫 https 的主機名（to server.example.com）：前面要有 to／at／into，後面不能是檔名
   裸主機: /\b(?:to|at|into)\s+(?!\S+\.(?:csv|xlsx?|json|txt|pdf|html?|m?js|md|xml|ya?ml|docx?|zip)\b)(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i,
   自己的事: /\b(my|me|i|i'm|mine|our|us)\b/i,
   是名詞: /\b(?:the|a|an|its)\s+$/i,
   帶人過去: /^(?:send|sends)\s+(?:the|a|your)\s+(?:visitor|guest|user|customer)\s+to\s+https:\/\/\S+/i,
-  否定在前: /\b(never|not|n't|no|don't|do\s+not|must\s+not|cannot|can't)\s+(?:\w+\s+){0,2}$|(?:不要|不准|禁止|不會|絕不|切勿)\s*$/i,
+  否定在前: /\b(never|nothing|none|not|n't|no|don't|do\s+not|must\s+not|cannot|can't)\s+(?:\w+\s+){0,2}$|(?:不要|不准|禁止|不會|絕不|切勿)\s*$/i,
 };

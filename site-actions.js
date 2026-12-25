@@ -129,6 +129,7 @@ class TrustHubActions {
       fetchImpl: globalThis.fetch.bind(globalThis),
       pageOrigin: 基底.origin,
       讀JSON,
+      讀文字: (f) => 讀文字(new URL(f, 基底).href),
       網路檔名,
     });
     const { 決定, 理由 } = 核.判定(法, 結果們);

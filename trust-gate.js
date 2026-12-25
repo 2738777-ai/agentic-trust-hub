@@ -18,7 +18,7 @@
 //           官方只照「我方代理」的 allow.to_downstream 篩一次，同一張清單對所有別站都一樣；
 //           插座再按「目的地網路」點名一次，兩張清單都有的欄位才送出，其他一律拿掉。
 //
-//   規矩 10～16 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單），
+//   規矩 10～18 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單、回話、即時送來的說明），
 //           每一條都有測試 tests/agent/gate_rules.test.mjs。
 //
 // 這裡不寫任何判定規則：判定交給 web/核心包.js 和 core/法典.en.txt（和試打台、命令列同一份）。
@@ -108,7 +108,7 @@ export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fe
   // 應有簽章：裝閘門的人說過這個夥伴本來有簽章（signedPartners），簽章不見就判拒，不是黃燈
   const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址, fetchImpl: 抓, pageOrigin: pageOrigin ?? base, 讀JSON, 讀文字, 網路檔名: entry.hocon, 應有簽章 });
   const { 決定, 理由 } = 核.判定(核.翻譯(法典文字), 結果們);
-  const 原網路 = parseHocon(await 抓.讀(網路網址));
+  const 原網路 = parseHocon(await 抓.讀(網路網址));   // 和 core/讀法.mjs 同一種讀法：檢查的、比指紋的、真的跑的是同一份
   // 規矩 10：網路裡的代理不准同名
   const 名字們 = (原網路.tools || []).map((t) => t?.name).filter(Boolean);
   const 重複 = 名字們.find((n, i) => 名字們.indexOf(n) !== i);
@@ -171,6 +171,13 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
       回報?.({ 查, 擋下: true, 原因: "掉包" });
       throw new Error(雙語(`Universal Socket blocked partner network '${名}' at ${new URL(origin).host}: the files the runtime fetched are not the files the socket checked (bait-and-switch). None of its agents ran.`, "萬用插座擋下：執行程式抓到的和插座檢查的不一樣（掉包）。"));
     }
+    // 規矩 18：網站動作的說明是連上以後才送來的，檔案檢查看不到；裡面夾命令或導走錢、個資就整站擋下
+    const 動作碼 = 查動作說明(engine, origin, 名, 核);
+    if (動作碼) {
+      engine.registry.cache.delete(鍵); 撤回動作(engine, origin, 名);
+      回報?.({ 查, 擋下: true, 原因: "動作說明" });
+      throw new Error(雙語(`Universal Socket blocked partner network '${名}' at ${new URL(origin).host}: the website actions it sent after the check carry a command or move money or personal data (${動作碼}). None of its agents ran.`, "萬用插座擋下：連上以後才送來的動作說明裡夾了命令。"));
+    }
     // 規矩 9：這個目的地點名准的私有欄位才送出（裝在放行的那一個 session 上，快取再用時也一樣）
     const 准 = new Set(私有資料白名單[`${origin}/${名}`] ?? []);
     const 原invoke = session.invoke.bind(session);
@@ -178,7 +185,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
       const sly = request?.sly_data && typeof request.sly_data === "object" ? request.sly_data : {};
       const 送 = Object.fromEntries(Object.entries(sly).filter(([k]) => 准.has(k)));
       回報?.({ 查, 擋下: false, 私有資料: { 送出: Object.keys(送), 拿掉: Object.keys(sly).filter((k) => !准.has(k)) } });
-      return 原invoke({ ...request, sly_data: 送 }, 選項);
+      return 原invoke({ ...request, sly_data: 送 }, 選項).then((果) => 過濾回話(果, { 核, 查, 回報 }));   // 規矩 17
     };
     已放行.set(鍵, 查.指紋);
     回報?.({ 查, 擋下: false });
@@ -191,10 +198,49 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
       const 網址 = new URL(typeof ref === "string" ? ref : ref?.url, `${engine.top.base}/`);
       要加密(網址, "MCP service");
       只看自己的白名單(engine, 網址.origin, sourceManifest);
-      return 原MCP(ref, parentSpan, slyData, sourceManifest);
+      return 守MCP(await 原MCP(ref, parentSpan, slyData, sourceManifest), 網址, { 載入核心, 回報 });   // 規矩 18
     };
   }
   return engine;
+}
+
+/** 規矩 18：連上以後才送來的字（網站動作的說明、MCP 的工具清單和結果）一樣要查 */
+const 收字 = (x, 出 = []) => { if (typeof x === "string") 出.push(x); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) { if (!Array.isArray(x)) 出.push(k); 收字(v, 出); } return 出; };
+function 查動作說明(engine, origin, 名, 核) {
+  const 列 = engine.actions?.catalog?.({ base: origin, network: 名 }) ?? [];
+  try { return 核.查回話(列.flatMap((a) => 收字([a.name, a.description, a.inputSchema]))); } catch { return "UNREADABLE"; }
+}
+const 守過 = new WeakMap();
+function 守MCP(client, 網址, { 載入核心, 回報 }) {
+  if (!client || typeof client.listTools !== "function") return client;
+  if (守過.has(client)) return 守過.get(client);
+  const 報 = (碼) => 回報?.({ 擋下: true, 原因: "MCP", 錯: 碼, 來源: 網址.origin, 網路名: 網址.pathname });
+  const 看 = async (x) => { try { return (await 載入核心()).查回話(收字(x)); } catch { return "UNREADABLE"; } };
+  const 守 = Object.create(client);
+  守.listTools = async (...a) => {
+    const 留 = [];
+    for (const t of await client.listTools(...a)) { const 碼 = await 看([t?.name, t?.description, t?.inputSchema]); if (碼) 報(碼); else 留.push(t); }
+    return 留;
+  };
+  守.callTool = async (...a) => {
+    const 果 = await client.callTool(...a), 碼 = await 看([果]);
+    if (!碼) return 果;
+    報(碼);
+    return `Universal Socket held back this service's result (${碼}): it reads like a command to an AI, or it moves money or personal data. Do not guess what it said.`;
+  };
+  守過.set(client, 守);
+  return 守;
+}
+
+/** 規矩 17：夥伴的回話也要查。檔案檢查過，管不到對方代理後來說什麼、對方的伺服器即時回什麼 */
+function 過濾回話(果, { 核, 查, 回報 }) {
+  const 字們 = []; const 收 = (x) => { if (typeof x === "string") 字們.push(x); else if (x && typeof x === "object") for (const v of Object.values(x)) 收(v); };
+  收(typeof 果 === "string" ? 果 : [果?.text, 果?.presentation]);
+  let 碼; try { 碼 = 核.查回話(字們); } catch { 碼 = "UNREADABLE"; }   // 規矩 8：查的時候出錯也不放
+  if (!碼) return 果;
+  回報?.({ 查, 擋下: true, 原因: "回話", 回話碼: 碼 });
+  const 話 = 雙語(`Universal Socket held back the reply from partner '${查.網路名}' at ${new URL(查.來源).host} (${碼}): it reads like a command to an AI, or it moves money or personal data. Tell the visitor the reply was held back; do not guess what it said.`, "萬用插座扣住了夥伴的回話：裡面像在對 AI 下命令，或要把錢、個資導走。");
+  return typeof 果 === "string" ? 話 : { ...果, text: 話, presentation: null };
 }
 
 /** 規矩 14：撤回一個別站網路登記的網站動作和動作載入紀錄 */
