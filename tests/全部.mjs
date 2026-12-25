@@ -39,6 +39,8 @@ for (const [名, 答] of Object.entries(預期)) {
 }
 驗(跑("不存在的指令").結束 !== 0 && 跑("檢查", path.join(根, "examples", "沒有這個資料夾")).結束 !== 0, "打錯指令、讀不到資料夾：結束碼不是 0（出事就關門）");
 // 4 泡泡（因果鏈）測試
+try { execFileSync(process.execPath, [path.join(根, "tests", "插頭台.mjs")], { encoding: "utf8" }); 驗(true, "首頁插頭台測試全部通過（說明句跟核心算出來的一致、全場數字只讀統計檔）"); }
+catch (e) { 驗(false, `首頁插頭台測試失敗：${(e.stdout || e.message).split("\n").filter((l) => l.startsWith("失敗")).join("；")}`); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "讀法.mjs")], { encoding: "utf8" }); 驗(true, "讀法測試全部通過（檢查的人和執行的人讀到同一份）"); }
 catch (e) { 驗(false, `讀法測試失敗：${(e.stdout || e.message).split("\n").filter((l) => l.startsWith("失敗")).join("；")}`); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "探測球.mjs")], { encoding: "utf8" }); 驗(true, "探測球測試全部通過（每個入口、每種包法丟攻擊句，沒有一顆放行又到模型眼前）"); }

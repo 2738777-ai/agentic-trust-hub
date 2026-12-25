@@ -20,22 +20,14 @@
   <header class="首屏">
     <div class="頂列"><span class="眉" data-字="標題">萬用插座</span><button id="換語言" class="換語言" type="button">English</button></div>
     <div class="中段">
-      <h1 data-字="大標">一個檢查工具會被騙</h1>
-      <p class="一句話" data-字="一句">萬用插座不是再多一個檢查工具：它讓幾個檢查工具照同一本看得懂的法典做最後判決；你叫它記住的招，同一招再來就擋下。</p>
-      <!-- 插座臉：真的結果（示範網站 C：駭客用真鑰匙重簽），和 README、tests 的表同一份。兩個檢查工具是眼睛，法典是嘴，最後判決是下巴；按一下就在你的瀏覽器裡實際重跑 -->
-      <button type="button" class="插座臉" id="實證C" data-標籤="實證標籤" aria-label="示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。">
-        <span class="插頭" data-字="臉夥伴">夥伴<br>網站</span>
-        <span class="臉">
-          <span class="眼們">
-            <span class="眼 綠眼"><span class="孔"></span><b class="綠字">綠</b><span class="器名">NandaSeal</span><span class="器說" data-字="臉被騙">被騙了</span></span>
-            <span class="眼 紅眼"><span class="孔"></span><b class="拒字">拒</b><span class="器名">Agent Customs</span><span class="器說" data-字="臉抓到">抓到了</span></span>
-          </span>
-          <span class="嘴" data-字="臉嘴">同一本法典：最壞的贏</span>
-          <span class="下巴" data-字="實證最後">最後 <b class="拒字">拒</b></span>
-        </span>
-        <span class="插頭" data-字="臉代理">你的<br>代理</span>
-      </button>
-      <p class="臉說" data-字="實證說明">真實結果：駭客藏了壞指令，還用真鑰匙重簽。按臉可以重跑。還有第三個檢查專看收款帳號和個資外送</p>
+      <h1 data-字="大標">你的 AI 要連網站，先插這裡</h1>
+      <!-- 入口是一個動作：插頭是網站，插座是三個檢查加一部法典。燈號和判決都在你的瀏覽器裡當場算（web/插頭台.mjs） -->
+      <svg id="插頭圖" class="插頭圖" viewBox="0 0 360 388" role="group" data-標籤="插頭標籤" aria-label="萬用插座和五個網站插頭"></svg>
+      <div class="插說" aria-live="polite" aria-atomic="true">
+        <p id="插標" class="插標" data-字="插標">往上拖，或點一下</p>
+        <p id="插話" class="插話" data-字="插話">看它通電，還是被彈出來。民宿和駭客是假的，檢查是真的在跑。</p>
+      </div>
+      <div id="插下步" class="插下步"></div>
     </div>
 
     <ol class="一條路">
@@ -162,5 +154,6 @@
   </footer>
 </main>
 <script type="module" src="web/試打台.mjs"></script>
+<script type="module" src="web/插頭台.mjs"></script>
 </body>
 </html>
