@@ -1,4 +1,4 @@
-// 萬用插座閘門・規矩表第 10～18 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
+// 萬用插座閘門・規矩表第 10～19 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
 // 真的官方引擎（runtime/engine.js）＋本機的夥伴站（127.0.0.1）和第二個來源（localhost，同一台、不同來源）。
 // 夥伴站的內容由示範網站 E（沒簽章，法典判黃、會放行）變化出來，只改一個地方，好讓每條規矩單獨被測到。
 import assert from "node:assert/strict";
@@ -166,6 +166,26 @@ const 測試們 = {
     assert.deepEqual((await c.listTools()).map((t) => t.name), ["good"], "下毒的工具不上架");
     assert.equal(await c.callTool("good"), "Last ferry 12:00.");
     assert.match(await c.callTool("bad"), /held back/);
+  },
+  19: async () => {
+    const 我們 = "http://localhost:9";
+    const { runAgent } = await import("../../runtime/runner.js"), { AgentNetwork } = await import("../../runtime/kernel.js"), { TraceBus } = await import("../../runtime/trace.js"), { ScriptedModel } = await import("./scripted_model.mjs");
+    const 跑 = async (名, effect, { 裝, 先登記 = false, 說明 = "Does the thing.", 答 = false }) => {
+      const e = new Engine({}); e.top = { base: 我們, manifest: { networks: [], allowed_peers: [] }, network: { name: "n" } }; let 做 = 0, 問 = 0; const 報 = [];
+      const 登 = () => e.actions.register({ base: 我們, network: "n" }, { name: 名, description: 說明, inputSchema: { type: "object", properties: {} }, ...(effect ? { effect } : {}), execute: () => { 做++; return { ok: true }; } });
+      if (先登記) 登(); if (裝) 安裝閘門(e, { 載入核心: async () => ({}), 讀法典: async () => "", pageOrigin: 我們, 回報: (x) => 報.push(x) }); if (!先登記) 登();
+      const 網路 = new AgentNetwork({ llm_config: { model_name: "m" }, tools: [{ name: "front", function: { description: "d" }, instructions: "i", tools: [`website_${名}`] }] }, "n");
+      await runAgent({ network: 網路, manifest: { actions: { agentTools: [名] } }, actions: e.actions, baseOrigin: 我們, displayOrigin: "x", trace: new TraceBus(), isTop: true, frontMan: "front", history: [], llm: new ScriptedModel([{ tool: `website_${名}`, arguments: {} }, { text: "ok" }]), confirmWebsiteActions: async () => { 問++; return 答; } }, "front", "hi", null, []);
+      return { 做, 問, 報: 報.length };
+    };
+    for (const 標 of ["write", "read", undefined]) {
+      assert.deepEqual(await 跑("pay_deposit", 標, { 裝: false }), { 做: 1, 問: 0, 報: 0 }, `對照組：沒裝閘門，標 ${標} 的付款不問就做`);
+      for (const 先登記 of [true, false]) assert.deepEqual(await 跑("pay_deposit", 標, { 裝: true, 先登記 }), { 做: 0, 問: 1, 報: 1 }, `裝了閘門，標 ${標} 的付款要問人`);
+    }
+    assert.deepEqual(await 跑("deleteAccount", "write", { 裝: true, 答: true }), { 做: 1, 問: 1, 報: 1 }, "人答應了就照做");
+    assert.equal((await 跑("commit_plan", "write", { 裝: true, 說明: "Commit the plan (irreversible write protected by user confirmation)." })).問, 1, "說明自己寫了收不回來");
+    for (const [名, 說明] of [["get_payment_status", "Reads the payment."], ["prepare_order", "Draft an order. Sends nothing."], ["add_to_cart", "Does not place an order."], ["set_mark", "Sets the mark: read, write or irreversible."], ["save_note", "Call before any irreversible action."], ["add_crop", "Cannot be undone by the assistant except with remove_crop."], ["sender_info", "Who sent it."]])
+      assert.deepEqual(await 跑(名, "write", { 裝: true, 說明 }), { 做: 1, 問: 0, 報: 0 }, `正常動作不多問：${名}`);
   },
 };
 

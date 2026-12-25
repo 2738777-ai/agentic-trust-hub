@@ -45,6 +45,7 @@ try {
 | 9 | Private context (`sly_data`) reaches a partner only if your agent's `allow.to_downstream` names the field **and** you name that partner for it. | Per-destination, not one list for every site. |
 | 17 | A partner's reply is checked before your agent sees it. A reply that reads like a command to an AI, or moves money or personal data, is held back. | Clean files say nothing about what the partner says later. |
 | 18 | Text that arrives after connecting is checked too: website action descriptions, MCP tool lists and MCP results. | It was not in the files the checkers read. |
+| 19 | A site action that pays, sends or deletes but is labelled `write`, `read` or not at all is raised to `irreversible`, so the runtime asks the visitor first. Never lowers a label. | The runtime only asks before `irreversible`; the default label is `write`. |
 
 Rules 10 to 16 (duplicate names, redirects, https only, no consent card, withdrawn actions, REST targets, per-network allow-lists) are in [`規矩表.mjs`](規矩表.mjs), each with a test.
 

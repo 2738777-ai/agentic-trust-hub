@@ -5,8 +5,8 @@ import { 有加密 } from "../../trust-gate.js";
 import worker, { 上限值, 規矩 } from "../../worker/worker.js";
 import { 固定代理們 } from "../../worker/fixed-prompts.js";
 
-test("閘門規矩表包含 10～18，且每條都有實作位置", () => {
-  assert.deepEqual(規矩表.map((rule) => rule.編號), [10, 11, 12, 13, 14, 15, 16, 17, 18]);
+test("閘門規矩表包含 10～19，且每條都有實作位置", () => {
+  assert.deepEqual(規矩表.map((rule) => rule.編號), [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
   assert.ok(規矩表.every((rule) => rule.修在哪.trim()));
 });
 
