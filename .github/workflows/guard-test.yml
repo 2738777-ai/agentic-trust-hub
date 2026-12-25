@@ -27,6 +27,8 @@ jobs:
         run: |
           CHROME_PATH="$(command -v google-chrome)" node tests/側面.mjs
           CHROME_PATH="$(command -v google-chrome)" node tests/mcp.mjs
+      - name: 藏字探測球（用真的畫面判斷人看不看得到）
+        run: node tools/藏字探測球.mjs "$GITHUB_WORKSPACE" "$(command -v google-chrome)"
       - name: 開本機網站並實測
         run: |
           mkdir -p "$RUNNER_TEMP/站" "$RUNNER_TEMP/截圖"

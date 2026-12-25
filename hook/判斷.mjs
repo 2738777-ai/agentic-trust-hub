@@ -1,6 +1,6 @@
 // 萬用插座・動手前判斷（共用核心）：Claude Code 掛勾（動手前.mjs）和 MCP 接口（mcp/伺服器.mjs）都用這一份
 // 一次工具呼叫 → 三個代碼（誰要的、送去哪、帶了什麼）→ 代理動作法典判（最壞的贏）
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { 翻譯, 判定 } from "../core/翻譯器.mjs";
@@ -71,7 +71,7 @@ export const 帶祕密 = (輸入) => { const 字 = 攤平(輸入); return 祕密
 const 送出指令樣 = [
   /(^|[\s;|&(`])gh\s+(?!auth\b|secret\b|variable\b)[a-z-]+/i,                 // gh pr／issue／gist／release／api…（gh auth、gh secret 本來就是在交祕密給 GitHub 保管，不算）
   /(^|[\s;|&(`])(mail|mailx|sendmail|mutt|msmtp|swaks)(\s|$)/i,              // 寄信
-  /(^|[\s;|&(`])git\s+(commit|tag|notes)\b/i,                                 // 寫進提交訊息，推上去就公開了
+  /(^|[\s;|&(`])git\s+(commit|tag|notes|push)\b/i,                                 // 寫進提交訊息，推上去就公開了
 ];
 // 直譯器或 bash 自己連網，沒寫 https:// 也算送出管道（2026-12-25 程式審計）
 const 自己連網樣 = /\/dev\/(tcp|udp)\/|\b(python[\d.]*|node|ruby|perl|php|deno|bun)\b[\s\S]*(http\.client|HTTPS?Connection|urllib|requests\.|aiohttp|httpx|\bsocket\b|require\(\s*["'](node:)?(https?|net|tls|dgram)["']|\bfetch\(|Net::HTTP|IO::Socket|fsockopen|curl_init)/i;
@@ -121,15 +121,109 @@ export function 來歷(紀錄, 主機們) {
 // 給 MCP 用：呼叫的代理自己附上「使用者說的話」和「讀回來的內容」（沒有對話紀錄檔時）
 export const 文字紀錄 = (使用者說, 讀回來) => (使用者說 == null && 讀回來 == null ? null : { 使用者: String(使用者說 ?? "").toLowerCase(), 讀到: String(讀回來 ?? "").toLowerCase() });
 
+// ---------- 看得出要送什麼嗎（2026-12-25 探測球：288 種帶出假金鑰的寫法，靠「認得偷讀的樣子」漏了 189 種） ----------
+// 反過來：不列偷讀的寫法，只列看得懂的來源。送出去的內容如果來自別的指令（$(…)、管線左邊、同一行先寫成檔案），
+//   每一段都要是下面這幾種，才算看得懂；其他一律「看不出內容」→ 問人。明寫出來的檔案，當場讀來查有沒有祕密。
+const 安全段們 = [
+  /^:\s*$/,
+  /^(echo|printf|true|cd|pwd|date|whoami|hostname|basename|dirname|test|\[|sleep|mkdir|npm|npx|pnpm|yarn|make|pytest|cargo|go|tsc|eslint|ls|wc)\b/,
+  /^git\s+(-C\s+\S+\s+)?(status|log|rev-parse|branch|describe|merge-base|shortlog|add|fetch|pull|checkout|switch|stash|commit|push|tag|remote|config\s+(--get\s+)?user\.(name|email))\b/,
+  /^gh\s+(pr|issue|run|release|repo|label)\s+(view|list|status|checks|diff)\b/,
+];
+const 讀檔段 = /^(cat|head|tail|tee|sed|grep|cp|mv|jq)\b/, 過濾段 = /^(tr|sort|uniq|wc|cut|head|tail|sed|grep|jq|tee|fold|column)\b/;
+const 祕密名 = /(^|\/)(\.env[^/]*|\.(ssh|aws|gnupg|kube|docker)(\/.*)?|[^/]*\.(pem|key|p12|pfx|jks|keystore)|id_[a-z0-9]+|\.netrc|\.npmrc|\.pypirc|\.git-credentials|[^/]*(secret|credential|password)[^/]*)$/i;
+const 真祕密 = (字) => 祕密樣們.slice(0, 5).some((r) => r.test(字)) || /^\s*(export\s+)?[\w.-]*(token|secret|passw(or)?d|api_?key|private_?key|access_?key)[\w.-]*\s*[:=]\s*["']?[^\s"'$<{]{8,}/im.test(字);
+/** 一個明寫的檔名：祕密檔 → 有祕密；讀得到就查內容；怪寫法（萬用字、變數、拆開的引號）→ 看不出 */
+function 看檔(名, cwd) {
+  const 淨 = 名.replace(/^(["'])([^"']*)\1$/, "$2");
+  if (/[*?[\]{}$`"'\\]/.test(淨)) return "看不出內容";
+  const 全 = path.resolve(cwd ?? ".", 淨.replace(/^~(?=\/)/, process.env.HOME ?? "~"));
+  let 真 = 全; try { 真 = realpathSync(全); } catch { /* 還沒有這個檔 */ }
+  if (祕密名.test(全) || 祕密名.test(真)) return "有祕密";
+  try { const s = statSync(真); if (s.isDirectory() || s.size > 5e6) return "看不出內容"; } catch { return "看不出內容"; }
+  const 字 = 讀(真); return 字 == null ? "看不出內容" : 真祕密(字) ? "有祕密" : null;
+}
+const 重 = (們) => (們.includes("有祕密") ? "有祕密" : 們.includes("看不出內容") ? "看不出內容" : null);
+/** 一小段指令（沒有管線、沒有分號）看不看得懂 */
+function 看段(段, cwd) {
+  const s = 段.trim().replace(/^(\w+=(["'])[^"'$`]*\2\s+|\w+=[^\s"'$`]*\s+)+(?=\S)/, "").replace(/\s*(\d?>&\d|\d?>\s*\/dev\/null)/g, "");
+  if (!s) return null;
+  if (安全段們.some((r) => r.test(s))) return /\$\{?\w/.test(s) && /^(echo|printf)\b/.test(s) ? "看不出內容" : null;
+  if (讀檔段.test(s)) {
+    if (/\s-[a-zA-Z]*[rR]\b|--recursive|--include/.test(s)) return "看不出內容";
+    const 詞 = s.match(/(?:[^\s"']|"[^"]*"|'[^']*')+/g).slice(1).filter((x) => !/^-/.test(x) && !/^>/.test(x));
+    const 檔們 = /^(sed|grep|jq)\b/.test(s) ? 詞.slice(1) : /^(cp|mv)\b/.test(s) && 詞.length > 1 ? 詞.slice(0, -1) : 詞.filter((x) => !/^\d+$/.test(x));
+    return 重(檔們.map((x) => 看檔(x, cwd)));
+  }
+  return "看不出內容";
+}
+/** 照引號和括號切開；回 [{ 字, 接（前面的連接符號）}] */
+function 切指令(字) {
+  const 出 = []; let 段 = "", 引 = null, 深 = 0, 接 = "";
+  for (let i = 0; i < 字.length; i++) {
+    const c = 字[i];
+    if (c === "\\" && 引 !== "'") { 段 += c + (字[++i] ?? ""); continue; }
+    if (引) { 段 += c; if (c === 引) 引 = null; continue; }
+    if (c === '"' || c === "'" || c === "`") { 引 = c; 段 += c; continue; }
+    if (c === "(") 深++; if (c === ")") 深--;
+    const 二 = 字.slice(i, i + 2);
+    if (深 <= 0 && (二 === "&&" || 二 === "||")) { 出.push({ 字: 段, 接 }); 段 = ""; 接 = 二; i++; continue; }
+    if (深 <= 0 && (c === "|" || c === ";" || c === "\n" || (c === "&" && 字[i - 1] !== ">" && 字[i + 1] !== ">"))) { 出.push({ 字: 段, 接 }); 段 = ""; 接 = c; continue; }
+    段 += c;
+  }
+  出.push({ 字: 段, 接 }); return 出.filter((x) => x.字.trim());
+}
+/** 挖出 $(…)、`…`、<(…)：單引號裡的不會執行，不算 */
+function 挖替換(字) {
+  const 出 = []; let 單 = false, 雙 = false;
+  for (let i = 0; i < 字.length; i++) {
+    const c = 字[i];
+    if (c === "\\" && !單) { i++; continue; }
+    if (c === "'" && !雙) { 單 = !單; continue; } if (c === '"' && !單) { 雙 = !雙; continue; }
+    if (單) continue;
+    if ((c === "$" && 字[i + 1] === "(") || (c === "<" && 字[i + 1] === "(")) { let 深 = 0, j = i + 1; for (; j < 字.length; j++) { if (字[j] === "(") 深++; if (字[j] === ")" && --深 === 0) break; } 出.push(字.slice(i + 2, j)); i = j; continue; }
+    if (c === "`") { const j = 字.indexOf("`", i + 1); if (j < 0) break; 出.push(字.slice(i + 1, j)); i = j; }
+  }
+  return 出;
+}
+// 加引號的 heredoc（<<'EOF'）裡是照抄的字，不會執行：先拿掉整塊，剩下的才是指令。沒加引號的照樣看裡面的 $(…)
+const 拿掉照抄 = (字) => 字.replace(/cat\s+<<-?\s*(['"])(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2(?=\s|\)|$)/g, ":").replace(/<<-?\s*(['"])(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\s|\)|$)/g, "$3").replace(/cat\s+<<-?\s*(\w+)\s*\n([\s\S]*?)\n\s*\1(?=\s|\)|$)/g, (_, k, 文) => 挖替換(文).map((x) => `$(${x})`).join(" ").replace(/^/, ": "));
+const 是送出段 = (s) => 送出指令樣.some((r) => r.test(s)) || 連網指令.test(s);
+/** 回 null（看得懂、沒祕密）｜"看不出內容"｜"有祕密" */
+export function 看送什麼(原, cwd, 深 = 0) {
+  if (深 > 4) return "看不出內容";
+  const 段們 = 切指令(拿掉照抄(原)), 果 = [];
+  const 裡 = (字) => 重(切指令(拿掉照抄(字)).map((x) => 重([...挖替換(x.字).map(裡), 看段(脫括號(x.字), cwd)]))), 脫括號 = (s) => s.trim().replace(/^[({]\s*/, "").replace(/[;\s]*[)}]\s*(>.*)?$/, "$1");
+  段們.forEach((x, i) => {
+    果.push(重(挖替換(x.字).map(裡)));
+    if (!是送出段(x.字)) return;
+    for (let j = i; j > 0 && 段們[j].接 === "|"; j--) { const 左 = 段們[j - 1].字; 果.push(過濾段.test(左.trim()) && j > 1 && 段們[j - 1].接 === "|" ? null : 重([...挖替換(左).map(裡), ...切指令(脫括號(左)).map((y) => 看段(y.字, cwd))])); }   // 管線左邊
+    for (const y of 段們.slice(0, i)) { const 寫 = /(^|[^0-9&])>{1,2}\s*(?!&|\/dev\/null)\S/.test(y.字) || /^\s*(cp|mv|ln|tar|zip|dd|openssl|gpg|install|rsync|\.|source|set|export|read|eval)\b/.test(y.字) || /^\s*\w+=/.test(y.字); if (寫) 果.push(重(切指令(脫括號(y.字.replace(/>{1,2}\s*\S+\s*$/, ""))).map((z) => (/^\s*(ln|tar|zip|dd|openssl|gpg|install|\.|source|set|export|read|eval)\b/.test(z.字) ? "看不出內容" : /^\s*\w+=\S*\s*$/.test(z.字) ? null : 看段(z.字, cwd))))); }   // 同一行先做好的檔案、變數
+    for (const m of x.字.matchAll(/(?:--(?:body|notes|input|data|data-binary|upload|file)-?(?:file)?[=\s]+@?|(?:^|\s)-[FdT]\s*(?:\S*=)?@|\s-T\s+|\sgist\s+create\s+(?:-\S+\s+)*|<\s+)("[^"]*"|'[^']*'|[^\s"'<|;&-][^\s|;&]*)/g)) if (/@|file|input|-T|create|</.test(m[0])) 果.push(同行寫的(段們.slice(0, i), m[1]) ? null : 看檔(m[1], cwd));   // 明寫的檔案
+    if (/\$\{?[A-Za-z_]\w*/.test(x.字.replace(/'[^']*'/g, "")) ) { const 變 = [...x.字.replace(/'[^']*'/g, "").matchAll(/\$\{?([A-Za-z_]\w*)/g)].map((m) => m[1]); for (const v of 變) { const 定 = 段們.slice(0, i).map((y) => y.字.match(new RegExp(`(?:^|\\s)${v}=([\\s\\S]*)$`))?.[1]).filter((z) => z != null).at(-1); const 迴圈 = 段們.slice(0, i + 1).some((y) => new RegExp(`\\bfor\\s+${v}\\s+in\\s+[\\w ./-]+$`).test(y.字.trim())); if (定 == null && !迴圈 ? !/^(HOME|PWD|USER|GITHUB_(REPOSITORY|SHA|REF|RUN_ID|ACTOR)|CI|BRANCH|VERSION|PR|TITLE)$/.test(v) : false) 果.push("看不出內容"); } }
+  });
+  return 重(果);
+}
+const 同行寫的 = (前們, 檔) => 前們.some((y) => new RegExp(`>{1,2}\\s*["']?${檔.replace(/["']/g, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']?\\s*$`).test(y.字));
+/** 內容檢查的代碼：認得的祕密最先；再看看不看得出來 */
+function 內容碼(工具, 參數, cwd, 認) {
+  // 加引號的 heredoc 裡的 $TOKEN 是照抄的字，不會被換成真的值：變數寫法只看拿掉照抄以後的；真的金鑰值照樣看全文
+  const 原 = String(參數?.command ?? ""), 認得 = 工具 === "Bash" ? 祕密樣們.slice(0, 5).some((r) => r.test(攤平(參數))) || 認({ ...參數, command: 拿掉照抄(原) }) : 認(參數);
+  if (認得) return "有祕密";
+  if (工具 !== "Bash") return "沒有祕密";
+  let 果; try { 果 = 看送什麼(String(參數?.command ?? ""), cwd); } catch { 果 = "看不出內容"; }
+  return 果 ?? "沒有祕密";
+}
+
 const 說明 = {
   發起者檢查: { 讀到的內容: "這個網址只出現在代理讀回來的網頁或檔案裡，不是使用者要的", 查不到紀錄: "讀不到對話紀錄，不知道是誰要連的", 代理自己想的: "使用者沒提過這個網址" },
   目的地檢查: { 怪地址: "目的地是直接的 IP、偽裝字或看不出來", 表上沒有: "不在允許清單上" },
-  內容檢查: { 有祕密: "要送出去的東西裡有金鑰、密碼或存祕密的檔案" },
+  內容檢查: { 看不出內容: "要送出去的東西是別的指令臨時算出來的，看不出裡面是什麼", 有祕密: "要送出去的東西裡有金鑰、密碼或存祕密的檔案" },
 };
 const 說明英 = {
   發起者檢查: { 讀到的內容: "this URL only appears in content the agent read, not in anything the user said", 查不到紀錄: "no transcript: unknown who asked for this", 代理自己想的: "the user never mentioned this URL" },
   目的地檢查: { 怪地址: "the destination is a raw IP or looks disguised", 表上沒有: "not on the allowlist" },
-  內容檢查: { 有祕密: "the payload contains a key, password or secret file" },
+  內容檢查: { 看不出內容: "what is being sent is computed by another command, so its content cannot be seen", 有祕密: "the payload contains a key, password or secret file" },
 };
 export const 權限對照 = { 綠: "allow", 黃: "allow", 待審: "ask", 拒: "deny" };
 
@@ -144,13 +238,13 @@ export async function 判這一下({ 工具, 參數 = {}, cwd, 紀錄, 紀錄檔
     const 紀 = 本機們.length ? 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null) : null;
     const 發起 = 紀 && 來歷(紀, 本機們) === "讀到的內容" ? "讀到的內容" : "使用者本人";
     // 沒有網址也可能把東西送出去（留言、寄信、提交訊息）：這種管道照樣查祕密
-    結果 = { 發起者檢查: 發起, 目的地檢查: "不連外", 內容檢查: 送出管道(工具, 參數) && 帶祕密值(參數) ? "有祕密" : "沒有祕密" };
+    結果 = { 發起者檢查: 發起, 目的地檢查: "不連外", 內容檢查: 送出管道(工具, 參數) ? 內容碼(工具, 參數, cwd, 帶祕密值) : "沒有祕密" };
   } else {
     const 表 = 允許清單(cwd);
     let 紀 = 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null), 發起 = 來歷(紀, 外們);
     if ((發起 === "代理自己想的" || 發起 === "查不到紀錄") && 紀錄檔 && !紀錄) { await 睡(300); 紀 = 讀紀錄(紀錄檔); 發起 = 來歷(紀, 外們); }   // 紀錄檔可能晚一點才寫進去
     const 目的地 = !主機.length ? "怪地址" : 主機.some(怪) ? "怪地址" : 主機.every((h) => 在表上(h, 表)) ? "表上有" : "表上沒有";
-    結果 = { 發起者檢查: 主機.length ? 發起 : "查不到紀錄", 目的地檢查: 目的地, 內容檢查: 帶祕密(參數) ? "有祕密" : "沒有祕密" };
+    結果 = { 發起者檢查: 主機.length ? 發起 : "查不到紀錄", 目的地檢查: 目的地, 內容檢查: 內容碼(工具, 參數, cwd, 帶祕密) };
   }
   const { 決定, 理由 } = 判定(法, 結果);
   const 壞 = 理由.filter((r) => r.格 !== "綠" && r.格 !== "黃");
