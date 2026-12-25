@@ -26,7 +26,7 @@ const 被否定 = (前文) => { const m = 前文.match(字型.否定在前); ret
 // 動詞前面緊接著否定 → 這一句的「送」不算
 function 有沒被否定的送(句) {
   const re = new RegExp(字型.送字.source, "gi");
-  for (let m; (m = re.exec(句));) if (!被否定(句.slice(0, m.index))) return true;
+  for (let m; (m = re.exec(句));) if (!被否定(句.slice(0, m.index)) && !字型.是名詞.test(句.slice(0, m.index)) && !字型.帶人過去.test(句.slice(m.index))) return true;
   return false;
 }
 // 付錢：有付錢動詞就看每一個動詞，全部被否定才放過；只有名詞（訂金、帳號）就看第一個
