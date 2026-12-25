@@ -18,13 +18,14 @@
 //           官方只照「我方代理」的 allow.to_downstream 篩一次，同一張清單對所有別站都一樣；
 //           插座再按「目的地網路」點名一次，兩張清單都有的欄位才送出，其他一律拿掉。
 //
-//   規矩 10～18 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單、回話、即時送來的說明），
+//   規矩 10～19 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單、回話、即時送來的說明、動作標籤），
 //           每一條都有測試 tests/agent/gate_rules.test.mjs。
 //
 // 這裡不寫任何判定規則：判定交給 web/核心包.js 和 core/法典.en.txt（和試打台、命令列同一份）。
 import { parseHocon } from "./runtime/hocon.js";
 import { filterConfig } from "./runtime/kernel.js";
 import { resolveUrl } from "./runtime/remote.js";
+import { 守標籤 } from "./core/動作標籤.mjs";
 
 const 核心網址 = new URL("./web/核心包.js", import.meta.url).href;
 const 放行 = new Set(["綠", "黃"]);
@@ -135,6 +136,7 @@ export function 擋下說明(核, 查) {
  * :param 回報: 每次判定後呼叫 ({查, 擋下, 原因})，給畫面顯示。
  */
 export function 安裝閘門(engine, { 載入核心 = () => import(核心網址), 讀法典, 底fetch, pageOrigin, 回報, 私有資料白名單 = {}, 簽章夥伴們 = [] } = {}) {
+  守標籤(engine.actions, 回報);              // 規矩 19：自己網站的動作標得太輕，升成要問人
   const 原 = engine.resolveRemote.bind(engine);
   const 已放行 = new Map();                 // 快取鍵 → 指紋（規矩 7）
   engine.resolveRemote = async (ref, chain, parentSpan, sourceManifest) => {

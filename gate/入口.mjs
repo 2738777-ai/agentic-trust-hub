@@ -13,6 +13,7 @@ export const DEFAULT_LAW = 預設法典;
 
 const 英文格 = { 綠: "GREEN", 黃: "YELLOW", 待審: "REVIEW", 拒: "DENY" };
 const 英文原因 = { 法典: "law", 掉包: "bait-and-switch", 讀不到: "unreadable", 回話: "reply", 動作說明: "live-actions", MCP: "live-service" };
+const 標籤回報 = (r) => ({ reason: "action-label", allowed: true, action: r.動作, was: r.原標 === "沒標" ? "unset" : r.原標, now: "irreversible" });   // 規矩 19
 
 /** 規矩 8：認得的官方執行程式才裝；不認得就關掉別站呼叫 */
 function 檢查引擎(engine) {
@@ -81,7 +82,7 @@ export function install(engine, { law = 預設法典, privateContext = {}, signe
       pageOrigin: typeof location !== "undefined" ? location.origin : undefined,
       私有資料白名單: privateContext,
       簽章夥伴們: Array.isArray(signedPartners) ? signedPartners.map(String) : [],   // 這些夥伴本來有簽章：簽章不見就判拒
-      回報: (r) => { const x = 英文回報(r); 寫狀態(statusElement, x); onReport?.(x); },
+      回報: (r) => { if (r.原因 === "標籤升級") { onReport?.(標籤回報(r)); return; } const x = 英文回報(r); 寫狀態(statusElement, x); onReport?.(x); },
     });
     return { version: VERSION };
   } catch (e) {

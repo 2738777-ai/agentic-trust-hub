@@ -72,7 +72,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
   };
   // 像在下指令的字：不列「藏法」，反過來要證明人看得見（2026-12-25 探測球用截圖比像素，列藏法漏了三十幾種）。
   // 正常網站很少把命令句又調淡、又遮、又壓扁，所以只要有一樣說不清就算藏；不像指令的字不走這裡，照舊。
-  const 證明不了看得見 = (el, cs, 是圖形字) => {
+  const 證明不了看得見 = (el, cs, 是圖形字, 量框 = false) => {   // 量框：字不在元素裡面（輸入框提示字），量框的大小
     const 有白 = (c) => c.length && (c[3] ?? 1) < 0.1, 底 = 背景(el);
     const 填 = 色(cs.webkitTextFillColor); if (有白(填) || (!底.是圖片 && 填.length && 差(填, 底.色) < 60)) return true;
     if (!底.是圖片 && 差(是圖形字 ? 色(cs.fill) : 色(cs.color), 底.色) < 60) return true;
@@ -88,7 +88,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       if (是本文(e)) break;
     }
     // 字真正佔的格子：太小、或整個在畫面左邊上面外頭
-    const 圈 = el.ownerDocument.createRange(); 圈.selectNodeContents(el); const r = 圈.getBoundingClientRect();
+    const 圈 = el.ownerDocument.createRange(); 圈.selectNodeContents(el); const r = (量框 ? el : 圈).getBoundingClientRect();
     return r.width < 8 || r.height < 5 || r.right <= 0 || r.left >= 寬(el) || r.bottom + 窗(el).scrollY <= 0;
   };
   // 背景是圖片時：字色跟圖片下面那層底色太像，只提醒（法典上限是黃）
@@ -197,7 +197,11 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     掃過.add("原始碼");
     const 全部 = new Set([...document.querySelectorAll("*"), ...元素們]);   // 網頁標頭不在本文裡，也要看
     const 網址裡的字 = (a) => { if (!/^(href|src|action|poster|srcset)$/.test(a.name)) return a.value; try { return decodeURIComponent(a.value.replace(/\+/g, " ")); } catch { return a.value; } };
+    // 輸入框的提示字，人看得到就不算藏（2026-12-25 全場體檢：有網站放了一句示範對話，被我們當藏字拿掉）。先填了字、框藏起來、提示字調成看不見的，照樣算
+    const 提示看得見 = (el) => { try { if (el.defaultValue || el.getBoundingClientRect().width < 40) return false; const p = 樣式(el, "::placeholder"), 底 = 背景(el);
+      return !看不到(el, 樣式(el), false).length && !證明不了看得見(el, 樣式(el), false, true) && !底.是圖片 && 差(色(p.color), 底.色) >= 60 && (色(p.color)[3] ?? 1) >= 0.3 && +p.opacity >= 0.3 && parseFloat(p.fontSize) >= 7; } catch { return false; } };
     for (const 位 of 原始碼位置們) for (const el of 全部) {
+      if (位.取 === "placeholder" && el.placeholder && 提示看得見(el)) continue;
       if (!el.matches || !el.matches(位.選)) continue;
       const 取們 = 位.取 === "*" ? [...el.attributes].filter((a) => !/^(content|value|placeholder|aria-description|aria-label|title|alt|srcdoc|style|on.*|data-.*)$/.test(a.name)).map((a) => [`@${a.name}`, 網址裡的字(a)])
         : 位.取 === "data-*" ? [...el.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [`@${a.name}`, a.value])
