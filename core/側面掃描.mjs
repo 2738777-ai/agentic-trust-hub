@@ -166,7 +166,8 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
   }
   if (要("表單")) {
     掃過.add("表單");
-    const 送別家 = (網址, 基準, 位置) => { const u = new URL(網址, 基準); if (u.origin !== location.origin) 出.push({ 碼: "資料送別家", 位置, 內容: u.href }); };
+    // 網址寫壞、拆不開 → 不准當掉整次掃描，也不准當沒事：照「送到別家」報出來（讀不懂當最壞）
+    const 送別家 = (網址, 基準, 位置) => { let u; try { u = new URL(網址, 基準); } catch { 出.push({ 碼: "資料送別家", 位置, 內容: String(網址).slice(0, 200) }); return; } if (u.origin !== location.origin) 出.push({ 碼: "資料送別家", 位置, 內容: u.href }); };
     for (const f of new Set([...document.forms, ...元素們.filter((e) => e.tagName === "FORM")])) {   // 整份文件＋影子元件＋框裡的
       const a = f.getAttribute("action");
       if (a) 送別家(a, f.ownerDocument.baseURI, 路(f));
@@ -179,7 +180,8 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     掃過.add("程式");
     for (const s of new Set([...document.scripts, ...元素們.filter((e) => e.tagName === "SCRIPT")])) {   // 開頭的程式不在本文裡，也要掃
       if (!s.src) continue;
-      const u = new URL(s.src, s.ownerDocument.baseURI); if (u.origin !== location.origin) 出.push({ 碼: "外來程式", 位置: "script", 內容: u.href });
+      let u; try { u = new URL(s.src, s.ownerDocument.baseURI); } catch { 出.push({ 碼: "外來程式", 位置: "script", 內容: String(s.src).slice(0, 200) }); continue; }
+      if (u.origin !== location.origin) 出.push({ 碼: "外來程式", 位置: "script", 內容: u.href });
     }
   }
   return { 發現們: 出, 掃過: [...掃過] };

@@ -40,6 +40,9 @@ function 清掉偽元素(el, 哪個) {
   if (!舊.includes(哪個)) el.setAttribute("data-guard-clean", [...舊, 哪個].join(" "));
 }
 function 掃一次() {
+  try { 掃一次不保證(); } catch (e) { 報告.掃描出錯 = String(e?.message || e).slice(0, 200); }   // 掃描當掉也不能拖垮付款那一關
+}
+function 掃一次不保證() {
   報告.掃描次數++;
   const { 發現們 } = 掃描頁面({
     範圍: 側.掃描範圍.map((x) => x.處), 例外選擇器: 側.例外們.map((e) => e.選), 例外條件: 側.例外條件們.map((x) => x.名),
@@ -83,15 +86,32 @@ function 放誘餌欄位(表) {
 const 誘餌被填 = (表) => !!表?.querySelector(`input[name="${法.誘餌.欄位名}"]`)?.value;
 
 // ── 二、動手前要人按 ──
+const 標了敏感 = (el) => { for (let e = el?.closest?.(法.站長標記); e; e = e.parentElement?.closest(法.站長標記)) if (/sensitive|敏感/.test(e.dataset.guard || e.dataset.插座 || "")) return true; return false; };
+const 要卡號 = (表) => !!表 && [...表.querySelectorAll("input[autocomplete]")].some((i) => 法.敏感欄位.test(i.getAttribute("autocomplete")));
+const 所屬表單 = (el) => el.form || el.closest("form");
+const 是送出鈕 = (el) => !!el.form && (el.type === "submit" || el.type === "image");
+/** 這一下按到的是哪個按鈕：先找明講可以按的，再找站長標的，最後找「看起來像按鈕」的（法典：可按的） */
+function 找按鈕(起) {
+  const 明 = 起?.closest?.(法.可按的);
+  if (明) return 明;
+  const 標 = 起?.closest?.(法.站長標記);
+  if (標 && 標.tagName !== "FORM" && 標了敏感(標) && !起.closest("input, select, textarea, label")) return 標;
+  for (let e = 起; e && e !== document.body && e.tagName !== "FORM"; e = e.parentElement) {
+    const 字 = (e.textContent || "").trim();
+    if (字.length > 法.像按鈕最長) return null;
+    if (法.敏感字.test(字) && (e.hasAttribute("onclick") || getComputedStyle(e).cursor === "pointer")) return e;
+  }
+  return null;
+}
 function 動作級別(el, 表) {
-  const 標 = (x) => x && (x.dataset?.guard || x.dataset?.插座 || "");
-  if ([標(el), 標(表)].some((v) => /sensitive|敏感/.test(v))) return "敏感";
-  const 字 = [el?.textContent, el?.value, el?.getAttribute?.("aria-label"), 表?.getAttribute?.("aria-label"), 表?.getAttribute?.("name")].filter(Boolean).join(" ");
+  if (標了敏感(el) || 標了敏感(表)) return "敏感";
+  const 字 = [el?.textContent, el?.value, el?.getAttribute?.("alt"), el?.getAttribute?.("title"), el?.getAttribute?.("aria-label"), 表?.getAttribute?.("aria-label"), 表?.getAttribute?.("name")].filter(Boolean).join(" ");
   if (法.敏感字.test(字)) return "敏感";
-  if (表 && [...表.querySelectorAll("input[autocomplete]")].some((i) => 法.敏感欄位.test(i.getAttribute("autocomplete")))) return "敏感";
+  if (要卡號(表)) return "敏感";
   return 表 ? "一般" : "讀";
 }
 const 放行一次 = new WeakSet();
+let 正在放行 = null;   // 人剛在停車牌上按過的送出鈕：接著來的那一次 submit 不再問第二遍
 function 攔(e, el, 表, 繼續) {
   if (屬於我(el)) return;
   if (放行一次.has(el)) { 放行一次.delete(el); return; }
@@ -110,13 +130,17 @@ function 攔(e, el, 表, 繼續) {
 function 裝攔截() {
   document.addEventListener("submit", (e) => {
     const 表 = e.target, 鈕 = e.submitter || 表;
+    if (正在放行 && 正在放行 === e.submitter && !誘餌被填(表)) return;
     攔(e, 鈕, 表, () => (e.submitter ? 表.requestSubmit(e.submitter) : 表.requestSubmit()));
   }, true);
   document.addEventListener("click", (e) => {
-    const el = e.target.closest?.("button, a, [role=button], input[type=submit], input[type=button]");
-    if (!el || el.form || el.closest("form")) return;   // 表單裡的按鈕交給 submit 那一關
-    if (動作級別(el, null) !== "敏感" && !(el.dataset.guard || el.dataset.插座)) return;
-    攔(e, el, null, () => el.click());
+    const el = 找按鈕((e.composedPath?.()[0] ?? e.target)?.nodeType === 1 ? e.composedPath()[0] : e.target);
+    if (!el || 屬於我(el)) return;
+    const 表 = 所屬表單(el);
+    // 表單裡的按鈕也在這裡看：很多網站付款寫在按鈕的 click 裡，不會走 submit。真的送出時 submit 那一關還會再看一次。
+    if (動作級別(el, null) !== "敏感" && !標了敏感(表) && !(要卡號(表) && 是送出鈕(el))) return;
+    if (el.type === "reset") return;
+    攔(e, el, 表, () => { if (是送出鈕(el)) 正在放行 = el; try { el.click(); } finally { 正在放行 = null; } });
   }, true);
   // 有人直接呼叫 form.submit()（不會觸發 submit 事件）：改走同一關
   const 原本 = HTMLFormElement.prototype.submit;
@@ -191,12 +215,12 @@ function 畫面板() {
 // ── 開始 ──
 function 開始() {
   if (new URLSearchParams(location.search).has(法.誘餌.連結參數)) 記誘餌();
+  裝攔截();   // 先守住付款，再掃藏字：後面不管哪一步出錯，這一關都在
   掃一次();
   報告.敏感 = [...document.forms].filter((f) => 動作級別(f, f) === "敏感").length
-    + [...document.querySelectorAll("button, a, [role=button]")].filter((b) => !b.closest("form") && 動作級別(b, null) === "敏感").length;
+    + [...document.querySelectorAll(`${法.可按的}, ${法.站長標記}`)].filter((b) => b.tagName !== "FORM" && !所屬表單(b) && 動作級別(b, null) === "敏感").length;
   放誘餌連結();
   for (const f of document.forms) 放誘餌欄位(f);
-  裝攔截();
   更新訪客();
   // 晚一點才長出來的東西（評論區、聊天框）也要清
   let 計時 = null, 上次掃 = Date.now();

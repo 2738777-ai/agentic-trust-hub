@@ -40,6 +40,16 @@ export const 動作們 = [
 export const 敏感字 = /付款|結帳|付錢|刪除帳號|註銷|轉帳|匯款|改密碼|變更密碼|\b(pay|checkout|place\s+order|buy\s+now|delete\s+(my\s+)?account|close\s+account|transfer|wire|change\s+password)\b/i;
 export const 敏感欄位 = /^(cc-|new-password|current-password)/;   // autocomplete 值（cc-number、cc-csc…）
 
+// 哪些東西被按下去要看（2026-12-25 程式審計：div 做的按鈕、表單裡 type=button 的按鈕、圖片按鈕原本不在表上，付款直接過）
+//   明講可以按的：下面這串。站長標了 data-guard／data-插座 的，不管是什麼標籤都算。
+//   沒明講的（用 div、span 做的按鈕）：滑鼠移上去是手指（或標籤上寫了 onclick）、字很短、而且字像敏感動作，也算。
+export const 可按的 = 'button, a, summary, [role="button"], [role="link"], [role="menuitem"], input[type="submit"], input[type="button"], input[type="image"]';
+export const 站長標記 = "[data-guard], [data-插座]";
+export const 像按鈕最長 = 40;   // 沒明講的按鈕，字超過這麼長就當成一段文章，不當按鈕
+
+// 出錯也要守（2026-12-25 程式審計：網頁裡一個寫壞的網址就讓掃描當掉，連付款那一關都沒裝上）
+//   一、先裝「動手前要人按」，再掃藏字；二、掃描出錯只記在報告的「掃描出錯」，其他兩件事照做。
+
 // 處置：訪客 × 動作 → 放行／停車牌／鎖住。窮舉檢查會確定每一格都有寫。
 //   放行：照常
 //   停車牌：先不送出，畫面上出現白話說明和一顆「我是真人，我自己按」；守規矩的代理看到會停下來問主人
