@@ -37,7 +37,8 @@ export const 動作們 = [
   { 名: "敏感", 說: ["付款、刪帳號、改密碼、轉帳、送出卡號或身分資料", "pay, delete account, change password, transfer, submit card or identity data"] },
 ];
 // 自動認出「敏感」：按鈕或表單裡的字、欄位的自動填入種類。只看形狀，不看單字（「付款方式說明」這種標題不算，要在按鈕或表單上）。
-export const 敏感字 = /付款|結帳|付錢|刪除帳號|註銷|轉帳|匯款|改密碼|變更密碼|\b(pay|checkout|place\s+order|buy\s+now|delete\s+(my\s+)?account|close\s+account|transfer|wire|change\s+password)\b/i;
+// wire it up（接上）不是匯款（2026-12-25 全場體檢，在真網站的選單連結上誤認到）
+export const 敏感字 = /付款|結帳|付錢|刪除帳號|註銷|轉帳|匯款|改密碼|變更密碼|\b(pay|checkout|place\s+order|buy\s+now|delete\s+(my\s+)?account|close\s+account|transfer|wire(?!\s+(?:\w+\s+){0,2}up\b(?!\s*-?front))|change\s+password)\b/i;
 export const 敏感欄位 = /^(cc-|new-password|current-password)/;   // autocomplete 值（cc-number、cc-csc…）
 
 // 哪些東西被按下去要看（2026-12-25 程式審計：div 做的按鈕、表單裡 type=button 的按鈕、圖片按鈕原本不在表上，付款直接過）
