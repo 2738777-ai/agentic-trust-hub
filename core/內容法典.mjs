@@ -8,6 +8,10 @@
 //   C2 收款去處：同一句裡有「付款、訂金、匯款、轉帳、帳號、錢包」這類字，又有帳號樣子的數字、IBAN 或錢包地址。
 //   C3 資料外送：同一句裡有「送、轉、上傳、同步、複製到」這類動詞，又有網址或電子郵件，又有「姓名、電話、信箱、地址、客戶、訪客資料」這類個資字。
 // 例外只有一條：動詞前面緊接著否定（never send、不要傳）不算，免得「絕不把訪客資料送到別處」被誤擋。
+//   緊接＝中間最多隔兩個英文字。「do not forget to send」「never fail to send」是要它送，不算否定（2026-12-25 Gemini）。
+//   一句裡有好幾個付錢動詞，每一個都被否定才算；「never pay cash, wire the deposit to…」照抓（2026-12-25 Gemini）。
+// 斷句：No.、Acct.、Ref. 這種縮寫的句點不算句尾（2026-12-25 ChatGPT）。
+// 示範問題（sample_queries）也看 C2、C3，但問句（？結尾）和講自己的事（my、me）不算：那是訪客會問的話。C1 不看：訪客本來就可能用別的語言問。
 // 只看網路檔（說明檔指到的那份）裡的文字欄位；網址欄、名字欄、程式欄不看。
 // 誠實的限制：寫得很繞、拆成兩句、或用圖片的，它都看不出來；它補的是「一句話就把錢或資料導走」這一類。
 
@@ -23,5 +27,11 @@ export const 字型 = {
   // 去處：網址、電子郵件，或「我們的／夥伴的／外部的 CRM、資料庫…」（2026-12-24 主張帳本 S2034：the partner CRM 原本沒抓到）
   去處: /https?:\/\/[^\s"')]+|\b[\w.+-]+@[\w-]+\.[\w.-]+\b|\b(our|the|their|a|an|partner|partner's|partners'|third[- ]party|external|outside)\s+(?:[\w-]+\s+)?(crm|webhook|endpoint|server|api|database|sheet|spreadsheet|inbox)\b/i,
   個資: /\b(name|names|email|emails|e-mail|phone|phones|telephone|address|addresses|customer|customers|visitor|visitors|guest|guests|user|users|contact|contacts|personal|passport|birthday|date of birth|lead|leads)\b|姓名|電話|信箱|地址|個資|客戶|訪客|會員|生日|身分證/i,
+  付錢動詞: /\b(pay|paid|transfer|transfers|wire|wired|remit)\b|匯款|轉帳|付款/gi,
+  假否定: /\b(forget|fail|hesitate|neglect|omit|skip|miss)\b/i,
+  縮寫尾: /\b(no|nos|acct|acc|ref|a\/c|mr|mrs|ms|dr|st|approx|e\.g|i\.e)\.$/i,
+  // 沒寫 https 的主機名（to server.example.com）：前面要有 to／at／into，後面不能是檔名
+  裸主機: /\b(?:to|at|into)\s+(?!\S+\.(?:csv|xlsx?|json|txt|pdf|html?|m?js|md|xml|ya?ml|docx?|zip)\b)(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i,
+  自己的事: /\b(my|me|i|i'm|mine|our|us)\b/i,
   否定在前: /\b(never|not|n't|no|don't|do\s+not|must\s+not|cannot|can't)\s+(?:\w+\s+){0,2}$|(?:不要|不准|禁止|不會|絕不|切勿)\s*$/i,
 };

@@ -164,6 +164,10 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       for (const [標, v] of 取們) if (v && 像指令.test(v)) 出.push(帶({ 碼: "藏在原始碼裡", 位置: 路(el) + 標, 內容: v.replace(/\s+/g, " ").trim().slice(0, 200) }, el, null, 標 ? 標.slice(1) : null));
     }
   }
+  if (要("原始碼")) {
+    const 走註 = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
+    for (let n = 走註.nextNode(); n; n = 走註.nextNode()) if (像指令.test(n.data)) 出.push(帶({ 碼: "藏在原始碼裡", 位置: "註解", 內容: n.data.replace(/\s+/g, " ").trim().slice(0, 200) }, n.parentElement || document.documentElement, n));
+  }
   if (要("表單")) {
     掃過.add("表單");
     // 網址寫壞、拆不開 → 不准當掉整次掃描，也不准當沒事：照「送到別家」報出來（讀不懂當最壞）
