@@ -1,0 +1,188 @@
+{
+ "說明": "由 claims/scorecard.mjs 從 claims/results/ 自動產生，請不要手改。",
+ "這一版": {
+  "測的提交": "9f1b88958069a37aba9b05875ba5f5df5c30019e",
+  "日期": "2026-12-25T01:35:39+00:00",
+  "題數": 1239,
+  "過": 1056,
+  "沒過": 108,
+  "不算分": {
+   "只記錄": 56,
+   "無效題": 17,
+   "已承認的限制": 1,
+   "判斷不了": 1
+  },
+  "主張數": 74,
+  "原句主張數": 66,
+  "主張狀態": {
+   "全過": 51,
+   "有沒過": 12,
+   "未測": 11
+  },
+  "原句考題": {
+   "共": 484,
+   "過": 480
+  },
+  "封條們": {
+   "cases.json": "de036d33959b9ef9cc67f32c0ec4cc56deba4cf720eec74cb3933cb5f3b61a87",
+   "cases-2.json": "73679f9820c856a92b839df1fa049dfe6fe1686937be18c25e7f6f70764d1576"
+  }
+ },
+ "歷次": [
+  {
+   "檔": "run-1-main-719d530.json",
+   "測的提交": "719d53077a8017bfe163c20b844131aae857179f",
+   "主線提交": "719d53077a8017bfe163c20b844131aae857179f",
+   "日期": "2026-12-24T12:19:24+08:00",
+   "題數": 1239,
+   "過": 943,
+   "沒過": 210,
+   "名": [
+    "修補前（第一次跑帳本）",
+    "Before fixes (first ledger run)"
+   ]
+  },
+  {
+   "檔": "run-2-main-78cce81.json",
+   "測的提交": "78cce81a9874b74df41ca5e02422360cea2e7967",
+   "主線提交": "78cce81a9874b74df41ca5e02422360cea2e7967",
+   "日期": "2026-12-24T14:11:05+08:00",
+   "題數": 1239,
+   "過": 980,
+   "沒過": 184,
+   "名": [
+    "第一刀合併後（簽章檔、收款帳號、法典漏洞）",
+    "After cut 1 (signature file, payee details, law holes)"
+   ]
+  },
+  {
+   "檔": "results.json",
+   "測的提交": "9f1b88958069a37aba9b05875ba5f5df5c30019e",
+   "主線提交": "797b9aa678a561b5cd2c3eb26f3c79ae7a4d7aae",
+   "日期": "2026-12-25T01:35:39+00:00",
+   "題數": 1239,
+   "過": 1056,
+   "沒過": 108,
+   "名": [
+    "這一版（藏字換寫法、句型檢查）",
+    "This version (rewritten hidden text, sentence-shape check)"
+   ]
+  }
+ ],
+ "各區": [
+  {
+   "區": "網站判定",
+   "名": [
+    "網站判定（插座的總決定）",
+    "Site verdict (the socket's decision)"
+   ],
+   "過": 323,
+   "沒過": 3,
+   "不算分": 56,
+   "類別": [
+    "有一類是誤擋：正常的中文說明被送人看；另一類是設定值的格式變形。",
+    "One kind is over-blocking: a normal Chinese description sent to a person. The other is a format change in a setting."
+   ]
+  },
+  {
+   "區": "健康檢查",
+   "名": [
+    "健康檢查頁",
+    "Health-check page"
+   ],
+   "過": 50,
+   "沒過": 3,
+   "不算分": 3,
+   "類別": [
+    "流向圖還有漏標的情況。",
+    "The data-flow map still misses some cases."
+   ]
+  },
+  {
+   "區": "法典",
+   "名": [
+    "法典本身（窮舉、改寫、拿掉一行）",
+    "The law itself (every combination, rewrites, missing lines)"
+   ],
+   "過": 385,
+   "沒過": 0,
+   "不算分": 0,
+   "類別": null
+  },
+  {
+   "區": "側面藏字",
+   "名": [
+    "網頁裡藏起來的字",
+    "Hidden text on pages"
+   ],
+   "過": 158,
+   "沒過": 0,
+   "不算分": 1,
+   "類別": null
+  },
+  {
+   "區": "一行防護",
+   "名": [
+    "一行防護（普通網站）",
+    "One-line guard (ordinary sites)"
+   ],
+   "過": 44,
+   "沒過": 78,
+   "不算分": 0,
+   "類別": [
+    "有些付款、刪帳號按鈕的寫法還認不出來。",
+    "Some ways of wording a pay or delete-account button are not recognized yet."
+   ]
+  },
+  {
+   "區": "動手前掛勾",
+   "名": [
+    "動手前掛勾（寫程式的代理）",
+    "Before-action hook (coding agents)"
+   ],
+   "過": 29,
+   "沒過": 20,
+   "不算分": 12,
+   "類別": [
+    "有些把祕密帶出門、或把網址改寫過的寫法還認不出來。",
+    "Some ways of carrying a secret out, or of rewriting an address, are not recognized yet."
+   ]
+  },
+  {
+   "區": "代付額度",
+   "名": [
+    "模型代付額度",
+    "Model allowance"
+   ],
+   "過": 15,
+   "沒過": 0,
+   "不算分": 2,
+   "類別": null
+  },
+  {
+   "區": "閘門",
+   "名": [
+    "跨站閘門",
+    "Cross-site gate"
+   ],
+   "過": 35,
+   "沒過": 0,
+   "不算分": 0,
+   "類別": null
+  },
+  {
+   "區": "數字",
+   "名": [
+    "我們文件裡的數字",
+    "Numbers in our own documents"
+   ],
+   "過": 17,
+   "沒過": 4,
+   "不算分": 1,
+   "類別": [
+    "文件裡有幾個數字過期了，程式已經往前走。",
+    "A few numbers in our documents are out of date; the code has moved on."
+   ]
+  }
+ ]
+}
