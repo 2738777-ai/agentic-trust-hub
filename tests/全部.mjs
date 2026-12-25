@@ -39,6 +39,10 @@ for (const [名, 答] of Object.entries(預期)) {
 }
 驗(跑("不存在的指令").結束 !== 0 && 跑("檢查", path.join(根, "examples", "沒有這個資料夾")).結束 !== 0, "打錯指令、讀不到資料夾：結束碼不是 0（出事就關門）");
 // 4 泡泡（因果鏈）測試
+try { execFileSync(process.execPath, [path.join(根, "tests", "站內列.mjs")], { encoding: "utf8" }); 驗(true, "站內列測試全部通過（每頁有路標、首頁看得到健檢）"); }
+catch (e) { 驗(false, "站內列測試有失敗：\n" + (e.stdout || e.message)); }
+try { execFileSync(process.execPath, [path.join(根, "tests", "檢查工具顯示.mjs")], { encoding: "utf8" }); 驗(true, "檢查工具顯示測試全部通過（每頁都認得法典裡的每個工具）"); }
+catch (e) { 驗(false, "檢查工具顯示測試有失敗：\n" + (e.stdout || e.message)); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "泡泡.mjs")], { encoding: "utf8" }); 驗(true, "泡泡測試全部通過（node tests/泡泡.mjs）"); }
 catch (e) { 驗(false, "泡泡測試有失敗：\n" + e.stdout); }
 
@@ -46,7 +50,7 @@ catch (e) { 驗(false, "泡泡測試有失敗：\n" + e.stdout); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "視角.mjs")], { encoding: "utf8" }); 驗(true, "視角測試全部通過（node tests/視角.mjs）"); }
 catch (e) { 驗(false, "視角測試有失敗：\n" + e.stdout); }
 // 4c 鬆緊（紅隊第 1 招的補丁）、4d 側面掃描
-for (const [檔, 名] of [["鬆緊.mjs", "鬆緊測試"], ["側面.mjs", "側面測試"], ["攻防.mjs", "攻防循環測試"], ["動手前.mjs", "動手前關卡測試"], ["mcp.mjs", "MCP 接口測試"], ["跨站同意.mjs", "跨站同意狀態機測試"], ["陷阱.mjs", "誘餌陷阱測試"], ["名冊.mjs", "健檢計數和自願名冊測試"], ["內網.mjs", "偽造請求（內網）測試"], ["健檢.mjs", "安全健康檢查測試"], ["防護.mjs", "插座防護測試"]]) {
+for (const [檔, 名] of [["鬆緊.mjs", "鬆緊測試"], ["第一刀.mjs", "第一刀（簽章檔被刪、非英文、收款帳號、法典漏洞）測試"], ["指令形狀.mjs", "指令形狀測試"], ["側面.mjs", "側面測試"], ["攻防.mjs", "攻防循環測試"], ["動手前.mjs", "動手前關卡測試"], ["mcp.mjs", "MCP 接口測試"], ["跨站同意.mjs", "跨站同意狀態機測試"], ["陷阱.mjs", "誘餌陷阱測試"], ["名冊.mjs", "健檢計數和自願名冊測試"], ["內網.mjs", "偽造請求（內網）測試"], ["健檢.mjs", "安全健康檢查測試"], ["防護.mjs", "插座防護測試"]]) {
   try { const o = execFileSync(process.execPath, [path.join(根, "tests", 檔)], { encoding: "utf8" }); 驗(true, `${名}全部通過（${o.trim().split("\n").pop()}）`); }
   catch (e) { 驗(false, `${名}有失敗：\n` + e.stdout); }
 }
@@ -57,6 +61,8 @@ try { const o = execFileSync(process.execPath, [path.join(根, "tests", "版本.
 catch (e) { 驗(false, "版本對齊測試有失敗（改了檔案要跑 node tools/產生版本指紋.mjs）：\n" + e.stdout); }
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "代付.mjs")], { encoding: "utf8" }); 驗(true, `代付服務測試全部通過（${o.trim().split("\n").pop()}）`); }
 catch (e) { 驗(false, "代付服務測試有失敗：\n" + e.stdout); }
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "閘門版本.mjs")], { encoding: "utf8" }); 驗(true, o.trim()); }
+catch (e) { 驗(false, "閘門固定版本有問題：\n" + (e.stderr || e.stdout)); }
 // 5 英文法典：和中文法典翻出來的表一模一樣（連行號都一樣），窮舉每一種組合決定也一樣
 import { 判定 } from "../core/翻譯器.mjs";
 const 英文 = await readFile(path.join(根, "core", "法典.en.txt"), "utf8");

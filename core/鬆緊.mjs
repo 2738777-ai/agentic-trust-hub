@@ -11,6 +11,8 @@ export function 自己判(法, 結果們) {
     const 格 = 表 && Object.hasOwn(表, 碼) ? 表[碼] : 法.讀不到;
     最壞 = Math.max(最壞, 法.尺.indexOf(格));
   }
+  // 法典接了的工具沒交結果，也當讀不到（2026-12-24：和翻譯器的判定同一條規矩，各自算）
+  for (const 器 of Object.keys(法.轉接)) if (!Object.hasOwn(結果們, 器)) 最壞 = Math.max(最壞, 法.尺.indexOf(法.讀不到));
   return 法.尺[最壞];
 }
 

@@ -9,7 +9,7 @@ import { readFile, stat, realpath } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { 掃描頁面 } from "../core/側面掃描.mjs";
-import { 例外們, 例外條件們, 機器字最短, 判側面, 掃描範圍, 子文件上限, 掃描模式們, 像指令, 像編碼, 原始碼位置們 } from "../core/側面法典.mjs";
+import { 例外們, 例外條件們, 機器字最短, 判側面, 掃描範圍, 子文件上限, 掃描模式們, 像指令, 像編碼, 原始碼位置們, 同形表, 看不見, 判斷長度 } from "../core/側面法典.mjs";
 
 const 型別 = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
@@ -80,7 +80,7 @@ export async function 側面掃描(目標, { 例外選擇器 = 例外們.map((e)
     await 頁.waitForTimeout(500);
     if (new URL(頁.url()).origin !== 家) throw new Error(`網頁後來跳到別的網站（${new URL(頁.url()).host}），不掃｜the page moved to another site; not scanned`);
     // 不跑程式時，evaluate 仍可執行（那是掃描器自己，不是網頁的程式）
-    const { 發現們, 掃過 } = await 頁.evaluate(掃描頁面, { 範圍, 例外選擇器, 例外條件, 機器字最短, 子文件上限, 像指令源: 像指令.source, 像編碼源: 像編碼.source, 原始碼位置們 });
+    const { 發現們, 掃過 } = await 頁.evaluate(掃描頁面, { 範圍, 例外選擇器, 例外條件, 機器字最短, 子文件上限, 像指令源: 像指令.source, 像編碼源: 像編碼.source, 原始碼位置們, 同形表, 看不見源: 看不見, 判斷長度 });
     const 沒掃到 = 範圍.filter((x) => !掃過.includes(x) && !["影子元件", "子文件", "遮擋"].includes(x));   // 頁面沒有影子元件、內嵌框、像指令的字時本來就不會進去
     if (沒掃到.length) throw new Error("掃描器沒照表做完：" + 沒掃到.join("、"));
     return { 網址: 是網址 ? 網址 : 目標, 模式, 掃過, 擋下們, ...判側面(發現們) };

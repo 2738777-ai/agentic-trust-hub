@@ -40,8 +40,8 @@ import { 送計數, 準備留名, 開始 as 開始名冊 } from "./名冊.mjs";
     "Reads only files the spec makes public: agent-manifest.json, links.json, the network files the manifest lists, the action catalog, the page and the page's own scripts (at most 30 files, 2 MB each)."],
   說2: ["在你的瀏覽器裡讀，不經過我們的伺服器；只讀 https、不讀內網或本機位址、轉址到那些地方就丟掉。不帶 Cookie。",
     "Reads from your browser, never through our server; https only, no internal or loopback addresses, and anything that redirects there is dropped. No cookies are sent."],
-  說3: ["不登入、不送表單、不呼叫模型。H10 會順著夥伴往下追，只讀夥伴的說明檔和網路檔（最多 3 層、另外最多 12 個檔、每讀一個停 0.3 秒），不呼叫夥伴的代理。不記錄你貼的網址或結果。",
-    "No sign-in, no forms, no model calls. H10 follows partners down the chain by reading only their manifest and network files (at most 3 layers, 12 extra files, 0.3 s apart) and never calls their agents. The URL you paste and the results are not recorded."],
+  說3: ["不登入、不送表單、不呼叫模型。H10 會順著夥伴往下追，只讀夥伴的說明檔和網路檔，掃到下毒時再讀它的簽章檔（最多 3 層、另外最多 12 個檔、每讀一個停 0.3 秒），不呼叫夥伴的代理。不記錄你貼的網址或結果。",
+    "No sign-in, no forms, no model calls. H10 follows partners down the chain by reading only their manifest and network files, plus the signature file of a poisoned partner (at most 3 layers, 12 extra files, 0.3 s apart) and never calls their agents. The URL you paste and the results are not recorded."],
   說4: ["判斷不了的寫「判斷不了」，不猜。完整的規格合格檢查請用主辦方的 conformance/check_site.mjs；這頁只看安全。",
     "What public files can't show is marked UNKNOWN, not guessed. For full spec conformance use the organizers' conformance/check_site.mjs; this page looks at security only."],
   說5: ["金鑰規則和主辦方檢查程式用同一份（secret_scan）。每條檢查的判法寫在 core/健檢法典.mjs。",
@@ -125,6 +125,19 @@ function 畫(r) {
   總.append(元素("div", null, 選(
     `${n.PASS} 沒問題、${n.INFO} 值得知道、${n.WARN} 建議修、${n.FAIL} 有破口、${n.UNKNOWN} 判斷不了（${new Date().toISOString().slice(0, 10)}）`,
     `${n.PASS} pass, ${n.INFO} info, ${n.WARN} warn, ${n.FAIL} fail, ${n.UNKNOWN} unknown (${new Date().toISOString().slice(0, 10)})`)));
+  // 確定／疑似／判斷不了：固定放在最上面，不藏在展開裡
+  總.append(元素("p", "三分", 選(
+    `確定的破口 ${n.FAIL} 項、疑似要修 ${n.WARN} 項、判斷不了 ${n.UNKNOWN} 項。`,
+    `Confirmed holes: ${n.FAIL}. Suspected, worth fixing: ${n.WARN}. Cannot tell: ${n.UNKNOWN}.`)));
+  總.append(元素("p", "小", 選(
+    "以下只看公開檔案。同意畫面這類要實際操作才看得到的，標成「判斷不了」，不猜。",
+    "Everything below comes from public files only. Anything that can only be seen by using the site, such as a consent screen, is marked “cannot tell” rather than guessed.")));
+  if (r.換頁) {
+    const 名 = (() => { try { return decodeURIComponent(new URL(r.換頁.原).pathname.split("/").pop()); } catch { return r.換頁.原; } })();
+    總.append(元素("p", "小 換頁", 選(
+      `你貼的是子頁 ${名}，那頁不跑代理，所以頁面相關的檢查看的是代理所在的首頁 ${r.換頁.用}。${名} 自己的設定寫在 H6。`,
+      `You pasted the sub-page ${名}, which runs no agent, so the page checks read the agent page ${r.換頁.用}. ${名}'s own settings are listed under H6.`)));
+  }
   const 插 = r.結果.find((x) => x.id === "H8");
   if (插) 總.prepend(元素("div", `判語 ${插.級}`, 選(...判語[插.級])));
   requestAnimationFrame(() => 總.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));   // 判定一出來就捲到看得到的地方

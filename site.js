@@ -12,6 +12,34 @@
  * the same place as the page. Before each irreversible action, it shows its own
  * confirmation dialog, written for the visitor.
  */
+// 評審保留額度（代付服務 worker 規矩 13）：網址帶 ?judge=代碼 時，代碼只記在這個分頁（sessionStorage），
+// 從網址拿掉，只加在送給本站代付服務的聊天請求上（不送給夥伴、不送給訪客自己的模型）。沒帶代碼，什麼都不做。
+// Judges' reserve allowance: a ?judge= code stays in this tab only and is sent only to this site's own model router.
+const JUDGE_ROUTER = "https://trust-hub-llm.2738777.workers.dev";
+(() => {
+  try {
+    const here = new URL(location.href);
+    const given = here.searchParams.get("judge");
+    if (given && /^[A-Za-z0-9_-]{16,128}$/.test(given)) {
+      sessionStorage.setItem("socket-judge-code", given);
+      here.searchParams.delete("judge");
+      history.replaceState(history.state, "", here);
+    }
+    const code = sessionStorage.getItem("socket-judge-code");
+    if (!code) return;
+    const original = globalThis.fetch.bind(globalThis);
+    globalThis.fetch = (input, init = {}) => {
+      const raw = typeof input === "string" || input instanceof URL ? String(input) : input?.url;
+      let target;
+      try { target = new URL(raw, location.href); } catch { return original(input, init); }
+      if (target.origin !== JUDGE_ROUTER || target.pathname !== "/v1/chat/completions") return original(input, init);
+      const headers = new Headers(init.headers ?? (input instanceof Request ? input.headers : undefined));
+      headers.set("X-Judge-Code", code);
+      return original(input, { ...init, headers });
+    };
+  } catch { /* 沒有 sessionStorage（無痕或關掉）：照一般額度 */ }
+})();
+
 export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
@@ -61,6 +89,8 @@ export class AssistantMount {
         閘門.install(booted.engine, {
           // T6：沒有點名任何欄位，所以夥伴只收得到訪客問的那句話，私有資料一格都不送。
           privateContext: {},
+          // 港口公告欄本來就有簽章：有人把它的簽章拿掉，閘門判拒，不是黃燈
+          signedPartners: ["https://trust-hub-llm.2738777.workers.dev/harbor_notice_board"],
           onReport: AssistantMount.gateReport,
         });
         // T6 示範用的私有資料：訪客瀏覽器的語言放在這裡，證明它不會跟著出去（官方介面本來也帶 backend_token 這個示範欄位）

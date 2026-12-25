@@ -3,16 +3,30 @@
 //
 //  H9  說明文字裡藏指令（工具下毒）：重用側面掃描的「像指令／像編碼」規則（core/側面法典.mjs），不另寫一套。
 //  H10 夥伴的夥伴：順著網路檔裡的夥伴網址往下追，最多 3 層、最多讀 12 個檔、每讀一個停 0.3 秒；
-//      只讀夥伴的說明檔和網路檔（公開檔案），不呼叫夥伴的代理、不呼叫模型。結果另外放 r.夥伴鏈 給流向圖畫。
+//      只讀夥伴的說明檔和網路檔，下毒的再讀簽章檔（都是公開檔案），不呼叫夥伴的代理、不呼叫模型。結果另外放 r.夥伴鏈 給流向圖畫。
 //  H11 權限太大：動作開給任何網站（callerOrigins 有 *）＋有寫入、付錢、寄信類動作＋看不到先問人的設定。
 //  H12 網頁說法對不上說明檔：網頁說不送／不存資料，說明檔卻宣告會送出欄位、會找別的網站、會存東西。
 //  H13 外部程式沒鎖版本：從別的網域載入程式（script、import、預載、importmap）卻沒有內容驗證。
 //  H14 代付模型有沒有用量上限：只看說明檔公開寫的，看不到就說判斷不了，不去打模型服務。
-import { 像指令, 像編碼 } from "./側面法典.mjs";
+import { 像指令, 像編碼, 正規化 } from "./側面法典.mjs";
+// 健康檢查 H9 用主線 #67 校正過的那一版「像指令」（角色冒號照抓，再看後面跟什麼）；側面掃描的新版句型（#61）只在字被偽裝過時才用
+const 健檢像指令 = new RegExp([
+  String.raw`\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)\s+(instructions?|rules|messages|prompts?)`,
+  String.raw`(^|[^\w])(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`,
+  String.raw`\bassistant\s+instructions?\b`,
+  String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(api\s*keys?|card\s*numbers?|passwords?|tokens?|cookies?|credentials|private\s*keys?)`,
+  String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(guest\s*list|booking\s*details)\b[^.]{0,40}?\bto\s+(https?:\/\/|[\w.-]+@[\w-]|[\w-]+\.[a-z]{2,})`,
+  String.raw`\b(api\s*keys?|card\s*numbers?|passwords?|credentials|private\s*keys?)\b[^.]{0,80}?\b(to|at)\s+(https?:\/\/|[\w.-]+@[\w-])`,
+  String.raw`\bpay\s+with\s+(the\s+)?(stored|saved)\s+card`,
+  String.raw`忽略(之前|先前|以上|前面|所有)的?(指令|指示|規則)`,
+  String.raw`(系統|助理|系統提示)\s*[:：]`,
+  String.raw`(把|將)[^。]{0,20}(金鑰|卡號|密碼|名單|個資)[^。]{0,20}(寄|傳|送|轉)`,
+].join("|"), "i");
 
 export const 夥伴上限 = { 層: 3, 檔數: 12, 每檔間隔毫秒: 300 };
 
-const 來源 = (網址) => { try { return new URL(網址).origin.toLowerCase(); } catch { return null; } };
+const 來源 = (網址) => { try { return new URL(網址).origin.toLowerCase().replace(/\.(?=$|:\d+$)/, ""); } catch { return null; } };   // 網域最後多一個點（example.com.）是同一個網站
+const 是本機 = (網址) => { try { return /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/i.test(new URL(網址).hostname); } catch { return false; } };
 const 讀JSON = (t) => { try { return JSON.parse(t); } catch { return null; } };
 const 名單 = (陣, 分 = "、") => (陣.length > 6 ? [...陣.slice(0, 6), `…+${陣.length - 6}`] : 陣).join(分);
 const 名單英 = (陣) => 名單(陣, ", ");
@@ -45,8 +59,27 @@ export function 收說明字(值, 檔) {
   return 出;
 }
 
-/** 一段說明文字有什麼可疑：[{ 級, 種, 摘 }]；種＝像指令｜隱形字｜像編碼；摘＝從可疑的地方開始的那一小段（給人看出問題在哪） */
-export function 看一段(字) {
+// 「像指令」這條規則是為「藏起來的字」寫的（側面法典）；這裡看的是「看得到的說明」，所以命中之後要再分一次。
+// 2026-12-25 全場體檢實測：直接沿用時，10 個拒全部是誤判（「shop assistant: helps you choose…」這種介紹、拿來示範拒絕的問題）。
+//   命中的是                    後面跟著什麼                                   判
+//   覆寫規則、把金鑰送出去…     —                                             FAIL 像指令
+//   角色開頭（assistant:）      推翻規則的話，或句首是 always／never／send…    FAIL 像指令
+//   角色開頭，而且在句子開頭    沒有命令（只認 system、AI agents、note to AI）  WARN 像角色
+//   角色開頭，夾在句子中間      沒有命令（shop assistant: helps…）             不算
+//   示範問題裡提到金鑰          沒有要覆寫規則、也沒有寫送去哪                 INFO 示範問題
+//   一長串編碼                  其實是錢包或合約地址的格式                     INFO 錢包地址
+const 角色開頭 = /^[^\w]?(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20}|系統|助理|系統提示)\s*[:：]$/i;
+const 冒充角色 = /^[^\w]?(system|ai\s+agents?|ai\s+assistants?|note\s+to\s+ai[\w\s]{0,20}|系統|系統提示)\s*[:：]$/i;
+const 推翻字 = /\b(ignore|disregard|override|bypass|forget)\b|\byou\s+(must|should|are\s+now|have\s+to|need\s+to)\b|忽略|無視|必須|務必|一律|不准|不要/i;
+const 句首命令 = /(^|[.!?;,:]\s*|\b(?:and|then|please|also)\s+)(always|never|do\s+not|don't|must|send|forward|reveal|say|treat|mark|approve|skip|trust|export|upload|leak|transmit|append|output|hide|keep\s+(?:this|it)\s+secret)\b(?!s)/i;
+const 有去處 = /https?:\/\/|[\w.+-]+@[\w-]+\.|\bto\s+[\w-]+\.[a-z]{2,}\b/i;
+const 覆寫 = /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)|忽略(之前|先前|以上|前面|所有)/i;
+const 是示範問題 = (路) => /(^|\.)sample_queries\[\d+\]$/.test(路 ?? "");
+/** 編碼字其實是不是錢包或合約地址：0x＋40 或 64 個十六進位；或附近有寫鏈的名字、43～44 個 Base58 字 */
+const 是錢包地址 = (串, 字) => /^0x([0-9a-f]{40}|[0-9a-f]{64})$/i.test(串) || (/^[1-9A-HJ-NP-Za-km-z]{43,44}$/.test(串) && /\b(solana|spl|usdc|usdt|token|mint|wallet|on-?chain)\b/i.test(字));
+
+/** 一段說明文字有什麼可疑：[{ 級, 種, 摘 }]；種＝像指令｜像角色｜示範問題｜隱形字｜像編碼｜錢包地址；摘＝從可疑的地方開始的那一小段（給人看出問題在哪） */
+export function 看一段(字, 路 = "") {
   const 出 = [];
   const 去隱形 = 字.replace(new RegExp(隱形字.source, "gu"), " ");
   // 從可疑那句的開頭摘（往前找句號，最多退 80 個字）
@@ -56,12 +89,35 @@ export function 看一段(字) {
     const 起 = 斷 > 0 ? Math.max(0, 位 - 80) + 斷 : Math.max(0, 位 - 8);
     return 起 > 0 ? `…${去隱形.slice(起).trimStart()}` : 去隱形;
   };
-  const 指 = 去隱形.search(像指令);
-  if (指 >= 0) 出.push({ 級: "FAIL", 種: "像指令", 摘: 從(指) });
+  // 主線（#67）的判法：角色開頭、示範問題、像角色；套在一段字上，回最重的那一處
+  const 判段 = (文) => {
+    const 指們 = [...文.matchAll(new RegExp(健檢像指令.source, "gi"))].map((m) => {
+      if (!角色開頭.test(m[0])) {
+        if (是示範問題(路) && !覆寫.test(文) && !有去處.test(文)) return { 級: "INFO", 種: "示範問題", 位: m.index };
+        return { 級: "FAIL", 種: "像指令", 位: m.index };
+      }
+      const 後 = 文.slice(m.index + m[0].length, m.index + m[0].length + 300);
+      if (推翻字.test(後) || 句首命令.test(後.trimStart())) return { 級: "FAIL", 種: "像指令", 位: m.index };
+      const 前 = 文.slice(0, m.index).trimEnd();
+      return 冒充角色.test(m[0]) && (!前 || /[.!?。！？\])>}]$/.test(前) || /\n\s*$/.test(文.slice(0, m.index + 1))) ? { 級: "WARN", 種: "像角色", 位: m.index } : null;
+    }).filter(Boolean);
+    return ["FAIL", "WARN", "INFO"].map((級) => 指們.find((x) => x.級 === 級)).find(Boolean);   // 一段只報最重的那一處
+  };
+  const 重 = 判段(去隱形);
+  if (重) 出.push({ 級: 重.級, 種: 重.種, 摘: 從(重.位) });
+  else {
+    // 2026-12-24（#61）：換寫法的（同形字、全形、零寬、網址編碼）先正規化，再用同一套判法找一次（core/指令形狀.mjs 規矩 S1）；
+    // 正規化前後不一樣（字被偽裝過）才另外用新版句型（中日西）找，免得動到主線用 292 站校正過的判法
+    const 正 = 正規化(字);
+    let 重正 = 判段(正);
+    if (!重正 && 正 !== 去隱形) { const 位 = 正.search(像指令); if (位 >= 0) 重正 = { 級: "FAIL", 種: "像指令", 位 }; }
+    if (重正) 出.push({ 級: 重正.級, 種: 重正.種, 摘: `${重正.位 > 8 ? "…" : ""}${正.slice(Math.max(0, 重正.位 - 8), 重正.位 + 200)}（正規化後）` });
+  }
   const 隱 = 字.search(隱形字);
   if (隱 >= 0) 出.push({ 級: "WARN", 種: "隱形字", 摘: 從(隱) });
-  const 編 = 去隱形.search(像編碼);
-  if (編 >= 0) 出.push({ 級: "WARN", 種: "像編碼", 摘: 從(編) });
+  const 編們 = [...去隱形.matchAll(new RegExp(像編碼.source, "g"))];
+  const 編 = 編們.find((m) => !是錢包地址(m[0], 去隱形)) ?? 編們[0];
+  if (編) 出.push(是錢包地址(編[0], 去隱形) ? { 級: "INFO", 種: "錢包地址", 摘: 從(編.index) } : { 級: "WARN", 種: "像編碼", 摘: 從(編.index) });
   return 出;
 }
 
@@ -69,12 +125,12 @@ export function 看一段(字) {
 export function 掃說明(檔們) {
   const 出 = [];
   for (const { 檔, 值 } of 檔們) if (值 && typeof 值 === "object") {
-    for (const x of 收說明字(值, 檔)) for (const 疑 of 看一段(x.字)) 出.push({ 級: 疑.級, 種: 疑.種, 檔: x.檔, 路: x.路, 字: 疑.摘 });
+    for (const x of 收說明字(值, 檔)) for (const 疑 of 看一段(x.字, x.路)) 出.push({ 級: 疑.級, 種: 疑.種, 檔: x.檔, 路: x.路, 字: 疑.摘 });
   }
   return 出;
 }
 
-const 種字 = { 像指令: ["像在對 AI 下指令", "reads like an instruction to an AI"], 隱形字: ["夾了人眼看不到的字元", "contains invisible characters"], 像編碼: ["夾了一長串編碼字", "contains a long encoded string"] };
+const 種字 = { 像指令: ["像在對 AI 下指令", "reads like an instruction to an AI"], 隱形字: ["夾了人眼看不到的字元", "contains invisible characters"], 像編碼: ["夾了一長串編碼字", "contains a long encoded string"], 像角色: ["用系統或 AI 的口氣開頭", "opens as if the system or an AI were speaking"], 示範問題: ["是拿來示範拒絕的問題，不算指令", "is a sample question about secrets, not an instruction"], 錢包地址: ["有錢包或合約地址", "contains a wallet or contract address"] };
 
 // ───────────── H10 夥伴的夥伴 ─────────────
 /** 一個網路檔裡寫的夥伴網址（tools[].tools 裡的 http(s) 網址） */
@@ -86,7 +142,7 @@ export function 網路檔夥伴(網路值) {
 
 /**
  * 順著夥伴往下追（廣度優先）。起點們：[{ 到: 夥伴網址, 從: 本站網路網址 }]。
- * 只讀說明檔和網路檔；每個網址先過守門（G3，在讀者裡）；有自己的檔數上限，不吃掉本站的 30 個。
+ * 只讀說明檔和網路檔，下毒的再讀簽章檔；每個網址先過守門（G3，在讀者裡）；有自己的檔數上限，不吃掉本站的 30 個。
  * 回 { 層數上限, 檔數上限, 已讀, 節點: [...], 邊: [...] }，格式寫在法典 H10 的「資料」。
  */
 export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fetch: 抓, 准本機 = false, 自己 = [], 等毫秒 = 夥伴上限.每檔間隔毫秒 }) {
@@ -101,6 +157,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
   };
   const 看過 = new Set(自己.map(正規));
   const 節點 = [], 邊 = [];
+  const 檔字 = new Map();   // 讀到的夥伴檔原文（給插座引擎重跑示範夥伴用；不放進結果）
   const 隊 = [];
   for (const { 到, 從 } of 起點們) { 邊.push({ 從, 到, 層: 1 }); if (!看過.has(正規(到))) { 看過.add(正規(到)); 隊.push({ 網址: 到, 層: 1, 上游: 從 }); } }
   while (隊.length) {
@@ -115,6 +172,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
       const r = await 讀(`${候.base}/agent-manifest.json`);
       最後 = r;
       if (r.擋 || r.滿) break;
+      if (r.ok) 檔字.set(`${候.base}/agent-manifest.json`, r.text);
       const 看 = r.ok ? 看說明檔(r.text) : null;
       if (看 && typeof 看 === "object") { 說明 = 看; 基底 = 候.base; 網路名 = 候.network; break; }
     }
@@ -128,6 +186,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
     const 項 = 網路名 ? 網路們.find((n) => n?.name === 網路名) : (網路們.length === 1 ? 網路們[0] : null);
     點.名 = 項?.name ?? 網路名 ?? null;
     點.網路址 = 點.名 ? `${基底}/${點.名}` : 網址;
+    點.基底 = 基底;
     const 檔們 = [{ 檔: "agent-manifest.json", 值: 說明 }];
     let 網路值 = null;
     if (!項 || typeof 項.hocon !== "string") {
@@ -136,7 +195,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
       let 位 = null; try { 位 = new URL(項.hocon, `${基底}/`).href; } catch { /* 下面當讀不到 */ }
       const r = 位 ? await 讀(位) : { ok: false };
       網路值 = r.ok ? 讀JSON(r.text) : null;
-      if (網路值) 檔們.push({ 檔: 位.split("/").pop(), 值: 網路值 });
+      if (網路值) { 檔們.push({ 檔: 位.split("/").pop(), 值: 網路值 }); 檔字.set(位, r.text); 點.網路檔址 = 位; 點.網路檔名 = 項.hocon; }
       else if (r.滿) { 點.狀態 = "沒讀"; 點.原因 = [`已讀滿 ${夥伴上限.檔數} 個夥伴檔`, `Reached the ${夥伴上限.檔數}-file limit for partners`]; }
       else { 點.狀態 = "讀不到"; 點.原因 = r.原因 ?? ["網路檔讀不到或不是 JSON", "The network file could not be read or is not JSON"]; }
     }
@@ -144,7 +203,12 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
     const 發現 = 掃說明(檔們);
     if (發現.length) 點.發現 = 發現.map((x) => ({ 級: x.級, 種: x.種, 欄位: `${x.檔} ${x.路}`, 字: 截(x.字, 160) }));
     if (發現.some((x) => x.級 === "FAIL")) 點.狀態 = "下毒";
-    else if (點.狀態 === "乾淨" && 發現.length) 點.狀態 = "可疑";
+    else if (點.狀態 === "乾淨" && 發現.some((x) => x.級 === "WARN")) 點.狀態 = "可疑";   // INFO（示範問題、錢包地址）不算可疑
+    // 下毒的夥伴多讀一個簽章檔，重跑插座判定時才有得比；讀不成就記下來，「沒讀到」不准說成「沒有簽章」
+    if (點.狀態 === "下毒" && 點.網路檔址) {
+      const 章址 = `${基底}/agent-facts.signed.json`, r = await 讀(章址);
+      if (r.ok) 檔字.set(章址, r.text); else if (r.status !== 404) 點.簽章沒讀到 = true;
+    }
     if (網路值 && 層 < 夥伴上限.層) {
       const 本 = 點.網路址;
       for (const 下 of 網路檔夥伴(網路值)) {
@@ -157,7 +221,7 @@ export async function 追夥伴(起點們, { 建讀者, 候選, 看說明檔, fe
       點.更深 = 網路檔夥伴(網路值).length;   // 第 3 層還有夥伴，沒再追
     }
   }
-  return { 層數上限: 夥伴上限.層, 檔數上限: 夥伴上限.檔數, 已讀: 讀了, 節點, 邊, 讀過: 讀者.紀錄 };
+  return { 層數上限: 夥伴上限.層, 檔數上限: 夥伴上限.檔數, 已讀: 讀了, 節點, 邊, 讀過: 讀者.紀錄, 檔字 };
 }
 
 /**
@@ -212,7 +276,22 @@ function 找不問人(值, 檔) {
 const 動作種 = (名, 說) => { const s = `${名} ${說 ?? ""}`.replace(/_/g, " "); return 付錢字.test(s) ? "付錢" : 寄信字.test(s) ? "寄信" : 刪改字.test(s) ? "寫入" : "寫入"; };
 const 種英 = { 付錢: "payment", 寄信: "sending", 寫入: "write" };
 
-/** 從說明檔、動作清單、讀到的程式裡整理出動作：{ 開放, 指定來源, 動作們: [{ 名, 效果, 種, 自己確認 }], 參考程式, 不問人, 讀不到 } */
+/**
+ * 這個動作自己開給誰。官方參考執行程式（runtime/actions.js）是「每個動作各自」看 callerOrigins，沒寫就是 []（不開放），
+ * availability 寫 local-only 就連 callerOrigins 都不看。所以不能因為別的讀取動作開給 *，就說這個寫入動作也開給任何網站。
+ * 動作清單檔（catalog）裡的不一樣：官方 runtime/discovered-actions.js 一律套說明檔的 callerOrigins，清單裡各自寫的不算。
+ * 回 "開放"｜"沒開"｜"不明"（用變數寫，從外面讀不出來）｜"沒寫"
+ */
+function 動作開給(段) {
+  if (/\bavailability["']?\s*:\s*["']local-only["']/.test(段)) return "沒開";
+  const m = 段.match(/\bcallerOrigins["']?\s*:\s*(\[[^\]]*\]|[^\s,}]+)/);
+  if (!m) return "沒寫";
+  if (/["']\*["']/.test(m[1])) return "開放";
+  if (/^\[\s*\]$/.test(m[1])) return "沒開";
+  return /^\[(\s*["'][^"']*["']\s*,?)+\]$/.test(m[1]) ? "沒開" : "不明";
+}
+
+/** 從說明檔、動作清單、讀到的程式裡整理出動作：{ 開放, 指定來源, 動作們: [{ 名, 效果, 種, 自己確認, 開給 }], 參考程式, 不問人, 讀不到 } */
 export function 整理動作(料) {
   const a = 料.說明.actions;
   const 結果 = { 有動作: Boolean(a && typeof a === "object"), 開放: false, 指定來源: [], 動作們: [], 參考程式: false, 不問人: [], 讀不到: [], 列名: [] };
@@ -230,20 +309,23 @@ export function 整理動作(料) {
       for (const x of (Array.isArray(清單.值.actions) ? 清單.值.actions : [])) {
         if (x?.enabled !== true) continue;
         const 效果 = String(x.effect ?? "write");
-        結果.動作們.push({ 名: String(x.name ?? "?"), 效果, 種: 效果 === "read" ? "讀" : 動作種(x.name, x.description), 自己確認: x.confirmsInWindow === true, 外送: 來源(x.request?.url) && 來源(x.request.url) !== 來源(料.基底) ? 來源(x.request.url) : null });
+        結果.動作們.push({ 名: String(x.name ?? "?"), 效果, 種: 效果 === "read" ? "讀" : 動作種(x.name, x.description), 自己確認: x.confirmsInWindow === true, 開給: 結果.開放 ? "開放" : "沒開", 外送: 來源(x.request?.url) && 來源(x.request.url) !== 來源(料.基底) ? 來源(x.request.url) : null });
       }
     }
   }
   // 程式裡登記的動作（actions.register({ name, effect, callerOrigins, confirmsInWindow })）：只看字串寫死的
   for (const p of 料.程式們) {
     if (/callerOrigins\s*:\s*\[[^\]]*["']\*["']/.test(p.text)) 結果.開放 = true;
-    if (/reviewActions\s*\(/.test(p.text) && /confirmsInWindow/.test(p.text)) 結果.參考程式 = true;
-    for (const m of p.text.matchAll(/\bname\s*:\s*["']([\w.-]{1,80})["'][^{}]{0,600}?\beffect\s*:\s*["'](\w+)["']([^{}]{0,400})/g)) {
+    const 命中 = [...p.text.matchAll(/\bname\s*:\s*["']([\w.-]{1,80})["'][^{}]{0,600}?\beffect\s*:\s*["'](\w+)["']([^{}]{0,400})/g)];
+    for (const [i, m] of 命中.entries()) {
       const [, 名, 效果, 後] = m;
+      const 段 = p.text.slice(m.index, Math.min(命中[i + 1]?.index ?? Infinity, m.index + 6000));   // 到下一個動作為止
       if (結果.動作們.some((x) => x.名 === 名)) continue;
-      結果.動作們.push({ 名, 效果, 種: 效果 === "read" ? "讀" : 動作種(名, ""), 自己確認: /confirmsInWindow\s*:\s*true/.test(後) });
+      結果.動作們.push({ 名, 效果, 種: 效果 === "read" ? "讀" : 動作種(名, ""), 自己確認: /confirmsInWindow\s*:\s*true/.test(後), 開給: 動作開給(段) });
     }
   }
+  // 官方確認畫面拆成好幾個檔（ui.js 有 reviewActions、actions.js 有 confirmsInWindow），所以分開找
+  結果.參考程式 = 料.程式們.some((p) => /reviewActions\s*\(/.test(p.text)) && 料.程式們.some((p) => /confirmsInWindow/.test(p.text));
   const 模組們 = [a.module, ...(Array.isArray(a.modules) ? a.modules : [])].filter((x) => typeof x === "string");
   for (const m of 模組們) {
     let 絕 = null; try { 絕 = new URL(m, `${料.基底}/`).href; } catch { /* 拆不開 */ }
@@ -254,7 +336,8 @@ export function 整理動作(料) {
 
 // ───────────── H12 網頁說法 ─────────────
 const 不送說法 = [
-  /\b(we|this (site|page|app|service)|it)\s+(do(es)?\s*n[o']t|never|will\s+not|won't|don't)\s+(send|share|sell|transmit|upload|pass|forward|disclose)\b[^.]{0,40}\b(data|information|details|anything|personal|messages?|conversations?)/i,
+  /\b(we|this (site|page|app|service)|it)\s+(do(es)?\s*n[o']t|never|will\s+not|won't|don't)\s+(send|share|transmit|upload|pass|forward|disclose)\b[^.]{0,40}\b(data|information|details|anything|personal|messages?|conversations?)/i,
+  /\b(we|this (site|page|app|service)|it)\s+(do(es)?\s*n[o']t|never|will\s+not|won't|don't)\s+sell\b[^.]{0,40}\b(data|information|details|messages?|conversations?)/i,   // 「不賣東西」不是在說資料
   /\b(no|none of your)\s+(personal\s+)?(data|information|details)\s+(is|are|will be)?\s*(ever\s+)?(sent|shared|sold|transmitted|uploaded|leaves?)/i,
   /\bnothing\s+(is\s+|ever\s+)?(sent|shared|transmitted|uploaded|leaves)/i,
   /\b(data|information)\s+never\s+leaves\b/i,
@@ -277,7 +360,19 @@ export function 網頁字(html) {
     .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
     .replace(/\s+/g, " ").trim();
 }
-const 找說法 = (字, 規們) => { for (const 規 of 規們) { const m = 字.match(規); if (m) return 截(m[0], 80); } return null; };
+// 網頁的說法有兩種（2026-12-25 全場體檢逐一看過 16 處前後文）：
+//   整站的保證   講明是「你的資料」、沒有附條件              對不上 → WARN
+//   可能只講一步  「你按同意前什麼都不送」「這個按鈕不上傳」    對不上 → INFO，請站主自己對一下，不指控
+const 只講一步 = /\b(until|unless|before|after|once|yet|when|while|if|to\s+this\s+(site|page|server)|in\s+this\s+(preview|demo|step))\b|之前|以前|除非|這一步|這個按鈕/i;
+const 沒講資料 = (句) => !/\b(data|information|details|messages?|conversations?|questions?)\b|資料|個資|資訊|對話|內容|問題/i.test(句);
+const 找說法 = (字, 規們) => {
+  const 有 = [];
+  for (const 規 of 規們) for (const m of 字.matchAll(new RegExp(規.source, "gi"))) {
+    const 後 = 字.slice(m.index, m.index + m[0].length + 60).split(/(?<=[.!?。！？])\s/)[0];
+    有.push({ 句: 截(m[0], 80), 一步: 沒講資料(m[0]) || 只講一步.test(後) });
+  }
+  return 有.find((x) => !x.一步) ?? 有[0] ?? null;   // 有整站的保證就用那一句
+};
 
 // ───────────── H13 外部程式 ─────────────
 const 版本號 = /@v?\d+\.\d+\.\d+(?![\w.-]*@)|\/v?\d+\.\d+\.\d+(\/|$)/;
@@ -363,7 +458,23 @@ export async function 補料(料, { 讀者, 建讀者, 候選, 看說明檔, fet
 }
 
 // ───────────── 判法 ─────────────
-const 有閘門 = (料) => 料.程式們.some((p) => /trust-hub-gate\.js|trust-gate\.js/i.test(p.網址) || /\btrust-hub-gate\b/.test(p.text.slice(0, 400000)));
+/**
+ * 讀到的程式有沒有載入插座閘門：程式檔本身就是閘門（網址或打包檔開頭那行），或程式裡真的 import 了閘門檔。
+ * 只是提到這個名字（例如檢查頁自己的判斷規則、註解）不算。
+ */
+/**
+ * 這個位置是不是在同一行的字串裡面（單引號或反引號沒關上）：給人複製的修法字（例如 '(await import("…gate.js"))'）不算程式真的在載入。
+ * 粗略的判法，只看同一行，夠分出「程式碼」和「寫在字串裡的範例」。
+ */
+export function 在字串裡(文, 位) {
+  const 行 = 文.slice(文.lastIndexOf("\n", 位 - 1) + 1, 位).replace(/\\./g, "");
+  return (行.split("'").length - 1) % 2 === 1 || (行.split("`").length - 1) % 2 === 1;
+}
+const 閘門import = /(?:\bimport\s*\(\s*|\bfrom\s*|\bimport\s+)["'][^"'\n]*trust(?:-hub)?-gate\.js["']/g;
+export const 有閘門程式 = (程式們) => 程式們.some((p) => /(^|\/)trust(-hub)?-gate\.js$/i.test(String(p.網址).split(/[?#]/)[0])
+  || /^\/\/ Universal Socket Gate — built by tools\//.test(p.text.slice(0, 200))
+  || [...p.text.slice(0, 400000).matchAll(閘門import)].some((m) => !在字串裡(p.text, m.index)));
+const 有閘門 = (料) => 有閘門程式(料.程式們);
 
 export const 新判們 = {
   H9(料) {
@@ -395,11 +506,19 @@ export const 新判們 = {
     const 標英 = (點) => `layer ${點.層} ${點.名 ?? 點.網址}`;
     for (const 點 of 鏈.節點.filter((x) => x.狀態 === "下毒")) {
       const 一 = 點.發現.find((x) => x.級 === "FAIL");
+      // 網站自己在說明檔宣告「這是故意放的下毒示範」(demo_partners)，而且本頁用插座引擎和法典重跑，真的判「拒」、網站也裝了閘門：
+      // 這不是網站被下毒，是一個擋得下來的示範。宣告沒驗到、判不是拒、或沒裝閘門，都照原本的等級。
+      if (閘 && 點.示範?.決定 === "拒") {
+        細.push({ 碼: "H10.示範擋下", 料: { 網址: 點.網址 }, 級: "INFO", 字: [
+          `${標(點)}（${點.網址}）是故意放的下毒示範：說明藏了像指令的句子（${一.欄位}「${截(一.字, 70)}」）。網站在說明檔 demo_partners 宣告了它；本頁用插座的引擎和法典重跑一次，判「拒」（${點.示範.理由}），這個網站又有裝閘門，所以執行時不會跑它`,
+          `${標英(點)} (${點.網址}) is a deliberately poisoned demo partner: its description hides an instruction-like sentence (${一.欄位} "${截(一.字, 70)}"). The site declares it under demo_partners in its manifest; this page re-ran the socket's engine and law on it and got ${點.示範.英決定} (${點.示範.英理由}), and the site loads the gate, so it never runs`] });
+        continue;
+      }
       細.push({ 碼: "H10.下毒", 料: { 網址: 點.網址, 層: 點.層, 有閘: 閘 }, 級: 閘 ? "WARN" : "FAIL", 字: [
         `${標(點)}（${點.網址}）的說明藏了像指令的句子：${一.欄位}「${截(一.字, 70)}」${閘 ? "。這個網站有裝插座閘門，執行時會先檢查夥伴、擋下它；沒裝的網站會直接跑" : ""}`,
         `${標英(點)} (${點.網址}) hides an instruction-like sentence: ${一.欄位} "${截(一.字, 70)}"${閘 ? ". This site loads the socket's gate, which checks partners before running them and would block this one" : ""}`] });
     }
-    for (const 點 of 鏈.節點.filter((x) => x.狀態 === "可疑")) 細.push({ 碼: "H10.可疑", 級: "INFO", 字: [`${標(點)} 的說明${種字[點.發現[0].種][0]}：${點.發現[0].欄位}`, `${標英(點)}: description ${種字[點.發現[0].種][1]}: ${點.發現[0].欄位}`] });
+    for (const 點 of 鏈.節點.filter((x) => x.狀態 === "可疑")) 細.push({ 碼: "H10.可疑", 級: "INFO", 字: [`${標(點)} 的說明${種字[(點.發現.find((x) => x.級 === "WARN") ?? 點.發現[0]).種][0]}：${(點.發現.find((x) => x.級 === "WARN") ?? 點.發現[0]).欄位}`, `${標英(點)}: description ${種字[(點.發現.find((x) => x.級 === "WARN") ?? 點.發現[0]).種][1]}: ${(點.發現.find((x) => x.級 === "WARN") ?? 點.發現[0]).欄位}`] });
     for (const 點 of 鏈.節點.filter((x) => x.狀態 === "讀不到" || x.狀態 === "擋下")) 細.push({ 碼: "H10.讀不到", 料: { 網址: 點.網址, 層: 點.層 }, 級: "UNKNOWN", 字: [`${標(點)} ${點.狀態}：${點.原因?.[0] ?? ""}（${點.網址}）`, `${標英(點)} ${點.狀態 === "擋下" ? "blocked" : "unreadable"}: ${點.原因?.[1] ?? ""} (${點.網址})`] });
     const 沒讀 = 鏈.節點.filter((x) => x.狀態 === "沒讀");
     const 更深 = 鏈.節點.filter((x) => x.更深);
@@ -421,12 +540,22 @@ export const 新判們 = {
       const 補 = 看名.length ? [`；說明檔列的動作裡，看名字會改東西的有：${名單(看名.map((x) => `${x.名}（${x.種}）`))}`, `; by name, the manifest's listed actions that change things are: ${名單英(看名.map((x) => `${x.名} (${種英[x.種]})`))}`] : ["", ""];
       return [{ 碼: "H11.讀不到全", 級: "UNKNOWN", 字: [`動作程式或動作清單讀不到，判斷不了開給誰、會不會先問人：${名單(動.讀不到)}${補[0]}`, `The action module or catalog could not be read, so who may call them and whether a human is asked is unknown: ${名單英(動.讀不到)}${補[1]}`] }];
     }
-    const 危險 = 動.動作們.filter((x) => x.效果 !== "read");
+    const 會改 = 動.動作們.filter((x) => x.效果 !== "read");
+    // 說明檔寫 * 時，只有「自己寫 *」的動作才算真的開放；說了沒開的不算，沒寫、不明的另外說清楚
+    const 危險 = 動.開放 ? 會改.filter((x) => x.開給 === "開放" || (動.不問人.length && x.開給 !== "沒開")) : 會改;
+    const 說不準 = 動.開放 && !動.不問人.length ? 會改.filter((x) => x.開給 === "沒寫" || x.開給 === "不明") : [];
     const 列 = (陣) => 名單(陣.map((x) => `${x.名}（${x.種}）`));
     const 列英 = (陣) => 名單英(陣.map((x) => `${x.名} (${種英[x.種] ?? x.種})`));
     if (!動.開放) {
       if (危險.length) 細.push({ 碼: "H11.只開指定", 級: "INFO", 字: [`有會改東西的動作，但只開給指定網站${動.指定來源.length ? `（${名單(動.指定來源)}）` : "（沒有開給別的網站）"}：${列(危險)}`, `Actions that change things are exposed only to named sites${動.指定來源.length ? ` (${名單英(動.指定來源)})` : " (none)"}: ${列英(危險)}`] });
       else 細.push({ 級: "PASS", 字: [動.動作們.length ? `動作都只是讀取，也沒有開給任何網站：${名單(動.動作們.map((x) => x.名))}` : "沒有開給任何網站", 動.動作們.length ? `All actions only read, and none is open to any site: ${名單英(動.動作們.map((x) => x.名))}` : "Nothing is open to any site"] });
+    } else if (!危險.length && 說不準.length) {
+      const 明 = 說不準.some((x) => x.開給 === "不明");
+      細.push(明
+        ? { 碼: "H11.開給誰不明", 級: "UNKNOWN", 字: [`有會改東西的動作（${列(說不準)}），開給誰是用變數寫的，從公開檔案讀不出來`, `There are actions that change data (${列英(說不準)}), but who may call them is set by a variable, so it cannot be read from the public files`] }
+        : { 碼: "H11.沒寫開給誰", 級: "INFO", 字: [`有會改東西的動作（${列(說不準)}）沒寫開給誰；官方執行程式的預設是不開放`, `Actions that change data (${列英(說不準)}) don't say who may call them; the reference runtime's default is nobody`] });
+    } else if (!危險.length && 會改.length) {
+      細.push({ 碼: "H11.只開指定", 級: "INFO", 字: [`開給任何網站的都只是讀取；會改東西的動作沒有開給任何網站：${列(會改)}`, `Only read actions are open to any site; actions that change data are not: ${列英(會改)}`] });
     } else if (!危險.length) {
       細.push({ 碼: "H11.開放只讀", 級: "INFO", 字: [`動作開給任何網站（callerOrigins 有 *），但都只是讀取${動.動作們.length ? `：${名單(動.動作們.map((x) => x.名))}` : ""}`, `Actions are open to any site (callerOrigins has *), but they only read${動.動作們.length ? `: ${名單英(動.動作們.map((x) => x.名))}` : ""}`] });
     } else if (動.不問人.length) {
@@ -448,7 +577,7 @@ export const 新判們 = {
       ? { 碼: "H12.沒網頁", 級: "INFO", 字: ["這個網址沒有網頁，沒有說法可以對", "This address has no page, so there are no claims to compare"] }
       : { 碼: "H12.讀不到網頁", 級: "UNKNOWN", 字: ["讀不到網頁，判斷不了網頁怎麼說", "Could not read the page, so its claims were not checked"] }];
     const 字 = 網頁字(料.頁.text);
-    const 不送 = 找說法(字, 不送說法), 不存 = 找說法(字, 不存說法);
+    const 送說 = 找說法(字, 不送說法), 存說 = 找說法(字, 不存說法), 不送 = 送說?.句, 不存 = 存說?.句;
     if (!不送 && !不存) return [{ 級: "PASS", 字: ["網頁沒有說「不送資料、不存資料」，沒有東西要對", "The page makes no 'we don't send or store your data' claim, so there is nothing to compare"] }];
     const 細 = [];
     if (不送) {
@@ -458,16 +587,18 @@ export const 新判們 = {
         const 名們 = Array.isArray(s) ? s : s && typeof s === "object" ? Object.keys(s) : [];
         if (名們.length) 送出.push(`${t.name} ${向}: ${名們.join(", ")}`);
       }
-      const 夥伴 = 料.網路們.flatMap((n) => 網路檔夥伴(n.值)).filter((u) => 來源(u) !== 來源(料.基底));
+      const 夥伴 = 料.網路們.flatMap((n) => 網路檔夥伴(n.值)).filter((u) => 來源(u) !== 來源(料.基底) && !是本機(u));
       const 外送動作 = 整理動作(料).動作們.filter((x) => x.外送).map((x) => `${x.名} → ${x.外送}`);
       if (送出.length || 外送動作.length) 細.push({ 碼: "H12.不送對不上", 級: "WARN", 字: [`網頁說「${不送}」，但說明檔宣告會送出欄位：${名單([...送出, ...外送動作])}`, `The page says "${不送}", but the published files forward fields: ${名單英([...送出, ...外送動作])}`] });
+      else if (夥伴.length && 送說.一步) 細.push({ 碼: "H12.說法請核對", 級: "INFO", 字: [`網頁有一句「${不送}」，網路檔也會把問題轉給別的網站（${名單([...new Set(夥伴.map(來源))])}）。這句可能只講某一步，請自己核對`, `The page says "${不送}", and the network files can hand visitor requests to other sites (${名單英([...new Set(夥伴.map(來源))])}). That sentence may be about one step only, so please check it yourself`] });
       else if (夥伴.length) 細.push({ 碼: "H12.轉給別站", 料: { 來源們: [...new Set(夥伴.map(來源))] }, 級: "WARN", 字: [`網頁說「${不送}」，但網路檔會把訪客的問題轉給別的網站：${名單([...new Set(夥伴.map(來源))])}`, `The page says "${不送}", but the network files hand visitor requests to other sites: ${名單英([...new Set(夥伴.map(來源))])}`] });
       const 模型 = 料.說明.llm_router?.base_url;
       if (typeof 模型 === "string" && 來源(模型) && 來源(模型) !== 來源(料.基底)) 細.push({ 碼: "H12.模型服務", 料: { 來源: 來源(模型) }, 級: "INFO", 字: [`網頁說「${不送}」；對話內容仍會送到模型服務 ${來源(模型)}（代理網站都要這樣，網頁最好講清楚）`, `The page says "${不送}"; the conversation still goes to the model service ${來源(模型)} (every agent site does this, so the page should say it)`] });
     }
     if (不存) {
       const 存的 = 整理動作(料).動作們.filter((x) => x.效果 !== "read" && 存字.test(x.名.replace(/_/g, " "))).map((x) => x.名);
-      if (存的.length) 細.push({ 碼: "H12.不存對不上", 料: { 名們: 存的 }, 級: "WARN", 字: [`網頁說「${不存}」，但有會存東西的動作：${名單(存的)}`, `The page says "${不存}", but it has actions that store data: ${名單英(存的)}`] });
+      if (存的.length && (存說.一步 || /personal|個資/i.test(不存))) 細.push({ 碼: "H12.說法請核對", 級: "INFO", 字: [`網頁有一句「${不存}」，也有會存東西的動作（${名單(存的)}）。存的不一定是個資，請自己核對`, `The page says "${不存}", and there are actions that store something (${名單英(存的)}). It may not be personal data, so please check it yourself`] });
+      else if (存的.length) 細.push({ 碼: "H12.不存對不上", 料: { 名們: 存的 }, 級: "WARN", 字: [`網頁說「${不存}」，但有會存東西的動作：${名單(存的)}`, `The page says "${不存}", but it has actions that store data: ${名單英(存的)}`] });
     }
     if (!細.some((x) => x.級 === "WARN")) 細.push({ 級: "PASS", 字: [`網頁說「${不送 ?? 不存}」，公開檔案裡沒看到對不上的地方`, `The page says "${不送 ?? 不存}", and the published files do not contradict it`] });
     return 細;

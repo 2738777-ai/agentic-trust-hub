@@ -4,7 +4,7 @@
 import { SecretScan } from "../vendor/agentic-web/secret_scan.mjs";
 import { 健檢法典, 允許等級, 修法表 } from "./健檢法典.mjs";
 import { 是IP, 是內網IP, 是本機, 整理主機 } from "./內網位址.mjs";
-import { 補料, 新判們, 接夥伴鏈 } from "./健檢新六條.mjs";
+import { 補料, 新判們, 接夥伴鏈, 有閘門程式, 在字串裡 } from "./健檢新六條.mjs";
 
 export const 上限 = { 檔數: 30, 位元組: 2_000_000, 毫秒: 15_000, 程式檔: 20, 網路檔: 5 };
 
@@ -143,11 +143,39 @@ export function 拆import(js, 基準) {
   const 出 = new Set();
   for (const m of js.matchAll(/(?:\bimport|\bexport)\s[^'";]*?\bfrom\s*["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']\s*\)|\bimport\s*["']([^"']+)["']/g)) {
     const 路 = m[1] || m[2] || m[3];
-    if (!/\.m?js(\?|$)/.test(路)) continue;
+    if (!/\.m?js(\?|$)/.test(路) || 在字串裡(js, m.index)) continue;   // 寫在字串裡給人複製的範例不算載入
     const 網址 = 解析(路, 基準);
     if (網址) 出.add(網址);
   }
   return [...出];
+}
+
+const 去尾 = (u) => String(u).split("#")[0].split("?")[0].replace(/\/index\.html?$/i, "/").replace(/\/$/, "");
+/** 這一頁自己有沒有跑代理：宣告說明檔連結、讀到參考執行程式或同意畫面、或載入插座閘門 */
+export function 跑代理(網頁, 程式們) {
+  if (!網頁) return false;
+  if (網頁.說明檔連結) return true;
+  return 有閘門程式(程式們) || 同意狀態({ 程式們 }) !== "不明";
+}
+
+/** 一頁自己的程式檔（同來源才讀，順著 import 走，最多 20 個；說明檔的動作程式和程式包也算） */
+async function 讀程式們(讀者, 頁, 網頁, 說明, 基底, 最多 = 上限.程式檔) {
+  const 頁來 = 頁.ok ? 來源(頁.url) : 來源(基底);
+  const 程式們 = [];
+  const 待讀 = [];
+  if (網頁) { for (const s of 網頁.程式) 待讀.push(s.網址); 待讀.push(...拆import(網頁.內嵌, 頁.url)); }
+  for (const 相對 of [說明.actions?.module, 說明.coded_tools?.bundle]) { const a = typeof 相對 === "string" ? 解析(相對, `${基底}/`) : null; if (a) 待讀.push(a); }
+  const 看過 = new Set();
+  while (待讀.length && 程式們.length < 最多 && 讀者.已讀 < 上限.檔數) {
+    const a = 待讀.shift();
+    if (看過.has(a) || 來源(a) !== 頁來) continue;
+    看過.add(a);
+    const r = await 讀者.讀(a);
+    if (!r.ok) continue;
+    程式們.push({ 網址: a, text: r.text });
+    for (const x of 拆import(r.text, a)) if (!看過.has(x)) 待讀.push(x);
+  }
+  return 程式們;
 }
 
 // ───────────── 主流程 ─────────────
@@ -216,35 +244,40 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
   const 判定們 = 核 && 法典文字 ? await 插座判(核, 核.翻譯(法典文字), { 讀者, 基底, 說明檔網址, 說明, linksR, 網路們 }) : null;
 
   // 4. 網頁自己的程式檔（同來源才讀，順著 import 走，最多 20 個）
-  const 頁來 = 頁.ok ? 來源(頁.url) : 來源(基底);
-  const 程式們 = [];
-  const 待讀 = [];
-  if (網頁) { for (const s of 網頁.程式) 待讀.push(s.網址); 待讀.push(...拆import(網頁.內嵌, 頁.url)); }
-  for (const 相對 of [說明.actions?.module, 說明.coded_tools?.bundle]) { const a = typeof 相對 === "string" ? 解析(相對, `${基底}/`) : null; if (a) 待讀.push(a); }
-  const 看過 = new Set();
-  while (待讀.length && 程式們.length < 上限.程式檔 && 讀者.已讀 < 上限.檔數) {
-    const a = 待讀.shift();
-    if (看過.has(a) || 來源(a) !== 頁來) continue;
-    看過.add(a);
-    const r = await 讀者.讀(a);
-    if (!r.ok) continue;
-    程式們.push({ 網址: a, text: r.text });
-    for (const x of 拆import(r.text, a)) if (!看過.has(x)) 待讀.push(x);
+  const 首頁網址 = `${基底}/`;
+  const 是子頁 = 頁.ok && 去尾(頁.url) !== 去尾(首頁網址) && 來源(頁.url) === 來源(首頁網址) && !網頁?.說明檔連結;
+  // 子頁先只讀 8 個程式檔看它跑不跑代理，留額度給首頁（總共 30 個檔的上限不變，G4）
+  let 程式們 = await 讀程式們(讀者, 頁, 網頁, 說明, 基底, 是子頁 ? 8 : 上限.程式檔);
+  // 4b. 貼的是同一個網站的子頁（例如檢查頁、說明頁），那一頁不跑代理：頁面相關的檢查改看代理所在的首頁。
+  //     判斷「跑代理」只看頁面自己的訊號：宣告說明檔連結、載入參考執行程式（同意畫面）、或載入插座閘門。
+  //     首頁也不跑代理（或讀不到）就照舊看貼的那一頁，不猜。原本那頁的 CSP 仍照實寫在 H6（值得知道）。
+  let 頁用 = 頁, 網頁用 = 網頁, 換頁 = null;
+  if (是子頁 && !跑代理(網頁, 程式們)) {
+    const 首 = await 讀者.讀(首頁網址);
+    const 首網頁 = 首.ok && /<html|<script|<head|<!doctype/i.test(首.text) ? 拆網頁(首.text, 首.url) : null;
+    if (首網頁) {
+      const 首程式們 = await 讀程式們(讀者, 首, 首網頁, 說明, 基底);
+      if (跑代理(首網頁, 首程式們)) {
+        換頁 = { 原: 頁.url, 用: 首.url, 原CSP: 網頁?.csp ?? null, 原頁: 頁, 原程式們: 程式們 };
+        頁用 = 首; 網頁用 = 首網頁; 程式們 = 首程式們;
+      }
+    }
   }
 
   const 本機站 = 准本機 && 是本機(new URL(基底).hostname);   // 判法只對「被檢查的網站本身在本機」放寬 localhost
-  // 5. H9～H14 要多讀的：動作清單（本站的公開檔）、夥伴鏈（H10，夥伴的說明檔和網路檔，另有上限）
+  // 5. H9～H14 要多讀的：動作清單（本站的公開檔）、夥伴鏈（H10，夥伴的說明檔和網路檔，下毒的再讀簽章檔，另有上限）
   const links夥伴 = links ? 挑網址(links, "links.json").map((x) => x.值).filter((v) => /^https?:\/\//i.test(v)) : [];
   const 加 = await 補料({ 說明, 基底, 網路們, 程式們 }, { 讀者, 建讀者, 候選, 看說明檔, fetch: 抓, 准本機, 夥伴們: links夥伴, 等毫秒: 夥伴間隔毫秒, 追: 追夥伴 });
-  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁, 網頁, 程式們, 頁來源, 准本機: 本機站, 判定們, ...加 };
+  if (核 && 法典文字 && 加.夥伴鏈) await 重跑示範夥伴(核, 核.翻譯(法典文字), 說明, 加.夥伴鏈, 來源(基底));
+  const 料 = { 網址, 基底, 說明, 說明檔網址, links, 網路們, 頁: 頁用, 網頁: 網頁用, 程式們, 頁來源, 准本機: 本機站, 判定們, 換頁, ...加 };
   const 結果 = 健檢法典.map((條) => {
     const 細 = 附修法(判們[條.id](料));
     const 級 = 收斂(條.id, 細);
     return { id: 條.id, 級, 細 };
   });
   const 讀過 = [...讀者.紀錄, ...(加.夥伴鏈?.讀過 ?? []).map((x) => ({ ...x, 夥伴: true }))];
-  const { 讀過: _夥伴讀過, ...夥伴鏈 } = 加.夥伴鏈 ?? {};
-  return { 網址, 網站: 基底, 結果, 流向: 接夥伴鏈(算流向(料), 加.夥伴鏈), 讀過, ...(加.夥伴鏈 ? { 夥伴鏈 } : {}) };
+  const { 讀過: _夥伴讀過, 檔字: _檔字, ...夥伴鏈 } = 加.夥伴鏈 ?? {};
+  return { 網址, 網站: 基底, 結果, 流向: 接夥伴鏈(算流向(料), 加.夥伴鏈), 讀過, ...(加.夥伴鏈 ? { 夥伴鏈 } : {}), ...(換頁 ? { 換頁: { 原: 換頁.原, 用: 換頁.用 } } : {}) };
 }
 
 /**
@@ -275,6 +308,33 @@ async function 插座判(核, 法, { 讀者, 基底, 說明檔網址, 說明, li
     出.push({ 名: n.名, 沒結果, 決定, 理由: 理由.map((r) => ({ ...r, 英器: 核.英文器(r.器), 英格: 核.英文格(r.格), 說明: String(說明們[r.器] ?? "").slice(0, 300) })), 英決定: 核.英文格(決定) });
   }
   return 出;
+}
+
+/** 說明檔 demo_partners：網站自己宣告「故意放的示範夥伴」的網址們（字串或 { url }） */
+export function 示範夥伴們(說明) {
+  const 列 = Array.isArray(說明?.demo_partners) ? 說明.demo_partners : [];
+  return new Set(列.map((x) => (typeof x === "string" ? x : x?.url)).filter((x) => typeof x === "string").map((x) => { try { return new URL(x).href.replace(/\/$/, ""); } catch { return null; } }).filter(Boolean));
+}
+
+/**
+ * 宣告成示範、又被掃出下毒的夥伴：用插座同一份引擎和法典重跑一次（跟閘門 trust-gate.js 的「檢查夥伴」一樣），
+ * 檔案只用剛剛追夥伴時讀到的原文，沒讀過的一律當 404，不多讀（G1、G4）。結果寫在節點的 示範。
+ */
+async function 重跑示範夥伴(核, 法, 說明, 鏈, 本來源) {
+  const 示範 = 示範夥伴們(說明);
+  if (!示範.size) return;
+  for (const 點 of 鏈.節點) {
+    if (點.簽章沒讀到) continue;   // 少一份檔就不算驗過，照原本的等級
+    if (點.狀態 !== "下毒" || !點.網路檔址 || !示範.has(String(點.網址).replace(/\/$/, ""))) continue;
+    const 拿 = (網址) => (鏈.檔字.has(網址) ? { status: 200, text: 鏈.檔字.get(網址) } : { status: 404, text: "" });
+    const fetchImpl = async (目標) => { const r = 拿(new URL(typeof 目標 === "string" ? 目標 : 目標.url).href); return new Response(r.text, { status: r.status }); };
+    const 讀JSON = async (f) => { const r = 拿(new URL(f, `${點.基底}/`).href); if (r.status !== 200) throw new Error(`${f} (${r.status})`); return JSON.parse(r.text); };
+    try {
+      const { 結果們 } = await 核.全部檢查({ 網路網址: 點.網路檔址, fetchImpl, pageOrigin: 本來源, 讀JSON, 網路檔名: 點.網路檔名 });
+      const { 決定, 理由 } = 核.判定(法, 結果們);
+      點.示範 = { 決定, 英決定: 核.英文格(決定), 理由: 理由.map((r) => `${核.英文器(r.器)} 說 ${r.代碼}`).join("；"), 英理由: 理由.map((r) => `${核.英文器(r.器)} says ${r.代碼}`).join("; ") };
+    } catch { /* 跑不出來就不算驗過，照原本的等級 */ }
+  }
 }
 
 /**
@@ -326,6 +386,13 @@ export function 同意狀態(料) {
   return 參考 ? (有掛 ? "先問" : "不問") : "不明";
 }
 const 夥伴來源們 = (料) => [...new Set(夥伴們(料).map(正規來源).filter(Boolean))];
+/** CSP 裡允許任何網站的圖片或連線指令（沒寫就看 default-src） */
+const CSP寬們 = (csp) => {
+  const 指令 = Object.fromEntries(String(csp).split(";").map((s) => s.trim().split(/\s+/)).filter((a) => a[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
+  const 寬 = (名) => { const v = 指令[名] ?? 指令["default-src"]; return !v || v.some((x) => x === "*" || x === "https:" || x === "http:"); };
+  return ["img-src", "connect-src"].filter(寬);
+};
+const 頁名 = (u) => { try { const x = new URL(u); return decodeURIComponent(x.pathname.split("/").pop() || x.pathname); } catch { return String(u); } };
 /** 照這個網站的模型服務和夥伴算出 CSP 該准的連線去處（給修法用） */
 const 該准的去處 = (料) => {
   const r = 料.說明.llm_router;
@@ -334,7 +401,7 @@ const 該准的去處 = (料) => {
 
 /**
  * 資料流向（只用公開檔案推算，不是實際流量）：每個代理網路會叫哪些網站、送出什麼。
- * 回 { 網路們: [{ 名, 前台, 模型, 夥伴們, 內部, 本頁工具 }], 政策 }
+ * 回 { 網路們: [{ 名, 前台, 標題（說明檔 networks[].title，畫面顯示用）, 模型, 夥伴們, 內部, 本頁工具 }], 政策 }
  *  模型：{ 來源, 主機, 付: "網站"|"訪客", 模型名, 假 }｜null（沒寫 llm_router）
  *  夥伴：{ 網址, 來源, 名, 種類: "代理"|"MCP", 准, 同意: "先問"|"不問"|"不明"|"會被拒"|"不用問", 私密: [欄位名]（["*"]＝全部）, 經由, 夥伴們: [] }
  *  夥伴們可以再有夥伴們（多層）：這頁不去讀夥伴（G1），所以第二層以後留給讀得到的檢查補上。
@@ -368,8 +435,9 @@ export function 算流向(料) {
       const 同站 = 源 === 本來源;
       夥伴們.push({ 網址: 參, 來源: 源, 名: 路名, 種類, 准, 同意: !准 ? "會被拒" : 同站 ? "不用問" : 同意, 私密, 經由: t.name ?? null, 夥伴們: [] });
     }
+    const 項 = (Array.isArray(料.說明.networks) ? 料.說明.networks : []).find((x) => x?.name === n.名);
     return {
-      名: n.名 ?? null, 前台,
+      名: n.名 ?? null, 前台, 標題: typeof 項?.title === "string" && 項.title.trim() ? 項.title.trim().slice(0, 60) : null,
       模型: r && typeof r.base_url === "string" ? { 來源: 正規來源(r.base_url), 主機: 主機(r.base_url), 付: r.publisher_funded === true ? "網站" : "訪客", 模型名: typeof 模型名 === "string" ? 模型名 : null, 假: r.mock === true } : null,
       夥伴們, 內部: [...內部].filter((x) => x !== 前台), 本頁工具,
     };
@@ -384,7 +452,9 @@ const 判們 = {
   H8(料) {
     if (!料.判定們) return [{ 碼: "H8.沒引擎", 級: "UNKNOWN", 字: ["這次沒有載入插座引擎", "The socket's engine was not loaded this time"] }];
     if (!料.判定們.length) return [{ 碼: "H8.沒網路", 級: "UNKNOWN", 字: ["說明檔沒有列出代理網路", "The manifest lists no agent network"] }];
-    return 料.判定們.map((v) => {
+    const 標題 = (名) => { const n = (Array.isArray(料.說明.networks) ? 料.說明.networks : []).find((x) => x?.name === 名); return typeof n?.title === "string" && n.title.trim() ? n.title.trim().slice(0, 60) : 名; };
+    return 料.判定們.map((原) => {
+      const v = { ...原, 名: 標題(原.名) };
       if (v.讀不到) return { 碼: "H8.讀不到", 料: { 名: v.名 }, 級: "UNKNOWN", 字: [`${v.名 ?? "?"}：網路檔讀不到，判不了`, `${v.名 ?? "?"}: the network file could not be read, so there is no decision`] };
       const 中 = v.理由.map((r) => `${r.英器} 說 ${r.代碼} → ${r.格}`).join("；"), 英 = v.理由.map((r) => `${r.英器} says ${r.代碼} → ${r.英格}`).join("; ");
       if (v.沒結果) return { 碼: "H8.沒結果", 級: "UNKNOWN", 字: [`${v.名}：有檢查工具跑不出結果（${中}）`, `${v.名}: a checker gave no result (${英})`] };
@@ -416,6 +486,7 @@ const 判們 = {
       ...料.網路們.filter((n) => n.讀?.ok).map((n) => [n.網址.split("/").pop(), n.讀.text, n.值]),
       ...(料.頁.ok ? [["網頁 page", 料.頁.text, undefined]] : []),
       ...料.程式們.map((p) => [p.網址.split("/").pop(), p.text, undefined]),
+      ...(料.換頁 ? [[`網頁 page ${頁名(料.換頁.原)}`, 料.換頁.原頁.text, undefined], ...料.換頁.原程式們.filter((p) => !料.程式們.some((q) => q.網址 === p.網址)).map((p) => [p.網址.split("/").pop(), p.text, undefined])] : []),
     ];
     const 細 = [];
     for (const [名, 文, 值] of 檔們) {
@@ -444,6 +515,7 @@ const 判們 = {
     const 同意 = 同意狀態(料);
     if (同意 === "不問") 細.push({ 碼: "H3.沒裝同意", 級: "WARN", 字: ["用了參考執行程式，但讀到的程式都沒裝同意畫面（onConsent）；參考程式沒裝時會直接放行", "Uses the reference runtime, but none of the scripts read attach a consent screen (onConsent); without one the reference runtime allows the contact"] });
     else if (同意 === "先問") 細.push({ 碼: "H3.有同意", 級: "PASS", 字: ["看得到同意畫面（onConsent 有裝）", "A consent screen is attached (onConsent is set)"] });
+    else if (!細.some((x) => x.級 === "WARN") && ["ask_visitor", "ask"].includes(政策?.consent)) 細.push({ 碼: "H3.宣告先問", 級: "INFO", 字: ["說明檔 peer_policy 宣告找夥伴前先問訪客（consent: ask_visitor）；這是網站自己說的，讀到的程式裡看不到同意畫面，要實際操作才驗得到", "The manifest's peer_policy declares that visitors are asked before any partner call (consent: ask_visitor); this is the site's own claim, and no consent screen was found in the scripts read, so only using the site can confirm it"] });
     else if (!細.some((x) => x.級 === "WARN")) 細.push({ 碼: "H3.看不到", 級: "UNKNOWN", 字: ["沒讀到參考執行程式，同意畫面要實際操作才看得到", "The reference runtime was not found in the scripts read; a consent screen can only be seen by using the site"] });
     return 細;
   },
@@ -500,11 +572,17 @@ const 判們 = {
     if (料.網頁) {
       if (料.網頁.csp == null) 細.push({ 碼: "H6.沒CSP", 料: { 去處: 該准的去處(料) }, 級: "UNKNOWN", 字: ["網頁沒寫 CSP 標籤（可能用 HTTP 標頭送，瀏覽器跨站讀不到）", "The page has no CSP <meta> tag (it may send one as an HTTP header, which a browser cannot read across sites)"] });
       else {
-        const 指令 = Object.fromEntries(料.網頁.csp.split(";").map((s) => s.trim().split(/\s+/)).filter((a) => a[0]).map(([k, ...v]) => [k.toLowerCase(), v]));
-        const 寬 = (名) => { const v = 指令[名] ?? 指令["default-src"]; return !v || v.some((x) => x === "*" || x === "https:" || x === "http:"); };
-        const 寬們 = ["img-src", "connect-src"].filter(寬);
+        const 寬們 = CSP寬們(料.網頁.csp);
         if (寬們.length) 細.push({ 碼: "H6.CSP太寬", 料: { 去處: 該准的去處(料) }, 級: "WARN", 字: [`CSP 的 ${寬們.join("、")} 允許任何網站：被塞指令時可用圖片或連線把資料帶出去`, `CSP ${寬們.join(", ")} allows any site: an injected instruction could carry data out in an image or request URL`] });
         else 細.push({ 碼: "H6.好", 級: "PASS", 字: ["CSP 有限制圖片和連線的去處", "The CSP limits where images and requests can go"] });
+      }
+      if (料.換頁) {
+        const 名 = 頁名(料.換頁.原), 首 = 料.換頁.用;
+        const 原寬 = 料.換頁.原CSP == null ? null : CSP寬們(料.換頁.原CSP);
+        const 前 = [`你貼的是子頁 ${名}，它不跑代理（沒有同意畫面、沒有載入閘門），所以這條看的是代理所在的首頁 ${首}。`, `You pasted the sub-page ${名}, which runs no agent (no consent screen, no gate), so this check reads the agent page ${首}.`];
+        if (原寬 == null) 細.push({ 碼: "H6.子頁沒CSP", 料: { 頁: 名 }, 級: "INFO", 字: [`${前[0]}${名} 自己沒寫 CSP 標籤；那頁沒有代理、不呼叫模型，被塞指令也沒有誰會照做`, `${前[1]} ${名} has no CSP tag of its own; it has no agent and calls no model, so an injected instruction has nothing to follow it`] });
+        else if (原寬.length) 細.push({ 碼: "H6.子頁寬", 料: { 頁: 名 }, 級: "INFO", 字: [`${前[0]}${名} 自己的 CSP ${原寬.join("、")} 允許任何網站：那頁沒有代理、不呼叫模型，被塞指令也沒有誰會照做（例如檢查頁本來就要去讀別的網站）`, `${前[1]} ${名}'s own CSP ${原寬.join(", ")} allows any site: that page has no agent and calls no model, so an injected instruction has nothing to follow it (a checker page, for example, has to read other sites)`] });
+        else 細.push({ 碼: "H6.子頁", 料: { 頁: 名 }, 級: "INFO", 字: [`${前[0]}${名} 自己的 CSP 也有限制`, `${前[1]} ${名}'s own CSP is limited too`] });
       }
       const 外站 = 料.網頁.程式.filter((s) => 來源(s.網址) !== (料.頁.ok ? 來源(料.頁.url) : null) && !s.integrity).map((s) => s.網址);
       if (外站.length) 細.push({ 碼: "H6.外站沒驗證", 料: { 網址: 外站[0] }, 級: "WARN", 字: [`外站程式沒有 integrity 驗證：${名單(外站)}`, `Third-party scripts without integrity: ${名單英(外站)}`] });

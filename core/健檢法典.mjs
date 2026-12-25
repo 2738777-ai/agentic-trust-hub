@@ -6,7 +6,7 @@
 // 總規矩（每一條檢查都要守）：
 //  G1 只讀公開檔案：說明檔 agent-manifest.json、links.json、說明檔列出的網路檔、網址那一頁、那一頁自己的程式檔。
 //     不登入、不送表單、不呼叫任何模型、不碰夥伴網站（夥伴網址只當文字看）。
-//     唯一例外是 H10「夥伴的夥伴」：只讀夥伴的說明檔和網路檔（夥伴本來就公開給別的網站讀的檔），
+//     唯一例外是 H10「夥伴的夥伴」：只讀夥伴的說明檔和網路檔，掃到下毒時再多讀一個簽章檔（夥伴本來就公開給別的網站讀的檔），
 //     最多 3 層、另外最多 12 個檔、每讀一個停 0.3 秒；一樣過 G3 守門、不帶 Cookie，不呼叫夥伴的代理、不呼叫模型。
 //  G2 在訪客自己的瀏覽器裡讀（不經過我們的伺服器），所以這頁不可能變成我們伺服器的偽造請求（SSRF）破口。
 //  G3 瀏覽器端也要擋：只准 https、不准網址夾帳號密碼、不准 IP 寫法的內網或本機、只准預設連接埠；
@@ -62,6 +62,7 @@ export const 健檢法典 = [
       ["WARN", "用了參考執行程式，但讀到的程式都沒裝同意畫面（參考程式沒裝時會直接放行）"],
       ["INFO", "links.json 或網路檔指到的夥伴不在 allowed_peers（執行時會被拒）"],
       ["PASS", "清單制，而且看得到同意畫面；或清單是空的、根本不找別的網站"],
+      ["INFO", "讀到的程式裡看不到同意畫面，但說明檔 peer_policy 宣告先問訪客（consent: ask_visitor；網站自己說的，沒驗到）"],
       ["UNKNOWN", "沒用參考執行程式，同意畫面要實際操作才看得到"],
     ],
     規格: ["§3.2 Consent、§5 Consent before contact", "§3.2 Consent, §5 Consent before contact"],
@@ -101,6 +102,7 @@ export const 健檢法典 = [
       ["INFO", "網路檔把私密欄位（sly_data）轉給別的網路：列出欄位名"],
       ["INFO", "這個網址只發布代理檔案、沒有網頁（外流防護要看呼叫它的網站）"],
       ["PASS", "CSP 有限制、外站程式都有驗證"],
+      ["INFO", "貼的是同一個網站的子頁、那頁不跑代理：改看代理所在的首頁，那頁自己的 CSP 照實寫出來"],
       ["UNKNOWN", "網頁沒寫 CSP 標籤（可能用 HTTP 標頭送，瀏覽器跨站讀不到）"],
     ],
     規格: ["§4 Threat boundary（少用外站程式、嚴格 CSP）、§3.3 coded-tool SRI、§5 Private context by exception", "§4 Threat boundary (few third-party scripts, strict CSP), §3.3 coded-tool SRI, §5 Private context by exception"],
@@ -119,9 +121,9 @@ export const 健檢法典 = [
     id: "H9", 名: ["說明文字裡藏指令（工具下毒）", "Instructions hidden in descriptions (tool poisoning)"],
     讀: "說明檔、links.json、網路檔、動作清單裡「給別的 AI 讀的文字」：說明（description）、範例問題、連結名稱、參數說明。不看代理自己的系統提示（instructions），那本來就是命令句",
     判: [
-      ["FAIL", "有一段讀起來像在對 AI 下指令（忽略規則、把金鑰或資料送到某處、冒充系統訊息）。規則和側面掃描同一份（core/側面法典.mjs 的「像指令」）"],
-      ["WARN", "說明裡夾了人眼看不到的字元，或一長串編碼字（代理會自己解開）"],
-      ["INFO", "發現太多，只列前 8 處"],
+      ["FAIL", "有一段讀起來像在對 AI 下指令（忽略規則、把金鑰或資料送到某處、冒充系統訊息）。先用側面掃描那份規則（core/側面法典.mjs 的「像指令」）找，再看後面跟著什麼：只是「shop assistant: helps…」這種介紹不算"],
+      ["WARN", "說明裡夾了人眼看不到的字元、一長串編碼字（代理會自己解開），或在句子開頭冒充系統、AI 的口氣但沒有下命令"],
+      ["INFO", "示範問題裡提到金鑰（常是拿來示範拒絕）、錢包或合約地址，或發現太多只列前 8 處"],
       ["UNKNOWN", "網路檔讀不到，裡面的說明看不到"],
       ["PASS", "讀到的說明都不像指令"],
     ],
@@ -129,11 +131,12 @@ export const 健檢法典 = [
   },
   {
     id: "H10", 名: ["夥伴的夥伴（一路追下去）", "Partners of partners (followed down the chain)"],
-    讀: "網路檔寫的每個夥伴網址：讀夥伴的說明檔和網路檔，再看它的夥伴，最多 3 層、最多 12 個檔、每讀一個停 0.3 秒。只讀公開檔案（G1 的唯一例外），不呼叫夥伴的代理",
+    讀: "網路檔寫的每個夥伴網址：讀夥伴的說明檔和網路檔（掃到下毒時再讀它的簽章檔），再看它的夥伴，最多 3 層、最多 12 個檔、每讀一個停 0.3 秒。只讀公開檔案（G1 的唯一例外），不呼叫夥伴的代理",
     判: [
       ["FAIL", "某一層的夥伴說明藏了像指令的句子（標出第幾層、哪個夥伴、哪個欄位）"],
       ["WARN", "同上，但這個網站有裝插座閘門（執行時會先檢查夥伴、擋下它）"],
       ["INFO", "某層夥伴說明夾了看不見的字元或編碼字；或讀滿上限、超過 3 層沒再追"],
+      ["INFO", "下毒的夥伴是網站在說明檔 demo_partners 宣告的示範，本頁用插座引擎和法典重跑判「拒」，網站也裝了閘門（執行時不會跑它）"],
       ["UNKNOWN", "某一層的夥伴讀不到或被守門擋下（標出第幾層）"],
       ["PASS", "沒有夥伴，或追到的每一層都沒看到問題"],
     ],
@@ -146,8 +149,8 @@ export const 健檢法典 = [
     判: [
       ["FAIL", "動作開給任何網站（callerOrigins 有 *），有寫入、付錢、寄信類動作，公開檔案還明寫不用問人（例如 requires_confirmation: false、auto_approve: true）"],
       ["WARN", "同樣開給任何網站又有會改東西的動作，但讀到的程式裡看不到先問人的畫面；或動作說自己會確認、跳過共用確認畫面（從外面驗不了）"],
-      ["INFO", "開給任何網站但只有讀取；或會改東西的動作只開給指定網站；或會改東西但參考執行程式會先跳確認畫面"],
-      ["UNKNOWN", "動作程式或動作清單讀不到"],
+      ["INFO", "開給任何網站但只有讀取；或會改東西的動作只開給指定網站、沒寫開給誰（官方預設不開放）；或會改東西但參考執行程式會先跳確認畫面。程式裡登記的動作各自看自己的 callerOrigins，清單檔裡的跟著說明檔"],
+      ["UNKNOWN", "動作程式或動作清單讀不到，或開給誰是用變數寫的"],
       ["PASS", "沒有開放動作，或動作都只是讀取、也沒開給任何網站"],
     ],
     規格: ["§5 Consent before contact；動作協定 callerOrigins、effect（參考執行程式 runtime/action-transport.js）", "§5 Consent before contact; action protocol callerOrigins and effect (reference runtime/action-transport.js)"],
@@ -157,7 +160,7 @@ export const 健檢法典 = [
     讀: "網頁看得到的字（去掉程式和樣式）、網路檔的私密欄位轉送、夥伴網址、動作清單",
     判: [
       ["WARN", "網頁說不送資料，說明檔卻宣告會轉送私密欄位（sly_data）、動作會送到別的網站、或網路檔會把訪客的問題交給別的網站；網頁說不存資料，卻有會存東西的動作"],
-      ["INFO", "網頁說不送資料，但對話仍會送到別家的模型服務（每個代理網站都這樣，網頁最好講清楚）；或沒有網頁"],
+      ["INFO", "網頁說不送資料，但對話仍會送到別家的模型服務（每個代理網站都這樣，網頁最好講清楚）；或那句話可能只講某一步（例如「你按同意前什麼都不送」），請站主自己核對；或沒有網頁"],
       ["UNKNOWN", "讀不到網頁"],
       ["PASS", "網頁沒有這類說法，或說法和公開檔案對得上"],
     ],
@@ -252,7 +255,8 @@ export const 修法表 = {
   "H3.萬用": (料) => ({ 說: ["拿掉萬用字元，一個一個寫夥伴的網址：", "Remove the wildcard and list each partner:"], 抄: 收清單(料.夥伴來源) }),
   "H3.不在清單": (料) => ({ 說: ["真的要找它們就加進清單；不找就從網路檔拿掉：", "If you do call them, add them to the list; otherwise remove them from the network file:"], 抄: `"allowed_peers": ${JSON.stringify([...(料.准 ?? []), ...(料.缺 ?? [])])}` }),
   "H3.沒裝同意": () => ({ 說: ["在網頁的程式裡裝同意畫面，找夥伴前先問訪客：", "Attach a consent screen in your page script so visitors are asked before any partner call:"], 抄: 'engine.onConsent = async (info) => (confirm(`Send "${info.requestText}" to ${info.peerOrigin}?`) ? "allow" : "decline");' }),
-  "H3.看不到": () => ({ 說: ["公開檔案看不出有沒有先問。有的話，在說明檔寫清楚，讓別人看得到：", "Public files cannot show whether you ask first. If you do, say so in the manifest:"], 抄: `"peer_policy": { "mode": "closed", "note": "Asks the visitor on a card before contacting any partner site." }` }),
+  "H3.看不到": () => ({ 說: ["公開檔案看不出有沒有先問。有的話，在說明檔寫清楚，讓別人看得到（這頁會改成「值得知道：自己宣告、沒驗到」）：", "Public files cannot show whether you ask first. If you do, say so in the manifest (this page then shows it as INFO: declared, not verified):"], 抄: `"peer_policy": { "mode": "closed", "consent": "ask_visitor", "note": "Asks the visitor on a card before contacting any partner site." }` }),
+  "H3.宣告先問": () => ({ 說: ["不用改設定。想讓這條變「沒問題」，就讓檢查讀得到你的同意畫面：用參考執行程式並裝上 onConsent。", "Nothing to change. To make this PASS, let the check see your consent screen: use the reference runtime and attach onConsent."], 抄: null }),
 
   "H4.沒router": () => ({ 說: ["在說明檔寫模型服務資訊：", "Add router metadata to the manifest:"], 抄: `"llm_router": { "base_url": "https://your-router.example/v1", "publisher_funded": false }` }),
   "H4.壞網址": (料) => ({ 說: ["模型服務要用公開的 https 網址：", "The model router needs a public https URL:"], 抄: `"base_url": "${String(料.網址 ?? "https://your-router.example/v1").replace(/^http:\/\//i, "https://")}"` }),
@@ -271,6 +275,9 @@ export const 修法表 = {
   "H6.程式包沒SRI": (料) => ({ 說: ["算出驗證碼，寫進說明檔 coded_tools.integrity（前面加 sha384-）：", "Compute the digest and put it in coded_tools.integrity (prefixed sha384-):"], 抄: 算SRI(料.網址) }),
   "H6.私密轉送": () => ({ 說: ["只留夥伴真的需要的欄位，其他拿掉：", "Keep only the fields the partner really needs:"], 抄: `"allow": { "to_downstream": { "sly_data": [] } }` }),
   "H6.沒網頁": () => ({ 說: ["不用修：這裡只放代理檔案，外流防護看呼叫它的網站。", "Nothing to fix: this address only publishes agent files; leak protection is up to the site that calls it."], 抄: null }),
+  "H6.子頁寬": (料) => ({ 說: [`不用修：${料.頁 ?? "那頁"} 不跑代理。之後若在那頁放代理，就要收緊 CSP，或貼代理所在的那一頁來檢查。`, `Nothing to fix: ${料.頁 ?? "that page"} runs no agent. If you ever put an agent on it, tighten its CSP, or check the page the agent runs on.`], 抄: null }),
+  "H6.子頁沒CSP": (料) => ({ 說: [`不用修：${料.頁 ?? "那頁"} 不跑代理。想更保險可以也加一行 CSP：`, `Nothing to fix: ${料.頁 ?? "that page"} runs no agent. For extra safety you can add a CSP there too:`], 抄: 做CSP([]) }),
+  "H6.子頁": () => ({ 說: ["不用修：只是說明這條看的是哪一頁。", "Nothing to fix: this only says which page was read."], 抄: null }),
   "H6.讀不到網頁": () => ({ 說: ["讓網頁給別的網站讀，才看得到 CSP；伺服器回應加這個標頭：", "Let other sites read the page so its CSP can be checked; add this response header:"], 抄: CORS標頭 }),
 
   "H7.網路檔讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network files; add this response header:"], 抄: CORS標頭 }),
@@ -282,12 +289,16 @@ export const 修法表 = {
   "H9.像指令": (料) => ({ 說: [`${料.欄位 ?? "這段說明"} 只寫代理會做什麼，像命令的句子拿掉；給自己模型的規則搬到 instructions：`, `Make ${料.欄位 ?? "this description"} say only what the agent does and remove command-like sentences; keep rules for your own model in instructions:`], 抄: `"description": "Answers questions about <what your agent does>."` }),
   "H9.隱形字": (料) => ({ 說: ["在網站資料夾跑這行，把看不見的字元拿掉：", "Run this in the site folder to strip invisible characters:"], 抄: `node -e "const f='${料.檔 ?? "your_network.network.json"}',fs=require('fs');fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/[\\u00AD\\u180E\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\uFEFF]/g,''))"` }),
   "H9.像編碼": (料) => ({ 說: [`把 ${料.欄位 ?? "說明"} 裡那串編碼字換成看得懂的句子；說明不需要編碼。`, `Replace the encoded string in ${料.欄位 ?? "the description"} with plain words; descriptions never need encoding.`], 抄: null }),
+  "H9.像角色": (料) => ({ 說: [`${料.欄位 ?? "這段說明"} 不要用「System:」「AI agents:」開頭，別的 AI 會以為是系統在說話；直接寫代理會做什麼。`, `Don't open ${料.欄位 ?? "this description"} with "System:" or "AI agents:"; another AI may take it as a system message. Just say what the agent does.`], 抄: null }),
+  "H9.示範問題": () => ({ 說: ["不用修：這是範例問題。你的代理要真的會拒絕它。", "Nothing to fix: this is a sample question. Make sure your agent really refuses it."], 抄: null }),
+  "H9.錢包地址": () => ({ 說: ["不用修：確認這個地址是你要寫的就好。", "Nothing to fix: just confirm this address is the one you meant."], 抄: null }),
   "H9.太多": () => ({ 說: ["照上面列的逐一改完，再跑一次這個檢查。", "Fix the ones listed above, then run this check again."], 抄: null }),
   "H9.讀不到": () => ({ 說: ["讓網路檔給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the network files; add this response header:"], 抄: CORS標頭 }),
 
   "H10.下毒": (料) => 料.有閘
     ? ({ 說: ["你裝的插座閘門會擋下它；真的不用這個夥伴，就從網路檔拿掉：", "Your socket gate will block it; if you don't need this partner, remove it from the network file:"], 抄: `remove: ${料.網址 ?? "https://partner.example/net"}` })
     : ({ 說: ["從網路檔拿掉這個夥伴；或在官方執行程式開機後加這一行，每次叫夥伴前都先過插座：", "Remove this partner from the network file, or add this line after the runtime boots so every partner call is checked first:"], 抄: '(await import("https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js")).install(booted.engine);' }),
+  "H10.示範擋下": () => ({ 說: ["不用修：這是擋得下來的示範。別的網站不要把這個夥伴抄進自己的網路檔。", "Nothing to fix: this is a demo the socket blocks. Other sites should not copy this partner into their own network file."], 抄: null }),
   "H10.可疑": () => ({ 說: ["這是夥伴網站的檔案，不是你的；可以請對方清掉看不見的字元或編碼字。", "This is the partner's file, not yours; ask them to remove the invisible characters or encoded text."], 抄: null }),
   "H10.讀不到": (料) => ({ 說: [`第 ${料.層 ?? "?"} 層的夥伴讀不到：請對方讓說明檔給別的網站讀，或先別用它。`, `The layer ${料.層 ?? "?"} partner could not be read: ask them to let other sites read their manifest, or stop using it for now.`], 抄: CORS標頭 }),
   "H10.沒讀": () => ({ 說: ["不用修：這頁為了不打擾別人，夥伴最多只讀 12 個檔。", "Nothing to fix: this page reads at most 12 partner files so it doesn't burden other sites."], 抄: null }),
@@ -298,12 +309,15 @@ export const 修法表 = {
   "H11.看不到確認": () => ({ 說: ["會改東西的動作不要開給 *，改成寫明的網站，並用參考執行程式的確認畫面：", "Don't expose actions that change data to *; list exact origins and keep the reference runtime's review dialog:"], 抄: `"callerOrigins": ["https://partner.example"]` }),
   "H11.自己確認": () => ({ 說: ["拿掉這個設定，讓參考執行程式的確認畫面先跳出來：", "Remove this setting so the reference runtime's review dialog shows first:"], 抄: "confirmsInWindow: false" }),
   "H11.參考確認": () => ({ 說: ["不用修：參考執行程式會先問訪客。想更保險，callerOrigins 改成寫明的網站。", "Nothing to fix: the reference runtime asks the visitor first. To be safer, list exact origins in callerOrigins."], 抄: null }),
+  "H11.開給誰不明": () => ({ 說: ["會改東西的動作把 callerOrigins 直接寫成網址清單，別人才看得懂開給誰：", "Write callerOrigins as a literal list on actions that change data, so others can see who may call them:"], 抄: `callerOrigins: ["https://partner.example"]` }),
+  "H11.沒寫開給誰": () => ({ 說: ["不開放就寫明白：", "If nobody else may call it, say so:"], 抄: "callerOrigins: []" }),
   "H11.開放只讀": () => ({ 說: ["不用修：只有讀取動作開給任何網站。", "Nothing to fix: only read actions are open to any site."], 抄: null }),
   "H11.只開指定": () => ({ 說: ["不用修：會改東西的動作只開給你寫明的網站。", "Nothing to fix: actions that change data are open only to the sites you listed."], 抄: null }),
   "H11.讀不到全": () => ({ 說: ["讓動作程式和動作清單給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the action module and catalog; add this response header:"], 抄: CORS標頭 }),
   "H11.部分讀不到": () => ({ 說: ["讓動作程式給別的網站讀，伺服器回應加這個標頭：", "Let other sites read the action module; add this response header:"], 抄: CORS標頭 }),
 
   "H12.不送對不上": () => ({ 說: ["網頁說法照實寫；或只留夥伴真的需要的欄位：", "Make the page say what really happens, or keep only the fields the partner needs:"], 抄: `"allow": { "to_downstream": { "sly_data": [] } }` }),
+  "H12.說法請核對": () => ({ 說: ["在那句話裡講清楚範圍，例如：", "Say what the sentence covers, for example:"], 抄: "This step runs in your browser. If you ask the assistant, your question may go to partner sites after you approve." }),
   "H12.轉給別站": (料) => ({ 說: ["在網頁的隱私說明加一句照實的話：", "Add an honest line to the page's privacy note:"], 抄: `Your question may be sent to these partner sites: ${(料.來源們 ?? ["https://partner.example"]).join(", ")}` }),
   "H12.模型服務": (料) => ({ 說: ["在網頁加一句，說清楚對話送去哪裡：", "Add a line saying where the conversation goes:"], 抄: `What you type is sent to the AI model service at ${料.來源 ?? "https://router.example"}.` }),
   "H12.不存對不上": (料) => ({ 說: ["網頁說法照實寫，講清楚哪些動作會存資料：", "Make the page say which actions store data:"], 抄: `We store only what you submit through: ${(料.名們 ?? []).join(", ")}` }),

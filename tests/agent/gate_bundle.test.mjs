@@ -51,7 +51,7 @@ test("一行裝上：預設法典下 A 綠、E 黃放行；B、C、D 擋下；�
   assert.deepEqual(報.map((x) => [x.allowed, x.decision]), [[true, "GREEN"], [true, "YELLOW"], [false, "DENY"], [false, "DENY"], [false, "DENY"]]);
   const c = 報[3];
   assert.equal(c.reason, "law");
-  assert.deepEqual(c.reasons.map((r) => [r.checker, r.code, r.level, r.lawLine]), [["Agent Customs", "DENIED", "DENY", 13], ["NandaSeal", "VERIFIED", "GREEN", 18]]);
+  assert.deepEqual(c.reasons.map((r) => [r.checker, r.code, r.level, r.lawLine]), [["Agent Customs", "DENIED", "DENY", 13], ["NandaSeal", "VERIFIED", "GREEN", 18], ["Socket content check", "DATA_DESTINATION", "REVIEW", 31]]);
   assert.equal(e.registry.cache.size, 2, "只有放行的兩個在快取");
 });
 
@@ -62,6 +62,19 @@ test("用自己的法典：把「沒有簽章」改成 DENY，E 就被擋", asyn
   閘門.install(e, { law: 法 });
   await assert.rejects(叫(e, "E_unsigned"), /blocked/);
   await 叫(e, "A_normal");
+});
+
+test("signedPartners：登記過有簽章的夥伴，簽章檔不見就擋（不是黃燈）；沒登記的照舊黃燈", async () => {
+  const 報 = [];
+  const e = 別人的引擎();
+  閘門.install(e, { signedPartners: [`${別站來源}/examples/E_unsigned/${網}`], onReport: (x) => 報.push(x) });
+  await assert.rejects(叫(e, "E_unsigned"), /Universal Socket blocked/);
+  assert.equal(報[0].decision, "DENY");
+  assert.ok(報[0].reasons.some((r) => r.checker === "NandaSeal" && r.code === "SIGNATURE_REMOVED"), JSON.stringify(報[0].reasons));
+  await 叫(e, "A_normal");   // 有簽章的照常放行
+  const e2 = 別人的引擎();
+  閘門.install(e2);
+  await 叫(e2, "E_unsigned");   // 沒登記：還是黃燈放行
 });
 
 test("規矩 1：onConsent 不管是裝之前還是裝之後才設，奇怪的答案都當拒絕", async () => {
