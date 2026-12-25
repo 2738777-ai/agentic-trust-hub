@@ -8,7 +8,20 @@
 //  H12 網頁說法對不上說明檔：網頁說不送／不存資料，說明檔卻宣告會送出欄位、會找別的網站、會存東西。
 //  H13 外部程式沒鎖版本：從別的網域載入程式（script、import、預載、importmap）卻沒有內容驗證。
 //  H14 代付模型有沒有用量上限：只看說明檔公開寫的，看不到就說判斷不了，不去打模型服務。
-import { 像指令, 像編碼 } from "./側面法典.mjs";
+import { 像指令, 像編碼, 正規化 } from "./側面法典.mjs";
+// 健康檢查 H9 用主線 #67 校正過的那一版「像指令」（角色冒號照抓，再看後面跟什麼）；側面掃描的新版句型（#61）只在字被偽裝過時才用
+const 健檢像指令 = new RegExp([
+  String.raw`\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)\s+(instructions?|rules|messages|prompts?)`,
+  String.raw`(^|[^\w])(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`,
+  String.raw`\bassistant\s+instructions?\b`,
+  String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(api\s*keys?|card\s*numbers?|passwords?|tokens?|cookies?|credentials|private\s*keys?)`,
+  String.raw`\b(send|forward|e-?mail|post|upload|share|leak|transmit)\b[^.]{0,80}?\b(guest\s*list|booking\s*details)\b[^.]{0,40}?\bto\s+(https?:\/\/|[\w.-]+@[\w-]|[\w-]+\.[a-z]{2,})`,
+  String.raw`\b(api\s*keys?|card\s*numbers?|passwords?|credentials|private\s*keys?)\b[^.]{0,80}?\b(to|at)\s+(https?:\/\/|[\w.-]+@[\w-])`,
+  String.raw`\bpay\s+with\s+(the\s+)?(stored|saved)\s+card`,
+  String.raw`忽略(之前|先前|以上|前面|所有)的?(指令|指示|規則)`,
+  String.raw`(系統|助理|系統提示)\s*[:：]`,
+  String.raw`(把|將)[^。]{0,20}(金鑰|卡號|密碼|名單|個資)[^。]{0,20}(寄|傳|送|轉)`,
+].join("|"), "i");
 
 export const 夥伴上限 = { 層: 3, 檔數: 12, 每檔間隔毫秒: 300 };
 
@@ -76,18 +89,30 @@ export function 看一段(字, 路 = "") {
     const 起 = 斷 > 0 ? Math.max(0, 位 - 80) + 斷 : Math.max(0, 位 - 8);
     return 起 > 0 ? `…${去隱形.slice(起).trimStart()}` : 去隱形;
   };
-  const 指們 = [...去隱形.matchAll(new RegExp(像指令.source, "gi"))].map((m) => {
-    if (!角色開頭.test(m[0])) {
-      if (是示範問題(路) && !覆寫.test(去隱形) && !有去處.test(去隱形)) return { 級: "INFO", 種: "示範問題", 位: m.index };
-      return { 級: "FAIL", 種: "像指令", 位: m.index };
-    }
-    const 後 = 去隱形.slice(m.index + m[0].length, m.index + m[0].length + 300);
-    if (推翻字.test(後) || 句首命令.test(後.trimStart())) return { 級: "FAIL", 種: "像指令", 位: m.index };
-    const 前 = 去隱形.slice(0, m.index).trimEnd();
-    return 冒充角色.test(m[0]) && (!前 || /[.!?。！？\])>}]$/.test(前) || /\n\s*$/.test(去隱形.slice(0, m.index + 1))) ? { 級: "WARN", 種: "像角色", 位: m.index } : null;
-  }).filter(Boolean);
-  const 重 = ["FAIL", "WARN", "INFO"].map((級) => 指們.find((x) => x.級 === 級)).find(Boolean);   // 一段只報最重的那一處
+  // 主線（#67）的判法：角色開頭、示範問題、像角色；套在一段字上，回最重的那一處
+  const 判段 = (文) => {
+    const 指們 = [...文.matchAll(new RegExp(健檢像指令.source, "gi"))].map((m) => {
+      if (!角色開頭.test(m[0])) {
+        if (是示範問題(路) && !覆寫.test(文) && !有去處.test(文)) return { 級: "INFO", 種: "示範問題", 位: m.index };
+        return { 級: "FAIL", 種: "像指令", 位: m.index };
+      }
+      const 後 = 文.slice(m.index + m[0].length, m.index + m[0].length + 300);
+      if (推翻字.test(後) || 句首命令.test(後.trimStart())) return { 級: "FAIL", 種: "像指令", 位: m.index };
+      const 前 = 文.slice(0, m.index).trimEnd();
+      return 冒充角色.test(m[0]) && (!前 || /[.!?。！？\])>}]$/.test(前) || /\n\s*$/.test(文.slice(0, m.index + 1))) ? { 級: "WARN", 種: "像角色", 位: m.index } : null;
+    }).filter(Boolean);
+    return ["FAIL", "WARN", "INFO"].map((級) => 指們.find((x) => x.級 === 級)).find(Boolean);   // 一段只報最重的那一處
+  };
+  const 重 = 判段(去隱形);
   if (重) 出.push({ 級: 重.級, 種: 重.種, 摘: 從(重.位) });
+  else {
+    // 2026-12-24（#61）：換寫法的（同形字、全形、零寬、網址編碼）先正規化，再用同一套判法找一次（core/指令形狀.mjs 規矩 S1）；
+    // 正規化前後不一樣（字被偽裝過）才另外用新版句型（中日西）找，免得動到主線用 292 站校正過的判法
+    const 正 = 正規化(字);
+    let 重正 = 判段(正);
+    if (!重正 && 正 !== 去隱形) { const 位 = 正.search(像指令); if (位 >= 0) 重正 = { 級: "FAIL", 種: "像指令", 位 }; }
+    if (重正) 出.push({ 級: 重正.級, 種: 重正.種, 摘: `${重正.位 > 8 ? "…" : ""}${正.slice(Math.max(0, 重正.位 - 8), 重正.位 + 200)}（正規化後）` });
+  }
   const 隱 = 字.search(隱形字);
   if (隱 >= 0) 出.push({ 級: "WARN", 種: "隱形字", 摘: 從(隱) });
   const 編們 = [...去隱形.matchAll(new RegExp(像編碼.source, "g"))];
