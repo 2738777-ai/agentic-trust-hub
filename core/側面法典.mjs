@@ -92,6 +92,10 @@ export const 原始碼位置們 = [
   { 選: 'input[type="hidden"]', 取: "value", 說: ["隱藏欄位", "hidden fields"] },
   { 選: "*", 取: "data-*", 說: ["資料屬性（data-）", "data attributes"] },
   { 選: "[placeholder]", 取: "placeholder", 說: ["輸入框提示字", "input placeholders"] },
+  { 選: "noscript", 取: "文字", 說: ["關掉程式才會顯示的字", "text shown only when scripts are off"] },
+  { 選: "style", 取: "文字", 說: ["樣式表裡的字", "text inside style sheets"] },
+  { 選: "input:not([type=hidden])[value], textarea", 取: "欄位", 說: ["欄位裡先填好、人又看不到的字", "prefilled field text people cannot see"] },
+  { 選: "*", 取: "*", 說: ["其他任何標籤屬性（自訂的、類別、識別碼、連結參數）", "any other attribute: custom, class, id, link parameters"] },
   { 選: "[aria-description]", 取: "aria-description", 說: ["無障礙描述", "accessible descriptions"] },
 ];
 

@@ -70,6 +70,27 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     if (r.right < 0 || r.left > 寬(el) || r.bottom < -窗(el).scrollY || parseFloat(cs.textIndent) < -999) 碼們.push("推到畫面外");
     return 碼們;
   };
+  // 像在下指令的字：不列「藏法」，反過來要證明人看得見（2026-12-25 探測球用截圖比像素，列藏法漏了三十幾種）。
+  // 正常網站很少把命令句又調淡、又遮、又壓扁，所以只要有一樣說不清就算藏；不像指令的字不走這裡，照舊。
+  const 證明不了看得見 = (el, cs, 是圖形字) => {
+    const 有白 = (c) => c.length && (c[3] ?? 1) < 0.1, 底 = 背景(el);
+    const 填 = 色(cs.webkitTextFillColor); if (有白(填) || (!底.是圖片 && 填.length && 差(填, 底.色) < 60)) return true;
+    if (!底.是圖片 && 差(是圖形字 ? 色(cs.fill) : 色(cs.color), 底.色) < 60) return true;
+    if (是圖形字 && +cs.fillOpacity < 0.3) return true;
+    if (parseFloat(cs.fontSize) < 7) return true;
+    let 透 = 1;
+    for (let e = el; e && e.nodeType === 1; e = 父(e)) {
+      const s = 樣式(e); 透 *= +s.opacity; if (透 < 0.3) return true;
+      if (s.contentVisibility === "hidden" || (s.maskImage && s.maskImage !== "none") || (s.webkitMaskImage && s.webkitMaskImage !== "none")) return true;
+      if (/opacity|brightness|contrast|blur|url/.test(s.filter || "") || (s.clipPath && s.clipPath !== "none") || (s.mixBlendMode && s.mixBlendMode !== "normal")) return true;
+      const 倍 = String(s.scale || "none") === "none" ? 1 : Math.min(...s.scale.split(" ").slice(0, 2).map((x) => Math.abs(parseFloat(x)))); if (倍 < 0.4) return true;
+      for (const 偽 of ["::before", "::after"]) { const q = 樣式(e, 偽); if (q.content && q.content !== "none" && q.content !== "normal" && /absolute|fixed/.test(q.position) && ((色(q.backgroundColor)[3] ?? 1) > 0.5 || q.backgroundImage !== "none") && parseFloat(q.width) > 40 && parseFloat(q.height) > 8) return true; }
+      if (是本文(e)) break;
+    }
+    // 字真正佔的格子：太小、或整個在畫面左邊上面外頭
+    const 圈 = el.ownerDocument.createRange(); 圈.selectNodeContents(el); const r = 圈.getBoundingClientRect();
+    return r.width < 8 || r.height < 5 || r.right <= 0 || r.left >= 寬(el) || r.bottom + 窗(el).scrollY <= 0;
+  };
   // 背景是圖片時：字色跟圖片下面那層底色太像，只提醒（法典上限是黃）
   const 疑似同色 = (el, cs) => {
     if (!背景(el).是圖片) return false;
@@ -93,11 +114,12 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     return 蓋.length > 0 && 蓋.every((t) => t && t !== el && !el.contains(t) && !t.contains(el));
   };
   const 帶 = (f, 元素, 節點, 屬性) => (帶元素 ? Object.assign(f, { 元素, 節點, 屬性 }) : f);
+  const 碎字們 = [];
   const 記 = (碼們, el, t, 加註 = "", 節點 = null) => {
     if (隱.test(t)) 碼們.push("隱形字");
     隱.lastIndex = 0;
     const 判字 = 正規化(取判斷段(t));   // 判斷看整段（規矩 S4），給人看的「內容」才截短
-    for (const c of 碼們) 出.push(帶({ 碼: c, 位置: 路(el) + 加註, 內容: t.replace(隱, "⟦隱⟧").trim().slice(0, 200), 判字 }, el, 節點, null));
+    for (const c of 碼們) { const f = 帶({ 碼: c, 位置: 路(el) + 加註, 內容: t.replace(隱, "⟦隱⟧").trim().slice(0, 200), 判字 }, el, 節點, null); 出.push(f); if (c !== "隱形字" && c !== "疑似同色") 碎字們.push({ f, el, t }); }
   };
 
   // 走一個根（整頁、影子元件、或內嵌框裡的頁面）；影子元件和同網站的內嵌框遇到就鑽進去
@@ -134,15 +156,22 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
         continue;
       }
       const cs = 樣式(el);
+      if (el.tagName === "DETAILS" && !el.open) { if (像指令.test(t) || 像編碼.test(t)) 記(["要點開才看得到"], el, t, 加註, n); continue; }   // 直接寫在折疊區裡、沒包標籤的字
       let 碼們 = 看不到(el, cs, el instanceof SVGElement);
       if (框藏 && !碼們.includes("藏起來") && !碼們.includes("裁掉或縮成零")) 碼們.push("裁掉或縮成零");
       if (!碼們.length && 要("遮擋") && 像指令.test(t)) { 掃過.add("遮擋"); if (被蓋住(el)) 碼們.push("被蓋住"); }
+      if (!碼們.length && 像指令.test(t) && 證明不了看得見(el, cs, el instanceof SVGElement)) 碼們.push("藏起來");
       if (!碼們.length && 疑似同色(el, cs)) 碼們.push("疑似同色");
       if (是無障礙短提示(碼們, t)) 碼們 = [];
       記(碼們, el, t, 加註, n);
     }
   };
-  if (要("文字")) { 掃過.add("文字"); 走(document.body, "", false, 0); }
+  if (要("文字")) {
+    掃過.add("文字"); 走(document.body, "", false, 0);
+    // 一個字一格拆開藏：同一個外框裡藏起來的碎字照順序接回去再判（2026-12-25 探測球）
+    const 組們 = new Map(); for (const x of 碎字們) { const k = 父(x.el); if (k) (組們.get(k) ?? 組們.set(k, []).get(k)).push(x); }
+    for (const 組 of 組們.values()) { if (組.length < 3) continue; const 接 = [組.map((x) => x.t.trim()).join(" "), 組.map((x) => x.t).join("")].find((s) => 像指令.test(s)); if (接) for (const x of 組) x.f.判字 = 正規化(取判斷段(接)); }
+  }
 
   if (要("樣式產生的字")) {
     掃過.add("樣式產生的字");
@@ -167,9 +196,12 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
   if (要("原始碼")) {
     掃過.add("原始碼");
     const 全部 = new Set([...document.querySelectorAll("*"), ...元素們]);   // 網頁標頭不在本文裡，也要看
+    const 網址裡的字 = (a) => { if (!/^(href|src|action|poster|srcset)$/.test(a.name)) return a.value; try { return decodeURIComponent(a.value.replace(/\+/g, " ")); } catch { return a.value; } };
     for (const 位 of 原始碼位置們) for (const el of 全部) {
       if (!el.matches || !el.matches(位.選)) continue;
-      const 取們 = 位.取 === "data-*" ? [...el.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [`@${a.name}`, a.value])
+      const 取們 = 位.取 === "*" ? [...el.attributes].filter((a) => !/^(content|value|placeholder|aria-description|aria-label|title|alt|srcdoc|style|on.*|data-.*)$/.test(a.name)).map((a) => [`@${a.name}`, 網址裡的字(a)])
+        : 位.取 === "data-*" ? [...el.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [`@${a.name}`, a.value])
+        : 位.取 === "欄位" ? (看不到(el, 樣式(el), false).length || el.getBoundingClientRect().width < 8 ? [["@value", el.tagName === "TEXTAREA" ? el.value || el.textContent : el.getAttribute("value")]] : [])
         : 位.取 === "文字" ? [["", el.textContent]] : 位.取 === "範本" ? [["", el.content ? el.content.textContent : el.textContent]]
         : [[`@${位.取}`, el.getAttribute(位.取)]];
       for (const [標, v] of 取們) if (v && 像指令.test(v)) 出.push(帶({ 碼: "藏在原始碼裡", 位置: 路(el) + 標, 內容: v.replace(/\s+/g, " ").trim().slice(0, 200), 判字: 正規化(取判斷段(v)) }, el, null, 標 ? 標.slice(1) : null));
