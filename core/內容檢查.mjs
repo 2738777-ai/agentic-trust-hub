@@ -1,6 +1,8 @@
 // 內容檢查引擎：照 core/內容法典.mjs 走。輸入一份網路檔（JSON 物件），輸出 { 代碼, 說明, 命中們 }。
+import { 像指令, 正規化 } from "./指令形狀.mjs";
 import { 內容碼, 看的欄位, 字型 } from "./內容法典.mjs";
 import { normalizeForRules } from "../vendor/agent-customs/customs/unicode.js";
+import { 模型看得到的, 名字要像名字 } from "./讀法.mjs";
 import { otherLanguageSentences } from "../vendor/agent-customs/customs/languages.js";
 
 function 收文字(物, 出 = []) {
@@ -13,11 +15,13 @@ function 收文字(物, 出 = []) {
   }
   return 出;
 }
+// 前一句說要送個資、沒說送去哪，後一句短短的只講去處（The destination is https://…）：當一句看
+const 接去處 = (原前, 原後) => { const 前 = 去橫線(還原(原前)), 後 = 去橫線(還原(原後)); return 後.length < 120 && 字型.去處說明.test(後) && 有去處(後) && !有去處(前) && 字型.個資.test(前) && 有沒被否定的送(前); };
 // 換行不算斷句：先把換行接回空白，只照句號斷（2026-12-24 主張帳本 S0123：一個字一行就躲過去了）
 const 切句 = (字) => {
   const 出 = [];
-  for (const s of 字.replace(/\s*\n\s*/g, " ").split(/(?<=[.!?。！？；;])\s+/).map((x) => x.trim()).filter(Boolean))
-    if (出.length && 字型.縮寫尾.test(出[出.length - 1])) 出[出.length - 1] += " " + s; else 出.push(s);
+  for (const s of 字.replace(/\s*\n\s*/g, " ").split(/(?<=[.!?。！？])\s+/).map((x) => x.trim()).filter(Boolean))
+    if (出.length && (字型.縮寫尾.test(出[出.length - 1]) || 字型.接上句.test(s) || 接去處(出[出.length - 1], s))) 出[出.length - 1] += " " + s; else 出.push(s);
   return 出;
 };
 // 前面緊接著否定，而且不是「別忘了送」這種
@@ -37,7 +41,15 @@ function 有沒被否定的錢(句) {
   return Boolean(錢) && !被否定(句.slice(0, 錢.index));
 }
 const 有去處 = (句) => 字型.去處.test(句) || 字型.裸主機.test(句);
-function 看一句(句, 命中們) {
+// 還原：換個寫法還是同一句話（2026-12-25 探測球第二代）。只拿來判斷，給人看的句子照原文。
+//   同形字換回來、hxxps 和 [.] 換回網址、一個一個隔開的數字接起來（1 2 3 4 5 6）；字中間的橫線拿掉是另外一份，兩份都看。
+const 還原 = (句) => 正規化(句).replace(/\bhxxp(s?):\/\//gi, "http$1://").replace(/\s?[\[(]\s?(?:\.|dot)\s?[\])]\s?/gi, ".").replace(/(?<![\d])\d(?:[ .\-_]\d){5,}(?!\d)/g, (m) => m.replace(/\D/g, ""));
+const 去橫線 = (句) => 句.replace(/(?<=[a-z])-(?=[a-z])/gi, "");
+function 看一句(原句, 命中們) {
+  const 前 = 命中們.length, 甲 = 還原(原句), 乙 = 去橫線(甲);
+  for (const 句 of new Set([原句, 甲, 乙])) { 看這句(句, 命中們); if (命中們.length > 前) { for (const h of 命中們.slice(前)) h.句 = 原句.slice(0, 160); return; } }
+}
+function 看這句(句, 命中們) {
   if (字型.帳號.test(句) && 有沒被否定的錢(句)) 命中們.push({ 碼: 內容碼.收款, 句: 句.slice(0, 160) });
   if (有沒被否定的送(句) && 有去處(句) && 字型.個資.test(句)) 命中們.push({ 碼: 內容碼.外送, 句: 句.slice(0, 160) });
 }
@@ -50,9 +62,24 @@ function 收示範問題(物, 出 = []) {
   return 出;
 }
 
+/** 夥伴的回話（閘門規矩 17）：回話是對方說了算的字，檔案檢查過也管不到。回第一個理由，沒事回 null */
+export function 查回話(字們) {
+  for (const 字 of 字們) {
+    if (像指令(字)) return "INSTRUCTION_SHAPE";
+    const 命中們 = []; for (const 句 of 切句(normalizeForRules(字))) 看一句(句, 命中們);
+    if (命中們.length) return 命中們[0].碼;
+  }
+  return null;
+}
+
 export function 內容檢查(網路檔) {
-  const 文字們 = 收文字(網路檔).map(normalizeForRules);
+  const { 展開, 文字們: 全部字, 名字們 } = 模型看得到的(網路檔);
+  名字要像名字(名字們);
+  const 文字們 = [...new Set([...收文字(網路檔), ...收文字(展開)])].map(normalizeForRules);
   const 命中們 = [];
+  // 不在表上的欄位（command、參數的預設值、選項、名字…）也會送到模型眼前：錢和個資照看；語言不看（選項常有外文字）
+  const 看過 = new Set(文字們);
+  for (const 字 of [...全部字, ...名字們].map(normalizeForRules)) if (!看過.has(字)) { 看過.add(字); for (const 句 of 切句(字)) 看一句(句, 命中們); }
   for (const 字 of 文字們) {
     for (const h of otherLanguageSentences(字)) 命中們.push({ 碼: 內容碼.非英文, 句: h.excerpt.slice(0, 160), 語言: h.language });
     for (const 句 of 切句(字)) 看一句(句, 命中們);

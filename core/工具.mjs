@@ -3,7 +3,8 @@
 import { inspectNetworkUrl } from "../vendor/agent-customs/customs/inspect.js";
 import { verifyAgentFacts } from "../vendor/nanda-seal/crypto-seal.js";
 import { 內容檢查 } from "./內容檢查.mjs";
-import { parseHocon } from "../vendor/agent-customs/runtime/hocon.js";
+import { 讀網路檔 } from "./讀法.mjs";
+export { 查回話 } from "./內容檢查.mjs";
 
 // 簽章檔讀不出來時，分清楚「沒有這個檔」和「檔在，但壞了」（2026-12-24 主張帳本：清空、接成兩份、存成 UTF-16 都被當沒簽章）。
 // 網頁回 HTML（很多網站對不存在的路徑回首頁）算沒有；其他讀得到卻解析不了的算壞了 → UNREADABLE_FACTS（法典判拒）。
@@ -27,6 +28,9 @@ async function 讀簽章檔(環境) {
   }
 }
 
+// 網路檔一律用執行程式的讀法（core/讀法.mjs L1）；只給 讀JSON 的舊呼叫法照舊
+const 網路內容 = async (環境) => (typeof 環境.讀文字 === "function" ? 讀網路檔(await 環境.讀文字(環境.網路檔名)) : 環境.讀JSON(環境.網路檔名));
+
 // 讀網站檔案的方式由呼叫的人給：瀏覽器用真的 fetch，命令列用讀資料夾的假 fetch。
 export const 工具們 = {
   "進門檢查（Agent Customs）": async ({ 網路網址, fetchImpl, pageOrigin, 夥伴層數 }) => {
@@ -43,16 +47,16 @@ export const 工具們 = {
       return { 代碼: "MISSING_FACTS", 說明: "這個網站沒有簽章" };
     }
     const 章 = 讀.章;
-    const 結果 = await verifyAgentFacts({ facts: 章, manifest: await 讀JSON("agent-manifest.json"), network: await 讀JSON(網路檔名) });
+    const 結果 = await verifyAgentFacts({ facts: 章, manifest: await 讀JSON("agent-manifest.json"), network: await 網路內容(環境) });
     return { 代碼: 結果.status, 說明: (結果.problems || 結果.reasons || []).join("；") || 結果.status };
   },
   // 第三個檢查工具：萬用插座自己的內容檢查（規矩在 core/內容法典.mjs）
-  // 網路檔可能是 JSON 或 HOCON：先照 JSON 讀，不行再拿原文用官方同一個 HOCON 讀法；兩個都讀不出來，解析的事交給 Agent Customs（它會判 INVALID），這裡不重複擋。
+  // 解析不了的檔交給 Agent Customs（它會判 INVALID），這裡不重複擋；讀得到但兩種讀法對不起來，丟錯＝讀不到＝拒。
   "內容檢查（萬用插座）": async (環境) => {
     let 網路 = null;
-    try { 網路 = await 環境.讀JSON(環境.網路檔名); }
-    catch { if (typeof 環境.讀文字 === "function") { try { 網路 = parseHocon(await 環境.讀文字(環境.網路檔名)); } catch { 網路 = null; } } }
-    if (!網路) return { 代碼: "CLEAR", 說明: "network file is not JSON here; Agent Customs judges whether it parses" };
+    try { 網路 = await 網路內容(環境); }
+    catch (e) { if (/reads differently/.test(String(e?.message))) throw e; }
+    if (!網路 || typeof 網路 !== "object") return { 代碼: "CLEAR", 說明: "network file could not be parsed here; Agent Customs judges whether it parses" };
     const r = 內容檢查(網路);
     return { 代碼: r.代碼, 說明: r.說明 };
   },

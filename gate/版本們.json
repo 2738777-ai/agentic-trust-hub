@@ -17,7 +17,13 @@
    "integrity": "sha384-+mLHiS76ny8RCst3AUR3E8pmwlT57FLiRIFGjW7+dMok7RFynQVo8zkbocazCfnV",
    "日期": "2026-12-25",
    "改了什麼": "內容檢查收緊：斷句、否定、沒寫 https 的去處、示範問題欄"
+  },
+  "v4": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v4/trust-hub-gate.js",
+   "integrity": "sha384-ig8S7FYwVZ04dsY/owEVlGKvyGDvlmuzqqdQ8AdXW0oW5lv7vFC0n4lTN+GrOKSb",
+   "日期": "2026-12-25",
+   "改了什麼": "檢查 AI 真正會讀到的內容（和執行程式同一種讀法、共用詞先展開、每個欄位都看）；夥伴的回話、連上以後才送來的動作說明和 MCP 結果也要過檢查"
   }
  },
- "最新": "v3"
+ "最新": "v4"
 }

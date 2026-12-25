@@ -39,6 +39,10 @@ for (const [名, 答] of Object.entries(預期)) {
 }
 驗(跑("不存在的指令").結束 !== 0 && 跑("檢查", path.join(根, "examples", "沒有這個資料夾")).結束 !== 0, "打錯指令、讀不到資料夾：結束碼不是 0（出事就關門）");
 // 4 泡泡（因果鏈）測試
+try { execFileSync(process.execPath, [path.join(根, "tests", "讀法.mjs")], { encoding: "utf8" }); 驗(true, "讀法測試全部通過（檢查的人和執行的人讀到同一份）"); }
+catch (e) { 驗(false, `讀法測試失敗：${(e.stdout || e.message).split("\n").filter((l) => l.startsWith("失敗")).join("；")}`); }
+try { execFileSync(process.execPath, [path.join(根, "tests", "探測球.mjs")], { encoding: "utf8" }); 驗(true, "探測球測試全部通過（每個入口、每種包法丟攻擊句，沒有一顆放行又到模型眼前）"); }
+catch (e) { 驗(false, `探測球測試失敗：${(e.stdout || e.message).split("\n").filter((l) => l.startsWith("失敗")).join("；")}`); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "站內列.mjs")], { encoding: "utf8" }); 驗(true, "站內列測試全部通過（每頁有路標、首頁看得到健檢）"); }
 catch (e) { 驗(false, "站內列測試有失敗：\n" + (e.stdout || e.message)); }
 try { execFileSync(process.execPath, [path.join(根, "tests", "檢查工具顯示.mjs")], { encoding: "utf8" }); 驗(true, "檢查工具顯示測試全部通過（每頁都認得法典裡的每個工具）"); }
