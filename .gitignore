@@ -2,3 +2,6 @@ node_modules/
 experiments/伺服器門口/場地/
 experiments/伺服器門口/修補單們.json
 experiments/伺服器門口/路線圖.html
+# 主張帳本的逐題結果和還沒修好的洞的重現說明：只放在自己電腦，不進公開倉庫
+claims/results/private/
+claims/private/

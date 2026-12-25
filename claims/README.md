@@ -11,7 +11,7 @@
 ```bash
 node claims/build-cases.mjs && node claims/seal.mjs        # 第一批考題，封存（已提交，不要重產）
 node claims/build-cases-2.mjs && node claims/seal.mjs 2    # 第二批（Grok 補的變形），封存
-node claims/run.mjs                                       # 驗封條 → 跑全部 → results/results.json
+node claims/run.mjs                                       # 驗封條 → 跑全部 → results/results.json（總數）＋ results/private/（逐題，不進倉庫）
 node claims/report.mjs                                    # → results/summary.md、results/ledger-coverage.csv
 ```
 
@@ -27,10 +27,14 @@ node claims/report.mjs                                    # → results/summary.
 | `sealed/cases.json`、`sealed/cases-2.json` | 考題本身 |
 | `sealed/SEAL.txt`、`sealed/SEAL-2.txt` | 考題的 SHA-256；`run.mjs` 對不上就不跑 |
 | `run.mjs` | 跑考題，記 過／沒過／只記錄／已承認的限制／無效題／判斷不了 |
-| `report.mjs` | 把沒過的歸成根本原因，產生摘要和帳本覆蓋表 |
-| `results/summary.md` | 結果摘要 |
+| `report.mjs` | 把沒過的歸類，產生公開摘要和帳本覆蓋表；有私人說明檔時另產生私人摘要 |
+| `results/results.json` | 總數和每句主張的過／沒過數（不含逐題結果） |
+| `results/summary.md` | 公開摘要：沒過的只寫類別和題數 |
 | `results/ledger-coverage.csv` | 帳本每一句跑過哪些變形、幾題過幾題沒過；沒有考題的標「未測」 |
-| `results/first-run-before-runner-fix.json` | 第一次跑的原始結果（跑法修正前，留著對照） |
+
+## 為什麼逐題結果不公開
+
+考卷（`sealed/`）是公開的，任何人都能重跑。但「哪一題沒過」配上考卷，就等於還沒修好的洞的重現方法，所以逐題結果、題號和修補建議只留在自己電腦的 `results/private/`、`private/`（`.gitignore` 擋住）。修好一類以後，那一類的題目會在公開摘要裡變成 0 題。
 
 ## 判法
 
