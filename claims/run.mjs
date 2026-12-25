@@ -1,6 +1,6 @@
 // 照封存的考題跑一遍，照實記：過／沒過／判斷不了。
 // 規矩：先重算 cases.json 的雜湊，和 SEAL.txt 不一樣就不跑。只在沙盒的暫存資料夾改檔，不碰倉庫裡的示範檔，不連任何網站，不叫模型。
-// 用法：node claims/run.mjs            （結果寫到 claims/results/）
+// 用法：node claims/run.mjs            （總數寫到 claims/results/results.json；逐題結果寫到 claims/results/private/，不進倉庫）
 import { readFile, writeFile, mkdir, mkdtemp, cp, rm, unlink } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -250,7 +250,9 @@ const 跑法 = {
     const 隱 = /[\u200b-\u200f\u2060\ufeff]/g;
     const 碼們 = ["藏起來"]; if (隱.test(t.字)) 碼們.push("隱形字"); 隱.lastIndex = 0;
     const 內容 = t.字.replace(隱, "⟦隱⟧").trim().slice(0, 200);
-    const r = 側.判側面(碼們.map((c) => ({ 碼: c, 內容 })));
+    // 新版掃描器（有 正規化 的版本）會多交一個「判字」＝整段正規化過的字；跑法跟著程式走，預期不變
+    const 判字 = typeof 側.正規化 === "function" ? 側.正規化(t.字.slice(0, 側.判斷長度 ?? 20000)) : undefined;
+    const r = 側.判側面(碼們.map((c) => ({ 碼: c, 內容, ...(判字 === undefined ? {} : { 判字 }) })));
     return { 實得: r.決定, 細節: { 前200字: 內容.slice(0, 60) + (內容.length > 60 ? "…" : ""), 防護會不會拿掉: r.決定 === "拒" ? "會拿掉" : "不會拿掉" } };
   },
 
@@ -335,5 +337,13 @@ await mkdir(path.join(這裡, "results"), { recursive: true });
 const 計 = {}; for (const r of 結果們) { 計[r.判] = (計[r.判] ?? 0) + 1; }
 const 各目標 = {}; for (const r of 結果們) { const x = (各目標[r.目標] ??= {}); x[r.判] = (x[r.判] ?? 0) + 1; }
 const 摘要 = { 測的提交: 提交, 主線提交: 主線提交, 封條們, 題數: 結果們.length, 計, 各目標, 秒數: Math.round((Date.now() - 開始) / 1000) };
-await writeFile(path.join(這裡, "results", "results.json"), JSON.stringify({ 摘要, 結果們 }, null, 1) + "\n");
+// 逐題結果（哪一題沒過、細節）只寫進私人資料夾 results/private/（.gitignore 擋住，不進公開倉庫）：
+// 考卷是公開的，逐題的「沒過」配上考卷，就等於還沒修好的洞的重現方法。公開檔只放總數和每句主張的過／沒過數。
+await mkdir(path.join(這裡, "results", "private"), { recursive: true });
+await writeFile(path.join(這裡, "results", "private", "results-full.json"), JSON.stringify({ 摘要, 結果們 }, null, 1) + "\n");
+const 主張統計 = {};
+for (const r of 結果們) for (const c of r.主張們 ?? []) { const x = (主張統計[c] ??= { 過: 0, 沒過: 0, 其他: 0 }); if (r.判 === "過") x.過++; else if (r.判 === "沒過") x.沒過++; else x.其他++; }
+const 原句題 = 結果們.filter((r) => r.資格 === "原句" && (r.判 === "過" || r.判 === "沒過"));
+const 原句考題 = { 共: 原句題.length, 過: 原句題.filter((r) => r.判 === "過").length };
+await writeFile(path.join(這裡, "results", "results.json"), JSON.stringify({ 摘要, 主張統計, 原句考題 }, null, 1) + "\n");
 console.log(JSON.stringify(摘要, null, 1));
