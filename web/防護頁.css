@@ -5,3 +5,5 @@
 .一行 button{font:inherit;font-weight:700;border-radius:10px;border:0;background:#e3b341;color:#15120a;padding:0 14px;cursor:pointer}   /* 全站同一套深色：複製鈕用金色 */
 .細節{margin-top:22px}.細節 summary{cursor:pointer;font-weight:600}
 .細節 p{margin:10px 0}
+.免費{margin:0 0 4px;font-size:14px;opacity:.85}
+.細節 .一行{margin:12px 0}

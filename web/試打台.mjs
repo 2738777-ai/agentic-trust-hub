@@ -77,7 +77,7 @@ const 網名 = "tidewhistle_guesthouse";
   問助手: ["看真代理測試", "Watch the live agent test"],
   // 第一屏的實證列：數字照 README 和 tests 那張表（示範網站 C），按一下實際重跑；不是寫死的宣傳字
   實證最後: ["最後 <b class=\"拒字\">拒</b>", "Final <b class=\"拒字\">DENY</b>"],
-  實證說明: ["真實結果：駭客藏了壞指令，還用真鑰匙重簽。按臉可以重跑", "Real result: a hidden instruction, re-signed with a real key. Tap the face to run it"],
+  實證說明: ["真實結果：駭客藏了壞指令，還用真鑰匙重簽。按臉可以重跑。還有第三個檢查專看收款帳號和個資外送", "Real result: a hidden instruction, re-signed with a real key. Tap the face to run it. A third check looks for payment accounts and personal data being sent out"],
   實證標籤: ["示範網站 C 的真實結果：NandaSeal 判綠、Agent Customs 判拒，最後判定拒。按一下實際重跑。",
     "Real result on demo site C: NandaSeal says GREEN, Agent Customs says DENY, final decision DENY. Tap to run it again."],
   全場列: ["我們讀了 284 個參賽網站的公開檔案（12/23）· 37 個設計有風險、15 個插座還讀不懂 →", "We checked the public files of 284 contest sites (Dec 23) · 37 risky designs, 15 the socket can't read yet →"],

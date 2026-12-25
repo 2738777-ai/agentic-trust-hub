@@ -14,18 +14,46 @@
 <body>
 <main class="頁">
 <p class="小標"><a href="./" data-帶語言 data-字="回">Universal Socket</a> <button id="換語言" type="button">中文</button></p>
-<h1 data-字="大標">Your website has no agent files. AI agents read it anyway.</h1>
-<p class="大話" data-字="一句">Paste one line. It removes hidden text that tricks AI agents, makes agents stop before paying, and locks out agents that take a decoy.</p>
+<h1 data-字="大標">Guard any website in one line</h1>
+<p class="大話" data-字="一句">AI agents already read ordinary websites. This line removes hidden text that tricks them, and asks them to stop before they pay or delete anything.</p>
 
 <div class="一行">
   <code id="那行">&lt;script src="https://2738777-ai.github.io/agentic-trust-hub/guard.js" defer&gt;&lt;/script&gt;</code>
-  <button id="複製" type="button" data-字="複製">Copy</button>
+  <button data-複製="那行" type="button" data-字="複製">Copy</button>
 </div>
+<p class="免費" data-字="免費">Free, open source, no sign-up. Delete the line to remove it.</p>
 
 <nav class="三鈕" aria-label="Try it">
   <a class="大鈕 主" href="examples/plain_shop_guarded/?guard=owner" data-字="看">See it on a shop</a>
   <a class="大鈕" href="examples/plain_shop/" data-字="沒裝">Same shop, no guard</a>
 </nav>
+
+<details class="細節">
+<summary data-字="裝標">Where to paste it, and how to check</summary>
+<div data-字="裝">
+<p><b>WordPress.</b> Install a header-and-footer plugin such as WPCode and paste the line in its Header box. Don't paste it into a post or into Additional CSS.</p>
+<p><b>Wix.</b> Settings → Custom Code → Add Custom Code. Choose All pages and Head. Wix needs a published site with its own domain.</p>
+<p><b>Shopify.</b> Online Store → Themes → Edit code → <code>theme.liquid</code>. Paste it just before <code>&lt;/head&gt;</code>, and copy the theme first. It does not run on Shopify's checkout pages.</p>
+<p><b>Anything else.</b> Paste it before <code>&lt;/head&gt;</code> on every page.</p>
+<p><b>Did it work?</b> Open your site with <code>?guard=owner</code> at the end of the address. A small bar appears at the bottom. No bar means it isn't installed, or the page is an old cached copy.</p>
+<p><b>Try it without changing anything.</b> Use this line first. It only reports hidden text and leaves it in place. It still asks agents to stop before paying.</p>
+</div>
+<div class="一行">
+  <code id="只看行">&lt;script src="https://2738777-ai.github.io/agentic-trust-hub/guard.js" data-mode="report" defer&gt;&lt;/script&gt;</code>
+  <button data-複製="只看行" type="button" data-字="複製">Copy</button>
+</div>
+</details>
+
+<details class="細節">
+<summary data-字="問標">Paying twice, real customers, removing it</summary>
+<div data-字="問">
+<p><b>Will a customer pay twice?</b> No. The first press is held back and nothing is sent. Pressing the confirm button sends it once. We tested ten kinds of pay button.</p>
+<p><b>Will it block real customers?</b> Moving the mouse, touching the screen or scrolling with the wheel counts as a person. Someone who only uses a keyboard may see the notice once and can press on.</p>
+<p><b>What about payment on another site?</b> If your customer pays on a bank or booking site, this line does not run there.</p>
+<p><b>Does it change by itself?</b> The address above always serves our newest version. To keep one version, copy <code>guard.js</code> to your own site and point the line at it.</p>
+<p><b>How do I remove it?</b> Delete the line. The decoys go with it.</p>
+</div>
+</details>
 
 <details class="細節">
 <summary data-字="細節標">What it does, and what it cannot do</summary>
