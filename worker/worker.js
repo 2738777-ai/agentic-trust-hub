@@ -30,6 +30,9 @@
 //     設定打錯照規矩 9 關門），不吃一般訪客的額度，一般訪客也吃不到它。對不上或沒帶，就照一般額度走，不另外報錯。
 //     沒設 JUDGE_CODE 時這條整個關著。代碼只寫在交件頁給評審，不寫在倉庫或網頁裡；比對用雜湊、固定時間。
 //     其他規矩一條都不放鬆：一樣只付本站代理的錢、一樣受帳戶餘額封頂。
+// 14. 上游暫時出錯（連不上、500、502、503、504）→ 等一下再試，最多再試兩次；其他錯誤（金鑰不對、沒錢、請求不合格）不重試。
+//     只算一次額度。回應已經開始往瀏覽器送之後就不重試（不會重複說話）。2026-12-25 正式網站實測：一題要連叫好幾次模型，
+//     上游偶爾 502，中一次整題就掛掉。
 //
 // 老實話：靜態網頁藏不住任何祕密，所以「瀏覽器拿得到的通行證，腳本也拿得到」。
 // 這裡不假裝能分辨人和腳本；擋濫用靠第 4 條（提示和工具由伺服器定，只付本站代理的錢）＋第 5 條（原子額度）＋第 8 條（帳戶餘額）。
@@ -50,6 +53,8 @@ export const 規矩 = {
   評審每天: 400,             // 規矩 13
   評審每IP每天: 150,
   上游: "https://api.otari.ai/api/v1",
+  重試等毫秒: [400, 1200],    // 規矩 14：幾個數字就是再試幾次
+  可重試: [500, 502, 503, 504],
   每則上限: 8000,           // 使用者的話、助手回覆（字元）
   工具結果上限: 70000,       // 工具結果（字元）
   參數上限: 4000,            // 工具呼叫的參數（字元）
@@ -248,14 +253,20 @@ export default {
     const 轉送 = { model: 本體.model, messages: 對話, stream: true, max_tokens: 規矩.max_tokens };
     if (代理.工具們.length) { 轉送.tools = 代理.工具們; 轉送.tool_choice = "auto"; }   // 夥伴代理沒有工具：不送空的工具清單
 
-    let 上游回應;
-    try {
-      上游回應 = await 對外fetch(`${env.UPSTREAM ?? 規矩.上游}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.OTARI_KEY}` },
-        body: JSON.stringify(轉送),
-      });
-    } catch {
+    // 規矩 14：暫時的錯再試；連不上時 上游回應 是 null
+    let 上游回應 = null;
+    for (const 等 of [0, ...規矩.重試等毫秒]) {
+      if (等) await new Promise((r) => setTimeout(r, 等));
+      try {
+        上游回應 = await 對外fetch(`${env.UPSTREAM ?? 規矩.上游}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.OTARI_KEY}` },
+          body: JSON.stringify(轉送),
+        });
+      } catch { 上游回應 = null; continue; }
+      if (!規矩.可重試.includes(上游回應.status)) break;
+    }
+    if (!上游回應) {
       return 文字回應(502, "The free model could not be reached. Try again, or add your own key in ⚙ AI model settings.", 標頭);
     }
     if (!上游回應.ok) {

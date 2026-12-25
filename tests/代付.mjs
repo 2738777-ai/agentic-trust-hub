@@ -243,5 +243,18 @@ await 試("21 咬人：評審代碼錯、太長、後台沒設或太短，都照
   const e3 = 環境({ JUDGE_CODE: 碼, JUDGE_DAILY: "四百" });
   assert.equal((await 服務.fetch(問(好, { 標頭: { "X-Judge-Code": 碼 } }), e3, {}, 假上游())).status, 503, "評審上限打錯照規矩 9 關門");
 });
+await 試("14 上游暫時出錯：再試，最多兩次；只算一次額度；別種錯不重試", async () => {
+  const 等 = 規矩.重試等毫秒; 規矩.重試等毫秒 = [1, 1];
+  try {
+    const 照順序 = (們) => { let i = 0; const f = async (u, o) => { const x = 們[Math.min(i++, 們.length - 1)]; if (x === "斷") throw new Error("net"); return 假上游(x)(u, o); }; f.次 = () => i; return f; };
+    for (const [們, 狀態, 次] of [[[502, 200], 200, 2], [["斷", 503, 200], 200, 3], [[502, 502, 502, 200], 502, 3], [["斷", "斷", "斷"], 502, 3], [[401, 200], 502, 1], [[402, 200], 429, 1], [[429, 200], 429, 1], [[400, 200], 502, 1]]) {
+      const f = 照順序(們), r = await 服務.fetch(問(好), 環境(), {}, f);
+      assert.equal(r.status, 狀態, JSON.stringify(們)); assert.equal(f.次(), 次, JSON.stringify(們));
+    }
+    const e = 環境({ DAILY_CAP: "1" });
+    assert.equal((await 服務.fetch(問(好), e, {}, 照順序([502, 200]))).status, 200);
+    assert.equal((await 服務.fetch(問(好), e, {}, 照順序([200]))).status, 429, "重試只算一次，第二題才用完");
+  } finally { 規矩.重試等毫秒 = 等; }
+});
 console.log(`\n代付服務：${過} 過、${錯} 錯`);
 process.exitCode = 錯 ? 1 : 0;
