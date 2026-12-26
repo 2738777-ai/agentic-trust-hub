@@ -7,6 +7,7 @@
 //   node cli/插座.mjs 掃 <網頁資料夾或網址> [--不跑程式]  沒有代理的普通網頁，轉到側面看人看不到的東西
 //   加 --en：檢查和掃改印英文（給評審），用英文版法典 core/法典.en.txt（翻出來和中文版是同一張表、行號一樣）
 // 結束碼（core/結束碼.mjs）：只有綠是 0；黃 10、待審 20、拒 30、出錯 40。接手的程式只准在 0 的時候動手。
+import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { 翻譯, 判定, 窮舉檢查, 英文格, 英文器 } from "../core/翻譯器.mjs";
@@ -19,7 +20,7 @@ import { 側面掃描 } from "./側面.mjs";
 import { 規則們 as 側面規則們 } from "../core/側面法典.mjs";
 import { 結束碼表, 出錯碼, 碼 } from "../core/結束碼.mjs";
 
-const 根 = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+const 根 = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const 旗們 = process.argv.slice(2).filter((x) => x.startsWith("--"));
 const 英文指令 = { law: "法典", check: "檢查", scan: "掃" };
 const [原指令, 目標, 網名 = "tidewhistle_guesthouse"] = process.argv.slice(2).filter((x) => !x.startsWith("--"));
