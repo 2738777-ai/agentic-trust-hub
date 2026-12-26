@@ -3,6 +3,8 @@
 import { 套用, 選, 載入核心 } from "./語言.mjs";
 import { 健檢法典, 不適用法典 } from "../core/健檢法典.mjs";
 import { 健檢, 計數 } from "../core/健檢.mjs";
+import { 一般健檢 } from "../core/一般健檢.mjs";
+import { 一般法典, 自查清單 } from "../core/一般健檢法典.mjs";
 import { 是本機 } from "../core/內網位址.mjs";
 import { 畫流向, 加修法 } from "./健檢流向.mjs";
 import { 做徽章 } from "../core/徽章.mjs";
@@ -11,11 +13,17 @@ import { 送計數, 準備留名, 開始 as 開始名冊 } from "./名冊.mjs";
 套用({
   $標題: ["萬用插座 · 安全健康檢查", "Universal Socket · Security health check"],
   小標: ["萬用插座 · 安全健康檢查", "Universal Socket · Security health check"],
-  大標: ["這個代理網站安全嗎？有沒有常見的破口？", "Is this agentic website poisoned, tampered with, or leaking?"],
-  副標: ["貼上一個開放代理網站的網址。只讀它本來就公開的檔案，在你自己的瀏覽器裡跑，不呼叫模型。我們只記一個不含網址的匿名次數。",
-    "Paste the URL of an open agentic website. It reads only the files the site already publishes, runs in your own browser and calls no model. We only keep an anonymous count, without the URL."],
+  大標: ["這個網站安全嗎？有沒有常見的破口？", "Is this website safe? Any common holes?"],
+  副標: ["貼上網址。代理網站查 14 項，一般網站查 7 項。只讀本來就公開的檔案，在你自己的瀏覽器裡跑，不呼叫模型。我們只記一個不含網址的匿名次數。",
+    "Paste a URL. Agentic sites get 14 agent checks; ordinary sites get 7 page checks. It reads only public files, runs in your own browser and calls no model. We only keep an anonymous count, without the URL."],
   網址標: ["網站網址", "Site URL"],
   跑: ["檢查", "Check"],
+  貼標: ["一般網站嗎？在這裡查一頁", "Ordinary website? Check one page here"],
+  貼說: ["大部分網站不讓別的網頁直接讀，這很正常。改成把網頁原始碼貼進來就能查。只在你的手機或電腦上看，不會送到任何地方。", "Most sites don't let another page read them, which is normal. Paste the page's source instead. It is checked on your device and sent nowhere."],
+  貼一: ["複製這個網址，用 Chrome 開新分頁貼上：", "Copy this address and open it in a new tab (Chrome):"], 複製址: ["複製", "Copy"],
+  貼二: ["全選、複製。", "Select all and copy."], 貼三: ["回到這裡，貼在下面。", "Come back and paste it below."],
+  原始碼標: ["網頁原始碼", "Page source"], 查原始碼: ["查這一頁", "Check this page"],
+  自查標: ["只有站主自己查得到的三件事", "Three things only the site owner can check"], 去表單門: ["表單門：三件事都做好的免費程式", "Form door: free code that does all three"],
   試我們的: ["試試我們自己的網站：", "Try it on our own sites:"],
   試正式: ["正式站", "Live site"],
   試示範: ["正常的示範民宿", "Normal demo guesthouse"],
@@ -93,9 +101,32 @@ async function 跑(網址) {
   } finally { $("跑").disabled = false; }
 }
 
+// 一般網站：規矩在 core/一般健檢法典.mjs。只看一頁，不給徽章、不進名單（P3）
+const 是網頁址 = (v) => { try { return /^https?:$/.test(new URL(v).protocol); } catch { return false; } };
+let 貼的網址 = "";
+function 開貼區(網址) { if (!是網頁址(網址)) return; 貼的網址 = 網址; $("看原始碼址").textContent = `view-source:${網址}`; $("原始碼").value = ""; $("貼區").hidden = false; }
+function 畫一般(g, 讀過 = []) {
+  $("貼區").hidden = true;
+  狀態(g.太長 ? 選("網頁太長，只看了前面一段", "The page is very long; only the first part was read") : "");
+  const 總 = $("總結"), n = 計數(g.結果); 總.textContent = "";
+  總.append(元素("div", `判語 ${n.FAIL ? "FAIL" : n.WARN ? "WARN" : "INFO"}`, n.FAIL ? 選("這一頁有確定的破口，先看紅色那條。", "This page has a confirmed hole. See the red one first.") : n.WARN ? 選("沒有確定的破口，有幾件建議修。", "No confirmed holes; a few things worth fixing.") : 選("這一頁沒看到常見的破口。不等於整個網站安全。", "No common holes seen on this page. That doesn't mean the whole site is safe.")));
+  總.append(元素("div", "項名", g.網址), 元素("p", "小", 選("這是一般網站，沒有代理，所以查的是網頁本身。只看這一頁的原始碼，看不出來的都寫「判斷不了」。", "This is an ordinary site with no agent, so the page itself was checked. Only this page's source was read; anything it can't show is marked UNKNOWN.")));
+  const 單 = $("清單"); 單.textContent = "";
+  for (const 項 of g.結果) { const 名 = `${項.id} ${選(...一般法典.find((x) => x.id === 項.id).名)}`, li = 元素("li"), 頭 = 元素("div", "項頭"), 細 = 元素("ul", "細"); 頭.append(元素("span", `級 ${項.級}`, 選(...級字[項.級])), 元素("span", "項名", 名));
+    for (const x of 項.細) { const l = 元素("li"); l.append(元素("span", `小級 ${x.級}`, 選(...級字[x.級])), document.createTextNode(選(...x.字))); 加修法(l, x.修, (字) => 狀態(字, true), 名); 細.append(l); } li.append(頭, 細); 單.append(li); }
+  $("自查單").textContent = ""; for (const x of 自查清單) $("自查單").append(元素("li", null, 選(...x))); $("自查").hidden = !g.要自查;
+  畫流向($("流向"), null); const 讀 = $("讀過"); 讀.textContent = ""; for (const x of 讀過) 讀.append(元素("li", null, `${x.結果 === "讀不到" ? 選("讀不到", "unreadable") : x.結果} · ${x.網址}`));
+  標章SVG = ""; $("標章").textContent = ""; $("標章區").hidden = true; $("留名區").hidden = true; $("結果").hidden = false;
+  requestAnimationFrame(() => 總.scrollIntoView({ block: "nearest" }));
+}
+$("查原始碼").addEventListener("click", () => { const g = 一般健檢($("原始碼").value, 貼的網址); if (g.錯誤) { 狀態(選(...g.錯誤), true); $("狀態").scrollIntoView({ block: "nearest" }); return; } 畫一般(g); });
+$("複製原始碼址").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("看原始碼址").textContent); 狀態(選("已複製，開新分頁貼上", "Copied. Open a new tab and paste it")); } catch { 狀態(選("瀏覽器不讓複製，請長按網址自己選取", "Copy was blocked; select the address by hand"), true); } });
+
 // G7 不適用：灰色一張卡，不畫七條檢查、不給標章
 function 畫不適用(r) {
   狀態("");
+  if (r.不適用.頁) { const g = 一般健檢(r.不適用.頁.字, r.不適用.頁.網址); if (!g.錯誤) { 畫一般(g, r.讀過); 送計數(r); return; } }   // 沒有代理、但讀得到網頁：改查一般網站
+  開貼區(r.網址);
   const 法 = 不適用法典[r.不適用.種類];
   const 總 = $("總結"); 總.textContent = "";
   總.append(元素("div", "判語 不適用", 選(...法.標)));
@@ -114,6 +145,7 @@ function 畫不適用(r) {
 }
 
 function 畫(r) {
+  $("貼區").hidden = true; $("自查").hidden = true;
   if (r.不適用) { 畫不適用(r); return; }
   $("標章區").hidden = false;
   if (!r.結果.length && r.錯誤) { 狀態(選(r.錯誤[0], r.錯誤[1]), true); return; }
