@@ -16,6 +16,8 @@ const r = 窮舉檢查(翻譯(原文));
 
 // 授權球：會改路線的代理走很多步，走不走得出主人准的範圍（tests/授權球.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "授權球.mjs")], { encoding: "utf8" }); 驗(true, `授權球（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "授權球有路走出授權：\n" + e.stdout); }
+// 屋頂對帳：只拿真的收據對單子和帳本，樓層壞掉時不會一錯再錯（tests/屋頂對帳.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "屋頂對帳.mjs")], { encoding: "utf8" }); 驗(true, `屋頂對帳（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "屋頂對帳有失敗：\n" + e.stdout); }
 
 會停(原文 + "\n假如對方很可疑就擋\n", "看不懂的句子會停");
 會停(原文 + "\n進門檢查（Agent Customs）說 DENIED → 綠\n", "前後矛盾會停");
