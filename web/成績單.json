@@ -1,11 +1,11 @@
 {
  "說明": "由 claims/scorecard.mjs 從 claims/results/ 自動產生，請不要手改。",
  "這一版": {
-  "測的提交": "27041e8f81904d913443297df684b6bac03fcd23",
-  "日期": "2026-12-25T22:25:59+00:00",
+  "測的提交": "3c3f5a291c4138496b8652bc091d6b0a0dd308e8",
+  "日期": "2026-12-27T02:12:51+08:00",
   "題數": 1239,
-  "過": 1054,
-  "沒過": 110,
+  "過": 1148,
+  "沒過": 16,
   "不算分": {
    "只記錄": 56,
    "無效題": 17,
@@ -15,8 +15,8 @@
   "主張數": 74,
   "原句主張數": 66,
   "主張狀態": {
-   "全過": 50,
-   "有沒過": 13,
+   "全過": 56,
+   "有沒過": 7,
    "未測": 11
   },
   "原句考題": {
@@ -56,7 +56,7 @@
    ]
   },
   {
-   "檔": "results.json",
+   "檔": "run-3-main-27041e8.json",
    "測的提交": "27041e8f81904d913443297df684b6bac03fcd23",
    "主線提交": "945e0f67b5f00d6fef0b2648445f5c3fea4f87f9",
    "日期": "2026-12-25T22:25:59+00:00",
@@ -64,8 +64,21 @@
    "過": 1054,
    "沒過": 110,
    "名": [
-    "這一版（12/25 的修補都合併後）",
-    "This version (after the 25 Dec fixes)"
+    "12/25 的修補都合併後",
+    "After the 25 Dec fixes"
+   ]
+  },
+  {
+   "檔": "results.json",
+   "測的提交": "3c3f5a291c4138496b8652bc091d6b0a0dd308e8",
+   "主線提交": "0bed0a3d43e05cd21471b8e2aa1d8c3f954ba764",
+   "日期": "2026-12-27T02:12:51+08:00",
+   "題數": 1239,
+   "過": 1148,
+   "沒過": 16,
+   "名": [
+    "這一版（12/27 補洞以後；補之前看過哪些題沒過）",
+    "This version (after the 27 Dec fixes; we had seen which questions failed before fixing them)"
    ]
   }
  ],
@@ -76,12 +89,12 @@
     "網站判定（插座的總決定）",
     "Site verdict (the socket's decision)"
    ],
-   "過": 315,
-   "沒過": 11,
+   "過": 316,
+   "沒過": 10,
    "不算分": 56,
    "類別": [
-    "有一類是誤擋：正常的中文說明被送人看；另一類是設定值的格式變形。",
-    "One kind is over-blocking: a normal Chinese description sent to a person. The other is a format change in a setting."
+    "都是誤擋：正常的中文說明被送人看。要拿到這幾題，就得把門放鬆，我們沒有這樣做。",
+    "All of these are over-blocking: a normal Chinese description sent to a person. Winning them would mean loosening the gate, so we did not."
    ]
   },
   {
@@ -90,13 +103,10 @@
     "健康檢查頁",
     "Health-check page"
    ],
-   "過": 50,
-   "沒過": 3,
+   "過": 53,
+   "沒過": 0,
    "不算分": 3,
-   "類別": [
-    "流向圖還有漏標的情況。",
-    "The data-flow map still misses some cases."
-   ]
+   "類別": null
   },
   {
    "區": "法典",
@@ -126,13 +136,10 @@
     "一行防護（普通網站）",
     "One-line guard (ordinary sites)"
    ],
-   "過": 44,
-   "沒過": 78,
+   "過": 122,
+   "沒過": 0,
    "不算分": 0,
-   "類別": [
-    "有些付款、刪帳號按鈕的寫法還認不出來。",
-    "Some ways of wording a pay or delete-account button are not recognized yet."
-   ]
+   "類別": null
   },
   {
    "區": "動手前掛勾",
@@ -140,13 +147,10 @@
     "動手前掛勾（寫程式的代理）",
     "Before-action hook (coding agents)"
    ],
-   "過": 37,
-   "沒過": 12,
+   "過": 49,
+   "沒過": 0,
    "不算分": 12,
-   "類別": [
-    "有些把祕密帶出門、或把網址改寫過的寫法還認不出來。",
-    "Some ways of carrying a secret out, or of rewriting an address, are not recognized yet."
-   ]
+   "類別": null
   },
   {
    "區": "代付額度",
@@ -180,8 +184,8 @@
    "沒過": 6,
    "不算分": 1,
    "類別": [
-    "文件裡有幾個數字過期了，程式已經往前走。",
-    "A few numbers in our documents are out of date; the code has moved on."
+    "考題比的是出題那天的數字。文件已經改對，也加了自動對帳：以後數字過期，測試會失敗。",
+    "These questions compare against the numbers on the day they were written. The documents are now corrected, and a test fails when a number goes out of date."
    ]
   }
  ]
