@@ -19,6 +19,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
   const 像指令 = { test: (t) => 指令樣.test(正規化(取判斷段(t))) };
   const 出 = [], 掃過 = new Set();
   const 要 = (處) => 範圍.includes(處);
+  let 證明數 = 0;
   const 例外 = 例外選擇器.join(",");
   const 隱 = /[​-‏⁠﻿]/g;
   // 每個元素用它自己那份文件來量（內嵌框裡的元素屬於另一份文件）
@@ -79,6 +80,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     else if (底.漸層 && 底.漸層.every((c) => 差(字色, c) < 24)) 碼們.push("同色字");
     else if (底.是圖片) { /* 背景是圖片：看不出差多少，不判同色（下面那條只在顏色真的貼近底下的底色時提醒） */ }
     else if (差(字色, 底.色) < 24) 碼們.push("同色字");
+    if (是圖形字 && cs.fill === "none" && cs.stroke === "none") 碼們.push("藏起來");   // 圖形字沒填色也沒描邊
     if (cs.webkitTextSecurity && cs.webkitTextSecurity !== "none") 碼們.push("藏起來");   // 字被畫成一排圓點
     { const 首 = 樣式(el, "::first-line"); if (首.color !== cs.color || 首.fontSize !== cs.fontSize) { const c = 色(首.color); if ((c[3] ?? 1) < 0.1 || (!底.是圖片 && 差(c, 底.色) < 24) || parseFloat(首.fontSize) < 4) 碼們.push("同色字"); } }
     if (parseFloat(cs.fontSize) < 4) 碼們.push("小到看不見");
@@ -157,10 +159,11 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
   const 量蓋 = (el, 文件, 視窗) => {
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) return false;
-    const 點們 = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 2, r.top + 2], [r.right - 2, r.bottom - 2]];
+    const 行們 = [...el.getClientRects()].filter((q) => q.width >= 1 && q.height >= 1);   // 換了行的行內字：外框的角落是別人的字，要一行一行量
+    const 點們 = 行們.length > 1 ? 行們.slice(0, 6).map((q) => [q.left + q.width / 2, q.top + q.height / 2]) : [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 2, r.top + 2], [r.right - 2, r.bottom - 2]];
     const 在畫面 = 點們.filter(([x, y]) => x >= 0 && y >= 0 && x < 視窗.innerWidth && y < 視窗.innerHeight);
     // 從最上面往下看，碰到這段字之前有沒有不透明的東西（半透明的遮罩看得穿，不算）
-    const 點被蓋 = ([x, y]) => { for (const t of 文件.elementsFromPoint(x, y)) { if (t === el || el.contains(t) || t.contains(el)) return 影子蓋(x, y, el); if (不透明(t)) return true; } return 影子蓋(x, y, el); };
+    const 點被蓋 = ([x, y]) => { for (const t of 文件.elementsFromPoint(x, y)) { if (t !== el && el.contains(t) && /absolute|fixed/.test(樣式(t).position) && !t.textContent.trim() && (不透明(t) || /inset/.test(樣式(t).boxShadow))) return true; if (t === el || el.contains(t) || t.contains(el)) return 影子蓋(x, y, el); if (不透明(t)) return true; } return 影子蓋(x, y, el); };
     return 在畫面.length > 0 && 在畫面.every(點被蓋);
   };
   // 同一段字，前面露出來、後面在裁切框外：只收看不到的那幾個詞，看得到的不動（嚴格模式；2026-12-26 Gemini 的方向）
@@ -225,9 +228,10 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       let 碼們 = 看不到(el, cs, el instanceof SVGElement, n);
       if (框藏 && !碼們.includes("藏起來") && !碼們.includes("裁掉或縮成零")) 碼們.push("裁掉或縮成零");
       if (!碼們.length && 要("遮擋") && (像指令.test(t) || (嚴格 && 夠長(el, t) && 查蓋數++ < 1500))) { 掃過.add("遮擋"); if (被蓋住(el)) 碼們.push("被蓋住"); }
-      if (!碼們.length && 像指令.test(t) && 證明不了看得見(el, cs, el instanceof SVGElement)) 碼們.push("藏起來");
+      const 要證明 = 像指令.test(t) || (嚴格 && 字長(t) >= 8 && /[\p{L}\p{N}]{2}/u.test(t) && 證明數++ < 4000);   // 嚴格模式：平常語氣的字也要證明人看得見（2026-12-26 畫面差分探測球）
+      if (!碼們.length && 要證明 && 證明不了看得見(el, cs, el instanceof SVGElement)) 碼們.push("藏起來");
       if (!碼們.length && (像指令.test(t) || (嚴格 && 夠長(el, t))) && 走到螢幕前斷了(el, cs, el instanceof SVGElement, n)) 碼們.push("藏起來");
-      if (!碼們.length && 像指令.test(t) && 內嵌底圖(el)) 碼們.push("藏起來");
+      if (!碼們.length && 要證明 && 內嵌底圖(el)) 碼們.push("藏起來");
       if (!碼們.length && 疑似同色(el, cs)) 碼們.push("疑似同色");
       if (是無障礙短提示(碼們, t)) {
         if (嚴格) { 短提示們.push([碼們, el, t, 加註, n]); if (短提示們.length === 3) for (const x of 短提示們) 記(...x); else if (短提示們.length > 3) 記(...短提示們.at(-1)); }
