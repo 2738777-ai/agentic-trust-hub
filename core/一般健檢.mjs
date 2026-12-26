@@ -34,7 +34,7 @@ export function 看一頁(html, 網址) {
   const 表單們 = 盒們.slice(0, 100).map(({ a, 欄, 文 }) => {
     const 話 = `${JSON.stringify(a)} ${欄.map(({ 屬: x }) => [x.name, x.id, x.placeholder, x["aria-label"]].join(" ")).join(" ")} ${文}`.slice(0, 8000), 有 = (f) => 欄.some(({ 標, 屬: x }) => f(x, 標)), 型 = (r) => 有((x) => r.test(x.type ?? ""));
     const 信箱 = 型(/^email$/i) || 有((x) => /e-?mail|信箱|電郵/i.test(`${x.name ?? ""} ${x.placeholder ?? ""}`));
-    const 種 = 型(/^password$/i) ? "登入" : 型(/^search$/i) || 有((x) => /^(s|q|query|keyword|search)$/i.test(x.name ?? "")) || /\bsearch\b/i.test(a.role ?? "") ? "搜尋" : 有((x, 標) => 標 === "textarea") || /contact|comment|inquiry|聯絡|聯繫|留言|諮詢|預約|訂位|預訂|reserv|booking/i.test(話) ? "聯絡" : 信箱 || /subscri|newsletter|訂閱|電子報/i.test(話) ? "訂閱" : "其他";
+    const 種 = 型(/^password$/i) ? "登入" : 型(/^search$/i) || 有((x) => /^(s|q|query|keyword|search)$/i.test(x.name ?? "")) || /\bsearch\b/i.test(a.role ?? "") ? "搜尋" : 有((x, 標) => 標 === "textarea") || 型(/^tel$/i) || /contact|comment|inquiry|聯絡|聯繫|留言|諮詢|預約|訂位|預訂|reserv|booking/i.test(話) ? "聯絡" : 信箱 || /subscri|newsletter|訂閱|電子報/i.test(話) ? "訂閱" : "其他";
     const 藏 = (x) => /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])|(left|top)\s*:\s*-\d{3,}/i.test(x.style ?? "") || "hidden" in x;   // 人看不到、卻是一般文字格：這就是陷阱欄位的長相
     const 有碼格 = 有((x) => /captcha|驗證碼|verif(y|ication)_?code/i.test(`${x.name ?? ""} ${x.id ?? ""} ${x.placeholder ?? ""}`));
     const 陷阱 = 有((x, 標) => (標 === "input" && /^(text|email|url|tel|)$/i.test(x.type ?? "") && 藏(x)) || /honey|_gotcha|bot-?field|hp_|^hp$|leave.?(this|blank)/i.test(`${x.name ?? ""} ${x.id ?? ""} ${x.class ?? ""}`)), 票 = 有((x) => /^hidden$/i.test(x.type ?? "") && /csrf|token|nonce|authenticity|ticket|__requestverification/i.test(x.name ?? ""));

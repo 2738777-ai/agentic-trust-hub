@@ -10,7 +10,7 @@ export function 開部落格({ 埠 = 8788, 有門 = true, 設定 } = {}) {
     let b = ""; q.on("data", (d) => { b += d; if (b.length > 1e4) q.destroy(); }).on("end", async () => {
       const 表 = 路.slice(1); if (表 === "確認") { const 好 = (await 門.按了確認(new URLSearchParams(b).get("code"))).確認; return 回(`<!doctype html><meta charset=utf-8><p>${好 ? "確認好了，謝謝。" : "這個連結不對或過期了。"}</p>`, 好 ? 200 : 403); } if (!["訂閱", "聯絡"].includes(表)) return 回("沒有這張表", 404); const f = new URLSearchParams(b);
       const 答 = 有門 ? await 門.送({ 表, 票: f.get("ticket"), 信箱: f.get("email") }) : { 寄: true, 說: ["收到了。"] };
-      if (答.寄) { 寄件匣.push(String(f.get("email"))); if (答.確認碼) 確認信.push({ 給: String(f.get("email")), 連結: `/確認?code=${答.確認碼}` }); } 回(`<!doctype html><meta charset=utf-8><p>${淨(答.說[0])}</p>`, 答.決定 === "拒" ? 403 : 200);
+      if (答.寄) { 寄件匣.push(String(f.get("email"))); if (答.確認碼) 確認信.push({ 給: String(f.get("email")), 連結: `/確認?code=${答.確認碼}` }); } 回(`<!doctype html><meta charset=utf-8><p>${淨(答.說[0])}</p>${答.寄信連結 ? `<a href="${淨(答.寄信連結)}">用我的信箱寄信</a>` : ""}`, 答.決定 === "拒" ? 403 : 200);
     });
   });
   return new Promise((ok) => s.listen(埠, "127.0.0.1", () => ok({ 埠: s.address().port, 寄件匣, 確認信, 關: () => { s.close(); s.closeAllConnections(); } })));
