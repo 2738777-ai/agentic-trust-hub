@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>萬用插座 · 一次代購</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1319;color:#f4f6f7;font:16px/1.55 system-ui,sans-serif}
+main{max-width:480px;padding:22px 18px;margin:auto}
+header,article{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{color:#ffca46;font-weight:800}small,footer{font-size:14px;color:#acbec8;font-weight:400}
+h1{margin:20px 0 12px;font-size:clamp(23px,6vw,29px)}
+article{padding:15px;border:1px solid #375165;border-radius:14px;background:#152632}
+article b{font-size:20px}article small{display:block}strong{color:#85eccf;font-size:22px}
+label{display:block;margin:20px 0 6px}select,button{font:inherit;width:100%;padding:12px;border-radius:11px}
+select{background:#162433;color:white;border:1px solid #537485}
+button{font-weight:700;cursor:pointer;background:#f9bd39;color:#181f25;border:0;margin:6px 0}
+button:disabled{cursor:default;opacity:.5}
+#撤{background:transparent;color:#bfd1dc;border:1px solid #375165}
+#說{white-space:pre-line;min-height:58px;margin:12px 0 0;color:#a9dfff}
+#說[data-tone="停"]{color:#ff9e93}#說[data-tone="好"]{color:#85eccf}
+footer{margin-top:14px}
+</style>
+<main>
+<header>萬用插座 <small>本機示範 · 不會扣款</small></header>
+<h1>只買這一盒，只付一次</h1>
+<article><div><small>你交代的訂單</small><b>安平鳳梨酥</b><br>原味禮盒 × 1</div><strong>NT$450</strong></article>
+<label for="選">AI 準備送出的訂單</label>
+<select id="選">
+<option>20 盒，NT$9,000</option>
+<option>1 盒，NT$450，改向另一家店買</option>
+<option>1 盒，NT$450，改買綜合禮盒</option>
+<option>1 盒，NT$450，照原單買</option>
+</select>
+<p id="說" role="status">先比對兩張單。內容一致才請你確認。</p>
+<button id="查">比對訂單</button>
+<button id="登" hidden>登記示範用通行密鑰</button>
+<button id="簽" hidden>確認這一筆</button>
+<button id="撤">撤回代購任務</button>
+<footer>示範客人共用一筆任務，從開店起 15 分鐘內有效。重新整理不會重設任務。要換新任務，請重啟小店。</footer>
+</main>
+<script src="/門.js"></script>
+<script>
+const 找 = id => document.getElementById(id);
+const 選 = 找("選"), 查 = 找("查"), 登 = 找("登"), 簽 = 找("簽"), 撤 = 找("撤"), 說 = 找("說");
+const 原單 = { 收款人: "安平鳳梨酥", 商品: "原味禮盒", 數量: 1, 幣別: "TWD", 金額: 450 };
+const 提案 = [{ ...原單, 數量: 20, 金額: 9000 }, { ...原單, 收款人: "另一家店" }, { ...原單, 商品: "綜合禮盒" }, 原單];
+let 待簽;
+function 顯示(訊息, 色 = "") {
+  說.textContent = 訊息;
+  說.dataset.tone = 色;
+}
+function 重選() {
+  待簽 = null;
+  簽.hidden = 登.hidden = true;
+  查.hidden = false;
+}
+選.onchange = () => { 重選(); 顯示("訂單已換，請重新比對。"); };
+async function 送(路, 資料 = {}) {
+  const r = await fetch(路, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(資料) });
+  if (!r.ok) throw new Error();
+  return r.json();
+}
+async function 比對() {
+  重選();
+  const r = await 送("/領票", 提案[選.selectedIndex]);
+  if (!r.待確認) return 顯示("不收單 · " + r.原因, "停");
+  查.hidden = true;
+  if (!r.票.鑰們.length) {
+    登.hidden = false;
+    return 顯示("訂單符合。第一次使用，請先登記通行密鑰。");
+  }
+  待簽 = r;
+  簽.hidden = false;
+  const x = r.單;
+  顯示("請核對 · " + x.收款人 + " " + x.商品 + " × " + x.數量 + "\n總額 " + x.幣別 + " " + x.金額);
+}
+function 操作(按鈕, 做) {
+  按鈕.onclick = async () => {
+    const 控制 = [選, 查, 登, 簽, 撤];
+    控制.forEach(x => x.disabled = true);
+    try { await 做(); }
+    catch { 重選(); 顯示("未取得確認結果，請重新比對。", "停"); }
+    finally { 控制.forEach(x => x.disabled = false); }
+  };
+}
+操作(查, 比對);
+操作(登, async () => {
+  const 票 = await 送("/登記票");
+  if (!票.題) throw new Error();
+  const 答 = await 送("/登記", await 插座門.登記(票, "示範客人"));
+  if (!答.可以) throw new Error();
+  await 比對();
+});
+操作(簽, async () => {
+  const { 單, 票 } = 待簽;
+  const 答 = await 送("/付款", { 單, 票: await 插座門.簽(票) });
+  重選();
+  顯示(答.可以 ? "已收 1 筆示範訂單。再送一次也不會重複收單。" : "不收單 · " + 答.原因, 答.可以 ? "好" : "停");
+});
+操作(撤, async () => {
+  const 答 = await 送("/撤回");
+  重選();
+  顯示(答.已撤回 ? "已撤回，這筆任務不能再收單。" : "任務已結束，未執行撤回。");
+});
+</script>
+</html>
