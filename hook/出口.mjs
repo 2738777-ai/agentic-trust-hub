@@ -38,7 +38,7 @@ const 判 = (果) => { const { 決定, 理由 } = 判定(法(), 果); return { �
 const 關 = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "protocol.ext.allow=never", "-c", "gc.auto=0"];
 const g = (夾, 參, 多 = {}) => spawnSync("git", [...關, ...參], { cwd: 夾, maxBuffer: 1e9, timeout: 300000, ...多 });
 const 字 = (r) => r.stdout?.toString("utf8").trim() ?? "";
-export function 推(專案, 遠 = "origin", 支 = "") {
+export function 推(專案, 遠 = "origin", 支 = "", 追 = false) {
   const 網址 = 字(g(專案, ["remote", "get-url", "--push", 遠])); if (!網址 || /^ext::|^-/.test(網址)) return { 過: false, 句: `找不到遠端 ${遠}` };
   支 = !支 || 支 === "HEAD" ? 字(g(專案, ["symbolic-ref", "--short", "HEAD"])) : 支; if (!/^[\w][\w./-]*$/.test(支)) return { 過: false, 句: "看不懂要推哪一支" };
   const 頭 = 字(g(專案, ["rev-parse", "--verify", `refs/heads/${支}`])); if (!頭) return { 過: false, 句: `沒有 ${支} 這一支` };
@@ -60,7 +60,10 @@ export function 推(專案, 遠 = "origin", 支 = "") {
     果.真金鑰檢查 = 漏 ? "有" : "沒有";
     const 決 = 判(果); if (!決.過) return 決;
     const r = g(淨, ["push", 網址, `${定}:refs/heads/${支}`]); if (r.status !== 0) return { 過: false, 句: "檢查過了，但遠端不收：" + r.stderr.toString().slice(0, 300) };
-    return { 過: true, 句: `已從乾淨副本推出 ${支}（檢查 ${名.size} 塊）` };
+    const 好 = `已從乾淨副本推出 ${支}（檢查 ${名.size} 塊）`; if (!追) return { 過: true, 句: 好 };
+    // push -u：遠端那一支先抓回來，再寫追蹤設定。只寫這兩個值，名字上面都驗過；沒寫成就照實說，不裝作做完（2026-12-26 ChatGPT 驗收抓到）
+    const 設 = /^[A-Za-z][\w.-]*$/.test(遠) && g(專案, ["fetch", "-q", "--no-tags", 遠, `+refs/heads/${支}:refs/remotes/${遠}/${支}`]).status === 0 && g(專案, ["config", "--local", `branch.${支}.remote`, 遠]).status === 0 && g(專案, ["config", "--local", `branch.${支}.merge`, `refs/heads/${支}`]).status === 0;
+    return 設 ? { 過: true, 句: `${好}，並設定追蹤 ${遠}/${支}` } : { 過: false, 句: `${好}，但本機追蹤沒有設定成功。不必重推，請你自己跑一次 git branch --set-upstream-to=${遠}/${支}` };
   } finally { rmSync(淨, { recursive: true, force: true }); }
 }
 export function 抓(專案, 遠 = "origin") { const r = g(專案, ["fetch", 遠], { stdio: ["ignore", "pipe", "pipe"] }); return { 過: r.status === 0, 句: r.stderr.toString().slice(0, 300) || "已更新" }; }

@@ -7,13 +7,13 @@
 //
 // 等級同 core/健檢法典.mjs：PASS 沒看到問題｜INFO 值得知道｜WARN 建議修｜FAIL 確定有破口｜UNKNOWN 判斷不了
 export const 一般法典 = [
-  { id: "G1", 名: ["全程 https", "HTTPS everywhere"], 判: [["WARN", "網頁載入 http 的程式、樣式、內嵌頁"], ["PASS", "沒看到 http 的零件"]] },
-  { id: "G2", 名: ["網頁裡沒有金鑰", "No API keys in the page"], 判: [["FAIL", "找到金鑰格式（只顯示遮住的開頭）"], ["INFO", "只有 Firebase 網頁設定的金鑰（Firebase 說可公開）"], ["PASS", "這一頁沒看到"]] },
+  { id: "G1", 名: ["全程 https", "HTTPS everywhere"], 判: [["WARN", "網址本身是 http，或網頁載入 http 的程式、樣式、內嵌頁"], ["PASS", "沒看到 http 的零件"]] },
+  { id: "G2", 名: ["網頁裡沒有金鑰", "No API keys in the page"], 判: [["FAIL", "找到金鑰格式（只顯示遮住的開頭）"], ["INFO", "只有 Firebase 網頁設定的金鑰（Firebase 說可公開），或名字像金鑰、分不出公開還是私密的值"], ["PASS", "這一頁沒看到"]] },
   { id: "G3", 名: ["外面來的程式有沒有鎖版本", "Third-party scripts are pinned"], 判: [["WARN", "公用程式庫的網址沒鎖版本（@latest、@^）"], ["INFO", "有外站程式但沒有驗證碼（統計、金流這類服務通常就是這樣）"], ["PASS", "沒有外站程式，或都有驗證碼"]] },
   { id: "G4", 名: ["瀏覽器防護設定（CSP）", "Browser protection (CSP)"], 判: [["PASS", "網頁裡寫了 CSP，而且沒有放行所有來源"], ["INFO", "網頁裡寫了 CSP，但放行所有來源"], ["UNKNOWN", "網頁裡沒寫；可能寫在伺服器回應裡，這裡看不到"]] },
   { id: "G5", 名: ["這一頁有哪些表單", "Forms on this page"], 判: [["INFO", "列出看到的表單，或說沒看到（有些表單是程式後來才畫的）"]] },
   { id: "G6", 名: ["會寄信的表單有沒有擋機器人", "Bot protection on forms that send mail"], 判: [["PASS", "這一頁沒看到會寄信的表單"], ["INFO", "看得到驗證碼、陷阱欄位或通行票；有效沒效要在伺服器驗"], ["UNKNOWN", "看不到；可能在伺服器那邊擋，附自查清單"]] },
-  { id: "G7", 名: ["表單送到哪裡", "Where forms are sent"], 判: [["FAIL", "表單送到 http，或密碼會寫進網址（GET）"], ["WARN", "密碼送到別的網站，或登入表單沒寫 method"], ["INFO", "表單送到別的網站（常見的代收服務也算）"], ["PASS", "都送回自己的網站"], ["UNKNOWN", "有表單由程式送出，看不出送到哪"]] },
+  { id: "G7", 名: ["表單送到哪裡", "Where forms are sent"], 判: [["FAIL", "表單送到 http，或密碼會寫進網址（GET）"], ["WARN", "密碼送到別的網站，或登入表單沒寫 method"], ["INFO", "表單送到別的網站（常見的代收服務也算），或信箱會寫進網址（GET）"], ["PASS", "都送回自己的網站"], ["UNKNOWN", "有表單由程式送出，看不出送到哪"]] },
 ];
 export const 一般允許 = Object.fromEntries(一般法典.map((條) => [條.id, new Set(條.判.map(([級]) => 級))]));
 // 自查清單：公開網頁看不到、只有站主自己知道的三件事
@@ -23,7 +23,7 @@ export const 自查清單 = [
   ["看一天總共多少筆，不要只看同一個來源幾次。突然爆量就先不寄。", "Watch the daily total, not just repeats per address. On a sudden surge, stop sending first."],
 ];
 export const 一般修法 = {
-  "G1.http": ["把這些網址改成 https：", "Change these addresses to https:"], "G2.金鑰": ["馬上到供應商後台作廢換新，再從網頁刪掉。只刪掉不夠，它已經公開過了。", "Revoke it at the provider now, then remove it from the page. Removing alone is not enough; it was public."], "G2.firebase": ["在 Google 後台把它限制成只給你的網址用。", "Restrict it to your own site in the Google console."],
+  "G1.http": ["把這些網址改成 https：", "Change these addresses to https:"], "G1.整頁": ["在主機後台打開 https，並讓 http 自動跳過去。大部分主機都免費。", "Turn on https at your host and send http visitors there. Most hosts do this for free."], "G2.像": ["問這家服務：這把可不可以放在網頁上。不行的話，馬上換新並移到伺服器。", "Ask the service whether this key may be in a page. If not, replace it now and move it to the server."], "G7.信箱寫網址": ["把表單改成 method=\"post\"。", "Use method=\"post\" for the form."], "G2.金鑰": ["馬上到供應商後台作廢換新，再從網頁刪掉。只刪掉不夠，它已經公開過了。", "Revoke it at the provider now, then remove it from the page. Removing alone is not enough; it was public."], "G2.firebase": ["在 Google 後台把它限制成只給你的網址用。", "Restrict it to your own site in the Google console."],
   "G3.沒鎖": ["改成寫死的版本號，例如 @4.1.2，再加上 integrity 驗證碼。", "Use an exact version such as @4.1.2 and add an integrity hash."], "G3.沒驗": ["確認這些服務真的還在用，沒在用的拿掉。", "Check you still use each of these services; remove the ones you don't."],
   "G4.太寬": ["把 CSP 裡的 * 換成真的會用到的網址。", "Replace the * in your CSP with the addresses you really use."], "G4.沒看到": ["問你的主機或外掛：回應裡有沒有 Content-Security-Policy。", "Ask your host or plugin whether responses carry a Content-Security-Policy."],
   "G6.看不到": ["對照下面三件事自己查一次。自己管伺服器的話，可以直接用表單門：", "Go through the three points below. If you run your own server, you can use the form door:"], "G6.看得到": ["確定伺服器真的會驗，不是只有畫面上有。", "Make sure the server really verifies it, not just the page."],

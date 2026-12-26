@@ -112,6 +112,7 @@ if (process.argv[1] && 真路(process.argv[1]) === 真路(fileURLToPath(import.m
   const [, , , 專案, 起點, 網, 碼, 位] = process.argv;
   if (!籠子開得了()) { process.stderr.write("萬用插座：這台電腦開不了籠子，依法典不跑\n"); process.exit(97); }
   let r; try { r = 開籠子(Buffer.from(碼, "base64url").toString("utf8"), { 專案, 起點, 網路: 網 === "網" }); } catch (e) { process.stderr.write(`萬用插座：籠子出錯，依法典不跑（${String(e.message).slice(0, 160)}）\n`); process.exit(97); }
+  if (r.碼 && /\bgit\s+(-C\s+\S+\s+)?config\b/.test(Buffer.from(碼, "base64url").toString("utf8"))) process.stderr.write("萬用插座：籠子裡不能改 Git 設定（專案的和全域的都是唯讀），這次沒有寫入。要改的話，請你在自己的終端機改。\n");
   if (位 && r.終) writeFileSync(位, r.終);
   process.exit(r.碼);
 }
