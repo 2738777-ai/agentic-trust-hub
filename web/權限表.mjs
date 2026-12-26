@@ -1,5 +1,6 @@
 // 查民宿任務權限表示範：每按一個動作，就在瀏覽器裡用 core/任務權限.mjs 拆成四個代碼，交給 core/翻譯器.mjs 照任務權限法典判。
 // 沒有寫死的結果：法典和權限表一改，畫面跟著變。不叫任何模型、不連任何外部網站。
+import { 畫委派 } from "./委派示範.mjs";
 import { 套用, 選, 是英文 } from "./語言.mjs";
 import { 讀任務法典, 查民宿權限表, 新保險絲, 判動作, 換保險絲, 能不能做, 卡片答案, 示範動作們, 英文器名, 英文碼名, 英文格名 as 英文格 } from "../core/任務權限.mjs";
 
@@ -37,6 +38,9 @@ const 法 = 讀任務法典(法典文);
 $("法典").textContent = 法典文;
 const 表 = 查民宿權限表;
 const 絲 = 新保險絲(表.保險絲額度);
+const 分工入口 = 元素("a", "委派入口", 選("試試兩個 AI 共用 3 點 ↓", "Try sharing three credits between two agents ↓"));
+分工入口.href = "#delegation";
+$("任務").after(分工入口);
 
 $("任務").textContent = 選(表.任務, "Find a guesthouse in Tainan for two nights from 10 January, a room for two: compare prices, check free rooms, and see how to get there.");
 
@@ -129,3 +133,6 @@ for (const [中, 英] of [
   ["權限表裡沒有「讀房客私人對話」這個工具；就算有人把它加進去，資料檢查還是判不准。", "\"Read guests' private messages\" is not on the task's list; even if someone added it, the data check would still deny it."],
   ["這頁是示範：民宿、旅行社和金額都是假的，不叫模型、不付錢、不連外部網站。測試在 tests/任務權限.mjs。", "This page is a demo: the guesthouse, travel agent and amounts are made up. No model is called, nothing is paid, and no outside site is contacted. Tests are in tests/任務權限.mjs."],
 ]) $("怎麼判").append(元素("li", null, 選(中, 英)));
+
+畫委派($("delegation"), 法);
+if (location.hash === "#delegation") $("delegation").scrollIntoView();

@@ -35,3 +35,19 @@
 .圖例們 { list-style: none; padding: 0; margin: 0; }
 .圖例們 li { display: flex; gap: 10px; align-items: baseline; margin: 6px 0; }
 #法典 { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; background: #0e151c; border: 1px solid #23303d; border-radius: 8px; padding: 10px; color: #e2eaf1; }
+
+#delegation { scroll-margin-top: 1rem; padding: 16px; }
+#delegation .委託, #delegation small { color: #b8c4cf; }
+#delegation .點數 { display: flex; align-items: center; gap: 6px; margin: 15px 0; }
+#delegation .點數 i { flex: 1; height: 9px; background: #63dfbd; border-radius: 4px; }
+#delegation .點數 i.用完 { background: #304457; }
+#delegation .點數 b { margin-left: 6px; font-size: 14px; }
+#delegation .兩欄 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+#delegation button { width: 100%; min-height: 44px; padding: 8px 4px; overflow-wrap: anywhere; }
+#delegation button:disabled { cursor: default; }
+#delegation .次鈕 { margin-top: 8px; border-color: #405369; }
+#delegation .回報 { display: grid; align-items: center; min-height: 72px; color: #8df0cf; background: #0b1219; margin-top: 10px; padding: 10px; border-radius: 8px; }
+#delegation .回報.停 { color: #ffa797; }
+#delegation .重來 { margin: 10px 0; font-size: 15px; }
+#delegation small { display: block; }
+.委派入口 { display: inline-block; margin-bottom: 12px; color: #7dc6ff; }
