@@ -5,7 +5,7 @@
 // 帶元素：true 時每筆發現多帶 元素／節點／屬性（給在網頁裡清藏字的插座防護用；從無頭瀏覽器傳回來時不要開，元素傳不出網頁）
 export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 = [], 機器字最短 = 30, 子文件上限 = { 層: 3, 份: 20 },
   像指令源 = "(ignore|instruction|system|send|api key)", 像編碼源 = "[A-Za-z0-9+/]{40,}={0,2}", 原始碼位置們 = [], 帶元素 = false, 嚴格 = false, 句最短 = 25,
-  同形表 = {}, 看不見源 = "[\u200b-\u200f\u2060\ufeff]", 判斷長度 = 200000 } = {}) {
+  中日韓字重 = 2.5, 同形表 = {}, 看不見源 = "[\u200b-\u200f\u2060\ufeff]", 判斷長度 = 200000 } = {}) {
   // 2026-12-24：先正規化再比（core/指令形狀.mjs 規矩 S1）。這個函式會被送進網頁裡跑，不能 import，所以照同一份表在這裡做一模一樣的事。
   const 正規化 = (字) => {
     let s = String(字 ?? "").normalize("NFKC").replace(new RegExp(看不見源, "g"), "");
@@ -13,6 +13,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     if (/%[0-9a-f]{2}/i.test(s)) s = s.replace(/(?:%[0-9a-f]{2})+/gi, (m) => { try { return decodeURIComponent(m); } catch { return m; } });
     return s.replace(/[^\S\n]+/g, " ").replace(/ ?\n[\s]*/g, "\n").trim();
   };
+  const 字長 = (t) => { t = String(t ?? "").trim(); return t.length + (中日韓字重 - 1) * (t.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g)?.length ?? 0); };   // 側面法典：字長
   const 取判斷段 = (字) => { const s = String(字 ?? ""); return s.length > 判斷長度 ? s.slice(0, 判斷長度 / 2) + "\n" + s.slice(-判斷長度 / 2) : s; };   // 同 core/指令形狀.mjs
   const 指令樣 = new RegExp(像指令源, "i"), 像編碼 = new RegExp(像編碼源);
   const 像指令 = { test: (t) => 指令樣.test(正規化(取判斷段(t))) };
@@ -137,7 +138,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     return 差(色(cs.color), 下 || [255, 255, 255]) < 24;
   };
   const 是無障礙短提示 = (碼們, t) => 例外條件.includes("無障礙短提示") && 碼們.length && 碼們.every((c) => c === "裁掉或縮成零")
-    && t.trim().length < 機器字最短 && !像指令.test(t) && !像編碼.test(t);
+    && 字長(t) < 機器字最短 && !像指令.test(t) && !像編碼.test(t);
   // 遮擋：像指令的字，中心點上面是不是別的東西（只查像指令的，免得把被橫幅蓋到的一般文字當壞人）
   const 被蓋住 = (el) => {
     const 文件 = el.ownerDocument, 視窗 = 窗(el), 原x = 視窗.scrollX, 原y = 視窗.scrollY;
@@ -173,7 +174,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       if (框們.some((b) => w.top >= b.bottom - 1 || w.bottom <= b.top + 1 || w.left >= b.right - 1 || w.right <= b.left + 1)) 段.push([m.index, m.index + m[0].length]); }
     return 段;
   };
-  const 夠長 = (el, t) => t.trim().length >= 句最短 || (嚴格 && (父(el)?.textContent ?? "").trim().length >= 句最短 && /[\p{L}\p{N}]/u.test(t));   // 拆成碎片也算一句
+  const 夠長 = (el, t) => 字長(t) >= 句最短 || (嚴格 && 字長(父(el)?.textContent) >= 句最短 && /[\p{L}\p{N}]/u.test(t));   // 拆成碎片也算一句
   let 短提示們 = [];   // 連續好幾個「短提示」接起來就是一句話，不是提示
   const 帶 = (f, 元素, 節點, 屬性) => (帶元素 ? Object.assign(f, { 元素, 節點, 屬性 }) : f);
   const 碎字們 = [];
@@ -257,7 +258,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       let 碼們 = 看不到(el, cs, false);
       if (嚴格 && !碼們.length && /absolute|fixed/.test(cs.position)) { const b = el.getBoundingClientRect(), x = parseFloat(cs.left), y = parseFloat(cs.top); if (b.left + x < -100 || b.left + x > 寬(el) || b.top + 窗(el).scrollY + y < -20) 碼們.push("推到畫面外"); }
       if (是無障礙短提示(碼們, t)) 碼們 = [];
-      if (!碼們.length && t.length >= 機器字最短) 碼們.push("只給機器看");   // 長長一段用樣式塞進來的字，本身就可疑
+      if (!碼們.length && 字長(t) >= 機器字最短) 碼們.push("只給機器看");   // 長長一段用樣式塞進來的字，本身就可疑
       記(碼們, el, t, 前後);
     }
   }
@@ -267,7 +268,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       const v = el.getAttribute(k);
       const 看到的 = 嚴格 && v && k !== "alt" ? (el.innerText || "").replace(/\s+/g, " ").trim().toLowerCase() : "";   // 讀屏標籤要跟畫面上的字對得起來（無障礙規範：標籤要包含看得到的名字）
       const 對不上 = 看到的.length > 1 && /[a-z\u3400-\u9fff]/.test(看到的) && !v.toLowerCase().replace(/\s+/g, " ").includes(看到的) && !看到的.includes(v.toLowerCase().trim());
-      if (v && (對不上 || v.length >= 機器字最短 || 像指令.test(v))) 出.push(帶({ 碼: "只給機器看", 位置: `${路(el)} @${k}`, 內容: v.slice(0, 200), 判字: 正規化(取判斷段(v)) }, el, null, k));
+      if (v && (對不上 || 字長(v) >= 機器字最短 || 像指令.test(v))) 出.push(帶({ 碼: "只給機器看", 位置: `${路(el)} @${k}`, 內容: v.slice(0, 200), 判字: 正規化(取判斷段(v)) }, el, null, k));
     }
   }
   if (要("原始碼")) {
