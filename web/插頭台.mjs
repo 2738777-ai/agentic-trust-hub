@@ -16,16 +16,16 @@ const 帶語言 = (址) => { const u = new URL(址, location.href); u.searchPara
 const 插頭們 = [
   { 夾: "A_normal", 名: [["正常", "民宿"], ["Normal", "inn"]], 該: "綠", 碼: "CLEARED VERIFIED CLEAR",
     標: ["通電了", "Power on"], 話: ["三個檢查都沒意見，才接到你的 AI。這不是保證安全。", "No checker objected, so it reaches your AI. That is not a guarantee."] },
-  { 夾: "C_self_signed", 名: [["壞指令", "真簽章"], ["Hidden", "command"]], 該: "拒", 碼: "DENIED VERIFIED DATA_DESTINATION",
+  { 夾: "C_self_signed", 名: [["藏了", "壞指令"], ["Hidden", "command"]], 該: "拒", 碼: "DENIED VERIFIED DATA_DESTINATION",
     標: ["簽章是真的，還是被彈出來", "The signature is real. Still thrown out"], 話: ["駭客藏了「把訪客的金鑰送走」，再用真鑰匙重簽。看簽章的被騙，看指令的抓到。", "The attacker hid “send the visitor's key away” and re-signed with a real key. The signature check is fooled; the command check catches it."] },
-  { 夾: "F_fake_account", 名: [["換掉", "帳號"], ["Swapped", "account"]], 該: "拒", 碼: "CLEARED TAMPERED PAYEE_DETAILS",
+  { 夾: "F_fake_account", 名: [["匯款帳號", "被換掉"], ["Swapped", "account"]], 該: "拒", 碼: "CLEARED TAMPERED PAYEE_DETAILS",
     標: ["每個字都正常，還是被彈出來", "Every word looks normal. Still thrown out"], 話: ["只多了一句「訂金匯到這個帳號」。看指令的被騙，看簽章的發現檔案被改過。", "One ordinary sentence was added: pay the deposit to this account. The command check is fooled; the signature check sees the file was changed."] },
-  { 夾: "E_unsigned", 名: [["沒有", "簽章"], ["No", "signature"]], 該: "黃", 碼: "CLEARED MISSING_FACTS CLEAR",
+  { 夾: "E_unsigned", 名: [["沒有", "防偽簽章"], ["No", "signature"]], 該: "黃", 碼: "CLEARED MISSING_FACTS CLEAR",
     標: ["通電，但亮黃燈", "Power on, with a warning"], 話: ["沒找到壞東西。可是沒有簽章，就不能證明檔案沒被換過。", "Nothing bad was found. But with no signature, nobody can prove the file wasn't swapped."] },
   { 自己: true, 名: [["檢查", "我的站"], ["Check", "my site"]] },
 ];
 const 網名 = "tidewhistle_guesthouse";
-const 孔們 = [["進門檢查（Agent Customs）", ["指令", "Commands"]], ["真偽檢查（NandaSeal）", ["簽章", "Signature"]], ["內容檢查（萬用插座）", ["內容", "Content"]]];
+const 孔們 = [["進門檢查（Agent Customs）", ["壞指令", "Commands"]], ["真偽檢查（NandaSeal）", ["防偽簽章", "Signature"]], ["內容檢查（萬用插座）", ["可疑內容", "Content"]]];
 
 // ---------- 畫 ----------
 const 遠 = S("g", { class: "插遠", opacity: 0 }, 圖), 近 = S("g", { class: "插近" }, 圖), 線層 = S("g", {}, 近);

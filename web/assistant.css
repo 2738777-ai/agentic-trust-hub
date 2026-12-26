@@ -107,3 +107,8 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* 問題鈕：點一題就開始 */
+.問題鈕 { display: grid; gap: 8px; margin: 12px 0 4px; }
+.問題鈕 button { min-height: 46px; padding: 10px 14px; border: 1.5px solid #e3b341; border-radius: 12px; background: transparent; color: #f0c04a; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
+@media (min-width: 720px) { .問題鈕 { grid-template-columns: repeat(3, 1fr); } }

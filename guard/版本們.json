@@ -1,0 +1,10 @@
+{
+ "說明": "防護的固定版本。guard/v1/ 這類資料夾一放上去就永遠不改；要更新就加新資料夾，舊的留著。integrity 是檔案的 SHA-384：檔案被換掉，瀏覽器就不載入。tests/防護.mjs 會檢查。",
+ "版本們": {
+  "v1": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/guard/v1/guard.js",
+   "integrity": "sha384-ykoA2Timf5fKjZrMI/hIkzLB17zQreiD49fJ8BhMUFMluL5jj46NaEtZxd9AuR5s",
+   "日期": "2026-12-26"
+  }
+ }
+}

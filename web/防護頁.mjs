@@ -4,8 +4,13 @@ import { 套用 } from "./語言.mjs";
   $標題: ["萬用插座 · 一行保護普通網站", "Universal Socket · Guard any website in one line"],
   回: ["萬用插座", "Universal Socket"],
   大標: ["一行保護普通網站", "Guard any website in one line"],
-  一句: ["AI 代理本來就會讀普通網站。這一行會拿掉騙它們的藏字，並請它們在付款、刪除前先停下來。", "AI agents already read ordinary websites. This line removes hidden text that tricks them, and asks them to stop before they pay or delete anything."],
-  免費: ["免費、開放原始碼、不用註冊。刪掉那一行就移除。", "Free, open source, no sign-up. Delete the line to remove it."],
+  一句: ["AI 助理也會逛一般網站。貼上這一行，就能清掉人看不到、但會騙 AI 的字，付款或刪資料前還會先提醒它停下來。", "AI assistants visit ordinary websites too. This line clears text that people can't see but that tricks AI, and reminds AI to stop before it pays or deletes anything."],
+  免費: ["免費、不用註冊。程式公開，誰都能檢查。", "Free, no sign-up. The code is public, so anyone can check it."],
+  安心: ["<li>它載入失敗時，你的網站照常打開。</li><li>你的網站內容和讀者資料，都不會送給任何人。</li><li>付款前是提醒，不是牆，不聽話的 AI 還是可能闖過去。</li><li>覺得怪怪的？刪掉那一行就恢復原樣。</li>", "<li>If it fails to load, your site opens as usual.</li><li>It sends nothing about your site or readers to anyone.</li><li>The pay stop is a reminder, not a wall. Some AI may ignore it.</li><li>Something looks wrong? Delete the line and it's gone.</li>"],
+  擔標: ["會不會弄壞或拖慢我的網站", "Will it break or slow my site?"],
+  擔: [`<p><b>會不會弄壞版面、分頁、表單？</b>我們拿 60 個真實網頁的存檔，用手機大小的畫面，各開一次有裝和沒裝的：頁面高度都沒變，看得到的字一個都沒少。一般模式只拿掉「像在命令 AI」的藏字，平常的隱藏分頁和選單會留著。這是我們自己測的，還沒有真的網站用過，所以請先在測試頁貼「只回報」那一行。</p>
+<p><b>會不會變慢？</b>檔案大約 20 KB。故意把處理器調慢之後，一般的網頁大約多花 100 毫秒，十頁裡有九頁不到 180 毫秒。</p>
+<p><b>會不會半夜自己變？</b>最上面那一行永遠給你最新版。下面這一行是第 1 版，永遠不變；檔案要是被人換掉，瀏覽器就不會執行。</p>`, null],
   裝標: ["貼在哪裡、怎麼知道裝好了", "Where to paste it, and how to check"],
   裝: [`<p><b>WordPress。</b>裝一個能加頁首程式的外掛，例如 WPCode，貼在它的「Header」那一格。不要貼進文章，也不要貼進「額外 CSS」。</p>
 <p><b>Wix。</b>設定 → 自訂程式碼 → 新增自訂程式碼，選「所有頁面」和「Head」。Wix 要網站已經發布，而且接了自己的網域。</p>
@@ -17,7 +22,6 @@ import { 套用 } from "./語言.mjs";
   問: [`<p><b>客人會不會付兩次？</b>不會。第一下被攔住，什麼都沒送出；按了確認才送一次。我們試過十種付款按鈕。</p>
 <p><b>會不會擋到真客人？</b>滑鼠有移動、手指碰過螢幕、或滾過滾輪，就算是人。只用鍵盤的人可能會看到一次提醒，按下去就能繼續。</p>
 <p><b>客人跳到別的網站付款呢？</b>在銀行或訂房平台那邊付款時，這一行不在那裡，保護不到。</p>
-<p><b>它會自己變嗎？</b>上面那個網址永遠是最新版。想固定一版，就把 <code>guard.js</code> 複製到自己的網站，再把那一行改成指到自己的檔。</p>
 <p><b>怎麼移除？</b>刪掉那一行就好，誘餌會跟著消失。</p>`, null],
   複製: ["複製", "Copy"],
   看: ["看它保護一家小店", "See it on a shop"],

@@ -39,11 +39,11 @@
         <form class="貼網址" id="貼網址"><input type="text" inputmode="url" autocomplete="url" id="我的網址" data-標籤="路2框" aria-label="Your site's URL" placeholder="https://your-site.example/"><button type="submit" data-字="路2鈕">Check</button></form>
         <p data-字="路2說">Blogs, shops and agentic sites. No sign-in, no key. <a href="health.html?lang=en">No site? Try ours</a></p></li>
       <li><h2 data-字="路3">Install it in one line</h2>
-        <div class="二選一"><a href="#gate" data-字="路3閘">Agentic site<small>Add the gate</small></a><a href="guard.html" data-帶語言 data-字="路3防">Ordinary site<small>Add the guard</small></a></div></li>
+        <div class="二選一"><a href="#gate" data-字="路3閘">Site with its own AI agent<small>Add the gate</small></a><a href="guard.html" data-帶語言 data-字="路3防">Blog or shop<small>Add the guard</small></a></div></li>
     </ol>
 
     <a class="全場列" id="全場列" href="fleet.html" data-帶語言 data-字="全場列">We checked the public files of 284 contest sites (Dec 23) · 37 risky designs, 15 the socket can't read yet →</a>
-    <p class="代理列"><span data-字="代理列">This page is itself an agentic website.</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">Watch the live agent test</button></p>
+    <p class="代理列"><span data-字="代理列">AI agents can work on this page too.</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">Watch the live agent test</button></p>
     <div class="輕列">
       <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">What else ▾</button>
     </div>
@@ -118,6 +118,8 @@
     <p data-字="助說明">This page is itself an open agentic website. The assistant runs in your browser with the same engine and law as above. Ask it to check a demo site, explain the law, or audit whether a proposed rule change is safe.</p>
     <p class="assistant-note" data-字="助注意">Your messages and this page's data go to the AI provider set below. The assistant can only judge; it changes nothing.</p>
     <p id="assistant-status" role="status" data-字="助連線">Connecting the assistant…</p>
+    <div id="問題鈕" class="問題鈕" role="group"></div>
+    <p id="問題話" class="assistant-note" role="status"></p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div class="assistant-panels">
@@ -156,5 +158,6 @@
 </main>
 <script type="module" src="web/試打台.mjs"></script>
 <script type="module" src="web/插頭台.mjs"></script>
+<script type="module" src="web/問題鈕.mjs"></script>
 </body>
 </html>
