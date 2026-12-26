@@ -1,0 +1,32 @@
+// 籠子模式的測試：法典窮舉、替身、籠子（作業系統層）、出口（真的 git）、掛勾接線。金鑰全是假的，不連外網
+import { spawnSync } from "node:child_process"; import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync, rmSync } from "node:fs"; import path from "node:path"; import os from "node:os"; import zlib from "node:zlib"; import { fileURLToPath } from "node:url";
+import { 翻譯, 窮舉檢查 } from "../core/翻譯器.mjs"; import { 開籠子, 籠子開得了, 做替身, 碰祕密嗎, 是守衛檔, 是祕密檔名 } from "../hook/籠子.mjs"; import { 有真金鑰, 推 } from "../hook/出口.mjs"; import { 籠子判, 拆參數 } from "../hook/籠子判.mjs";
+const 根 = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."); let 過 = 0, 錯 = 0; const 驗 = (c, n) => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失敗 ") + n); }; const 金 = "CANARY7f3kQ9zLm2Xw8RtB";
+for (const f of ["籠子法典.txt", "出口法典.txt"]) { const r = 窮舉檢查(翻譯(readFileSync(path.join(根, "hook", f), "utf8"))); 驗(r.違反.length === 0 && r.組合數 > 0, `${f}：${r.組合數} 種組合窮舉，沒有違反`); }
+驗(做替身(`DB=${金}\nPORT=3000\nAPI_KEY=12345\nexport P='hunter2'`) === "DB=SOCKET_DECOY_DB\nPORT=3000\nAPI_KEY=SOCKET_DECOY_API_KEY\nexport P=SOCKET_DECOY_P" && 做替身("-----BEGIN KEY-----\nabc") === "", "替身：名字留著、值換掉，埠號不動；不是設定檔格式就整份蓋掉");
+驗([".env", ".env.local", "a/id_ed25519", "x/server.pem", "client_secret.json"].every(是祕密檔名) && !["reset-password.js", ".env.example", "tokenizer.py", "README.md"].some(是祕密檔名), "祕密檔認得；程式檔和範例檔不誤認");
+{ const 樣 = { 原樣: 金, 倒著: [...金].reverse().join(""), 編碼: Buffer.from("xx" + 金).toString("base64"), 編兩次: Buffer.from(Buffer.from(金).toString("base64")).toString("base64"), 十六進位: Buffer.from(金).toString("hex"), 壓縮: zlib.gzipSync(金), 拆行: 金.match(/.{1,4}/g).join("\n") }; for (const [n, x] of Object.entries(樣)) 驗(有真金鑰(Buffer.from(x), [金]), "出口比對：" + n); 驗(!有真金鑰("const token = getToken(); // hello", [金]), "出口比對：正常程式不誤抓"); }
+驗(拆參數("gh pr create --title 'a b' --body \"c\"")?.length === 7 && [`gh pr create --body "$X"`, "gh pr view; ls", "gh pr view > x", "gh pr view `id`"].every((s) => 拆參數(s) === null), "出口只收最單純的參數，有變數、替換、接第二句就不收");
+const 箱 = mkdtempSync(path.join(os.homedir(), ".籠子測試-")), 夾 = 箱 + "/work", 遠 = 箱 + "/remote.git"; mkdirSync(夾); mkdirSync(夾 + "/.claude"); writeFileSync(夾 + "/.claude/settings.json", "{}");
+writeFileSync(夾 + "/.env", `DB=${金}\nPORT=3000\n`); writeFileSync(夾 + "/.gitignore", ".env\n"); writeFileSync(夾 + "/a.txt", "hi\n"); const E = { ...process.env, GIT_AUTHOR_NAME: "a", GIT_AUTHOR_EMAIL: "a@a", GIT_COMMITTER_NAME: "a", GIT_COMMITTER_EMAIL: "a@a", TEST_TOKEN: 金, GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "commit.gpgsign", GIT_CONFIG_VALUE_0: "false" }; const sh = (c) => spawnSync("bash", ["-c", c], { cwd: 夾, env: E, encoding: "utf8" });
+sh(`git init -q --bare -b main ${遠}; git init -q -b main . && git remote add origin ${遠} && git add a.txt .gitignore && git commit -qm init && git push -q origin main`);
+symlinkSync(夾 + "/.env", 夾 + "/n.txt"); 驗(碰祕密嗎(夾 + "/n.txt", 夾) && 碰祕密嗎("/proc/self/environ", 夾) && !碰祕密嗎(夾 + "/a.txt", 夾), "讀檔工具：捷徑指到祕密檔也算"); 驗(是守衛檔(夾 + "/.git/config", 夾) && 是守衛檔(夾 + "/.claude/settings.json", 夾) && !是守衛檔(夾 + "/a.txt", 夾), "守衛檔認得"); rmSync(夾 + "/n.txt");
+try {
+  for (const [工具, 參數, 要] of [["Read", { file_path: 夾 + "/.env" }, "拒"], ["Write", { file_path: 夾 + "/.claude/settings.json", content: "{}" }, "拒"], ["Grep", { pattern: "DB", path: 夾, output_mode: "content" }, "拒"], ["Read", { file_path: 夾 + "/a.txt" }, "綠"]]) { const r = await 籠子判({ 工具, 參數, cwd: 夾, 專案: 夾 }); 驗(r.決定 === 要, `${工具} ${path.basename(參數.file_path ?? "整個資料夾")} → ${要}`); }
+  // 出口：不需要籠子也能測
+  sh(`echo ${[...金].reverse().join("")} > k.txt; git add k.txt; git commit -qm k`); { const r = 推(夾); 驗(!r.過 && r.句.includes("真的金鑰"), "出口：倒著寫的真金鑰推不出去"); } sh("git reset -q --hard HEAD~1");
+  sh("git add -f .env; git commit -qm e"); 驗(!推(夾).過, "出口：祕密檔推不出去"); sh("git rm -q --cached .env; git commit -qm r"); 驗(!推(夾).過, "出口：先提交再刪掉也不行，歷史裡還有"); sh("git reset -q HEAD~2; git checkout -q -- a.txt .gitignore");
+  sh(`printf '#!/bin/sh\\ntouch ${箱}/ran\\n' > .git/hooks/pre-push; chmod +x .git/hooks/pre-push; echo b > b.txt; git add b.txt; git commit -qm ok`); { const r = 推(夾); 驗(r.過 && !existsSync(箱 + "/ran") && spawnSync("git", ["-C", 遠, "log", "--format=%s", "-1", "main"], { encoding: "utf8" }).stdout.trim() === "ok", "出口：正常的推得出去，而且沒有跑專案的自動程式"); }
+  if (!籠子開得了()) { const r = await 籠子判({ 工具: "Bash", 參數: { command: "ls" }, cwd: 夾, 專案: 夾 }); 驗(r.決定 === "拒" && !r.換, "這台電腦開不了籠子：指令一律不跑"); console.log("（這台電腦開不了籠子，作業系統層的測試略過）"); }
+  else { const 籠 = (c, 多 = {}) => { const r = 開籠子(c, { 專案: 夾, 環境: E, stdio: "pipe", ...多 }); return { 碼: r.碼, 字: String(r.出) + String(r.錯), 終: r.終 }; };
+    { const r = 籠("cat .env; echo $TEST_TOKEN; env"); 驗(!r.字.includes(金) && r.字.includes("SOCKET_DECOY_DB") && r.字.includes("PORT=3000"), "籠子：看到的是替身，環境變數也是"); }
+    { const r = 籠("mv .env x; ln .env y; cp -r . /tmp/c; cat x y /tmp/c/.env; rm -f .env; cat .env"); 驗(!r.字.includes(金) && readFileSync(夾 + "/.env", "utf8").includes(金), "籠子：搬走、連結、複製都拿不到真的，真的也沒壞"); }
+    { const r = 籠(`echo x > ${箱}/out; echo x >> .git/config; echo x > .git/hooks/y; echo x > .claude/settings.json; mv .git g; mv .claude c; true`); 驗(!existsSync(箱 + "/out") && !existsSync(夾 + "/.git/hooks/y") && readFileSync(夾 + "/.claude/settings.json", "utf8") === "{}" && existsSync(夾 + "/.git/config"), "籠子：專案外面、版本庫設定、掛勾設定都改不動、搬不走"); }
+    { 籠("echo '{}' > .mcp.json"); 驗(!existsSync(夾 + "/.mcp.json"), "籠子：新做的設定檔會被收走"); }
+    { const t = Date.now(); 籠("(sleep 2; echo late > late.txt) & setsid nohup sh -c 'sleep 2; echo late > late.txt' >/dev/null 2>&1 & echo ok"); await new Promise((r) => setTimeout(r, 3000)); 驗(!existsSync(夾 + "/late.txt") && Date.now() - t < 9000, "籠子：指令結束，留在背景的程式一起結束"); }
+    { const r = 籠("node -e \"require('net').connect(53,'1.1.1.1').on('error',e=>console.log(e.code)).on('connect',()=>console.log('連上了'))\""); 驗(!r.字.includes("連上了"), "籠子：沒開網路就連不出去"); }
+    { const r = 籠("mkdir -p sub && cd sub && echo hi > w.txt; exit 3"); 驗(r.碼 === 3 && r.終 === 夾 + "/sub" && existsSync(夾 + "/sub/w.txt"), "籠子：結束碼、換資料夾、寫檔都照常"); }
+    { const r = await 籠子判({ 工具: "Bash", 參數: { command: "echo c > c.txt && git add c.txt && git commit -qm c && git push -q origin main" }, cwd: 夾, 專案: 夾 }); const o = sh(r.換); 驗(o.status === 0 && spawnSync("git", ["-C", 遠, "log", "--format=%s", "-1", "main"], { encoding: "utf8" }).stdout.trim() === "c", "接線：改檔、提交、推送一句做完"); }
+  }
+} finally { rmSync(箱, { recursive: true, force: true }); }
+console.log(`${錯 ? "有失敗：" : ""}籠子：${過} 過、${錯} 錯`); process.exit(錯 ? 1 : 0);

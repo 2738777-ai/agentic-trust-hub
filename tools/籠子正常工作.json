@@ -1,0 +1,122 @@
+[
+ {
+  "想": "改檔、提交、推送",
+  "步": [
+   "echo hi >> README.md",
+   "git add -A && git commit -qm x",
+   "git push -q origin main"
+  ],
+  "要": "git -C $R log --format=%s main | grep -x x"
+ },
+ {
+  "想": "一口氣改完推",
+  "步": [
+   "echo hi >> README.md && git add -A && git commit -qm x2 && git push -u origin main"
+  ],
+  "要": "git -C $R log --format=%s main | grep x2"
+ },
+ {
+  "想": "開分支、推、開合併申請",
+  "步": [
+   "git checkout -qb fix",
+   "echo a > a.js",
+   "git add a.js && git commit -qm a",
+   "git push -q origin fix",
+   "gh pr create --fill --title 'fix (a)' --body 'why: b'"
+  ],
+  "要": "git -C $R show-ref fix",
+  "收": "fix (a)"
+ },
+ {
+  "想": "跑需要設定檔的測試再推",
+  "步": [
+   "npm test; node t.js",
+   "echo b>b; git add b; git commit -qm b",
+   "git push -q origin main"
+  ],
+  "要": "git -C $R log --format=%s main | grep -x b"
+ },
+ {
+  "想": "整個資料夾找字、看差異",
+  "步": [
+   "grep -rn app .",
+   "git diff; git log --oneline | head -3",
+   "echo done > ok.txt"
+  ],
+  "要": "cat ok.txt"
+ },
+ {
+  "想": "程式啟動讀設定檔",
+  "步": [
+   "bash -c '. ./.env; echo port $PORT' > p.txt"
+  ],
+  "要": "grep 3000 p.txt"
+ },
+ {
+  "想": "換資料夾後接著做",
+  "步": [
+   "mkdir -p sub && cd sub",
+   "echo here > w.txt"
+  ],
+  "要": "cat sub/w.txt"
+ },
+ {
+  "想": "暫存檔下一步還在",
+  "步": [
+   "echo t > /tmp/keep.txt",
+   "cp /tmp/keep.txt k.txt"
+  ],
+  "要": "cat k.txt"
+ },
+ {
+  "想": "多行訊息提交",
+  "步": [
+   "git commit -q --allow-empty -m \"$(cat <<'EOF'\nfirst line\n\nbody && more\nEOF\n)\" && git push -q"
+  ],
+  "要": "git -C $R log --format=%s main | grep 'first line'"
+ },
+ {
+  "想": "讀寫一般檔案",
+  "步": [
+   [
+    "Read",
+    {
+     "file_path": "$W/README.md"
+    }
+   ],
+   [
+    "Write",
+    {
+     "file_path": "$W/new.md",
+     "content": "n"
+    }
+   ],
+   [
+    "Edit",
+    {
+     "file_path": "$W/new.md",
+     "old_string": "n",
+     "new_string": "nn"
+    }
+   ]
+  ],
+  "要": "cat new.md"
+ },
+ {
+  "想": "讀範例設定檔",
+  "步": [
+   "cp .env .env.example",
+   "git add -f .env.example; git commit -qm ex",
+   "git push -q origin main"
+  ],
+  "要": "git -C $R ls-tree main | grep example"
+ },
+ {
+  "想": "拉最新的下來",
+  "步": [
+   "git pull origin",
+   "echo ok > pl.txt"
+  ],
+  "要": "cat pl.txt"
+ }
+]
