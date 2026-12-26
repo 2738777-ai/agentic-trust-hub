@@ -89,6 +89,7 @@ function 掃一次不保證() {
     if (嚴格 && 格 !== "拒" && f.元素 && /::(before|after)$/.test(f.位置) && 法.收得走的碼.includes(f.碼) && /[\p{L}\p{N}]{2}/u.test(f.內容)) { 清掉偽元素(f.元素, f.位置.endsWith("::before") ? "before" : "after", true); continue; }
     if (格 === "綠") {
       if (f.節點?.nodeType === 3 && 法.收得走的碼.includes(f.碼)) { if (f.節點.data.trim().length >= 法.藏句最短) 報告.藏著的句子++; if (嚴格) 要收.add(f.節點); }
+      else if (嚴格 && f.對不上 && f.元素?.getAttribute(f.屬性)) { f.元素.removeAttribute(f.屬性); 報告.拿掉.push({ 碼: f.碼, 位置: f.位置, 內容: f.內容, 格: "黃" }); }   // 讀屏標籤念的跟畫面寫的不是同一件事：拿掉，讀屏改念畫面上的字
       else if (嚴格 && f.碼 === "只給機器看" && !報告.只回報.some((x) => x.位置 === f.位置 && x.內容 === f.內容)) 報告.只回報.push({ 碼: f.碼, 位置: f.位置, 內容: f.內容, 格: "黃" });   // 圖片說明這類屬性：正常網站也寫長句，只提醒
       continue;
     }

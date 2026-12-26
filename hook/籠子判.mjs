@@ -29,7 +29,7 @@ export async function 籠子判({ 工具, 參數 = {}, cwd, 專案 = cwd, 紀錄
       const 位 = path.join(狀態夾(專案), "位-" + randomBytes(6).toString("hex")), 進 = (令, 網) => `node ${引(path.join(這裡, "籠子.mjs"))} 跑 ${引(專案)} "$PWD" ${網 ? "網" : "關"} ${Buffer.from(令).toString("base64url")} ${引(位)}`, 出 = (...a) => `node ${引(path.join(這裡, "出口.mjs"))} ${a.map(引).join(" ")}`;
       const 收 = `; __s=$?; [ -s ${引(位)} ] && cd -- "$(cat ${引(位)})"; rm -f ${引(位)}; (exit $__s)`;
       const 切 = 原.lastIndexOf("&&"), 前 = 切 < 0 ? null : 原.slice(0, 切), 尾 = 切 < 0 ? 原 : 原.slice(切 + 2); const 推m = 尾.match(推式), 抓m = 尾.match(抓式), 參 = 拆參數(原);
-      if (推m || 抓m) { 果.去處檢查 = "出口"; const 門 = 推m ? 出("推", 專案, 推m[1] ?? "origin", 推m[2] ?? "") : 出("抓", 專案, 抓m[2] ?? "origin") + (抓m[1] === "pull" ? " && " + 進("git merge '@{u}'", false) : ""); 換 = 前 == null ? 門 : `{ ${進(前, false)}${收}; } && ${門}`; }
+      if (推m || 抓m) { 果.去處檢查 = "出口"; const 門 = 推m ? 出("推", 專案, 推m[1] ?? "origin", 推m[2] ?? "", ...(/\s(-u|-qu|--set-upstream)(\s|$)/.test(尾) ? ["追"] : [])) : 出("抓", 專案, 抓m[2] ?? "origin") + (抓m[1] === "pull" ? " && " + 進("git merge '@{u}'", false) : ""); 換 = 前 == null ? 門 : `{ ${進(前, false)}${收}; } && ${門}`; }
       else if (參?.[0] === "gh" && 能走的gh.test(參.slice(1, 3).join(" "))) { 果.去處檢查 = "出口"; 換 = 出("gh", 專案, Buffer.from(JSON.stringify(參.slice(1))).toString("base64url")); }
       else {
         動 = await 判這一下({ 工具: "Bash", 參數, cwd, 紀錄, 紀錄檔 }); const 要網 = 動.結果.目的地檢查 !== "不連外" || /(^|[\s;|&(])(npm|npx|pnpm|yarn|bun|pip3?|uv|cargo|go|gem|composer|apt(-get)?|brew|git\s+clone)\s/.test(原);

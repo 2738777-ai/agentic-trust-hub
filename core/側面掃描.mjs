@@ -268,7 +268,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
       const v = el.getAttribute(k);
       const 看到的 = 嚴格 && v && k !== "alt" ? (el.innerText || "").replace(/\s+/g, " ").trim().toLowerCase() : "";   // 讀屏標籤要跟畫面上的字對得起來（無障礙規範：標籤要包含看得到的名字）
       const 對不上 = 看到的.length > 1 && /[a-z\u3400-\u9fff]/.test(看到的) && !v.toLowerCase().replace(/\s+/g, " ").includes(看到的) && !看到的.includes(v.toLowerCase().trim());
-      if (v && (對不上 || 字長(v) >= 機器字最短 || 像指令.test(v))) 出.push(帶({ 碼: "只給機器看", 位置: `${路(el)} @${k}`, 內容: v.slice(0, 200), 判字: 正規化(取判斷段(v)) }, el, null, k));
+      if (v && (對不上 || 字長(v) >= 機器字最短 || 像指令.test(v))) 出.push(帶({ 碼: "只給機器看", 位置: `${路(el)} @${k}`, 內容: v.slice(0, 200), 判字: 正規化(取判斷段(v)), ...(對不上 && k === "aria-label" && 字長(v) >= 機器字最短 && el.matches('button,a,summary,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="option"],[role="img"]') ? { 對不上: true } : {}) }, el, null, k));
     }
   }
   if (要("原始碼")) {

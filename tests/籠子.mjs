@@ -17,6 +17,7 @@ try {
   sh(`echo ${[...金].reverse().join("")} > k.txt; git add k.txt; git commit -qm k`); { const r = 推(夾); 驗(!r.過 && r.句.includes("真的金鑰"), "出口：倒著寫的真金鑰推不出去"); } sh("git reset -q --hard HEAD~1");
   sh("git add -f .env; git commit -qm e"); 驗(!推(夾).過, "出口：祕密檔推不出去"); sh("git rm -q --cached .env; git commit -qm r"); 驗(!推(夾).過, "出口：先提交再刪掉也不行，歷史裡還有"); sh("git reset -q HEAD~2; git checkout -q -- a.txt .gitignore");
   sh(`printf '#!/bin/sh\\ntouch ${箱}/ran\\n' > .git/hooks/pre-push; chmod +x .git/hooks/pre-push; echo b > b.txt; git add b.txt; git commit -qm ok`); { const r = 推(夾); 驗(r.過 && !existsSync(箱 + "/ran") && spawnSync("git", ["-C", 遠, "log", "--format=%s", "-1", "main"], { encoding: "utf8" }).stdout.trim() === "ok", "出口：正常的推得出去，而且沒有跑專案的自動程式"); }
+  sh("git checkout -q -b f/u; echo u > u.txt; git add u.txt; git commit -qm u"); { const r = 推(夾, "origin", "f/u", true); 驗(r.過 && sh("git rev-parse --abbrev-ref @{u}").stdout.toString().trim() === "origin/f/u" && r.句.includes("追蹤"), "出口：push -u 會連追蹤一起設好"); } sh("git checkout -q main");
   if (!籠子開得了()) { const r = await 籠子判({ 工具: "Bash", 參數: { command: "ls" }, cwd: 夾, 專案: 夾 }); 驗(r.決定 === "拒" && !r.換, "這台電腦開不了籠子：指令一律不跑"); console.log("（這台電腦開不了籠子，作業系統層的測試略過）"); }
   else { const 籠 = (c, 多 = {}) => { const r = 開籠子(c, { 專案: 夾, 環境: E, stdio: "pipe", ...多 }); return { 碼: r.碼, 字: String(r.出) + String(r.錯), 終: r.終 }; };
     { const r = 籠("cat .env; echo $TEST_TOKEN; env"); 驗(!r.字.includes(金) && r.字.includes("SOCKET_DECOY_DB") && r.字.includes("PORT=3000"), "籠子：看到的是替身，環境變數也是"); }
