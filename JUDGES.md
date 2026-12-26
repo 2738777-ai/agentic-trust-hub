@@ -8,7 +8,7 @@
 
 ### Stage One: the seven interoperability tests (Profile 0.2 §6)
 
-The socket's own page is a conforming open agentic website. Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en and scroll to **④ Ask the socket's assistant**. No key is needed: the site pays for the model (capped per visitor and per day).
+The socket's own page is a conforming open agentic website. Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en#assistant (it opens straight at **④ Ask the socket's assistant**). No key is needed: the site pays for the model (capped per visitor and per day).
 
 | Test | See it yourself | Proof in the repo |
 |---|---|---|
@@ -32,7 +32,7 @@ Every partner site your agents call is then checked by the same law before it ru
 
 ### The one thing to see
 
-Each checker can be fooled, by a different attack. On https://2738777-ai.github.io/agentic-trust-hub/?lang=en press **Try C**, then **Try F**.
+Each checker can be fooled, by a different attack. Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en#%E8%A9%A6%E6%89%93 (it opens straight at the test bench) and press **Try C**, then **Try F**.
 
 | Attack | Agent Customs | NandaSeal | Socket |
 |---|---|---|---|
