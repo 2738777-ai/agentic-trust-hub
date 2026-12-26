@@ -49,11 +49,11 @@ const 網名 = "tidewhistle_guesthouse";
   法典標籤: ["白話法典", "Plain-language law"],
   重判: ["照新法典重判", "Re-judge with this law"], 還原: ["還原", "Reset"],
   是標題: ["這是什麼", "What is this"],
-  是內容: [null, `<li>The open agentic web lets stranger AI agents walk into a site. Each trust checker covers one slice: one looks for hidden bad instructions, another checks whether the signed manifest was changed.</li>
+  是內容: ["<li>代理網站讓陌生的 AI 走進來，每個檢查工具只管一段：有人管「指令裡有沒有藏壞東西」，有人管「描述檔是不是被偷改」。</li>\n      <li>萬用插座把它們接成一條：各自的結果換到同一把尺（綠、黃、待審、拒），最壞的那一格贏，讀不到結果一律當「拒」。</li>\n      <li>要接新工具：寫一小段轉接程式，再把它的代碼一行一行寫進法典；每次改法典都會自動窮舉所有組合，證明規則組合沒有互相打架（例如最壞的一定贏），不是證明能擋住所有攻擊。</li>\n      <li>同一份核心也有命令列版：<code>node cli/插座.mjs 檢查 examples/C_self_signed</code></li>", `<li>The open agentic web lets stranger AI agents walk into a site. Each trust checker covers one slice: one looks for hidden bad instructions, another checks whether the signed manifest was changed.</li>
 <li>The socket plugs them into one line. Every result is mapped onto one scale (GREEN, YELLOW, REVIEW, DENY); the worst wins, and a result that can't be read counts as DENY (fail closed).</li>
 <li>To plug in a new checker, write one small adapter, then map its codes in the law, one line each. Every edit is checked against every combination; that proves the rules hold together (the worst always wins), not that every attack is stopped.</li>
 <li>Same core as a command line: <code>node cli/socket.mjs check examples/C_self_signed</code></li>`],
-  借用: [null, `Borrowed open-source checkers: <a href="https://github.com/montbaga/agent-customs">Agent Customs</a> (Apache 2.0), <a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a> (MIT). Demo site from the <a href="https://github.com/cognizant-ai-labs/agentic-web">official Open Agentic Web example</a> (Apache 2.0).`],
+  借用: ["借用的開源工具：<a href=\"https://github.com/montbaga/agent-customs\">Agent Customs</a>（Apache 2.0）、<a href=\"https://github.com/cocvn157/nanda-seal\">NandaSeal</a>（MIT）。示範網站取自 <a href=\"https://github.com/cognizant-ai-labs/agentic-web\">開放代理網路官方範例</a>（Apache 2.0）。", `Borrowed open-source checkers: <a href="https://github.com/montbaga/agent-customs">Agent Customs</a> (Apache 2.0), <a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a> (MIT). Demo site from the <a href="https://github.com/cognizant-ai-labs/agentic-web">official Open Agentic Web example</a> (Apache 2.0).`],
   原始碼: ["原始碼", "Source code"],
   助標題: ["④ 問插座的助手（代理網站）", "④ Ask the socket's assistant (this page is an agent website)"],
   助說明: ["這一頁本身也是開放代理網站：助手在你的瀏覽器裡跑，用的就是上面同一份引擎和法典。可以請它檢查示範網站、解釋法典，或審查別人想改的規則安不安全。",
@@ -63,13 +63,14 @@ const 網名 = "tidewhistle_guesthouse";
   // 第一屏：一句話、一顆鈕（其他按「還能做什麼」才一塊一塊長出來）
   大標: ["你的 AI 要連網站，先插這裡", "Before your AI connects, plug the site in here"],
   插頭標籤: ["萬用插座和五個網站插頭", "The Universal Socket and five website plugs"],
-  插標: ["往上拖，或點一下", "Drag one up, or tap it"],
+  一句: ["站在網站和你的 AI 中間的一道檢查。有沒有藏壞指令、檔案有沒有被換過，先查完才放行。", "A checkpoint between websites and your AI. Hidden commands and swapped files stop here."],
+  插標: ["點一個插頭試試", "Tap a plug to try it"],
   插話: ["看它通電，還是被彈出來。民宿和駭客是假的，檢查是真的在跑。", "It powers on, or gets thrown out. The inn and the attacker are fake; the checks really run."],
   去攻防主: ["你當駭客，打打看", "Play the attacker"],
   路1: ["當駭客，偷一次", "Be the attacker"],
   路1說: ["教插座記住，再打一次就被擋。民宿和駭客都是假的。", "Steal once, teach the socket, attack again: blocked. The guesthouse and the attacker are fake."],
-  路2: ["換成檢查你的網站", "Check your own site"], 路2框: ["你的代理網站網址", "Your agentic site's URL"], 路2鈕: ["檢查", "Check"],
-  路2說: ["同一本法典。不用登入、不用金鑰。<a href=\"health.html?lang=zh\">沒有網站？試我們的</a>", "Same law. No sign-in, no key. <a href=\"health.html?lang=en\">No site? Try ours</a>"],
+  路2: ["檢查你的網站", "Check your own site"], 路2框: ["你的網站網址", "Your site's URL"], 路2鈕: ["檢查", "Check"],
+  路2說: ["部落格、小店、代理網站都可以。不用登入、不用金鑰。<a href=\"health.html?lang=zh\">沒有網站？試我們的</a>", "Blogs, shops and agentic sites. No sign-in, no key. <a href=\"health.html?lang=en\">No site? Try ours</a>"],
   路3: ["一行裝上", "Install it in one line"],
   路3閘: ["代理網站<small>裝閘門</small>", "Agentic site<small>Add the gate</small>"], 路3防: ["普通網站<small>裝防護</small>", "Ordinary site<small>Add the guard</small>"],
   代理列: ["這一頁本身就是代理網站。", "This page is itself an agentic website."],

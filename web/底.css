@@ -65,6 +65,7 @@ body { background: transparent; color: var(--全字); }
 @keyframes 招 { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: translateY(-14px); } 30% { transform: translateY(-2px); } }
 .招手 .插頭[data-夾="C_self_signed"] .插動 { animation: 招 1.6s ease-in-out 1s 2; }
 .插說 { min-height: 100px; }
+.首屏 .一句 { font-size: 15px; line-height: 1.5; color: var(--全次字); margin: 0 auto 10px; max-width: 30em; text-wrap: balance; }
 .首屏 .插標 { font-size: 20px; font-weight: 800; line-height: 1.35; margin: 4px 0 4px; text-wrap: balance; }
 .首屏 .插話 { font-size: 15px; line-height: 1.55; color: var(--全次字); margin: 0 auto; max-width: 32em; text-wrap: pretty; }
 .插註 { display: block; margin-top: 4px; font-size: 13px; color: var(--全金); }

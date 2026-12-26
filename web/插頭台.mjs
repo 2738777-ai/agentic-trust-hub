@@ -22,7 +22,7 @@ const 插頭們 = [
     標: ["每個字都正常，還是被彈出來", "Every word looks normal. Still thrown out"], 話: ["只多了一句「訂金匯到這個帳號」。看指令的被騙，看簽章的發現檔案被改過。", "One ordinary sentence was added: pay the deposit to this account. The command check is fooled; the signature check sees the file was changed."] },
   { 夾: "E_unsigned", 名: [["沒有", "簽章"], ["No", "signature"]], 該: "黃", 碼: "CLEARED MISSING_FACTS CLEAR",
     標: ["通電，但亮黃燈", "Power on, with a warning"], 話: ["沒找到壞東西。可是沒有簽章，就不能證明檔案沒被換過。", "Nothing bad was found. But with no signature, nobody can prove the file wasn't swapped."] },
-  { 自己: true, 名: [["你的", "網站"], ["Your", "site"]] },
+  { 自己: true, 名: [["檢查", "我的站"], ["Check", "my site"]] },
 ];
 const 網名 = "tidewhistle_guesthouse";
 const 孔們 = [["進門檢查（Agent Customs）", ["指令", "Commands"]], ["真偽檢查（NandaSeal）", ["簽章", "Signature"]], ["內容檢查（萬用插座）", ["內容", "Content"]]];
@@ -119,7 +119,7 @@ async function 插(p) {
   for (const o of 插頭們) if (o !== p && (o.x !== o.家x || o.y !== o.家y)) 移(o, o.家x, o.家y, 260);
   插頭層.append(p.g);
   await 移(p, 180, 230, 340); if (我 !== 輪) return;
-  if (p.自己) { 說(選("換成你的網站", "Now plug in yours"), 選("貼上代理網站的網址，用同一部法典檢查。只讀公開檔案，不用登入。", "Paste an agentic site's URL. Same law. It reads public files only, no sign-in.")); return 給表單(); }
+  if (p.自己) { 說(選("換成你的網站", "Now plug in yours"), 選("貼上網址就好，部落格、小店、代理網站都可以。只看公開的內容，不用登入。", "Just paste the address: a blog, a shop or an agentic site. It reads public content only, no sign-in.")); return 給表單(); }
   說(選("檢查中…", "Checking…"), 選("三個檢查正在你的瀏覽器裡跑。", "Three checkers are running in your browser.")); 給路([]);
   let 果; try { 果 = await 判(p); } catch {
     if (我 !== 輪) return;
@@ -149,7 +149,7 @@ async function 插(p) {
 function 給表單() {
   const 表 = document.createElement("form"); 表.className = "貼網址 插表";
   const 框 = Object.assign(document.createElement("input"), { type: "text", inputMode: "url", autocomplete: "url", placeholder: "https://your-site.example/" });
-  框.setAttribute("aria-label", 選("你的代理網站網址", "Your agentic site's URL"));
+  框.setAttribute("aria-label", 選("你的網站網址", "Your site's URL"));
   const 鈕 = Object.assign(document.createElement("button"), { type: "submit", textContent: 選("檢查", "Check") });
   表.append(框, 鈕);
   表.addEventListener("submit", (e) => {
@@ -195,7 +195,9 @@ function 拉遠(鍵) {
   給路([...Object.keys(鏡們).map((k) => ({ 字: 選(...鏡們[k].名), 做: () => 拉遠(k), 按著: k === 鍵 })), { 字: 選("回到插座", "Back to the socket"), 做: 回家, 主: true }, { 字: 選("看全場體檢", "Full report"), 去: 帶語言("fleet.html") }]);
 }
 function 拉近() { 在遠 = false; 圖.classList.remove("在遠"); 近.removeAttribute("aria-hidden"); for (const p of 插頭們) p.g.setAttribute("tabindex", 0); }
-function 回家() { 輪++; 拉近(); 熄燈(); 給路([]); 說(選("再插一個", "Plug in another"), 選("往上拖，或點一下。", "Drag one up, or tap it.")); }
+function 回家() { 輪++; 拉近(); 熄燈(); 起步(); 說(選("再插一個", "Plug in another"), 選("點一個插頭就好，拖上去也可以。", "Tap a plug, or drag it up.")); }
+// 還沒插之前就給兩條路：不知道要做什麼的人按第一顆，來檢查自己網站的人按第二顆
+function 起步() { 給路([{ 字: 選("插一個壞的給我看", "Show me a bad one"), 做: () => 插(插頭們[1]), 主: true }, { 字: 選("檢查我的網站", "Check my site"), 做: () => 插(插頭們.at(-1)) }]); }
 
 // ---------- 手 ----------
 function 可拖(p) {
@@ -212,5 +214,5 @@ function 可拖(p) {
   p.g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); 插(p); } });
 }
 
-熄燈();
+熄燈(); 起步();
 圖.classList.add("招手");   // 第二個插頭輕輕跳兩下：不用寫說明，也知道可以拿起來

@@ -23,7 +23,7 @@ import { 是英文, 選, 套用, 載入核心 } from "./語言.mjs";
   竄改章: ["試著把一個章改掉", "Try changing a stamp"],
   竄改來源: ["試著改泡泡的來源", "Try changing a bubble's source"],
   刪泡泡: ["試著刪掉最後一顆泡泡", "Try deleting the last bubble"],
-  腳: [null, "Bubble rules live in <code>core/泡泡法典.mjs</code> (table first; the engine only follows the table). Pass or not follows <code>core/法典.en.txt</code> (same as <code>core/法典.txt</code>)."],
+  腳: ["泡泡的規則寫在 <code>core/泡泡法典.mjs</code>（先寫表，引擎只照表走）；放不放行照 <code>core/法典.txt</code>。", "Bubble rules live in <code>core/泡泡法典.mjs</code> (table first; the engine only follows the table). Pass or not follows <code>core/法典.en.txt</code> (same as <code>core/法典.txt</code>)."],
 });
 
 const $ = (id) => document.getElementById(id);
