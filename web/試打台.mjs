@@ -72,11 +72,11 @@ const 網名 = "tidewhistle_guesthouse";
   路2: ["檢查你的網站", "Check your own site"], 路2框: ["你的網站網址", "Your site's URL"], 路2鈕: ["檢查", "Check"],
   路2說: ["部落格、小店、代理網站都可以。不用登入、不用金鑰。<a href=\"health.html?lang=zh\">沒有網站？試我們的</a>", "Blogs, shops and agentic sites. No sign-in, no key. <a href=\"health.html?lang=en\">No site? Try ours</a>"],
   路3: ["一行裝上", "Install it in one line"],
-  路3閘: ["代理網站<small>裝閘門</small>", "Agentic site<small>Add the gate</small>"], 路3防: ["普通網站<small>裝防護</small>", "Ordinary site<small>Add the guard</small>"],
-  代理列: ["這一頁本身就是代理網站。", "This page is itself an agentic website."],
+  路3閘: ["讓 AI 來辦事的網站<small>裝閘門</small>", "Site with its own AI agent<small>Add the gate</small>"], 路3防: ["部落格、小店<small>裝防護</small>", "Blog or shop<small>Add the guard</small>"],
+  代理列: ["這個網站也能讓 AI 直接來辦事。", "AI agents can work on this page too."],
   誠實: ["不用登入、不用金鑰。駭客和民宿都是假的。", "No sign-in, no key. The attacker and the guesthouse are fake."],
   看更多: ["還能做什麼 ▾", "What else ▾"],
-  問助手: ["看真代理測試", "Watch the live agent test"],
+  問助手: ["看 AI 實際操作", "Watch the live agent test"],
   全場列: ["我們讀了 284 個參賽網站的公開檔案（12/23）· 37 個設計有風險、15 個插座還讀不懂 →", "We checked the public files of 284 contest sites (Dec 23) · 37 risky designs, 15 the socket can't read yet →"],
 });
 

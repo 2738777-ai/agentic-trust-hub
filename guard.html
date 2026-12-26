@@ -15,13 +15,14 @@
 <main class="頁">
 <p class="小標"><a href="./" data-帶語言 data-字="回">Universal Socket</a> <button id="換語言" type="button">中文</button></p>
 <h1 data-字="大標">Guard any website in one line</h1>
-<p class="大話" data-字="一句">AI agents already read ordinary websites. This line removes hidden text that tricks them, and asks them to stop before they pay or delete anything.</p>
+<p class="大話" data-字="一句">AI assistants visit ordinary websites too. This line clears text that people can't see but that tricks AI, and reminds AI to stop before it pays or deletes anything.</p>
 
 <div class="一行">
   <code id="那行">&lt;script src="https://2738777-ai.github.io/agentic-trust-hub/guard.js" defer&gt;&lt;/script&gt;</code>
   <button data-複製="那行" type="button" data-字="複製">Copy</button>
 </div>
-<p class="免費" data-字="免費">Free, open source, no sign-up. Delete the line to remove it.</p>
+<p class="免費" data-字="免費">Free, no sign-up. The code is public, so anyone can check it.</p>
+<ul class="安心" data-字="安心"><li>If it fails to load, your site opens as usual.</li><li>It sends nothing about your site or readers to anyone.</li><li>The pay stop is a reminder, not a wall. Some AI may ignore it.</li><li>Something looks wrong? Delete the line and it's gone.</li></ul>
 
 <nav class="三鈕" aria-label="Try it">
   <a class="大鈕 主" href="examples/plain_shop_guarded/?guard=owner" data-字="看">See it on a shop</a>
@@ -45,12 +46,24 @@
 </details>
 
 <details class="細節">
+<summary data-字="擔標">Will it break or slow my site?</summary>
+<div data-字="擔">
+<p><b>Will it break my layout, tabs or forms?</b> We opened saved copies of 60 real web pages on a phone-size screen, with and without it. No page changed height and no visible text went missing. Normal mode only removes hidden text that reads like an order to an AI, so ordinary hidden tabs and menus stay. That is our own test, not yet a live site, so try the report-only line on a test page first.</p>
+<p><b>Will it slow my site?</b> The file is about 20 KB. On a deliberately slowed-down processor, a typical page took about 100 ms longer, and nine in ten took under 180 ms.</p>
+<p><b>Can it change overnight?</b> The line at the top always gives you our newest version. The line below is version 1 and never changes. If anyone swaps the file, the browser refuses to run it.</p>
+</div>
+<div class="一行">
+  <code id="固定行">&lt;script src="https://2738777-ai.github.io/agentic-trust-hub/guard/v1/guard.js" integrity="sha384-ykoA2Timf5fKjZrMI/hIkzLB17zQreiD49fJ8BhMUFMluL5jj46NaEtZxd9AuR5s" crossorigin="anonymous" defer&gt;&lt;/script&gt;</code>
+  <button data-複製="固定行" type="button" data-字="複製">Copy</button>
+</div>
+</details>
+
+<details class="細節">
 <summary data-字="問標">Paying twice, real customers, removing it</summary>
 <div data-字="問">
 <p><b>Will a customer pay twice?</b> No. The first press is held back and nothing is sent. Pressing the confirm button sends it once. We tested ten kinds of pay button.</p>
 <p><b>Will it block real customers?</b> Moving the mouse, touching the screen or scrolling with the wheel counts as a person. Someone who only uses a keyboard may see the notice once and can press on.</p>
 <p><b>What about payment on another site?</b> If your customer pays on a bank or booking site, this line does not run there.</p>
-<p><b>Does it change by itself?</b> The address above always serves our newest version. To keep one version, copy <code>guard.js</code> to your own site and point the line at it.</p>
 <p><b>How do I remove it?</b> Delete the line. The decoys go with it.</p>
 </div>
 </details>
