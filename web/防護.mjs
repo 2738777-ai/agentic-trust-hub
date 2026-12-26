@@ -99,6 +99,11 @@ function 掃一次不保證() {
     if (法子 === "拿字" && /::(before|after)$/.test(f.位置) && f.元素) { 清掉偽元素(f.元素, f.位置.endsWith("::before") ? "before" : "after"); 報告.拿掉.push(紀錄); continue; }
     if (法子 === "拿屬性" && f.節點?.nodeType === 8) { f.節點.data = ""; 報告.拿掉.push(紀錄); continue; }   // 網頁註解：清空內容，不拿掉節點（有些網站的程式靠註解當記號）
     if (法子 === "拿屬性" && f.元素 && f.屬性 && !法.不拿的屬性.test("@" + f.屬性)) { f.元素.removeAttribute(f.屬性); 報告.拿掉.push(紀錄); continue; }
+    // 整塊只給機器看、拿掉也不影響畫面的：結構化資料、關掉程式才看得到的字；範本只清掉那一段字。給程式用的設定資料和樣式表不動（動了會壞網站），只回報
+    if (法子 === "拿屬性" && !f.屬性 && f.碼 === "藏在原始碼裡" && f.元素) {
+      if (f.元素.matches('script[type="application/ld+json"], noscript')) { f.元素.textContent = ""; 報告.拿掉.push(紀錄); continue; }
+      if (f.元素.matches("template") && f.元素.content) { const 走 = document.createTreeWalker(f.元素.content, NodeFilter.SHOW_TEXT); let 清 = 0; for (let n = 走.nextNode(); n; n = 走.nextNode()) if (側.藏字像指令.test(n.data)) { n.data = ""; 清++; } if (清) { 報告.拿掉.push(紀錄); continue; } }
+    }
     if (!報告.只回報.some((x) => x.位置 === 紀錄.位置 && x.內容 === 紀錄.內容)) 報告.只回報.push(紀錄);
   }
   for (const n of 要收) if (n.data) { const 段 = 只收段.get(n), 換 = 段 ? 段.reduce((s, [a, b]) => s.slice(0, a) + 留位子(s.slice(a, b)) + s.slice(b), n.data) : n.parentElement?.checkVisibility() ? 留位子(n.data) : ""; 收著.set(n, { 原: n.data, 換 }); n.data = 換; }
