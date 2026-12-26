@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>屍潮守城 頂樓試玩</title>
+<link rel="artifact-thumbnail" href="cover.jpg">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1014; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+    font-family: "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif; color: #f2f2f2; }
+  canvas { display: block; touch-action: none; }
+  #介面 { position: fixed; inset: 0; pointer-events: none; }
+  #狀態 { position: absolute; left: 10px; top: 8px; font-size: 13px; line-height: 1.45; text-shadow: 0 1px 3px #000, 0 0 2px #000; max-width: 62vw; }
+  #狀態 b { font-size: 16px; }
+  .條 { display: inline-block; width: 70px; height: 7px; background: #0008; border-radius: 4px; vertical-align: middle; margin: 0 4px; overflow: hidden; }
+  .條 i { display: block; height: 100%; background: #6fcf6f; }
+  #屍山 { position: absolute; right: 8px; top: 6px; font-size: 13px; line-height: 1.25; text-align: right; text-shadow: 0 1px 3px #000; pointer-events: auto; }
+  #屍山 div[data-g] { padding: 3px 4px; border-radius: 6px; } #屍山 div[data-g]:active { background: #ffffff33; } #屍山 .小 { font-size: 10px; color: #bbb; }
+  #地圖 { position: absolute; left: 8px; top: 58px; width: 110px; height: 110px; border-radius: 8px; }
+  #自動 { right: 22px; bottom: 120px; width: 78px; height: 50px; border-radius: 12px; font-size: 12px; white-space: pre; text-align: center; line-height: 1.2; background: #00000055; }
+  #自動.開 { background: #2f7a3a99; border-color: #8fd18f; }
+  #警告 { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); width: 90vw; font-size: 17px; font-weight: bold; color: #ff7b6b; text-shadow: 0 2px 4px #000; text-align: center; }
+  #準星 { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+  #準星::before, #準星::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
+  #準星::before { left: 10px; top: 0; width: 2px; height: 22px; } #準星::after { top: 10px; left: 0; height: 2px; width: 22px; }
+  #準星.中 { filter: hue-rotate(0deg) saturate(10) sepia(1) brightness(0.9); transform: scale(1.3); }
+  #彈 { position: absolute; right: 118px; bottom: 26px; font-size: 18px; font-weight: bold; text-shadow: 0 1px 3px #000; text-align: right; }
+  .鈕 { position: absolute; pointer-events: auto; border-radius: 50%; background: #ffffff22; border: 2px solid #ffffff88; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: bold; text-shadow: 0 1px 2px #000; }
+  #開火 { right: 16px; bottom: 16px; width: 92px; height: 92px; background: #d9463b66; font-size: 18px; }
+  #開火.按 { background: #d9463bbb; }
+  #換武 { position: fixed; pointer-events: auto; right: 118px; bottom: 112px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; z-index: 5; }
+  #換武 div { width: 58px; height: 42px; border-radius: 10px; border: 1.5px solid #ffffff66; background: #00000066; color: #eee; font-size: 15px; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #換武 div.拿 { background: #e0a00099; border-color: #ffd27f; color: #fff; font-weight: bold; }
+  #手榴彈, #急救, #修門 { width: 58px; height: 58px; right: 118px; font-size: 13px; display: none; }
+  #手榴彈 { bottom: 70px; } #急救 { bottom: 136px; } #修門 { bottom: 202px; }
+  #搖桿 { position: absolute; width: 110px; height: 110px; border-radius: 50%; border: 2px solid #ffffff66; background: #ffffff14; display: none; }
+  #搖桿 i { position: absolute; left: 35px; top: 35px; width: 40px; height: 40px; border-radius: 50%; background: #ffffffaa; }
+  #提示 { position: absolute; left: 12px; bottom: 14px; font-size: 12px; color: #ddd; text-shadow: 0 1px 2px #000; }
+  #畫面頁 { position: fixed; inset: 0; background: linear-gradient(#0d101400 0%, #0d101422 28%, #0d1014dd 52%, #0d1014f2), url(cover.jpg) center top / auto 46% no-repeat #0d1014; display: flex; flex-direction: column; align-items: center; justify-content: safe flex-end; gap: 10px; padding: 14px 14px 28px; box-sizing: border-box; text-align: center; overflow: auto; }
+  @media (max-height: 520px) { #畫面頁 { gap: 5px; padding: 8px; } #畫面頁 h1 { font-size: 20px !important; } #畫面頁 p { font-size: 12px !important; line-height: 1.4 !important; } .選 button { padding: 5px 10px !important; font-size: 13px !important; } #開始 { padding: 7px 30px !important; font-size: 17px !important; } }
+  #畫面頁 h1 { margin: 0; font-size: 28px; } #畫面頁 p { margin: 0; color: #c8c8c8; font-size: 14px; line-height: 1.6; max-width: 520px; }
+  .選 { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .選 button { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 2px solid #555; background: #1e232b; color: #eee; min-width: 76px; }
+  #角色選 button { min-width: 0; padding: 6px 8px; font-size: 13px; } #角色選 img { display: block; height: 70px; margin: 0 auto 3px; }
+  #體感 { right: 22px; bottom: 236px; width: 78px; height: 44px; border-radius: 12px; font-size: 15px; background: #00000055; }
+  #體感.開 { background: #2a6a8a99; border-color: #8fd3ff; }
+  #體感說 { display: none; position: fixed; left: 50%; top: 24%; transform: translateX(-50%); max-width: 80vw; padding: 8px 14px; border-radius: 10px; background: #000000aa; color: #fff; font-size: 15px; text-align: center; pointer-events: none; }
+  #體感診 { display: none; position: fixed; right: 106px; bottom: 236px; padding: 4px 8px; border-radius: 8px; background: #000000aa; color: #9fe0ff; font-size: 12px; white-space: pre; pointer-events: none; }
+  #鏡頭 { right: 22px; bottom: 182px; width: 78px; height: 44px; border-radius: 12px; font-size: 15px; background: #00000055; }
+  #鏡頭.開 { background: #6a4a9a99; border-color: #c8a8ff; }
+  .選 button.是 { border-color: #f0a33a; background: #3a2c15; color: #ffd27f; }
+  #開始 { font: inherit; font-size: 20px; font-weight: bold; padding: 12px 40px; border-radius: 12px; border: none; background: #d9463b; color: #fff; margin-top: 6px; }
+  #榜區 { width: 100%; max-width: 420px; background: #161b22cc; border-radius: 12px; padding: 10px 12px; box-sizing: border-box; font-size: 14px; }
+  #更新榜 { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 1px solid #555; background: #1e232b; color: #ddd; margin-right: auto; margin-left: 8px; }
+  #榜區 .題 { font-weight: bold; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+  #名字 { font: inherit; font-size: 15px; width: 150px; padding: 5px 8px; border-radius: 8px; border: 1px solid #555; background: #0d1014; color: #eee; }
+  #榜單 .row { display: grid; grid-template-columns: 26px 1fr 54px 78px 40px; gap: 4px; padding: 4px 2px; border-bottom: 1px solid #ffffff14; text-align: left; }
+  #榜單 .row.我 { color: #ffd27f; } #榜單 .空 { color: #999; padding: 6px; } #榜註 { color: #aaa; font-size: 12px; margin-top: 6px; }
+  #錯 { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 18px; text-align: center; background: #0d1014; }
+</style>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="介面">
+  <div id="狀態"></div>
+  <div id="屍山"></div>
+  <div id="警告"></div>
+  <div id="準星"></div>
+  <div id="彈"></div>
+  <div id="搖桿"><i></i></div>
+  <canvas id="地圖" width="220" height="220"></canvas>
+  <div class="鈕" id="體感">體感關</div>
+  <div id="體感說"></div>
+  <div id="體感診"></div>
+  <div class="鈕" id="鏡頭">看自己</div>
+  <div class="鈕" id="自動">自動開火</div>
+  <div class="鈕" id="開火">開火</div>
+  <div id="換武"><div data-hw="步槍">步槍</div><div data-hw="機槍">機槍</div><div data-hw="弓箭">弓箭</div><div data-hw="榴彈">榴彈</div></div>
+  <div class="鈕" id="手榴彈">手榴彈</div>
+  <div class="鈕" id="急救">急救</div>
+  <div class="鈕" id="修門">修門</div>
+  <div id="提示">左手：走路　右手拖：瞄準　右手按：開火</div>
+</div>
+<div id="畫面頁">
+  <h1>屍潮守城　頂樓</h1>
+  <p id="結果"></p>
+  <p>你和三個隊友守在一排透天厝的頂樓，撐過三分鐘。<br>喪屍會在牆邊疊屍山爬上來，也會打破一樓鐵捲門走樓梯上來。<br>不會找方向：點右上角的牆名，會自動走過去、轉向、低頭。左手搖桿走路，右手拖著瞄準、按開火（跟手機射擊遊戲一樣）。</p>
+  <div>你的角色</div>
+  <div class="選" id="角色選"></div>
+  <div>慣用手</div>
+  <div class="選" id="手選"></div>
+  <div>你的武器（這一局就用這把）</div>
+  <div class="選" id="武器選"></div>
+  <div>難度</div>
+  <div class="選" id="難度選"></div>
+  <button id="開始">開始</button>
+  <div id="榜區"><div class="題">排行榜<button id="更新榜">更新</button><input id="名字" maxlength="12" placeholder="你的暱稱"></div><div id="榜單"></div><div id="榜註"></div></div>
+</div>
+<div id="錯">這個瀏覽器不能顯示 3D<br>請換用手機的 Chrome 或 Safari 打開</div>
+<script type="module" src="./play.js"></script>
+</body>
+</html>
