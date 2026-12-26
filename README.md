@@ -33,11 +33,11 @@ C fools one checker. F fools the other. Neither passes both. F′ is the hole we
 
 ## Add the gate to your agentic site
 
-After the official runtime boots, import a fixed version of the gate (files under `gate/v4/` never change; v1, v2 and v3 stay as they were), and turn partner calls off if it cannot load:
+After the official runtime boots, import a fixed version of the gate (files under `gate/v5/` never change; v1 to v4 stay as they were), and turn partner calls off if it cannot load:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v4/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v5/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }
@@ -91,9 +91,9 @@ File and folder names are in Chinese because the author works in Chinese. What e
 
 別人的代理網站只要用官方執行程式，在開機後加這一行，它的代理叫任何別站之前，都會先經過同一部法典檢查，被擋的別站一個代理都不會跑：
 
-`try { (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v4/trust-hub-gate.js")).install(booted.engine); } catch { booted.engine.resolveRemote = async () => { throw new Error("gate did not load"); }; }`
+`try { (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v5/trust-hub-gate.js")).install(booted.engine); } catch { booted.engine.resolveRemote = async () => { throw new Error("gate did not load"); }; }`
 
-`gate/v4/`（v1、v2、v3 也留著不動）裡的檔案一放上去就永遠不改，要更新會加新的資料夾，所以你的網站不會在你不知道時被換掉；網頁的 importmap 再加上 [`gate/README.md`](gate/README.md) 寫的指紋，檔案被換掉瀏覽器就拒絕載入。載入失敗時 `catch` 把叫別站關掉（出錯就關門）。本站自己用的是同一份閘門程式。說明在 [`gate/README.md`](gate/README.md)。
+`gate/v5/`（v1 到 v4 也留著不動）裡的檔案一放上去就永遠不改，要更新會加新的資料夾，所以你的網站不會在你不知道時被換掉；網頁的 importmap 再加上 [`gate/README.md`](gate/README.md) 寫的指紋，檔案被換掉瀏覽器就拒絕載入。載入失敗時 `catch` 把叫別站關掉（出錯就關門）。本站自己用的是同一份閘門程式。說明在 [`gate/README.md`](gate/README.md)。
 
 ### 為什麼要接在一起（實測）
 

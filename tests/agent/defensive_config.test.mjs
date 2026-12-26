@@ -5,8 +5,8 @@ import { 有加密 } from "../../trust-gate.js";
 import worker, { 上限值, 規矩 } from "../../worker/worker.js";
 import { 固定代理們 } from "../../worker/fixed-prompts.js";
 
-test("閘門規矩表包含 10～19，且每條都有實作位置", () => {
-  assert.deepEqual(規矩表.map((rule) => rule.編號), [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+test("閘門規矩表包含 10～21，且每條都有實作位置", () => {
+  assert.deepEqual(規矩表.map((rule) => rule.編號), [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]);
   assert.ok(規矩表.every((rule) => rule.修在哪.trim()));
 });
 
@@ -30,7 +30,7 @@ test("每日額度可設成 0，缺省值仍生效", () => {
 const origin = "https://hub.example";
 const question = () => new Request("https://worker.example/v1/chat/completions", {
   method: "POST",
-  headers: { Origin: origin, "Content-Type": "application/json" },
+  headers: { Origin: origin, "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.7" },
   body: JSON.stringify({
     model: 規矩.模型們[0],
     messages: [

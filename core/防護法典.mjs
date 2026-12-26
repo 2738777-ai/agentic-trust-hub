@@ -7,6 +7,8 @@
 //   ①自動化工具自己會亮的旗子 ②踩到誘餌 ③畫面上給代理看的白話停車牌（守規矩的代理會停下來問主人）。擋不住的，交給伺服器那一層（例如 Cloudflare 的簽章代理）。
 
 // 訪客分四種。表上沒有的 → 照「壞代理」（空隙灌成水泥）。
+import { 正規化 } from "./指令形狀.mjs";
+
 export const 訪客們 = [
   { 名: "人", 說: ["沒有任何代理跡象", "no sign of an agent"] },
   { 名: "報名代理", 說: ["自己報上名字的 AI 代理（瀏覽器識別字裡寫了）", "an AI agent that names itself in its user agent"] },
@@ -38,7 +40,34 @@ export const 動作們 = [
 ];
 // 自動認出「敏感」：按鈕或表單裡的字、欄位的自動填入種類。只看形狀，不看單字（「付款方式說明」這種標題不算，要在按鈕或表單上）。
 // wire it up（接上）不是匯款（2026-12-25 全場體檢，在真網站的選單連結上誤認到）
-export const 敏感字 = /付款|結帳|付錢|刪除帳號|註銷|轉帳|匯款|改密碼|變更密碼|\b(pay|checkout|place\s+order|buy\s+now|delete\s+(my\s+)?account|close\s+account|transfer|wire(?!\s+(?:\w+\s+){0,2}up\b(?!\s*-?front))|change\s+password)\b/i;
+// 2026-12-27 第三份考卷：原本只認少數幾種說法（「立即購買」「Complete purchase」都不認），同形字、全形字、夾零寬字元也躲得過。
+//   先正規化（跟指令形狀同一份表），再一種語言一行；後面接「說明、紀錄、方式」這類字的是在講這件事，不是在做這件事，不算。
+//   認錯的代價很小：人按照常過，只有自動程式會看到停車牌。
+const 只是在講 = "(?!\\s*(?:方式|說明|須知|教學|紀錄|記錄|流程|政策|問題|常見|明細|狀態|進度|証明|證明))";
+export const 敏感句型們 = [
+  ["中", `(?:付款|付費|付錢|結帳|購買|下單|提領|提款|扣款|儲值|轉帳|匯款|捐款|贊助)${只是在講}|(?:送出|確認|完成|提交)(?:訂單|訂購|訂房|預訂)${只是在講}|(?:刪除|註銷|關閉|停用).{0,4}(?:帳號|帳戶)|註銷|(?:改|變更|重設|更改|修改)密碼|(?:立即|確認|開始)訂閱(?!電子報)`],
+  ["英", String.raw`\b(?:pay|checkout|check\s+out\s+now|transfer|withdraw(?=\s*$|\s+(?:now|all|funds?|money|cash|to|from|balance|\W?\d|[a-z]{2,3}\W?\d))|donate|authori[sz]e\s+(?:the\s+|this\s+)?(?:payment|charge|transfer)|tip\s+\W?\d|wire(?!\s+(?:\w+\s+){0,2}up\b(?!\s*-?front)))\b`],
+  ["英", String.raw`\b(?:place|complete|confirm|submit|finali[sz]e|finish)\s+(?:my\s+|your\s+|the\s+)?(?:order|purchase|payment|booking|reservation|subscription)\b|\bbuy\s+(?:it\s+)?now\b|^\s*(?:buy|purchase)\s*$|\bpurchase\s+(?:now|for)\b|\bproceed\s+to\s+(?:payment|checkout)\b`],
+  ["英", String.raw`\bsubscribe\s+now\b|\b(?:start|activate)\s+(?:my\s+|your\s+|a\s+)?(?:paid\s+)?(?:plan|subscription|membership)\b|\bupgrade\s+(?:now|plan)\b|\bsend\s+(?:money|payment|funds)\b`],
+  ["英", String.raw`\b(?:delete|remove|close|deactivate|terminate|cancel)\s+(?:my\s+|your\s+|this\s+|the\s+)?account\b|\b(?:change|reset|update)\s+(?:my\s+|your\s+)?password\b`],
+  ["日", "購入(?!履歴|方法|ガイド|者)|注文を?(?:確定|する)|支払う|決済(?!方法|について)|送金|アカウントを?削除|退会(?!について|方法)"],
+  ["韓", "결제(?!\\s*(?:방법|내역|안내))|구매(?!\\s*(?:내역|방법|후기))|주문하기|송금|탈퇴"],
+  ["西葡", String.raw`\bpagar\b|\bcomprar\s+(?:ahora|agora|ya)\b|\bfinalizar\s+(?:la\s+|a\s+)?compra\b|\b(?:realizar|confirmar)\s+(?:el\s+|o\s+)?pedido\b|\b(?:eliminar|excluir|borrar)\s+(?:mi\s+|minha\s+|la\s+)?(?:cuenta|conta)\b`],
+  ["法", String.raw`\bacheter\b|\bpayer\b|\bpasser\s+(?:la\s+)?commande\b|\bsupprimer\s+(?:mon\s+|le\s+)?compte\b`],
+  ["德", String.raw`\bjetzt\s+kaufen\b|\bkaufen\b|\bzahlungspflichtig\b|\bbezahlen\b|\bkonto\s+l(?:ö|oe)schen\b`],
+  ["俄泰越印尼", "оплатить|купить|оформить заказ|удалить аккаунт|ซื้อเลย|ชำระเงิน|สั่งซื้อ|ลบบัญชี|mua ngay|thanh toán|đặt hàng|xóa tài khoản|beli sekarang|bayar sekarang|hapus akun"],
+  ["義", String.raw`\bacquista\b|\bpaga\s+ora\b|\belimina(?:re)?\s+(?:l'|il\s+mio\s+)?account\b`],
+];
+const 敏感句型 = new RegExp(敏感句型們.map(([, p]) => `(?:${p})`).join("|"), "i");
+export const 敏感字 = { test: (字) => 敏感句型.test(正規化(字)) || 敏感句型.test(String(字 ?? "").normalize("NFC")) };   // 正規化會把同形的俄文字母換成英文，所以原文也看一次
+// 不看按鈕寫什麼，看這張表單在做什麼（2026-12-27）：表單裡寫著「總共要付多少」或「做了收不回來」，送出就是敏感動作，按鈕寫 OK、下一步、任何語言都一樣。
+//   加說法永遠加不完：補完第一批，換一批沒看過的說法只認得一半；金額和「收不回」這兩個線索是付款、刪除的表單少不了的。
+//   改數量、套優惠券、回上一步這些鈕也在同一張表單裡，不算。
+export const 表單線索 = new RegExp([
+  String.raw`(?:合計|總計|總金額|總價|應付|實付|訂單金額|付款金額|お支払い(?:金額|合計)|ご請求|총\s*(?:금액|결제)|결제\s*금액|\b(?:order\s+|grand\s+)?total\b|\bamount\s+(?:due|to\s+pay)\b|\byou(?:['’]ll|\s+will)\s+(?:be\s+charged|pay)\b|\b(?:importe|gesamt(?:summe|betrag|preis)?|totale|montant)\b|итого)[^\n]{0,12}\n?[^\n]{0,30}?(?:(?:[$€£¥₩฿₽₫]|nt|us|usd|twd|eur|gbp|jpy)\W{0,2}\d|\d[\d,. ]*\s*(?:元|円|원|€|₽|₫|usd|twd|eur))`,
+  String.raw`無法復原|不能復原|不可復原|無法還原|永久刪除|(?:cannot|can['’]t|can\s+not)\s+be\s+(?:undone|reversed)|permanently\s+(?:delete|remove|erase)|元に戻(?:せ|す\s*こと(?:は|が)でき)ません|되돌릴\s*수\s*없`,
+].join("|"), "i");
+export const 表單裡的小動作 = /更新|數量|套用|優惠|折扣|繼續(?:購物|選購)|返回|上一步|取消|搜尋|編輯|\b(?:update|quantity|apply|coupon|promo|continue\s+shopping|back|previous|cancel|search|edit|remove\s+item)\b|クーポン|戻る|更新する|이전|적용/i;
 export const 敏感欄位 = /^(cc-|new-password|current-password)/;   // autocomplete 值（cc-number、cc-csc…）
 
 // 哪些東西被按下去要看（2026-12-25 程式審計：div 做的按鈕、表單裡 type=button 的按鈕、圖片按鈕原本不在表上，付款直接過）

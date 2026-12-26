@@ -7,8 +7,8 @@
 export function 自己判(法, 結果們) {
   let 最壞 = 0;
   for (const [器, 碼] of Object.entries(結果們)) {
-    const 表 = 法.轉接[器];
-    const 格 = 表 && Object.hasOwn(表, 碼) ? 表[碼] : 法.讀不到;
+    const 表 = Object.hasOwn(法.轉接, 器) ? 法.轉接[器] : null;
+    const 格 = 表 && typeof 碼 === "string" && Object.hasOwn(表, 碼) ? 表[碼] : 法.讀不到;
     最壞 = Math.max(最壞, 法.尺.indexOf(格));
   }
   // 法典接了的工具沒交結果，也當讀不到（2026-12-24：和翻譯器的判定同一條規矩，各自算）
@@ -33,6 +33,9 @@ export function 比鬆緊(舊, 新) {
   // 每份法典只看自己接了的工具：舊法典時代還沒接的新工具，那時根本不會去跑它
   // （所以多接工具不會變鬆；拔掉工具會少一道檢查，會被抓成放鬆）
   const 只看 = (法, 組) => Object.fromEntries(Object.entries(組).filter(([器]) => 器 in 法.轉接));
+  // 份量上限（跟翻譯器同一個想法，兩份合起來算）：太大就停，不要讓頁面卡死；停＝照樣要人看
+  const 量 = 器們.reduce((n, 器) => n * 碼們(器).length, 1);
+  if (量 > 400_000) return { 組合數: 0, 放鬆: [], 收緊: [], 尺有變: true, 太大: 量, 要人看: true };
   const 放鬆 = [], 收緊 = [];
   let 組合數 = 0;
   const 為什麼 = (組, a, b) => {

@@ -45,3 +45,5 @@ jobs:
           path: ${{ runner.temp }}/截圖
       - name: 防護模式實測（載入後才藏、嚴格模式收放）
         run: node tools/防護模式實測.mjs "$GITHUB_WORKSPACE" "$(command -v google-chrome)"
+      - name: 表單線索實測（按鈕寫什麼都一樣，看表單在做什麼）
+        run: node tools/表單線索實測.mjs "$GITHUB_WORKSPACE" "$(command -v google-chrome)"

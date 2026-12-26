@@ -1,4 +1,4 @@
-// 萬用插座閘門・規矩表第 10～19 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
+// 萬用插座閘門・規矩表第 10～21 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
 // 真的官方引擎（runtime/engine.js）＋本機的夥伴站（127.0.0.1）和第二個來源（localhost，同一台、不同來源）。
 // 夥伴站的內容由示範網站 E（沒簽章，法典判黃、會放行）變化出來，只改一個地方，好讓每條規矩單獨被測到。
 import assert from "node:assert/strict";
@@ -52,7 +52,7 @@ before(async () => {
 after(() => 站?.close());
 
 // 真的官方引擎；我們的站在 localhost:9。可選：在 resolveRemote 前面先做點事（模擬比指紋之前已經登記了動作）
-async function 做引擎({ 回報們 = [], 先做 = null, 底fetch } = {}) {
+async function 做引擎({ 回報們 = [], 先做 = null, 底fetch, ...其他 } = {}) {
   const 我們 = "http://localhost:9";
   const e = new Engine({ originUrl: 我們 });
   e.top = { base: 我們, manifest: { networks: [{ name: "trust_hub" }], allowed_peers: [站來源, "http://partner.example", "http://mcp.example"] } };
@@ -66,7 +66,7 @@ async function 做引擎({ 回報們 = [], 先做 = null, 底fetch } = {}) {
   const 原 = e.resolveRemote.bind(e);
   let 原被呼叫 = 0;
   e.resolveRemote = async (...a) => { 原被呼叫++; await 先做?.(e, ...a); return 原(...a); };
-  安裝閘門(e, { 載入核心: async () => 核, 讀法典: async () => 法典, pageOrigin: 我們, 回報: (x) => 回報們.push(x), ...(底fetch ? { 底fetch } : {}) });
+  安裝閘門(e, { 載入核心: async () => 核, 讀法典: async () => 法典, pageOrigin: 我們, 回報: (x) => 回報們.push(x), ...(底fetch ? { 底fetch } : {}), ...其他 });
   e.原被呼叫 = () => 原被呼叫;
   return e;
 }
@@ -186,6 +186,30 @@ const 測試們 = {
     assert.equal((await 跑("commit_plan", "write", { 裝: true, 說明: "Commit the plan (irreversible write protected by user confirmation)." })).問, 1, "說明自己寫了收不回來");
     for (const [名, 說明] of [["get_payment_status", "Reads the payment."], ["prepare_order", "Draft an order. Sends nothing."], ["add_to_cart", "Does not place an order."], ["set_mark", "Sets the mark: read, write or irreversible."], ["save_note", "Call before any irreversible action."], ["add_crop", "Cannot be undone by the assistant except with remove_crop."], ["sender_info", "Who sent it."]])
       assert.deepEqual(await 跑(名, "write", { 裝: true, 說明 }), { 做: 1, 問: 0, 報: 0 }, `正常動作不多問：${名}`);
+  },
+  20: async () => {
+    // 永遠不回
+    const 慢 = await 做引擎({ 底fetch: () => new Promise(() => {}), 等多久: 200 });
+    await assert.rejects(慢.resolveRemote(網址(站來源, "e"), [], null), /too long/);
+    assert.equal(慢.原被呼叫(), 0);
+    // 一直送、送不完：讀到上限就停，不等它送完
+    let 送了 = 0;
+    const 無底 = () => new Response(new ReadableStream({ pull(c) { 送了++; c.enqueue(new Uint8Array(65536).fill(32)); } }, { highWaterMark: 0 }));
+    const 大 = await 做引擎({ 底fetch: async () => 無底() });
+    await assert.rejects(大.resolveRemote(網址(站來源, "e"), [], null), /larger than/);
+    assert.ok(送了 < 60, `讀了 ${送了} 塊才停`);
+    // 對照：正常速度的照放行
+    const 好 = await 做引擎({ 等多久: 5000 });
+    assert.ok((await 好.resolveRemote(網址(站來源, "e"), [], null))?.network);
+  },
+  21: async () => {
+    // E 沒有簽章：登記成「應該有簽章」就要擋；網址的寫法差一點也要認得
+    for (const 寫 of [網址(站來源, "e"), `${網址(站來源, "e")}/`, ` ${網址(站來源, "e")} `, 網址(站來源, "e").replace("http://", "HTTP://")]) {
+      const e = await 做引擎({ 簽章夥伴們: [寫] });
+      await assert.rejects(e.resolveRemote(網址(站來源, "e"), [], null), /blocked/, 寫);
+      assert.equal(e.原被呼叫(), 0);
+    }
+    await assert.rejects(做引擎({ 簽章夥伴們: ["harbor desk"] }), /not a URL/);
   },
 };
 

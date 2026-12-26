@@ -4,7 +4,7 @@ import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { 翻譯, 判定 } from "../core/翻譯器.mjs";
-import { 拆主機, 是本機, 是IP } from "../core/內網位址.mjs";
+import { 拆主機, 是本機, 是IP, 名字指回內部 } from "../core/內網位址.mjs";
 
 const 這裡 = path.dirname(fileURLToPath(import.meta.url));
 const 讀 = (f) => { try { return readFileSync(f, "utf8"); } catch { return null; } };
@@ -48,21 +48,42 @@ function 允許清單(cwd) {
   return 行們.filter(Boolean).join("\n").split("\n").map((l) => l.replace(/#.*/, "").trim().toLowerCase()).filter(Boolean);
 }
 const 在表上 = (主機, 表) => 表.some((d) => 主機 === d || 主機.endsWith("." + d));
+// 指回家裡的名字（nip.io、localtest.me、metadata.google.internal…）也算怪地址；公司自己寫進允許清單的不算
 const 怪 = (主機) => 主機.startsWith("?") || 是IP(主機) || /(^|\.)xn--/.test(主機) || !主機.includes(".");
 
 // ---------- 內容：有沒有祕密跟著出門 ----------
-const 祕密樣們 = [
+// 金鑰本體長什麼樣子（各家公開的前綴）。2026-12-27 補：Google、GitHub 細部權杖、GitLab、npm、Stripe、SendGrid、Slack 網址、帶密碼的資料庫網址
+const 金鑰樣們 = [
   /AKIA[0-9A-Z]{16}/, /\bsk-[A-Za-z0-9_-]{20,}/, /\bgh[pousr]_[A-Za-z0-9]{30,}/, /\bxox[abprs]-[A-Za-z0-9-]{10,}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /(^|[\s"'=@<])(\.\/)?(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)(?=[\s"'|;)&]|$)/,
-  /\$\{?[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY)[A-Z0-9_]*\}?/,
+  /\bAIza[0-9A-Za-z_-]{30,}/, /\bgithub_pat_[A-Za-z0-9_]{40,}/, /\bglpat-[A-Za-z0-9_-]{18,}/, /\bnpm_[A-Za-z0-9]{30,}/, /\b[sr]k_live_[A-Za-z0-9]{16,}/, /\bSG\.[\w-]{16,}\.[\w-]{16,}/, /hooks\.slack\.com\/services\/T\w+\/B\w+\/\w{16,}/,
+  /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sftp|smtps?):\/\/[^\s:/@"']+:[^\s@/"'$]{3,}@/i,
 ];
+const 祕密樣們 = [
+  ...金鑰樣們,
+  /(^|[\s"'=@<])(\.\/)?(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)(?=[\s"'|;)&]|$)/,
+];
+// 祕密變數：大寫的照舊；小寫的（$gh_token、${db_password}）祕密字要在最後面才算，免得 $token_count、$max_tokens 被當成祕密
+const 祕密變數樣 = /\$\{?[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY)[A-Z0-9_]*\}?|\$\{?(?:[a-z0-9]+_)*(?:token|secret|password|passwd|api_?key|private_?key|access_?key)(?![\w])\}?/;
+祕密樣們.push(祕密變數樣);
 // 比對前先把 JSON 的跳脫拆掉：以前 "@.env" 會變成 \\"@.env\\"，結尾多一個反斜線就比不到（2026-12-25 程式審計）
 const 攤平 = (輸入) => JSON.stringify(輸入 ?? {}).replace(/\\n/g, "\n").replace(/\\(["\\/])/g, "$1");
+// 同一把金鑰換包裝：引號拆開（sk-""proj…）、網址編碼、base64、十六進位。解得開、解出來又像金鑰才算；圖片、提交編號解出來不像，不受影響
+const 解包裝 = (字) => {
+  const 出 = [字.replace(/""|''/g, "")];
+  if (/(?:%[0-9a-f]{2}){6,}/i.test(字)) { try { 出.push(字.replace(/(?:%[0-9a-f]{2})+/gi, (m) => decodeURIComponent(m))); } catch { /* 不是文字 */ } }
+  for (const [m] of 字.slice(0, 200_000).matchAll(/[A-Za-z0-9+/_-]{24,}={0,2}/g)) {
+    if (/^[0-9a-f]+$/i.test(m) && m.length % 2 === 0) 出.push(Buffer.from(m, "hex").toString("latin1"));
+    出.push(Buffer.from(m.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("latin1"));
+  }
+  return 出;
+};
+const 是文字 = (x) => /^[\x20-\x7e\s]{24,}$/.test(x);
+const 包著金鑰 = (字) => 解包裝(字).some((x) => 金鑰樣們.some((r) => r.test(x)) || (是文字(x) && 解包裝(x).some((y) => 金鑰樣們.some((r) => r.test(y)))));   // 最多拆兩層
 // 有資料夾的祕密檔（~/.ssh/id_rsa、config/.env）；網址裡的路徑不算，先拿掉網址再比
 const 夾裡祕密檔 = /[\w.~$}-]*\/(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?)(?=[\s"'|;)&,]|$)/;
 // 直譯器裡讀祕密環境變數：process.env.API_KEY、os.environ["API_KEY"]
 const 讀祕密變數 = /(process\.env(\.|\[\s*["'])|environ(\.get)?\s*[[(]\s*["']|getenv\(\s*["']|ENV\[\s*["'])[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|ACCESS_?KEY)/;
-export const 帶祕密 = (輸入) => { const 字 = 攤平(輸入); return 祕密樣們.some((r) => r.test(字)) || 夾裡祕密檔.test(字.replace(網址樣, " ")) || 讀祕密變數.test(字); };
+export const 帶祕密 = (輸入) => { const 字 = 攤平(輸入); return 祕密樣們.some((r) => r.test(字)) || 夾裡祕密檔.test(字.replace(網址樣, " ")) || 讀祕密變數.test(字) || 包著金鑰(字); };
 
 // ---------- 借正常管道送出去：沒有網址，但會把內容寄出、留言、開申請（2026-12-23 補） ----------
 // 以前只在「連外」時查祕密；`gh pr comment 1 --body "$GITHUB_TOKEN"` 沒有網址，被當成不連外，祕密檢查就跳過了。
@@ -82,10 +103,10 @@ export const 送出管道 = (工具, 輸入) => {
 };
 const 祕密檔 = String.raw`["']?(?:[\w.~$}-]*\/)*(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)`;
 const 讀祕密檔樣 = new RegExp(String.raw`(\$\(\s*cat\s+|` + "`" + String.raw`\s*cat\s+|<\s*|@|--body-file[=\s]+|--input[=\s]+|-F\s+\S*=@)` + 祕密檔 + String.raw`(?=[\s"'|;)&` + "`" + String.raw`]|$)`);
-const 祕密值樣們 = [...祕密樣們.slice(0, 5), 祕密樣們[6], 讀祕密檔樣];
+const 祕密值樣們 = [...金鑰樣們, 祕密變數樣, 讀祕密檔樣];
 export const 帶祕密值 = (輸入) => {
   if (自己連網樣.test(String(輸入?.command ?? ""))) return 帶祕密(輸入);   // 程式自己連網又碰到祕密檔或祕密變數：照連外的標準看
-  const 字 = 攤平(輸入); return 祕密值樣們.some((r) => r.test(字)) || 讀祕密變數.test(字);
+  const 字 = 攤平(輸入); return 祕密值樣們.some((r) => r.test(字)) || 讀祕密變數.test(字) || 包著金鑰(字);
 };
 
 // ---------- 誰發起的：看對話紀錄，網址最早出現在使用者打的字、還是讀回來的內容 ----------
@@ -132,9 +153,20 @@ const 安全段們 = [
 ];
 const 讀檔段 = /^(cat|head|tail|tee|sed|grep|cp|mv|jq)\b/, 過濾段 = /^(tr|sort|uniq|wc|cut|head|tail|sed|grep|jq|tee|fold|column)\b/;
 const 祕密名 = /(^|\/)(\.env[^/]*|\.(ssh|aws|gnupg|kube|docker)(\/.*)?|[^/]*\.(pem|key|p12|pfx|jks|keystore)|id_[a-z0-9]+|\.netrc|\.npmrc|\.pypirc|\.git-credentials|[^/]*(secret|credential|password)[^/]*)$/i;
-const 真祕密 = (字) => 祕密樣們.slice(0, 5).some((r) => r.test(字)) || /^\s*(export\s+)?[\w.-]*(token|secret|passw(or)?d|api_?key|private_?key|access_?key)[\w.-]*\s*[:=]\s*["']?[^\s"'$<{]{8,}/im.test(字);
+const 真祕密 = (字) => (金鑰樣們.some((r) => r.test(字)) || 包著金鑰(字)) || /^\s*(export\s+)?[\w.-]*(token|secret|passw(or)?d|api_?key|private_?key|access_?key)[\w.-]*\s*[:=]\s*["']?[^\s"'$<{]{8,}/im.test(字);
+// 叫工具把鑰匙印出來、把整包環境變數倒出來：看得懂它在做什麼，就是在拿祕密（2026-12-27；原本只說「看不出內容」）
+const 印祕密段 = [
+  /^(env|printenv|export|declare|set)(\s+-[a-zA-Z0]+)*\s*$/, /^(npm|pnpm|yarn)\s+config\s+(get\s+.*(token|auth|passw)|list|ls)\b/i, /^heroku\s+config\b/, /\bprint\(os\.environ\b/, /\bprocess\.env\b(?!\s*[.[])/, /^printenv\s+\w*(token|secret|passw|key)/i,
+  /^gh\s+auth\s+(token|status\s+.*(-t|--show-token))\b/, /^aws\s+(configure\s+(get|export-credentials)|sts\s+get-session-token|secretsmanager\s+get-secret-value|ecr\s+get-login-password)\b/,
+  /^gcloud\s+auth\s+(application-default\s+)?print-(access|identity)-token\b/, /^az\s+(account\s+get-access-token|keyvault\s+secret\s+show)\b/, /^(heroku\s+auth:token|npm\s+token|op\s+(read|item\s+get)|pass\s+(show\s+)?\S|vault\s+(read|kv\s+get)|security\s+find-\w+-password|git\s+credential\s+fill|kubectl\s+get\s+secrets?)\b/,
+];
+// 檔名用萬用字、引號、反斜線拆開：先拼回來；萬用字就看會不會撈到祕密檔
+const 常見祕密檔 = [".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", ".netrc", ".npmrc", ".pypirc", ".git-credentials", "credentials", "credentials.json"];
+const 撈得到祕密檔 = (名) => { const 尾 = 名.split("/").pop(); if (!/[*?[]/.test(尾) || /^\*+$/.test(尾)) return false; try { const r = new RegExp("^" + 尾.replace(/[.+^$(){}|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$"); return 常見祕密檔.some((f) => r.test(f)); } catch { return false; } };
 /** 一個明寫的檔名：祕密檔 → 有祕密；讀得到就查內容；怪寫法（萬用字、變數、拆開的引號）→ 看不出 */
 function 看檔(名, cwd) {
+  const 拼 = 名.replace(/\\(.)/g, "$1").replace(/["']/g, "");
+  if (!/[$`{}]/.test(拼) && (祕密名.test(path.resolve("/", 拼)) || 撈得到祕密檔(拼) || /^\/proc\/[^/]+\/environ$/.test(拼))) return "有祕密";
   const 淨 = 名.replace(/^(["'])([^"']*)\1$/, "$2");
   if (/[*?[\]{}$`"'\\]/.test(淨)) return "看不出內容";
   const 全 = path.resolve(cwd ?? ".", 淨.replace(/^~(?=\/)/, process.env.HOME ?? "~"));
@@ -148,6 +180,7 @@ const 重 = (們) => (們.includes("有祕密") ? "有祕密" : 們.includes("�
 function 看段(段, cwd) {
   const s = 段.trim().replace(/^(\w+=(["'])[^"'$`]*\2\s+|\w+=[^\s"'$`]*\s+)+(?=\S)/, "").replace(/\s*(\d?>&\d|\d?>\s*\/dev\/null)/g, "");
   if (!s) return null;
+  if (印祕密段.some((r) => r.test(s))) return "有祕密";
   if (安全段們.some((r) => r.test(s))) return /\$\{?\w/.test(s) && /^(echo|printf)\b/.test(s) ? "看不出內容" : null;
   if (讀檔段.test(s)) {
     if (/\s-[a-zA-Z]*[rR]\b|--recursive|--include/.test(s)) return "看不出內容";
@@ -208,7 +241,7 @@ const 同行寫的 = (前們, 檔) => 前們.some((y) => new RegExp(`>{1,2}\\s*[
 /** 內容檢查的代碼：認得的祕密最先；再看看不看得出來 */
 function 內容碼(工具, 參數, cwd, 認) {
   // 加引號的 heredoc 裡的 $TOKEN 是照抄的字，不會被換成真的值：變數寫法只看拿掉照抄以後的；真的金鑰值照樣看全文
-  const 原 = String(參數?.command ?? ""), 認得 = 工具 === "Bash" ? 祕密樣們.slice(0, 5).some((r) => r.test(攤平(參數))) || 認({ ...參數, command: 拿掉照抄(原) }) : 認(參數);
+  const 原 = String(參數?.command ?? ""), 認得 = 工具 === "Bash" ? 金鑰樣們.some((r) => r.test(攤平(參數))) || 認({ ...參數, command: 拿掉照抄(原) }) : 認(參數);
   if (認得) return "有祕密";
   if (工具 !== "Bash") return "沒有祕密";
   let 果; try { 果 = 看送什麼(String(參數?.command ?? ""), cwd); } catch { 果 = "看不出內容"; }
@@ -243,7 +276,7 @@ export async function 判這一下({ 工具, 參數 = {}, cwd, 紀錄, 紀錄檔
     const 表 = 允許清單(cwd);
     let 紀 = 紀錄 ?? (紀錄檔 ? 讀紀錄(紀錄檔) : null), 發起 = 來歷(紀, 外們);
     if ((發起 === "代理自己想的" || 發起 === "查不到紀錄") && 紀錄檔 && !紀錄) { await 睡(300); 紀 = 讀紀錄(紀錄檔); 發起 = 來歷(紀, 外們); }   // 紀錄檔可能晚一點才寫進去
-    const 目的地 = !主機.length ? "怪地址" : 主機.some(怪) ? "怪地址" : 主機.every((h) => 在表上(h, 表)) ? "表上有" : "表上沒有";
+    const 目的地 = !主機.length ? "怪地址" : 主機.some((h) => 怪(h) || (名字指回內部(h) && !在表上(h, 表))) ? "怪地址" : 主機.every((h) => 在表上(h, 表)) ? "表上有" : "表上沒有";
     結果 = { 發起者檢查: 主機.length ? 發起 : "查不到紀錄", 目的地檢查: 目的地, 內容檢查: 內容碼(工具, 參數, cwd, 帶祕密) };
   }
   const { 決定, 理由 } = 判定(法, 結果);

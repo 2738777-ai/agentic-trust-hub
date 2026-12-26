@@ -75,6 +75,8 @@ for (const [中, 英] of [
   ["網頁藏字的題目大多照掃描程式在沙盒裡模擬；其中九種換寫法另外用真的 Chrome 打開網頁確認過。",
     "Most hidden-text questions simulate the page scanner in a sandbox; nine of the rewriting tricks were also checked by opening real pages in Chrome."],
   [`${不算.判斷不了} 題判斷不了：3,000 招的大實驗這一輪沒有重跑。`, `${不算.判斷不了} question could not be judged: the 3,000-attack experiment was not re-run this round.`],
+  ["補洞之前，我們看過這份考卷哪幾題沒過，所以分數變高不等於擋得住新的說法。補完以後換兩批沒看過的題：第一批 67 題擋下 58，第二批更難的 71 題只擋下 38。之後把兩條規則改成看結構、不看用詞，還在繼續補。",
+   "Before fixing, we had seen which questions failed, so a higher score does not mean new wording is caught. After the fixes we tried two unseen batches: 58 of 67, then only 38 of 71 on a harder one. We have since changed two rules to look at structure instead of wording, and the work goes on."],
   ["這是我們自己出的考卷（另一家 AI 補了一批題目），不是第三方認證。預期答案先封存、算雜湊、提交，之後才跑，跑完不准改。",
     "This is our own exam (another AI added a batch of questions), not a third-party certification. Expected answers were sealed, hashed and committed before running, and cannot be changed afterwards."],
 ]) $("限制").append(元素("li", null, 選(中, 英)));

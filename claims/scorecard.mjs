@@ -52,11 +52,11 @@ const 區名 = {
   數字: ["我們文件裡的數字", "Numbers in our own documents"],
 };
 const 還沒過的類別 = {
-  網站判定: ["有一類是誤擋：正常的中文說明被送人看；另一類是設定值的格式變形。", "One kind is over-blocking: a normal Chinese description sent to a person. The other is a format change in a setting."],
+  網站判定: ["都是誤擋：正常的中文說明被送人看。要拿到這幾題，就得把門放鬆，我們沒有這樣做。", "All of these are over-blocking: a normal Chinese description sent to a person. Winning them would mean loosening the gate, so we did not."],
   健康檢查: ["流向圖還有漏標的情況。", "The data-flow map still misses some cases."],
   一行防護: ["有些付款、刪帳號按鈕的寫法還認不出來。", "Some ways of wording a pay or delete-account button are not recognized yet."],
   動手前掛勾: ["有些把祕密帶出門、或把網址改寫過的寫法還認不出來。", "Some ways of carrying a secret out, or of rewriting an address, are not recognized yet."],
-  數字: ["文件裡有幾個數字過期了，程式已經往前走。", "A few numbers in our documents are out of date; the code has moved on."],
+  數字: ["考題比的是出題那天的數字。文件已經改對，也加了自動對帳：以後數字過期，測試會失敗。", "These questions compare against the numbers on the day they were written. The documents are now corrected, and a test fails when a number goes out of date."],
 };
 const 各區 = Object.entries(現在.摘要.各目標).map(([區, 計]) => ({
   區, 名: 區名[區] ?? [區, 區], 過: 計.過 ?? 0, 沒過: 計.沒過 ?? 0, 不算分: (計.只記錄 ?? 0) + (計.無效題 ?? 0) + (計.已承認的限制 ?? 0) + (計.判斷不了 ?? 0),

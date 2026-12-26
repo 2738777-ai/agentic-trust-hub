@@ -18,6 +18,10 @@ const r = 窮舉檢查(翻譯(原文));
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "授權球.mjs")], { encoding: "utf8" }); 驗(true, `授權球（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "授權球有路走出授權：\n" + e.stdout); }
 // 屋頂對帳：只拿真的收據對單子和帳本，樓層壞掉時不會一錯再錯（tests/屋頂對帳.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "屋頂對帳.mjs")], { encoding: "utf8" }); 驗(true, `屋頂對帳（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "屋頂對帳有失敗：\n" + e.stdout); }
+// 第三份考卷：每一項各用一種舊考卷沒用過的打法，加上修完才寫的沒看過的說法（tests/第三份考卷.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "第三份考卷.mjs")], { encoding: "utf8" }); 驗(true, `第三份考卷（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "第三份考卷有失敗：\n" + e.stdout); }
+// 數字對帳：說明文件裡的每個數字都當場算一次（tests/數字對帳.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "數字對帳.mjs")], { encoding: "utf8" }); 驗(true, `數字對帳（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "說明文件的數字對不上：\n" + e.stdout); }
 
 會停(原文 + "\n假如對方很可疑就擋\n", "看不懂的句子會停");
 會停(原文 + "\n進門檢查（Agent Customs）說 DENIED → 綠\n", "前後矛盾會停");

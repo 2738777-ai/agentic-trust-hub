@@ -23,7 +23,13 @@
    "integrity": "sha384-ig8S7FYwVZ04dsY/owEVlGKvyGDvlmuzqqdQ8AdXW0oW5lv7vFC0n4lTN+GrOKSb",
    "日期": "2026-12-25",
    "改了什麼": "檢查 AI 真正會讀到的內容（和執行程式同一種讀法、共用詞先展開、每個欄位都看）；夥伴的回話、連上以後才送來的動作說明和 MCP 結果也要過檢查"
+  },
+  "v5": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v5/trust-hub-gate.js",
+   "integrity": "sha384-+SZWKz7WEJ2+TSL5tycORAx9WVJbMR6ocCFZVIirt/R9C35mhN1csUHVl2boyp5T",
+   "日期": "2026-12-27",
+   "改了什麼": "夥伴的整包回話都查（欄位名、註腳、拆成好幾格的句子）、MCP 的每個方法和錯誤訊息都查；夥伴不回、送太大就擋；應該有簽章的夥伴，網址多一條斜線或大寫也認得；法典不認程式語言內建的名字；收款帳戶和換說法外送個資多認幾種"
   }
  },
- "最新": "v4"
+ "最新": "v5"
 }

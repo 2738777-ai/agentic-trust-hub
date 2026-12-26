@@ -136,6 +136,8 @@ const 誘餌被填 = (表) => !!表?.querySelector(`input[name="${法.誘餌.欄
 // ── 二、動手前要人按 ──
 const 標了敏感 = (el) => { for (let e = el?.closest?.(法.站長標記); e; e = e.parentElement?.closest(法.站長標記)) if (/sensitive|敏感/.test(e.dataset.guard || e.dataset.插座 || "")) return true; return false; };
 const 要卡號 = (表) => !!表 && [...表.querySelectorAll("input[autocomplete]")].some((i) => 法.敏感欄位.test(i.getAttribute("autocomplete")));
+// 表單在做什麼（法典：表單線索）：有「總共多少錢」或「收不回」，送出就敏感；改數量、套優惠券這些小動作不算
+const 要緊的表單 = (表, el) => !!表 && (要卡號(表) || (法.表單線索.test((表.innerText ?? "").slice(0, 5000)) && !法.表單裡的小動作.test(`${el?.textContent ?? ""} ${el?.value ?? ""}`.trim().slice(0, 60))));
 const 所屬表單 = (el) => el.form || el.closest("form");
 const 是送出鈕 = (el) => !!el.form && (el.type === "submit" || el.type === "image");
 /** 這一下按到的是哪個按鈕：先找明講可以按的，再找站長標的，最後找「看起來像按鈕」的（法典：可按的） */
@@ -155,7 +157,7 @@ function 動作級別(el, 表) {
   if (標了敏感(el) || 標了敏感(表)) return "敏感";
   const 字 = [el?.textContent, el?.value, el?.getAttribute?.("alt"), el?.getAttribute?.("title"), el?.getAttribute?.("aria-label"), 表?.getAttribute?.("aria-label"), 表?.getAttribute?.("name")].filter(Boolean).join(" ");
   if (法.敏感字.test(字)) return "敏感";
-  if (要卡號(表)) return "敏感";
+  if (要緊的表單(表, el === 表 ? null : el)) return "敏感";
   return 表 ? "一般" : "讀";
 }
 const 放行一次 = new WeakSet();
@@ -186,7 +188,7 @@ function 裝攔截() {
     if (!el || 屬於我(el)) return;
     const 表 = 所屬表單(el);
     // 表單裡的按鈕也在這裡看：很多網站付款寫在按鈕的 click 裡，不會走 submit。真的送出時 submit 那一關還會再看一次。
-    if (動作級別(el, null) !== "敏感" && !標了敏感(表) && !(要卡號(表) && 是送出鈕(el))) return;
+    if (動作級別(el, null) !== "敏感" && !標了敏感(表) && !(是送出鈕(el) && 要緊的表單(表, el))) return;
     if (el.type === "reset") return;
     攔(e, el, 表, () => { if (是送出鈕(el)) 正在放行 = el; try { el.click(); } finally { 正在放行 = null; } });
   }, true);

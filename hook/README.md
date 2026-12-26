@@ -38,7 +38,7 @@ git clone https://github.com/2738777-ai/agentic-trust-hub
 
 - matcher 的最後一段是會把內容寄出、留言、發表的 MCP 工具（例如寄信、留言、開問題）。這類工具沒有網址也會把東西送出去，所以插座要看得到。
 
-測試：`node tests/動手前.mjs`（25 項，含不自體免疫與咬一口）。
+測試：`node tests/動手前.mjs`（39 項，含不自體免疫與咬一口）。
 
 ## 籠子模式：真的金鑰不給代理看 · Cage mode（Linux）
 上面的預設模式只看「這一句指令」。一件壞事拆成好幾步做，要開籠子模式：把掛勾指令改成 `HUB_CAGE=1 node …/hook/動手前.mjs`，`matcher` 改成 `"*"`。
