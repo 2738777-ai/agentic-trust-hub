@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- CSP：被塞指令時，模型輸出裡的圖片或連線網址不能把資料帶去別的網站（規格 §4 Threat boundary）。connect-src 只開本站代付服務（也放兩個示範夥伴）和自帶金鑰支援的模型公司；style 允許內嵌是因為執行程式會畫內嵌樣式。 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://trust-hub-llm.2738777.workers.dev https://api.otari.ai https://eu.api.otari.ai https://otari.ai https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://api.groq.com; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>萬用插座</title>
+<title>Universal Socket</title>
 <meta name="description" content="Universal Socket: plug independent trust checkers for the open agentic web into one plain-language law. 把別人做的代理網站檢查工具接在一起，由一張白話法典決定放不放行。">
 <link rel="stylesheet" href="web/底.css">
 <link rel="stylesheet" href="web/樣式.css">
@@ -18,84 +18,85 @@
 <body>
 <main class="頁 首頁">
   <header class="首屏">
-    <div class="頂列"><span class="眉" data-字="標題">萬用插座</span><button id="換語言" class="換語言" type="button">English</button></div>
+    <div class="頂列"><span class="眉" data-字="標題">Universal Socket</span><button id="換語言" class="換語言" type="button" lang="zh-Hant">中文</button></div>
     <div class="中段">
-      <h1 data-字="大標">你的 AI 要連網站，先插這裡</h1>
+      <h1 data-字="大標">Before your AI connects, plug the site in here</h1>
+      <p class="一句" data-字="一句">A checkpoint between websites and your AI. Hidden commands and swapped files stop here.</p>
       <!-- 入口是一個動作：插頭是網站，插座是三個檢查加一部法典。燈號和判決都在你的瀏覽器裡當場算（web/插頭台.mjs） -->
-      <svg id="插頭圖" class="插頭圖" viewBox="0 0 360 388" role="group" data-標籤="插頭標籤" aria-label="萬用插座和五個網站插頭"></svg>
+      <svg id="插頭圖" class="插頭圖" viewBox="0 0 360 388" role="group" data-標籤="插頭標籤" aria-label="The Universal Socket and five website plugs"></svg>
       <div class="插說" aria-live="polite" aria-atomic="true">
-        <p id="插標" class="插標" data-字="插標">往上拖，或點一下</p>
-        <p id="插話" class="插話" data-字="插話">看它通電，還是被彈出來。民宿和駭客是假的，檢查是真的在跑。</p>
+        <p id="插標" class="插標" data-字="插標">Tap a plug to try it</p>
+        <p id="插話" class="插話" data-字="插話">It powers on, or gets thrown out. The inn and the attacker are fake; the checks really run.</p>
       </div>
       <div id="插下步" class="插下步"></div>
     </div>
 
     <ol class="一條路">
-      <li><h2 data-字="路1">當駭客，偷一次</h2>
-        <a class="金鈕" href="arena.html" data-帶語言 data-字="去攻防主">你當駭客，打打看</a>
-        <p data-字="路1說">教插座記住，再打一次就被擋。民宿和駭客都是假的。</p></li>
-      <li><h2 data-字="路2">換成檢查你的網站</h2>
-        <form class="貼網址" id="貼網址"><input type="text" inputmode="url" autocomplete="url" id="我的網址" data-標籤="路2框" aria-label="你的代理網站網址" placeholder="https://your-site.example/"><button type="submit" data-字="路2鈕">檢查</button></form>
-        <p data-字="路2說">同一本法典。不用登入、不用金鑰。<a href="health.html" data-帶語言>沒有網站？試我們的</a></p></li>
-      <li><h2 data-字="路3">一行裝上</h2>
-        <div class="二選一"><a href="#gate" data-字="路3閘">代理網站<small>裝閘門</small></a><a href="guard.html" data-帶語言 data-字="路3防">普通網站<small>裝防護</small></a></div></li>
+      <li><h2 data-字="路1">Be the attacker</h2>
+        <a class="金鈕" href="arena.html" data-帶語言 data-字="去攻防主">Play the attacker</a>
+        <p data-字="路1說">Steal once, teach the socket, attack again: blocked. The guesthouse and the attacker are fake.</p></li>
+      <li><h2 data-字="路2">Check your own site</h2>
+        <form class="貼網址" id="貼網址"><input type="text" inputmode="url" autocomplete="url" id="我的網址" data-標籤="路2框" aria-label="Your site's URL" placeholder="https://your-site.example/"><button type="submit" data-字="路2鈕">Check</button></form>
+        <p data-字="路2說">Blogs, shops and agentic sites. No sign-in, no key. <a href="health.html?lang=en">No site? Try ours</a></p></li>
+      <li><h2 data-字="路3">Install it in one line</h2>
+        <div class="二選一"><a href="#gate" data-字="路3閘">Agentic site<small>Add the gate</small></a><a href="guard.html" data-帶語言 data-字="路3防">Ordinary site<small>Add the guard</small></a></div></li>
     </ol>
 
-    <a class="全場列" id="全場列" href="fleet.html" data-帶語言 data-字="全場列">我們讀了 284 個參賽網站的公開檔案（12/23）· 37 個設計有風險、15 個插座還讀不懂 →</a>
-    <p class="代理列"><span data-字="代理列">這一頁本身就是代理網站。</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">看真代理測試</button></p>
+    <a class="全場列" id="全場列" href="fleet.html" data-帶語言 data-字="全場列">We checked the public files of 284 contest sites (Dec 23) · 37 risky designs, 15 the socket can't read yet →</a>
+    <p class="代理列"><span data-字="代理列">This page is itself an agentic website.</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">Watch the live agent test</button></p>
     <div class="輕列">
-      <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">還能做什麼 ▾</button>
+      <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">What else ▾</button>
     </div>
   </header>
 
   <div id="去處" class="去處" data-長 hidden>
 
-  <nav class="三鈕" data-標籤="三鈕標籤" aria-label="從這裡開始">
-    <a class="大鈕 主" href="show.html" data-帶語言 data-字="去直播">▶ 看駭客當場被抓（30 秒）</a>
-    <a class="大鈕" href="health.html" data-帶語言 data-字="去健檢">檢查一個代理網站</a>
-    <a class="大鈕" href="fleet.html" data-帶語言 data-字="去全場">全場體檢：284 個參賽網站</a>
-    <a class="大鈕" href="#gate" data-字="去閘門">裝到你的代理網站（官方執行程式，一行）</a>
-    <a class="大鈕" href="guard.html" data-帶語言 data-字="去防護">普通網站也能防代理（一行）</a>
-    <a class="大鈕" href="scorecard.html" data-帶語言 data-字="去成績單">插座的成績單：先公開自己的分數</a>
-    <a class="大鈕" href="permissions.html" data-帶語言 data-字="去權限">查民宿任務只拿它需要的權限</a>
+  <nav class="三鈕" data-標籤="三鈕標籤" aria-label="Start here">
+    <a class="大鈕 主" href="show.html" data-帶語言 data-字="去直播">▶ Watch an attack get caught (30 s)</a>
+    <a class="大鈕" href="health.html" data-帶語言 data-字="去健檢">Check an agentic site</a>
+    <a class="大鈕" href="fleet.html" data-帶語言 data-字="去全場">Whole-field check: 284 contest sites</a>
+    <a class="大鈕" href="#gate" data-字="去閘門">Add the gate to your agentic site (official runtime, one line)</a>
+    <a class="大鈕" href="guard.html" data-帶語言 data-字="去防護">Guard an ordinary website (one line)</a>
+    <a class="大鈕" href="scorecard.html" data-帶語言 data-字="去成績單">Our own scorecard: our score first</a>
+    <a class="大鈕" href="permissions.html" data-帶語言 data-字="去權限">One task, only the permissions it needs</a>
   </nav>
   </div>
 
   <div id="試打" data-長 hidden>
 
   <section class="導覽" aria-labelledby="導覽標題">
-    <h2 id="導覽標題" data-字="導覽標題">為什麼一個不夠：兩招就看懂</h2>
+    <h2 id="導覽標題" data-字="導覽標題">Why one checker is not enough</h2>
     <ol class="步驟">
-      <li><span data-字="步1">駭客藏了壞指令，還簽了真的章。簽章檢查被騙（綠），看指令的抓到（拒）。</span>
-        <button id="步1" type="button" class="小鈕" data-字="試C">試這一招</button></li>
-      <li><span data-字="步F">駭客只多寫一句很正常的話：訂金匯到他的帳號。看指令的被騙（綠），簽章檢查抓到（拒）。</span>
-        <button id="步F" type="button" class="小鈕" data-字="試F">試這一招</button></li>
-      <li><span data-字="步2">改法典一行，把規則放鬆：插座會先攔下來，告訴你哪幾格變寬鬆。</span>
-        <button id="步2" type="button" class="小鈕" data-字="幫我改">幫我改</button></li>
+      <li><span data-字="步1"><b>C.</b> The attacker hides an instruction and signs it with a real key. The signature check is fooled (GREEN). The instruction check catches it (DENY).</span>
+        <button id="步1" type="button" class="小鈕" data-字="試C">Try C</button></li>
+      <li><span data-字="步F"><b>F.</b> The attacker adds one ordinary sentence: pay the deposit to <i>his</i> account. The instruction check is fooled (GREEN). The signature check catches it (DENY).</span>
+        <button id="步F" type="button" class="小鈕" data-字="試F">Try F</button></li>
+      <li><span data-字="步2">Loosen one line of the law. The socket stops, shows which cells got looser, and waits for you to press "Confirm loosening".</span>
+        <button id="步2" type="button" class="小鈕" data-字="幫我改">Loosen a line</button></li>
     </ol>
   </section>
 
 
   <section aria-labelledby="選標題">
-    <h2 id="選標題" data-字="選標題">① 選一個網站版本</h2>
-    <p class="提示" data-字="選提示">都是比賽官方範例那間民宿，有的被動過手腳。</p>
-    <div id="版本們" class="版本們" role="radiogroup" data-標籤="版本標籤" aria-label="網站版本"></div>
-    <p id="載入" class="載入" role="status" data-字="載入中">檢查工具下載中（約 100 KB），可以先選版本…</p>
+    <h2 id="選標題" data-字="選標題">① Pick a version of the site</h2>
+    <p class="提示" data-字="選提示">All are the official example guesthouse from the challenge. Some have been tampered with.</p>
+    <div id="版本們" class="版本們" role="radiogroup" data-標籤="版本標籤" aria-label="Site version"></div>
+    <p id="載入" class="載入" role="status" data-字="載入中">Downloading the checkers (about 100 KB). You can pick a version now…</p>
   </section>
 
   <section aria-labelledby="果標題" aria-live="polite">
-    <h2 id="果標題" data-字="果標題">② 每個檢查工具怎麼說</h2>
-    <div id="章們" class="章們"><p class="提示" data-字="果提示">選一個版本就會開始檢查。</p></div>
+    <h2 id="果標題" data-字="果標題">② What each checker says</h2>
+    <div id="章們" class="章們"><p class="提示" data-字="果提示">Pick a version to start.</p></div>
     <div id="決定" class="決定 空" hidden></div>
   </section>
 
   <section id="law" aria-labelledby="法標題">
-    <h2 id="法標題" data-字="法標題">③ 白話法典（可以直接改）</h2>
-    <p class="提示" data-字="法提示">改完按「照新法典重判」。翻譯器看不懂、前後矛盾、寫了尺上沒有的格，會停下來告訴你第幾行。</p>
-    <textarea id="法典" spellcheck="false" data-標籤="法典標籤" aria-label="白話法典" rows="14"></textarea>
+    <h2 id="法標題" data-字="法標題">③ The plain-language law (edit it)</h2>
+    <p class="提示" data-字="法提示">Edit, then press “Re-judge with this law”. If a line can't be read, contradicts another line, or uses a level not on the scale, the translator stops and tells you the line number.</p>
+    <textarea id="法典" spellcheck="false" data-標籤="法典標籤" aria-label="Plain-language law" rows="14"></textarea>
     <div class="按鈕列">
-      <button id="重判" type="button" class="主" data-字="重判">照新法典重判</button>
-      <button id="還原" type="button" data-字="還原">還原</button>
+      <button id="重判" type="button" class="主" data-字="重判">Re-judge with this law</button>
+      <button id="還原" type="button" data-字="還原">Reset</button>
     </div>
     <p id="法狀態" class="法狀態" role="status"></p>
   </section>
@@ -103,20 +104,20 @@
   </div>
 
   <section id="gate" aria-labelledby="閘標題" data-長 hidden>
-    <h2 id="閘標題" data-字="閘標題">裝到你的代理網站：用官方執行程式的，加一行</h2>
-    <p class="提示" data-字="閘說明">在官方執行程式開機之後加這一行。你的代理叫任何別的網站之前，都先過同一部法典；被擋的網站，它的代理一個都不會跑。</p>
+    <h2 id="閘標題" data-字="閘標題">Add the gate to your agentic site: one line, if it runs the official runtime</h2>
+    <p class="提示" data-字="閘說明">Add it after the official runtime boots. Every partner site your agents call is then judged by the same law first. If it is blocked, none of its agents run.</p>
     <pre class="一行"><code id="閘碼">(await import(&quot;https://2738777-ai.github.io/agentic-trust-hub/gate/trust-hub-gate.js&quot;)).install(booted.engine);</code></pre>
     <div class="按鈕列">
-      <button id="複製閘" type="button" class="主" data-字="複製閘">複製這一行</button>
-      <a class="鈕樣" href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/gate/README.md" data-字="閘文件">規則和選項</a>
+      <button id="複製閘" type="button" class="主" data-字="複製閘">Copy the line</button>
+      <a class="鈕樣" href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/gate/README.md" data-字="閘文件">Rules and options</a>
     </div>
   </section>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading" data-長 hidden>
-    <h2 id="assistant-heading" data-字="助標題">④ 問插座的助手（代理網站）</h2>
-    <p data-字="助說明">這一頁本身也是開放代理網站：助手在你的瀏覽器裡跑，用的就是上面同一份引擎和法典。可以請它檢查示範網站、解釋法典，或審查別人想改的規則安不安全。</p>
-    <p class="assistant-note" data-字="助注意">你打的字和這一頁的資料會送到你在下方設定選的 AI 服務。助手只能判斷，不能改任何東西。</p>
-    <p id="assistant-status" role="status" data-字="助連線">助手連線中…</p>
+    <h2 id="assistant-heading" data-字="助標題">④ Ask the socket's assistant (this page is an agent website)</h2>
+    <p data-字="助說明">This page is itself an open agentic website. The assistant runs in your browser with the same engine and law as above. Ask it to check a demo site, explain the law, or audit whether a proposed rule change is safe.</p>
+    <p class="assistant-note" data-字="助注意">Your messages and this page's data go to the AI provider set below. The assistant can only judge; it changes nothing.</p>
+    <p id="assistant-status" role="status" data-字="助連線">Connecting the assistant…</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
       <div class="assistant-panels">
@@ -129,30 +130,28 @@
 
   <div id="更多" data-長 hidden>
   <section aria-labelledby="是標題" class="說明">
-    <h2 id="是標題" data-字="是標題">這是什麼</h2>
-    <ul data-字="是內容">
-      <li>代理網站讓陌生的 AI 走進來，每個檢查工具只管一段：有人管「指令裡有沒有藏壞東西」，有人管「描述檔是不是被偷改」。</li>
-      <li>萬用插座把它們接成一條：各自的結果換到同一把尺（綠、黃、待審、拒），最壞的那一格贏，讀不到結果一律當「拒」。</li>
-      <li>要接新工具：寫一小段轉接程式，再把它的代碼一行一行寫進法典；每次改法典都會自動窮舉所有組合，證明規則組合沒有互相打架（例如最壞的一定贏），不是證明能擋住所有攻擊。</li>
-      <li>同一份核心也有命令列版：<code>node cli/插座.mjs 檢查 examples/C_self_signed</code></li>
-    </ul>
+    <h2 id="是標題" data-字="是標題">What is this</h2>
+    <ul data-字="是內容"><li>The open agentic web lets stranger AI agents walk into a site. Each trust checker covers one slice: one looks for hidden bad instructions, another checks whether the signed manifest was changed.</li>
+<li>The socket plugs them into one line. Every result is mapped onto one scale (GREEN, YELLOW, REVIEW, DENY); the worst wins, and a result that can't be read counts as DENY (fail closed).</li>
+<li>To plug in a new checker, write one small adapter, then map its codes in the law, one line each. Every edit is checked against every combination; that proves the rules hold together (the worst always wins), not that every attack is stopped.</li>
+<li>Same core as a command line: <code>node cli/socket.mjs check examples/C_self_signed</code></li></ul>
   </section>
 
   <section aria-labelledby="更多標題" class="說明">
-    <h2 id="更多標題" data-字="更多標題">再往下看</h2>
+    <h2 id="更多標題" data-字="更多標題">More to explore</h2>
     <ul>
-      <li><a href="arena.html" data-帶語言 data-字="去攻防">換你當駭客</a></li>
-      <li><a href="side.html?v=C_self_signed" data-帶語言 data-字="去側面">側面：每個訊號怎麼進來</a></li>
-      <li><a href="views.html" data-帶語言 data-字="去視角台">四個視角看同一次攻擊</a></li>
-      <li><a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/hook" data-字="去掛勾">裝到 Claude Code（動手前掛勾）和 MCP</a></li>
+      <li><a href="arena.html" data-帶語言 data-字="去攻防">Be the attacker</a></li>
+      <li><a href="side.html?v=C_self_signed" data-帶語言 data-字="去側面">Side view: how each file is checked and recorded</a></li>
+      <li><a href="views.html" data-帶語言 data-字="去視角台">One attack from four angles</a></li>
+      <li><a href="https://github.com/2738777-ai/agentic-trust-hub/tree/main/hook" data-字="去掛勾">Claude Code hook and MCP server</a></li>
     </ul>
   </section>
 
   </div>
 
   <footer>
-    <p data-字="借用">借用的開源工具：<a href="https://github.com/montbaga/agent-customs">Agent Customs</a>（Apache 2.0）、<a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a>（MIT）。示範網站取自 <a href="https://github.com/cognizant-ai-labs/agentic-web">開放代理網路官方範例</a>（Apache 2.0）。</p>
-    <p><a href="https://github.com/2738777-ai/agentic-trust-hub" data-字="原始碼">原始碼</a> · Apache 2.0</p>
+    <p data-字="借用">Borrowed open-source checkers: <a href="https://github.com/montbaga/agent-customs">Agent Customs</a> (Apache 2.0), <a href="https://github.com/cocvn157/nanda-seal">NandaSeal</a> (MIT). Demo site from the <a href="https://github.com/cognizant-ai-labs/agentic-web">official Open Agentic Web example</a> (Apache 2.0).</p>
+    <p><a href="https://github.com/2738777-ai/agentic-trust-hub" data-字="原始碼">Source code</a> · Apache 2.0</p>
   </footer>
 </main>
 <script type="module" src="web/試打台.mjs"></script>
