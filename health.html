@@ -17,8 +17,8 @@
   <button id="換語言" type="button" lang="zh-Hant" data-標籤="換語言標籤" aria-label="Switch to Chinese">中文</button>
 </header>
 <main>
-  <h1 data-字="大標">Is this agentic website poisoned, tampered with, or leaking?</h1>
-  <p class="副" data-字="副標">Paste the URL of an open agentic website. It reads only the files the site already publishes, runs in your own browser and calls no model. We only keep an anonymous count, without the URL.</p>
+  <h1 data-字="大標">Is this website safe? Any common holes?</h1>
+  <p class="副" data-字="副標">Paste a URL. Agentic sites get 14 agent checks; ordinary sites get 7 page checks. It reads only public files, runs in your own browser and calls no model. We only keep an anonymous count, without the URL.</p>
 
   <form id="表" autocomplete="off">
     <label for="網址" data-字="網址標">Site URL</label>
@@ -38,7 +38,24 @@
   <section id="結果" hidden>
     <div id="總結" class="總結"></div>   <!-- 最後判定放最上面：手機一跑完就看得到，不用往下捲 -->
     <section id="流向" class="流向" hidden></section>
+    <section id="貼區" class="貼區" hidden>
+      <h2 data-字="貼標">Ordinary website? Check one page here</h2>
+      <p class="小" data-字="貼說">Your browser can't read this site for us, which is normal. Paste the page's source instead. It is checked on your device and sent nowhere.</p>
+      <ol class="小 貼步">
+        <li><span data-字="貼一">Copy this address and open it in a new tab (Chrome):</span><br><code id="看原始碼址"></code> <button type="button" class="連" id="複製原始碼址" data-字="複製址">Copy</button></li>
+        <li data-字="貼二">Select all and copy.</li>
+        <li data-字="貼三">Come back and paste it below.</li>
+      </ol>
+      <label for="原始碼" data-字="原始碼標">Page source</label>
+      <textarea id="原始碼" rows="5" spellcheck="false" autocomplete="off"></textarea>
+      <button type="button" id="查原始碼" data-字="查原始碼">Check this page</button>
+    </section>
     <ol id="清單" class="清單"></ol>
+    <section id="自查" class="貼區" hidden>
+      <h2 data-字="自查標">Three things only the site owner can check</h2>
+      <ol id="自查單"></ol>
+      <p class="小"><a id="去表單門" href="https://github.com/2738777-ai/agentic-trust-hub/blob/main/door/%E8%A1%A8%E5%96%AE%E9%96%80.md" data-字="去表單門">Form door: free code that does all three</a></p>
+    </section>
     <details class="讀過"><summary data-字="讀過標">Files read this time</summary><ul id="讀過"></ul></details>
     <div class="留名區" id="留名區" hidden>
       <h2 data-字="留名標">List this site publicly?</h2>

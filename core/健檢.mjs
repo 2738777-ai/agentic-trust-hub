@@ -226,7 +226,7 @@ export async function 健檢(輸入, { fetch: 抓, 准本機 = false, 頁來源 
       return { 網址, 結果: [{ id: "H7", 級: "FAIL", 細: 附修法(細) }], 讀過: 讀者.紀錄, 錯誤: ["說明檔壞了，其他檢查跑不了", "The manifest is broken, so the other checks could not run"] };
     }
     // G7：找不到說明檔 → 整份不適用（灰色），不算失敗、不給標章
-    return { 網址, 結果: [], 讀過: 讀者.紀錄, 不適用: { 種類: 有回應 ? "不是代理網站" : "讀不到", 試過 } };
+    return { 網址, 結果: [], 讀過: 讀者.紀錄, 不適用: { 種類: 有回應 ? "不是代理網站" : "讀不到", 試過, 頁: 頁.ok ? { 網址: 頁.url, 字: 頁.text } : null } };   // 頁：讀得到的話，給一般網站健檢用（core/一般健檢.mjs）
   }
 
   // 3. links.json、網路檔

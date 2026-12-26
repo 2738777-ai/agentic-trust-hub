@@ -105,3 +105,10 @@ button.次鈕 { background: transparent; color: #e2eaf1; border: 1px solid #2330
 .總結 .三分 { margin: 8px 0 2px; font-weight: 600; }
 .總結 .小 { margin: 4px 0 0; }
 .總結 .換頁 { color: #c9d4de; }
+
+/* 一般網站：貼原始碼、自查清單 */
+.貼區 { margin: 14px 0; padding: 12px 14px; border-radius: 10px; background: #0e151c; border: 1px solid #23303d; }
+.貼區[hidden] { display: none; }
+.貼步 { padding-left: 20px; color: #b8c4cf; } .貼步 li, #自查單 li { margin: 6px 0; } #自查單 { padding-left: 20px; }
+.貼步 code { overflow-wrap: anywhere; color: #e2eaf1; }
+#原始碼 { width: 100%; font: 13px/1.4 ui-monospace, monospace; padding: 10px; border-radius: 8px; border: 1px solid #23303d; background: #111922; color: #e2eaf1; margin-bottom: 8px; }
