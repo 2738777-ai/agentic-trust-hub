@@ -102,6 +102,16 @@ await 試("R7 外站或沒有來源的不能送；讀統計任何人都可以", 
   assert.equal(r.status, 200); assert.equal(r.headers.get("Access-Control-Allow-Origin"), "*");
   assert.equal((await 讀統計(環)).總, 0);
 });
+await 試("R3 同一戶 IPv6 換位址還是同一個人；另一戶分開算（2026-12-27 第三份考卷）", async () => {
+  const 送 = async (ip們) => { const 環 = 新環境(); for (const ip of ip們) await 敲(環, 法.計數路, { 方法: "POST", ip, 本體: { 判: "PASS", 破: [], 修: [] } }); return JSON.stringify(await 讀統計(環)); };
+  const 一人 = await 送(Array(150).fill("203.0.113.9")), 換位址 = await 送(Array.from({ length: 150 }, (_, i) => `2001:db8:9:9::${(i + 1).toString(16)}`)), 不同戶 = await 送(Array.from({ length: 150 }, (_, i) => `2001:db8:9:${(i + 1).toString(16)}::1`));
+  assert.equal(換位址, 一人, "同一戶換 150 個位址，算進去的要跟同一個人送 150 次一樣"); assert.notEqual(不同戶, 一人, "不同戶要分開算");
+});
+await 試("R8 沒說多大、一直送的內容：讀到上限就停，不會讀完", async () => {
+  let 送了 = 0; const 流 = new ReadableStream({ pull(c) { 送了++; if (送了 > 500) c.close(); else c.enqueue(new Uint8Array(1024)); } }, { highWaterMark: 0 });
+  const r = await 服務.fetch(new Request(`https://${主機}${法.計數路}`, { method: "POST", headers: { "CF-Connecting-IP": "203.0.113.7", Origin: 站 }, body: 流, duplex: "half" }), 新環境());
+  assert.equal(r.status, 413); assert.ok(送了 < 20, `讀了 ${送了} 塊`);
+});
 await 試("R8 太大、不是 JSON、是陣列 → 400／413；沒綁計數器 → 503，不會變成沒上限", async () => {
   const 環 = 新環境();
   assert.equal((await 敲(環, 法.計數路, { 方法: "POST", 本體: "{" })).status, 400);

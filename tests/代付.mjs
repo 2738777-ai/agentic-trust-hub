@@ -34,7 +34,7 @@ const 假上游 = (狀態 = 200) => async (網址, 選項) => {
   return new Response(狀態 === 200 ? 'data: {"choices":[{"delta":{"content":"hi"}}]}\n\ndata: [DONE]\n\n' : "account details here", { status: 狀態 });
 };
 const 問 = (本體, { 來源 = 站, 方法 = "POST", 路 = "/v1/chat/completions", 標頭 = {} } = {}) =>
-  new Request(`https://hub-llm.example.workers.dev${路}`, { method: 方法, headers: { "Content-Type": "application/json", ...(來源 ? { Origin: 來源 } : {}), ...標頭 }, body: 方法 === "POST" ? (typeof 本體 === "string" ? 本體 : JSON.stringify(本體)) : undefined });
+  new Request(`https://hub-llm.example.workers.dev${路}`, { method: 方法, headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.7", ...(來源 ? { Origin: 來源 } : {}), ...標頭 }, body: 方法 === "POST" ? (typeof 本體 === "string" ? 本體 : JSON.stringify(本體)) : undefined });
 const [前台, 審查] = 固定代理們;
 const 系統 = { role: "system", content: 前台.系統提示 };
 const 好 = { model: 規矩.模型們[0], messages: [系統, { role: "user", content: "hi" }], stream: true, tools: 前台.工具們 };

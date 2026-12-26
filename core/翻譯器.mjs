@@ -15,15 +15,24 @@ const 反查 = (表, 值) => Object.keys(表).find((k) => 表[k] === 值);
 // 顯示用：標準名字換回英文（沒有對照的就照原樣）
 export const 英文格 = (格) => 反查(英文對照.格, 格) ?? 格;
 export const 英文器 = (器) => 反查(英文對照.器, 器) ?? 器;
-const 標準格 = (x) => 英文對照.格[x.toUpperCase()] ?? x;
-const 標準器 = (x) => 英文對照.器[x] ?? x;
+// 查表只認「表上自己寫的」：constructor、toString 這種程式語言內建的名字，每張表都「有」，但沒有人寫過，一律當沒見過
+//（2026-12-27 第三份考卷：檢查工具回報 constructor，原本查到一個函式、不在尺上、結果判綠放行）
+const 查表 = (表, 鍵) => (表 && typeof 鍵 === "string" && Object.hasOwn(表, 鍵) ? 表[鍵] : undefined);
+const 標準格 = (x) => 查表(英文對照.格, x.toUpperCase()) ?? x;
+const 標準器 = (x) => 查表(英文對照.器, x) ?? x;
+// 人看不見、或會把字倒過來顯示的字元：法典是給人看的，看到的和程式讀到的必須一樣，所以碰到就停
+const 看不見的字 = /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+// 份量上限：一份法典最多幾種組合。現有最大的一份是 288；超過這個數，瀏覽器會卡住，所以停下來請人拆小
+export const 最多組合 = 200_000;
+export const 組合數量 = (轉接) => Object.values(轉接).reduce((n, 表) => n * (Object.keys(表).length + 1), 1);
 
 export function 翻譯(文字) {
   let 尺 = null, 合成 = null, 讀不到 = null;
-  const 轉接 = {}, 來源行 = {};
-  文字.split(/\r?\n/).forEach((原行, i) => {
+  const 轉接 = Object.create(null), 來源行 = Object.create(null);   // 沒有內建名字的空表
+  文字.replace(/^\ufeff/, "").split(/\r?\n/).forEach((原行, i) => {
     const 行 = 原行.split("#")[0].trim();
     if (!行) return;
+    if (看不見的字.test(行)) throw new 法典錯誤(`第 ${i + 1} 行夾了看不見的字元，人看到的和程式讀到的會不一樣`, `Line ${i + 1} contains invisible characters, so people and the program would read it differently`);
     let m;
     // 尺、合成、讀不到結果各只准寫一次：寫第二次就停（2026-12-24 ChatGPT：後面那行能把尺換掉，窮舉又照新尺驗自己，抓不到）
     const 只准一次 = (已有, 中名, 英名) => { if (已有 != null) throw new 法典錯誤(`第 ${i + 1} 行又寫了一次「${中名}」，只准寫一次`, `Line ${i + 1} sets "${英名}" a second time; it may appear only once`); };
@@ -33,10 +42,10 @@ export function 翻譯(文字) {
       if (new Set(尺).size !== 尺.length) throw new 法典錯誤(`第 ${i + 1} 行的尺有重複的格`, `Line ${i + 1}: the scale repeats a level`);
       return;
     }
-    if ((m = 行.match(/^(?:合成：|combine:)\s*(.+)$/i))) { 只准一次(合成, "合成", "combine"); 合成 = 英文對照.合成[m[1].trim().toLowerCase()] ?? m[1].trim(); return; }
+    if ((m = 行.match(/^(?:合成：|combine:)\s*(.+)$/i))) { 只准一次(合成, "合成", "combine"); 合成 = 查表(英文對照.合成, m[1].trim().toLowerCase()) ?? m[1].trim(); return; }
     if ((m = 行.match(/^(?:讀不到結果：|unreadable:)\s*(.+)$/i))) { 只准一次(讀不到, "讀不到結果", "unreadable"); 讀不到 = 標準格(m[1].trim()); return; }
     if ((m = 行.match(/^(.+?)說\s+(\S+)\s*→\s*(\S+)$/) || 行.match(/^(.+?)\s+says\s+(\S+)\s*(?:→|->)\s*(\S+)$/i))) {
-      const 器 = 標準器(m[1].trim()), 表 = (轉接[器] ??= {}), 格 = 標準格(m[3]);
+      const 器 = 標準器(m[1].trim()), 表 = (轉接[器] ??= Object.create(null)), 格 = 標準格(m[3]);
       if (m[2] in 表) throw new 法典錯誤(`第 ${i + 1} 行和前面矛盾或重複：${器} 的 ${m[2]} 已經寫成「${表[m[2]]}」`,
         `Line ${i + 1} repeats or contradicts an earlier line: ${英文器(器)} ${m[2]} is already ${英文格(表[m[2]])}`);
       表[m[2]] = 格; 來源行[`${器}|${m[2]}`] = i + 1; return;
@@ -53,6 +62,7 @@ export function 翻譯(文字) {
     for (const [代碼, 格] of Object.entries(表))
       if (!尺?.includes(格)) { const n = 來源行[`${器}|${代碼}`];
         錯.push([`第 ${n} 行：${器} 的 ${代碼} 對到「${格}」，尺上沒有這一格`, `Line ${n}: ${英文器(器)} ${代碼} maps to "${英文格(格)}", which is not on the scale`]); }
+  if (組合數量(轉接) > 最多組合) 錯.push([`份量太大：${Object.keys(轉接).length} 個工具有 ${組合數量(轉接)} 種組合，最多 ${最多組合} 種，請拆成兩份`, `Too large: ${組合數量(轉接)} combinations (limit ${最多組合}); split the law`]);
   if (錯.length) throw new 法典錯誤(錯.map((e) => e[0]).join("；"), 錯.map((e) => e[1]).join("; "));
   return { 尺, 讀不到, 轉接, 來源行 };
 }
@@ -62,9 +72,9 @@ export function 翻譯(文字) {
 export const 沒有回報 = "NO_RESULT";
 export function 判定(法, 結果們) {
   const 全部 = { ...結果們 };
-  for (const 器 of Object.keys(法.轉接)) if (!(器 in 全部)) 全部[器] = 沒有回報;
+  for (const 器 of Object.keys(法.轉接)) if (!Object.hasOwn(全部, 器)) 全部[器] = 沒有回報;
   const 理由 = Object.entries(全部).map(([器, 代碼]) => {
-    const 格 = 法.轉接[器]?.[代碼];
+    const 格 = 查表(查表(法.轉接, 器), 代碼);
     return { 器, 代碼, 格: 格 ?? 法.讀不到, 行: 格 ? 法.來源行[`${器}|${代碼}`] : null };
   });
   if (!理由.length) return { 決定: 法.讀不到, 理由 };

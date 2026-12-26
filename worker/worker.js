@@ -19,6 +19,7 @@
 //  7. 每個回應（包括錯誤）都帶 CORS 標頭，聊天視窗才看得到原因。
 //  8. 真正的花費上限放在 Otari 帳戶本身（帳戶餘額＝硬上限）。這裡的次數限制是第二道。
 //  9. 上限設定（DAILY_CAP、PER_IP_DAILY）必須是 0 或正整數（0＝今天不給免費額度）；打錯（像「1500次」、空白、負數、小數）就關門（503），不會變成沒有上限。
+//     超過 100 萬也算打錯（多打幾個零就等於沒有上限；2026-12-27 第三份考卷）。
 // 10. 計數器回應的「超過」只能是 null、「全站」、「每IP」三種；其他（空的、拼錯、不是 JSON）一律關門（503）。
 // 11. 誘餌陷阱一進門先問（規矩在 worker/陷阱法典.js，測試 tests/陷阱.mjs）：掃描程式翻 .env、.git、備份檔、
 //     密碼設定檔時回假檔和每次不同的假鑰匙並記下來；假鑰匙被拿回來用就認出來、回 401、不叫模型、不計額度。
@@ -33,6 +34,8 @@
 // 14. 上游暫時出錯（連不上、500、502、503、504）→ 等一下再試，最多再試兩次；其他錯誤（金鑰不對、沒錢、請求不合格）不重試。
 //     只算一次額度。回應已經開始往瀏覽器送之後就不重試（不會重複說話）。2026-12-25 正式網站實測：一題要連叫好幾次模型，
 //     上游偶爾 502，中一次整題就掛掉。
+// 15. 一個人算一次：每個 IP 的額度，IPv6 照前四段（一戶）算，同一個位址的不同寫法算同一個；沒有位址就關門。
+// 16. 太大的請求不讀完：先看標頭寫的大小，再邊讀邊數，超過就停。（15、16 寫在 worker/來客.js，2026-12-27 第三份考卷）
 //
 // 老實話：靜態網頁藏不住任何祕密，所以「瀏覽器拿得到的通行證，腳本也拿得到」。
 // 這裡不假裝能分辨人和腳本；擋濫用靠第 4 條（提示和工具由伺服器定，只付本站代理的錢）＋第 5 條（原子額度）＋第 8 條（帳戶餘額）。
@@ -42,6 +45,8 @@ import { 版本 } from "./版本.js";
 import { 固定代理們 } from "./fixed-prompts.js";
 import { 陷阱關卡, 陷阱表SQL, 陷阱帳 } from "./陷阱.js";
 import { 名冊關卡, 名冊表SQL, 名冊帳 } from "./名冊.js";
+import { 算同一人, 讀本體 } from "./來客.js";
+export { 算同一人, 讀本體 };
 
 export const 規矩 = {
   模型們: ["alibaba/qwen3.8-flash"],
@@ -84,7 +89,7 @@ const 文字回應 = (狀態, 字, 標頭) => new Response(字, { status: 狀態
 export function 上限值(設定, 預設) {
   if (設定 == null) return 預設;
   const 字 = String(設定).trim();
-  return /^(0|[1-9][0-9]*)$/.test(字) ? Number(字) : NaN;
+  return /^(0|[1-9][0-9]*)$/.test(字) && 字.length <= 7 && Number(字) <= 1_000_000 ? Number(字) : NaN;
 }
 const 計數答案 = new Set([null, "全站", "每IP"]);
 
@@ -208,8 +213,10 @@ export default {
 
     if (!env.OTARI_KEY || !env.LIMITS) return 文字回應(503, "The free model is not set up on this site yet. Add your own key in ⚙ AI model settings. 本站的免費模型還沒設定好，請先填你自己的金鑰。", 標頭);
 
-    const 原文 = await 請求.text();
-    if (new TextEncoder().encode(原文).length > 規矩.本體上限) return 文字回應(413, "This request is too large for the free model.", 標頭);
+    const 人 = 算同一人(請求.headers.get("CF-Connecting-IP"));   // 規矩 15
+    if (!人) return 文字回應(503, "The free model could not tell visitors apart, so it is closed for this request. Add your own key in ⚙ AI model settings.", 標頭);
+    const 原文 = await 讀本體(請求, 規矩.本體上限);   // 規矩 16
+    if (原文 === null) return 文字回應(413, "This request is too large for the free model.", 標頭);
     let 本體;
     try { 本體 = JSON.parse(原文); } catch { return 文字回應(400, "Bad request.", 標頭); }
     if (!本體 || typeof 本體 !== "object" || !Array.isArray(本體.messages)) return 文字回應(400, "Bad request.", 標頭);
@@ -233,7 +240,7 @@ export default {
         method: "POST",
         body: JSON.stringify({
           日: new Date().toISOString().slice(0, 10),
-          ip: 請求.headers.get("CF-Connecting-IP") ?? "unknown",
+          ip: 人,
           全站: 全站上限,
           每IP: 每IP上限,
           池: 評審 ? "judge:" : "",

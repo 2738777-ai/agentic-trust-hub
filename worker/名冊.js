@@ -3,6 +3,7 @@
 // 這個檔也給網頁用（web/名冊.mjs 拿同一個 整理網址 先檢查），所以不碰任何只有伺服器才有的東西。
 
 import { 名冊法典 as 法 } from "./名冊法典.js";
+import { 算同一人, 讀本體 } from "./來客.js";
 
 const 規 = 法.網址規矩;
 
@@ -175,11 +176,11 @@ export async function 名冊關卡(請求, env, 路, { 允許, CORS標頭 }) {
   if (!允許) return JSON回({ 錯: ["只收萬用插座自己的頁面", "Only the socket's own page can send this"] }, 403, CORS標頭);
   if (!env.LIMITS) return JSON回({ 錯: ["計數器還沒設定好", "The counter is not set up yet"] }, 503, CORS標頭);
 
-  const 原文 = await 請求.text();
-  if (new TextEncoder().encode(原文).length > 法.本體上限) return JSON回({ 錯: ["送來的東西太大", "Too large"] }, 413, CORS標頭);
+  const 原文 = await 讀本體(請求, 法.本體上限);
+  if (原文 === null) return JSON回({ 錯: ["送來的東西太大", "Too large"] }, 413, CORS標頭);
   let 本體;
   try { 本體 = JSON.parse(原文); } catch { return JSON回({ 錯: ["看不懂送來的東西", "Bad request"] }, 400, CORS標頭); }
-  const ip = 請求.headers.get("CF-Connecting-IP") ?? "unknown";
+  const ip = 算同一人(請求.headers.get("CF-Connecting-IP")) ?? "unknown";   // 沒有位址的全部算同一個人，共用一份額度
 
   if (路 === 法.計數路) {
     const 計數 = 整理計數(本體);

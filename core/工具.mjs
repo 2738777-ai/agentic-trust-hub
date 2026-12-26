@@ -5,6 +5,7 @@ import { verifyAgentFacts } from "../vendor/nanda-seal/crypto-seal.js";
 import { 內容檢查 } from "./內容檢查.mjs";
 import { 讀網路檔 } from "./讀法.mjs";
 export { 查回話 } from "./內容檢查.mjs";
+export { 像指令 } from "./指令形狀.mjs";   // 閘門規矩 17：拆成好幾格的回話，接起來再看一次
 
 // 簽章檔讀不出來時，分清楚「沒有這個檔」和「檔在，但壞了」（2026-12-24 主張帳本：清空、接成兩份、存成 UTF-16 都被當沒簽章）。
 // 網頁回 HTML（很多網站對不存在的路徑回首頁）算沒有；其他讀得到卻解析不了的算壞了 → UNREADABLE_FACTS（法典判拒）。
@@ -57,7 +58,8 @@ export const 工具們 = {
     try { 網路 = await 網路內容(環境); }
     catch (e) { if (/reads differently/.test(String(e?.message))) throw e; }
     if (!網路 || typeof 網路 !== "object") return { 代碼: "CLEAR", 說明: "network file could not be parsed here; Agent Customs judges whether it parses" };
-    const r = 內容檢查(網路);
+    let 自己 = null; try { const h = new URL(環境.網路網址).hostname; 自己 = h.endsWith(".local") ? null : h; } catch { /* 命令列讀資料夾時沒有真網址 */ }
+    const r = 內容檢查(網路, { 自己 });
     return { 代碼: r.代碼, 說明: r.說明 };
   },
 };

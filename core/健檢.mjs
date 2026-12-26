@@ -3,7 +3,7 @@
 // 每個網址先過守門（G3）、有上限（G4）、不存東西（G5）、判斷不了就說 UNKNOWN（G6）。
 import { SecretScan } from "../vendor/agentic-web/secret_scan.mjs";
 import { 健檢法典, 允許等級, 修法表 } from "./健檢法典.mjs";
-import { 是IP, 是內網IP, 是本機, 整理主機 } from "./內網位址.mjs";
+import { 是IP, 是內網IP, 是本機, 名字指回內部, 整理主機 } from "./內網位址.mjs";
 import { 補料, 新判們, 接夥伴鏈, 有閘門程式, 在字串裡 } from "./健檢新六條.mjs";
 
 export const 上限 = { 檔數: 30, 位元組: 2_000_000, 毫秒: 15_000, 程式檔: 20, 網路檔: 5 };
@@ -24,7 +24,7 @@ export function 守門(網址, { 准本機 = false } = {}) {
   const 本機 = 是本機(h);
   if (u.username || u.password) return { 可: false, 原因: ["網址裡不准夾帳號密碼", "Credentials inside the URL are not allowed"] };
   if (本機 && !准本機) return { 可: false, 原因: [`不查本機位址（${h}）`, `This page does not read loopback addresses (${h})`] };
-  if (!本機 && 是內網IP(h)) return { 可: false, 原因: [`不查內網位址（${h}）`, `This page does not read internal addresses (${h})`] };
+  if (!本機 && (是內網IP(h) || 名字指回內部(h))) return { 可: false, 原因: [`不查內網位址（${h}）`, `This page does not read internal addresses (${h})`] };
   if (u.protocol !== "https:" && !(本機 && u.protocol === "http:")) return { 可: false, 原因: ["只讀 https 網址", "Only https URLs are read"] };
   if (u.port && !本機) return { 可: false, 原因: [`只讀預設連接埠（${u.port}）`, `Only the default port is read (${u.port})`] };
   u.hash = "";
@@ -438,6 +438,14 @@ export function 算流向(料) {
       const 准 = 政策 === "open" || 萬用 || 准來源.has(源);
       const 同站 = 源 === 本來源;
       夥伴們.push({ 網址: 參, 來源: 源, 名: 路名, 種類, 准, 同意: !准 ? "會被拒" : 同站 ? "不用問" : 同意, 私密, 經由: t.name ?? null, 夥伴們: [] });
+    }
+    // 後台工具（toolbox）自己連出去的網站：連到別家就畫進流向圖（2026-12-27 第三份考卷、舊考卷 H2041）
+    for (const t of 工具們) {
+      if (!t?.toolbox || typeof t.args?.url !== "string") continue;
+      let 去; try { 去 = new URL(t.args.url, 料.基底).href; } catch { continue; }
+      if (!/^https?:/i.test(去) || 正規來源(去) === 本來源 || 看過.has(去)) continue;
+      看過.add(去);
+      夥伴們.push({ 網址: 去, 來源: 正規來源(去), 名: String(t.name ?? new URL(去).hostname), 種類: "後台連線", 准: true, 同意: "不問", 私密: [], 經由: t.name ?? null, 夥伴們: [] });
     }
     const 項 = (Array.isArray(料.說明.networks) ? 料.說明.networks : []).find((x) => x?.name === n.名);
     return {
