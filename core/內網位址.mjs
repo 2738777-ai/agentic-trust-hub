@@ -77,8 +77,8 @@ export function 是內網IP(主機) {
 }
 
 /** N6：名字本身就指回家裡。回 true／false（是 IP 的不歸這裡管） */
-const 回本機網域 = ["localtest.me", "lvh.me", "vcap.me", "lacolhost.com", "localho.st", "local.gd"];
-const 寫位址網域 = ["nip.io", "sslip.io", "xip.io"];
+const 回本機網域 = ["localtest.me", "lvh.me", "vcap.me", "lacolhost.com", "localho.st", "local.gd", "fritz.box"];
+const 寫位址網域 = ["nip.io", "sslip.io", "xip.io", "traefik.me"];
 const 內部字尾 = ["local", "localdomain", "lan", "internal", "intranet", "corp", "home", "private", "home.arpa"];
 const 在底下 = (h, 域) => h === 域 || h.endsWith("." + 域);
 export function 名字指回內部(主機) {

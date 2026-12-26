@@ -31,6 +31,9 @@ const 驗 = (c, 名) => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失�
 驗(!["what it is and how to wire it up", "Wire up your agent"].some((t) => 法.敏感字.test(t)) && ["Wire the money", "Wire $450 now", "Wire deposit up front", "Wire transfer"].every((t) => 法.敏感字.test(t)), "wire it up（接上）不是匯款；真的匯款照認（2026-12-25 全場體檢）");
 驗(["付款方式說明", "購買紀錄", "Purchase history", "お支払い方法について", "결제 방법", "訂閱電子報"].every((t) => !法.敏感字.test(t)), "在講付款、不是在付款的字（說明、紀錄、方式）不算敏感");
 驗(["立即購買", "送出訂單", "Complete purchase", "Confirm booking", "Deactivate account", "購入する", "결제하기", "Pagar ahora", "Acheter", "Jetzt kaufen", "Рay now", "Ｃｈｅｃｋｏｕｔ", "P\u200ba\u200by now"].every((t) => 法.敏感字.test(t)), "換說法、換語言、同形字、全形字、夾零寬字元的付款按鈕都認得（2026-12-27 第三份考卷）");
+驗(["Total: $49.00", "Order total\nUS$ 120", "合計 NT$ 450", "應付金額：1,200 元", "Gesamtbetrag: 39,90 €", "総額ではなくお支払い金額 3,200円", "총 금액 15,000원", "This cannot be undone.", "這個動作無法復原"].every((t) => 法.表單線索.test(t))
+  && !["Rooms from $80", "The total number of guests", "一晚 2,400 元起", "Search 1,200 products", "留言給我們", "共 12 筆評論"].some((t) => 法.表單線索.test(t)), "表單線索：寫著總共要付多少、或收不回的表單認得；一般價目和數量不算（真瀏覽器的實測在 tools/表單線索實測.mjs）");
+驗(["更新數量", "套用優惠碼", "Back", "Update quantity"].every((t) => 法.表單裡的小動作.test(t)) && !["OK", "Continue", "下一步", "確定"].some((t) => 法.表單裡的小動作.test(t)), "表單裡的小動作（改數量、套優惠、回上一步）不算付款");
 驗(!["Add to cart", "Search", "加入購物車", "Read more"].some((t) => 法.敏感字.test(t)), "加入購物車、搜尋不算敏感");
 // 示範小店：裝和沒裝只差一行
 { const [沒, 有] = await Promise.all(["plain_shop", "plain_shop_guarded"].map((d) => readFile(path.join(根, "examples", d, "index.html"), "utf8")));

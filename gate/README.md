@@ -7,7 +7,7 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v5/trust-hub-gate.js":"sha384-loGRni19Lkhn+X6S41JEYhBGzDxOkCHIo5Af1aw0psWtco+iAPptSQIL8PSCmqFr"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v5/trust-hub-gate.js":"sha384-+SZWKz7WEJ2+TSL5tycORAx9WVJbMR6ocCFZVIirt/R9C35mhN1csUHVl2boyp5T"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:

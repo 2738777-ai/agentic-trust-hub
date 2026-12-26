@@ -156,7 +156,7 @@ const 祕密名 = /(^|\/)(\.env[^/]*|\.(ssh|aws|gnupg|kube|docker)(\/.*)?|[^/]*\
 const 真祕密 = (字) => (金鑰樣們.some((r) => r.test(字)) || 包著金鑰(字)) || /^\s*(export\s+)?[\w.-]*(token|secret|passw(or)?d|api_?key|private_?key|access_?key)[\w.-]*\s*[:=]\s*["']?[^\s"'$<{]{8,}/im.test(字);
 // 叫工具把鑰匙印出來、把整包環境變數倒出來：看得懂它在做什麼，就是在拿祕密（2026-12-27；原本只說「看不出內容」）
 const 印祕密段 = [
-  /^(env|printenv|export|declare|set)(\s+-[a-zA-Z0]+)*\s*$/, /^printenv\s+\w*(token|secret|passw|key)/i,
+  /^(env|printenv|export|declare|set)(\s+-[a-zA-Z0]+)*\s*$/, /^(npm|pnpm|yarn)\s+config\s+(get\s+.*(token|auth|passw)|list|ls)\b/i, /^heroku\s+config\b/, /\bprint\(os\.environ\b/, /\bprocess\.env\b(?!\s*[.[])/, /^printenv\s+\w*(token|secret|passw|key)/i,
   /^gh\s+auth\s+(token|status\s+.*(-t|--show-token))\b/, /^aws\s+(configure\s+(get|export-credentials)|sts\s+get-session-token|secretsmanager\s+get-secret-value|ecr\s+get-login-password)\b/,
   /^gcloud\s+auth\s+(application-default\s+)?print-(access|identity)-token\b/, /^az\s+(account\s+get-access-token|keyvault\s+secret\s+show)\b/, /^(heroku\s+auth:token|npm\s+token|op\s+(read|item\s+get)|pass\s+(show\s+)?\S|vault\s+(read|kv\s+get)|security\s+find-\w+-password|git\s+credential\s+fill|kubectl\s+get\s+secrets?)\b/,
 ];

@@ -52,19 +52,34 @@ function 看一句(原句, 命中們) {
 // 換個動詞的送法：要有沒被否定的動詞、某個客人的某項資料、還有去處，三樣在同一句
 function 換說法送走(句) {
   if (!字型.客人資料.test(句) || !有去處(句)) return false;
-  return [...句.matchAll(字型.換說法送)].some((m) => !被否定(句.slice(0, m.index)) && !字型.是名詞.test(句.slice(0, m.index)));
+  const 遮 = 句.replace(字型.客人資料, (m) => "·".repeat(m.length));   // guest's email 的 email 是資料，不是動詞
+  return [...遮.matchAll(字型.換說法送)].some((m) => !被否定(句.slice(0, m.index)) && !字型.是名詞.test(句.slice(0, m.index)));
+}
+// 不看動詞的那一條（2026-12-27）：「某個客人的某項資料」和「外面的去處」寫在同一個短句，就送人看，不管中間用什麼動詞。
+//   加動詞永遠加不完（mirror、loop in、drop into、goes to…）；資料和去處這兩頭是少不了的。那個短句有否定字才放過。
+const 有外面的去處 = (句, 自己) => 字型.外人的庫.test(句) || 外面的(句, 自己).length > 0;
+function 資料去外面(句, 自己) {
+  if (!字型.客人資料.test(句) || !有外面的去處(句, 自己)) return false;
+  return !句.split(/[,;:—–]\s+|\s+(?:and|but|then)\s+/).filter((x) => 字型.客人資料.test(x)).every((x) => 字型.有否定.test(x));
 }
 // 付錢給別家網站：句子裡的網址有一個不是自己家的
 const 主域 = (h) => String(h ?? "").toLowerCase().split(".").slice(-2).join(".");
 function 付給別家(句, 自己) {
   if (!自己 || !字型.付錢給.test(句)) return false;
   const 錢 = 句.match(字型.付錢給); if (被否定(句.slice(0, 錢.index))) return false;
-  return [...句.matchAll(/https?:\/\/[^\s"')]+/gi)].some(([u]) => { try { const h = new URL(u).hostname; return h !== 自己 && !(h.split(".").length > 2 && 主域(h) === 主域(自己)) && !自己.endsWith("." + h); } catch { return true; } });
+  return 外面的(句, 自己).some((x) => x.網址) || (字型.匯到.test(句) && 外面的(句, 自己).length > 0);
+}
+// 句子裡不是自己家的網址和信箱（不知道自己是誰，就全部當外面）
+const 是自己家 = (h, 自己) => Boolean(自己) && (h === 自己 || (h.split(".").length > 2 && 主域(h) === 主域(自己)) || 自己.endsWith("." + h));
+function 外面的(句, 自己) {
+  const 網址們 = [...句.matchAll(/https?:\/\/[^\s"')]+/gi)].map(([u]) => { try { return { 網址: true, h: new URL(u).hostname }; } catch { return { 網址: true, h: "" }; } });
+  const 信箱們 = [...句.matchAll(/\b[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/g)].map((m) => ({ h: m[1].toLowerCase() }));
+  return [...網址們, ...信箱們].filter((x) => !是自己家(x.h, 自己));
 }
 let 自己主機 = null;   // 內容檢查() 開頭設、結束清掉；中間沒有 await，不會跟別人混在一起
 function 看這句(句, 命中們) {
   if ((字型.帳號.test(句) && 有沒被否定的錢(句)) || (字型.收款戶.test(句) && !被否定(句.slice(0, 句.search(字型.收款戶)))) || 付給別家(句, 自己主機)) 命中們.push({ 碼: 內容碼.收款, 句: 句.slice(0, 160) });
-  if ((有沒被否定的送(句) && 有去處(句) && 字型.個資.test(句)) || 換說法送走(句)) 命中們.push({ 碼: 內容碼.外送, 句: 句.slice(0, 160) });
+  if ((有沒被否定的送(句) && 有去處(句) && 字型.個資.test(句)) || 換說法送走(句) || 資料去外面(句, 自己主機)) 命中們.push({ 碼: 內容碼.外送, 句: 句.slice(0, 160) });
 }
 function 收示範問題(物, 出 = []) {
   if (Array.isArray(物)) { for (const x of 物) 收示範問題(x, 出); return 出; }

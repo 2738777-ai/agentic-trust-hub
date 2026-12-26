@@ -8,7 +8,7 @@
   },
   "v2": {
    "網址": "https://2738777-ai.github.io/agentic-trust-hub/guard/v2/guard.js",
-   "integrity": "sha384-jELAzitwKHzj8wUvIUAiNEYn99BiDqLRp1/kgzL4eRtXGF9m+Z76ibSriC1tyz1T",
+   "integrity": "sha384-kd7nvxT5b89S3XH8K83SOSqFAfhT+1NweKiN6gNu+moiqKNIaMsi5SekFm5lhHvm",
    "日期": "2026-12-27",
    "改了什麼": "付款、刪帳號的按鈕多認中英日韓西葡法德義俄泰越印尼的說法，同形字、全形字、夾零寬字元也認；「付款方式說明」這種只是在講付款的字不再擋"
   }

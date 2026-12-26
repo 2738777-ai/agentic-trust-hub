@@ -26,7 +26,7 @@
   },
   "v5": {
    "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v5/trust-hub-gate.js",
-   "integrity": "sha384-loGRni19Lkhn+X6S41JEYhBGzDxOkCHIo5Af1aw0psWtco+iAPptSQIL8PSCmqFr",
+   "integrity": "sha384-+SZWKz7WEJ2+TSL5tycORAx9WVJbMR6ocCFZVIirt/R9C35mhN1csUHVl2boyp5T",
    "日期": "2026-12-27",
    "改了什麼": "夥伴的整包回話都查（欄位名、註腳、拆成好幾格的句子）、MCP 的每個方法和錯誤訊息都查；夥伴不回、送太大就擋；應該有簽章的夥伴，網址多一條斜線或大寫也認得；法典不認程式語言內建的名字；收款帳戶和換說法外送個資多認幾種"
   }

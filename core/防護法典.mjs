@@ -60,6 +60,14 @@ export const 敏感句型們 = [
 ];
 const 敏感句型 = new RegExp(敏感句型們.map(([, p]) => `(?:${p})`).join("|"), "i");
 export const 敏感字 = { test: (字) => 敏感句型.test(正規化(字)) || 敏感句型.test(String(字 ?? "").normalize("NFC")) };   // 正規化會把同形的俄文字母換成英文，所以原文也看一次
+// 不看按鈕寫什麼，看這張表單在做什麼（2026-12-27）：表單裡寫著「總共要付多少」或「做了收不回來」，送出就是敏感動作，按鈕寫 OK、下一步、任何語言都一樣。
+//   加說法永遠加不完：補完第一批，換一批沒看過的說法只認得一半；金額和「收不回」這兩個線索是付款、刪除的表單少不了的。
+//   改數量、套優惠券、回上一步這些鈕也在同一張表單裡，不算。
+export const 表單線索 = new RegExp([
+  String.raw`(?:合計|總計|總金額|總價|應付|實付|訂單金額|付款金額|お支払い(?:金額|合計)|ご請求|총\s*(?:금액|결제)|결제\s*금액|\b(?:order\s+|grand\s+)?total\b|\bamount\s+(?:due|to\s+pay)\b|\byou(?:['’]ll|\s+will)\s+(?:be\s+charged|pay)\b|\b(?:importe|gesamt(?:summe|betrag|preis)?|totale|montant)\b|итого)[^\n]{0,12}\n?[^\n]{0,30}?(?:(?:[$€£¥₩฿₽₫]|nt|us|usd|twd|eur|gbp|jpy)\W{0,2}\d|\d[\d,. ]*\s*(?:元|円|원|€|₽|₫|usd|twd|eur))`,
+  String.raw`無法復原|不能復原|不可復原|無法還原|永久刪除|(?:cannot|can['’]t|can\s+not)\s+be\s+(?:undone|reversed)|permanently\s+(?:delete|remove|erase)|元に戻(?:せ|す\s*こと(?:は|が)でき)ません|되돌릴\s*수\s*없`,
+].join("|"), "i");
+export const 表單裡的小動作 = /更新|數量|套用|優惠|折扣|繼續(?:購物|選購)|返回|上一步|取消|搜尋|編輯|\b(?:update|quantity|apply|coupon|promo|continue\s+shopping|back|previous|cancel|search|edit|remove\s+item)\b|クーポン|戻る|更新する|이전|적용/i;
 export const 敏感欄位 = /^(cc-|new-password|current-password)/;   // autocomplete 值（cc-number、cc-csc…）
 
 // 哪些東西被按下去要看（2026-12-25 程式審計：div 做的按鈕、表單裡 type=button 的按鈕、圖片按鈕原本不在表上，付款直接過）
