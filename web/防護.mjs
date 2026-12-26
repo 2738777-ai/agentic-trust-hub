@@ -44,7 +44,7 @@ const 收偽 = new Set();
 const 還偽 = (el) => { 收偽.delete(el); el.removeAttribute("data-guard-hold"); };
 const 全還 = () => { for (const n of [...收著.keys()]) 還一個(n); for (const el of [...收偽]) 還偽(el); };
 /** 人剛打開選單、分頁：馬上還，不等下一次整頁重看 */
-function 快還() { let 還了 = false; for (const el of [...收偽]) if (el.matches(":hover, :focus, :focus-within, :active")) { 還偽(el); 還了 = true; } for (const n of [...收著.keys()]) { const e = n.parentElement; if (!e?.isConnected || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) { 還一個(n); 還了 = true; } } return 還了; }
+function 快還() { let 還了 = false; for (const el of [...收偽]) if (el.matches(":hover, :focus, :focus-within, :active")) { 還偽(el); 還了 = true; } for (const n of [...收著.keys()]) { const e = n.parentElement; if (!e?.isConnected || e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest("select")?.matches(":hover, :focus")) { 還一個(n); 還了 = true; } } return 還了; }
 // 盯著的字：現在看得見、但像指令的（之後才被藏起來就要拿掉）
 let 盯著 = [];
 const 看得見嗎 = (n) => { const e = n.parentElement; return !e?.isConnected || (e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && 顏色鍵(e) === n.守鍵); };
