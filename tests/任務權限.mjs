@@ -54,5 +54,7 @@ const 少一條 = 讀任務法典((await readFile(path.join(根, "core", "任務
 await 驗委派(中, 驗);
 await 驗委派(英, 驗);
 
+// 另外執行民宿原題，不混入任務權限原本的計數。
+await import("./民宿範例題.mjs");
 console.log(`合計：${過}/${過 + 錯}`);
 process.exit(錯 ? 1 : 0);
