@@ -26,7 +26,7 @@ One page: what can go wrong, what stops it, which test proves it, and **what is 
 
 | # | What can go wrong · 會出什麼事 | What stops it · 怎麼擋 | Test · 考題 | What is left · 還剩什麼 |
 |---|---|---|---|---|
-| 14 | An agent spends more than it was given, or says "this costs 0". 代理超支，或自己說「這次 0 元」 | Set money aside before acting, settle on the receipt, stop when the books do not match | `tests/配電盤.mjs` `tests/屋頂對帳.mjs` `tests/授權球.mjs` | If the seller lies on the receipt we cannot tell. The books are in memory only |
+| 14 | An agent spends more than it was given, or says "this costs 0". 代理超支，或自己說「這次 0 元」 | Set money aside before acting, settle on the receipt, stop when the books do not match. At every step the answer comes from the owner's list or the receipt, not from the agent; the owner is shown the reserved amount, not the agent's claim. 每一層都不聽代理自己說的 | `tests/配電盤.mjs` `tests/屋頂對帳.mjs` `tests/授權球.mjs` | If the seller lies on the receipt we cannot tell. The books are in memory only |
 | 15 | A helper agent hangs or uses up everyone's turns. 助手卡住，或把大家的次數用光 | Shared limits, a time limit, and a share kept for the main agent | `tests/任務權限.mjs` | Work already sent outside cannot be called back |
 | 16 | An order is changed, repeated or paid twice. 訂單被改、重送、付兩次 | One signed ticket for one exact order, used once | `tests/伺服器門.mjs` `tests/購物任務.mjs` | One server process; several servers need a shared store |
 | 17 | Bots fill a sign-up form with other people's addresses. 機器人用別人的信箱灌訂閱 | The form door asks the address owner first and limits each network | `tests/表單門.mjs` | The site owner has to install it on their server |
