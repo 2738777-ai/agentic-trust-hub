@@ -1,4 +1,5 @@
 // 共用 tests/任務權限.mjs 讀進的兩份法典，除判定外也記錄實際啟動的查詢。
+import "./防護藍圖.mjs";
 import { 建立委派任務 } from "../core/任務委派.mjs";
 
 export async function 驗委派(法, 驗) {

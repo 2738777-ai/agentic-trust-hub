@@ -1,13 +1,19 @@
 // 單一受信任程序內的委派。管理端保存任務與分工，只將分工.呼叫交給對應代理。
 // 工具由管理端預先綁好工作、對象與整數點數。每次派工前沿用任務法典。
 import { 新保險絲, 判動作, 能不能做 } from "./任務權限.mjs";
+import { 建立用量, 建立偏好簿 } from "./任務邊界.mjs";
 
 const 點數 = n => Number.isSafeInteger(n) && n >= 0 && n <= 1_000_000_000;
 const 停 = 原因 => ({ 已派出: false, 原因 });
 
-export function 建立委派任務({ 表, 法, 執行器, 到期, 現在 = Date.now }) {
+export function 建立委派任務({ 表, 法, 執行器, 到期, 現在 = Date.now, 上限, 等多久 = 30_000 }) {
   if (!點數(表.保險絲額度) || !Number.isSafeInteger(到期) || 到期 <= 0)
     throw new TypeError("請指定整數點數與到期時間");
+  if (!Number.isSafeInteger(等多久) || 等多久 <= 0 || 等多久 > 2_147_483_647) throw new TypeError("等多久需為正整數毫秒");
+  // 還沒做完的工作。太久沒回、或所屬分工被撤回，就不再等它，名額還回去；次數和點數不退。
+  // 已經送出去的工作叫不回來，外面可能還在跑，這裡只是不再讓它卡住整個任務。
+  const 在途 = new Set();
+  const 計數 = 建立用量(上限);
   const 規則 = structuredClone(法);
   const 清單 = structuredClone(表);
   const 絲 = 新保險絲(清單.保險絲額度);
@@ -31,8 +37,11 @@ export function 建立委派任務({ 表, 法, 執行器, 到期, 現在 = Date.
     return "";
   }
 
+  const 偏好 = 建立偏好簿(節點, 狀態);
   function 建立(上層, 工具, 期限) {
-    const 分工 = { 上層, 工具, 期限, 撤回: false };
+    const 深度 = 上層 ? 上層.深度 + 1 : 0;
+    if (上層) 計數.加分工(深度);
+    const 分工 = { 上層, 工具, 期限, 深度, 撤回: false };
     async function 呼叫(名) {
       const 原因 = 狀態(分工);
       if (原因) return 停(原因);
@@ -50,13 +59,25 @@ export function 建立委派任務({ 表, 法, 執行器, 到期, 現在 = Date.
         return 停("法典未放行");
       }
       // 先同步記帳才交給工具。派出後即使結果不明也不自動退點，避免重複使用。
+      const 是助手 = 上層 !== null;
+      const 限制 = 計數.領取(名, 是助手);
+      if (限制) return 停(限制);
       絲.已花 = 試算.已花;
+      let 還了 = false, 別等;
+      const 件 = { 分工, 還() { if (!還了) { 還了 = true; 計數.結束(是助手); } }, 放() { this.還(); 別等(new Error("不再等")); } };
+      const 等到不等 = new Promise((_, 壞) => { 別等 = 壞; });
+      const 鐘 = setTimeout(() => 件.放(), 等多久);
+      在途.add(件);
       try {
-        const 值 = await 工具箱.get(名)();
+        const 值 = await Promise.race([工具箱.get(名)(), 等到不等]);
         const 結束 = 狀態(分工);
         return 結束 ? { 已派出: true, 原因: 結束 } : { 已派出: true, 值 };
       } catch {
-        return { 已派出: true, 原因: "查詢未完成" };
+        return { 已派出: true, 原因: 狀態(分工) || "查詢未完成" };
+      } finally {
+        clearTimeout(鐘);
+        在途.delete(件);
+        件.還();
       }
     }
     const 控制 = Object.freeze({ 呼叫 });
@@ -82,8 +103,12 @@ export function 建立委派任務({ 表, 法, 執行器, 到期, 現在 = Date.
       const 分工 = 節點.get(來源);
       if (!分工 || 分工.撤回) return false;
       分工.撤回 = true;
+      for (const 件 of [...在途]) if (狀態(件.分工)) 件.放();
+      偏好.清理();
       return true;
     },
+    偏好,
+    用量: 計數.摘要,
     帳目: () => ({ ...絲 }),
   });
 }

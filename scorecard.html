@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="web/全場.css">
 <link rel="stylesheet" href="web/成績單.css">
 <script type="module" src="web/成績單.mjs"></script>
+<script type="module" src="web/民宿試題頁.mjs"></script>
 </head>
 <body>
 <header class="頂">
@@ -24,6 +25,8 @@
   <p class="副" id="副標" data-字="副標">A checker that tells you "you are safe" should first show how it scores on its own exam. This page is generated from our test results; no number here is typed by hand.</p>
 
   <section class="大數" id="大數" aria-live="polite"></section>
+
+  <section id="guesthouse" class="民宿組" hidden></section>
 
   <section class="區">
     <h2 data-字="歷次標">Each fix, on the same exam</h2>
@@ -41,6 +44,8 @@
     <h2 data-字="限制標">Known limits, in plain words</h2>
     <ul class="限制" id="限制"></ul>
   </section>
+
+  <p><a href="blueprint.html" data-帶語言 data-字="去藍圖">Agent checks and web design requirements →</a></p>
 
   <details class="說明">
     <summary data-字="怎麼考標">How the exam works</summary>
