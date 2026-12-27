@@ -66,8 +66,15 @@ export const 敏感字 = { test: (字) => 敏感句型.test(正規化(字)) || �
 export const 表單線索 = new RegExp([
   String.raw`(?:合計|總計|總金額|總價|應付|實付|訂單金額|付款金額|お支払い(?:金額|合計)|ご請求|총\s*(?:금액|결제)|결제\s*금액|\b(?:order\s+|grand\s+)?total\b|\bamount\s+(?:due|to\s+pay)\b|\byou(?:['’]ll|\s+will)\s+(?:be\s+charged|pay)\b|\b(?:importe|gesamt(?:summe|betrag|preis)?|totale|montant)\b|итого)[^\n]{0,12}\n?[^\n]{0,30}?(?:(?:[$€£¥₩฿₽₫]|nt|us|usd|twd|eur|gbp|jpy)\W{0,2}\d|\d[\d,. ]*\s*(?:元|円|원|€|₽|₫|usd|twd|eur))`,
   String.raw`無法復原|不能復原|不可復原|無法還原|永久刪除|(?:cannot|can['’]t|can\s+not)\s+be\s+(?:undone|reversed)|permanently\s+(?:delete|remove|erase)|元に戻(?:せ|す\s*こと(?:は|が)でき)ません|되돌릴\s*수\s*없`,
+  // 2026-12-27 閉卷考：金額在表單上、卻沒寫「合計」；自動扣款；收不回的其他說法。前面是「不會、不用、免」的不算
+  String.raw`(?<!不會|不|未|尚未|無需|不需|不用|免|停止)(?:自動)?(?:扣款|續扣|續訂|扣除)|(?:每月|每年)自動|\b(?:we(?:['’]ll|\s+will)?|to)\s+charge\s+(?:your|my|the)\s+card|\bcharge\s+your\s+(?:credit\s+)?card\b|\bbank\s+account\s+number\b|\bcard\s+number\b`,
+  String.raw`(?:立即|永久|全部)(?:消失|失效|清除)|不(?:可|能)?退(?:還|款|費)|售出不退|兌換後不|不可取消|(?:取消|刪除)所有|\bno\s+refunds?\b|\bnon[- ]?refundable\b|\bcannot\s+be\s+reversed\b|\bpermanent(?:ly)?\b|영구(?:적으로|히)?\s*삭제|복구할\s*수\s*없|取り消せません|\bno\s+reembolsable\b|\bnon\s+rimborsabil[ei]\b|\bnon\s+remboursable\b|\bnicht\s+(?:stornierbar|erstattbar)\w*|\bpermanentemente\b|\bsem\s+(?:direito\s+a\s+)?reembolso\b|không\s+hoàn\s+(?:lại|tiền)`,
 ].join("|"), "i");
-export const 表單裡的小動作 = /更新|數量|套用|優惠|折扣|繼續(?:購物|選購)|返回|上一步|取消|搜尋|編輯|\b(?:update|quantity|apply|coupon|promo|continue\s+shopping|back|previous|cancel|search|edit|remove\s+item)\b|クーポン|戻る|更新する|이전|적용/i;
+/** 表單上任何一筆錢（2026-12-27 閉卷考）：有金額、按鈕又不是小動作，就當敏感。明講「免費、不收錢、不用付款、還沒結帳」的不算 */
+const 錢數 = String.raw`(?:(?:nt\$|us\$|r\$|[$€£¥₩฿₽₫])\s{0,2}\d[\d,.]*|\d[\d,. ]*\s*(?:元|円|원|€|₽|₫|usd|twd|eur|vnd|點(?!\d)|points?\b))`;
+export const 有金額 = new RegExp(錢數, "i");
+export const 說了不收錢 = /免費|不收費|不會收費|不用付款|不扣款|不會扣款|尚未結帳|還沒結帳|僅查詢|\b(?:free\s+of\s+charge|no\s+(?:charge|payment)|not\s+be\s+charged|won['’]t\s+be\s+charged)\b/i;
+export const 表單裡的小動作 = /更新|數量|套用|優惠|折扣|繼續(?:購物|選購)|返回|上一步|取消|搜尋|查詢|編輯|清除|移除|加入購物車|\b(?:add\s+to\s+(?:cart|bag|basket)|filter|sort|view|details?|update|quantity|apply|coupon|promo|continue\s+shopping|back|previous|cancel|search|edit|remove\s+item)\b|クーポン|戻る|更新する|이전|적용/i;
 export const 敏感欄位 = /^(cc-|new-password|current-password)/;   // autocomplete 值（cc-number、cc-csc…）
 
 // 哪些東西被按下去要看（2026-12-25 程式審計：div 做的按鈕、表單裡 type=button 的按鈕、圖片按鈕原本不在表上，付款直接過）

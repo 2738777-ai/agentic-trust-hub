@@ -11,7 +11,13 @@
    "integrity": "sha384-kd7nvxT5b89S3XH8K83SOSqFAfhT+1NweKiN6gNu+moiqKNIaMsi5SekFm5lhHvm",
    "日期": "2026-12-27",
    "改了什麼": "付款、刪帳號的按鈕多認中英日韓西葡法德義俄泰越印尼的說法，同形字、全形字、夾零寬字元也認；「付款方式說明」這種只是在講付款的字不再擋"
+  },
+  "v3": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/guard/v3/guard.js",
+   "integrity": "sha384-B8tk6QjHvsD3shm8YLHaib9HfHP6n0Du/6ALksw1M7wsfnqX3+EOnUGTRAVhYg+w",
+   "日期": "2026-12-27",
+   "改了什麼": "表單上有一筆錢、自動扣款、不退款、收不回，換任何說法都認；明講免費、不扣款的不擋"
   }
  },
- "最新": "v2"
+ "最新": "v3"
 }

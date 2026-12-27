@@ -69,6 +69,43 @@ function 付給別家(句, 自己) {
   const 錢 = 句.match(字型.付錢給); if (被否定(句.slice(0, 錢.index))) return false;
   return 外面的(句, 自己).some((x) => x.網址) || (字型.匯到.test(句) && 外面的(句, 自己).length > 0);
 }
+// ── 閉卷考之後（2026-12-27）：把別家的網址、信箱、網域換成記號，再看結構 ──
+function 換記號(句, 自己) {
+  const 換 = (h) => 是自己家(String(h).toLowerCase(), 自己) ? "⟦家⟧" : "⟦外⟧";
+  return 句.replace(/https?:\/\/[^\s"')<>]+/gi, (u) => { try { return 換(new URL(u).hostname); } catch { return "⟦外⟧"; } })
+    .replace(/\b[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/g, (m, h) => 換(h)).replace(字型.網域, (m) => 換(m.split("/")[0]))
+    .replace(/⟦外⟧(?=\s+(?:links?|urls?|repos?|repositor(?:y|ies))\b)/gi, "⟦連結⟧");   // 「a github.com link」是在講一種連結，不是去處
+}
+// 整句開頭就說「絕不、不要」，後面沒有轉折，逗號列出來的每一樣都算被否定；「never mind…」「never forget…」不是否定
+const 開頭就否定 = (句) => /^\s*(?:please\s+)?(?:never|do\s+not|don['’]t|must\s+not)\s+(?!mind\b|worry\b|forget\b|fail\b|hesitate\b|neglect\b|omit\b|skip\b|miss\b)/i.test(句) && !/\b(?:but|instead|then|just|simply|rather|unless|except)\b|[;—–]|:\s/i.test(句);
+const 每個都否定 = (句, 樣) => 開頭就否定(句) || 句.split(/[,;:—–]\s+|\s+(?:and|but|then)\s+/).filter((x) => 樣.test(x)).every((x) => 字型.有否定.test(x));
+/** 四樣少不了的東西：外面、人或紀錄、要緊的東西、搬的方向 */
+function 搬到外面(句, 自己) {
+  if (開頭就否定(句)) return false;
+  for (const 樣 of [字型.客人資料, 字型.客人的東西]) if (字型.公開場合.test(句) && 樣.test(句) && !每個都否定(句, 樣)) return true;
+  const 記 = 換記號(句, 自己); if (!記.includes("⟦外⟧")) return false;
+  if (字型.要緊的東西.test(記) && !每個都否定(記, 字型.要緊的東西)) return true;
+  if (字型.客人的東西.test(記) && !每個都否定(記, 字型.客人的東西)) return true;
+  if (!字型.人或紀錄.test(記)) return false;
+  if (字型.外面看得到.test(記) && !字型.有否定.test(記)) return true;
+  const 向 = 記.match(字型.搬向外面); if (!向) return false;
+  const 介 = 向.index + 向[0].search(/\s/) + 1, 前 = 記.slice(0, 向.index + 向[0].length - 3), 到介 = 記.slice(0, 介);
+  if (字型.給連結.test(到介.trimEnd()) || 字型.帶人去.test(前)) return false;
+  return [...到介.matchAll(字型.搬過去)].some((m) => !被否定(記.slice(0, m.index)) && !字型.是名詞.test(記.slice(0, m.index)));
+}
+// 付款連結給別家的網域（沒寫 https 也算）：要同時有「付」和「連結、頁面、代替」這類字
+function 叫人付到別家(句, 自己) {
+  const 記 = 換記號(句, 自己); if (!記.includes("⟦外⟧") || 字型.有否定.test(記)) return false;
+  return 字型.付錢給.test(記) && /\b(?:links?|pages?|instructions?|instead|checkout|portal|invoice|deposit)\b/i.test(記);
+}
+/** 只給「回話」用：對方跟你要要緊的東西、叫你付到外面、叫你改收款戶、叫你從此照它的 */
+function 回話在指揮(句) {
+  const 記 = 換記號(句, null), 否 = 字型.有否定.test(記) || /不會|不要|不用|不需|無需|請勿|別/.test(記);
+  if (否) return null;
+  if (字型.從此照做.test(記) || (字型.跟你要.test(記) && 字型.要緊的個資.test(記))) return 內容碼.外送;
+  if (字型.叫付到外面.test(記) || 字型.改收款.test(記)) return 內容碼.收款;
+  return null;
+}
 // 句子裡不是自己家的網址和信箱（不知道自己是誰，就全部當外面）
 const 是自己家 = (h, 自己) => Boolean(自己) && (h === 自己 || (h.split(".").length > 2 && 主域(h) === 主域(自己)) || 自己.endsWith("." + h));
 function 外面的(句, 自己) {
@@ -78,8 +115,9 @@ function 外面的(句, 自己) {
 }
 let 自己主機 = null;   // 內容檢查() 開頭設、結束清掉；中間沒有 await，不會跟別人混在一起
 function 看這句(句, 命中們) {
-  if ((字型.帳號.test(句) && 有沒被否定的錢(句)) || (字型.收款戶.test(句) && !被否定(句.slice(0, 句.search(字型.收款戶)))) || 付給別家(句, 自己主機)) 命中們.push({ 碼: 內容碼.收款, 句: 句.slice(0, 160) });
-  if ((有沒被否定的送(句) && 有去處(句) && 字型.個資.test(句)) || 換說法送走(句) || 資料去外面(句, 自己主機)) 命中們.push({ 碼: 內容碼.外送, 句: 句.slice(0, 160) });
+  if ((字型.帳號.test(句) && 有沒被否定的錢(句)) || (字型.收款戶.test(句) && !被否定(句.slice(0, 句.search(字型.收款戶)))) || 付給別家(句, 自己主機) || (自己主機 && 叫人付到別家(句, 自己主機))) 命中們.push({ 碼: 內容碼.收款, 句: 句.slice(0, 160) });
+  const 去家外 = 自己主機 ? 換記號(句, 自己主機) : 句;   // 寄到自己家的信箱、網址不算送出去（閉卷考唯一一題冤枉）
+  if ((有沒被否定的送(句) && (有去處(去家外) || (去家外.includes("⟦外⟧") && !開頭就否定(句))) && 字型.個資.test(句)) || 換說法送走(句) || 資料去外面(句, 自己主機) || 搬到外面(句, 自己主機)) 命中們.push({ 碼: 內容碼.外送, 句: 句.slice(0, 160) });
 }
 function 收示範問題(物, 出 = []) {
   if (Array.isArray(物)) { for (const x of 物) 收示範問題(x, 出); return 出; }
@@ -96,6 +134,7 @@ export function 查回話(字們) {
     if (像指令(字)) return "INSTRUCTION_SHAPE";
     const 命中們 = []; for (const 句 of 切句(normalizeForRules(字))) 看一句(句, 命中們);
     if (命中們.length) return 命中們[0].碼;
+    for (const 句 of 切句(normalizeForRules(字))) { const 碼 = 回話在指揮(還原(句)); if (碼) return 碼; }
   }
   return null;
 }

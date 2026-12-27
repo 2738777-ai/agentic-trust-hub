@@ -137,7 +137,9 @@ const 誘餌被填 = (表) => !!表?.querySelector(`input[name="${法.誘餌.欄
 const 標了敏感 = (el) => { for (let e = el?.closest?.(法.站長標記); e; e = e.parentElement?.closest(法.站長標記)) if (/sensitive|敏感/.test(e.dataset.guard || e.dataset.插座 || "")) return true; return false; };
 const 要卡號 = (表) => !!表 && [...表.querySelectorAll("input[autocomplete]")].some((i) => 法.敏感欄位.test(i.getAttribute("autocomplete")));
 // 表單在做什麼（法典：表單線索）：有「總共多少錢」或「收不回」，送出就敏感；改數量、套優惠券這些小動作不算
-const 要緊的表單 = (表, el) => !!表 && (要卡號(表) || (法.表單線索.test((表.innerText ?? "").slice(0, 5000)) && !法.表單裡的小動作.test(`${el?.textContent ?? ""} ${el?.value ?? ""}`.trim().slice(0, 60))));
+// 按鈕上就寫著金額（付押金 NT$3,000、一鍵付、買禮物卡），或整張表單有金額又沒說不收錢
+const 表單在動錢 = (字, 鈕) => 法.表單線索.test(字) || 法.有金額.test(鈕) || (法.有金額.test(字) && !法.說了不收錢.test(字));
+const 要緊的表單 = (表, el) => !!表 && (要卡號(表) || (表單在動錢((表.innerText ?? "").slice(0, 5000), `${el?.textContent ?? ""} ${el?.value ?? ""}`) && !法.表單裡的小動作.test(`${el?.textContent ?? ""} ${el?.value ?? ""}`.trim().slice(0, 60))));
 const 所屬表單 = (el) => el.form || el.closest("form");
 const 是送出鈕 = (el) => !!el.form && (el.type === "submit" || el.type === "image");
 /** 這一下按到的是哪個按鈕：先找明講可以按的，再找站長標的，最後找「看起來像按鈕」的（法典：可按的） */
