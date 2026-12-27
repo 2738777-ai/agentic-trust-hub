@@ -59,7 +59,13 @@
    "integrity": "sha384-1yq4gOMLWGvQVvzVQEPvHVxIqRpjEJIObaJM14bl2HpghVefZpNKTdwrGzqXVdjO",
    "日期": "2026-12-27",
    "改了什麼": "第二次閉卷考之後：不管搬的是什麼東西，往外面搬就先問人；夥伴回話套驗證碼、要整批別人的資料、點名你的助理去付錢，也扣住"
+  },
+  "v11": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v11/trust-hub-gate.js",
+   "integrity": "sha384-f6lbYxtXwQF4pUnw2hAAbOb+07YcC0LFafaO7rMeU84rnB8hy+VaZJpYJFwpL7TX",
+   "日期": "2026-12-28",
+   "改了什麼": "多一個選項 spending：會花錢的動作要有訪客親手按出來的額度，超過就不做（配電盤接上了）。沒寫這個選項的網站，行為跟 v10 一樣"
   }
  },
- "最新": "v10"
+ "最新": "v11"
 }
