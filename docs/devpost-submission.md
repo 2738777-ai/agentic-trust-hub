@@ -53,7 +53,7 @@ The gate checks a partner's published files before the call. It does not yet che
 
 ## What's next
 
-More checkers, more holes in the site check, and packaged versions of the hook and the MCP server.
+A signed revocation list, so one bad partner can be refused by every site at once. A separate page for visitors' own model keys. More checkers, and packaged versions of the hook and the MCP server. What we do not cover today is listed row by row in our threat model.
 
 ## Built with
 

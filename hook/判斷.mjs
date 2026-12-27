@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { 翻譯, 判定 } from "../core/翻譯器.mjs";
 import { 拆主機, 是本機, 是IP, 名字指回內部 } from "../core/內網位址.mjs";
+import { 金鑰樣們 } from "../core/出口鎖.mjs";
 
 const 這裡 = path.dirname(fileURLToPath(import.meta.url));
 const 讀 = (f) => { try { return readFileSync(f, "utf8"); } catch { return null; } };
@@ -53,11 +54,7 @@ const 怪 = (主機) => 主機.startsWith("?") || 是IP(主機) || /(^|\.)xn--/.
 
 // ---------- 內容：有沒有祕密跟著出門 ----------
 // 金鑰本體長什麼樣子（各家公開的前綴）。2026-12-27 補：Google、GitHub 細部權杖、GitLab、npm、Stripe、SendGrid、Slack 網址、帶密碼的資料庫網址
-const 金鑰樣們 = [
-  /AKIA[0-9A-Z]{16}/, /\bsk-[A-Za-z0-9_-]{20,}/, /\bgh[pousr]_[A-Za-z0-9]{30,}/, /\bxox[abprs]-[A-Za-z0-9-]{10,}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /\bAIza[0-9A-Za-z_-]{30,}/, /\bgithub_pat_[A-Za-z0-9_]{40,}/, /\bglpat-[A-Za-z0-9_-]{18,}/, /\bnpm_[A-Za-z0-9]{30,}/, /\b[sr]k_live_[A-Za-z0-9]{16,}/, /\bSG\.[\w-]{16,}\.[\w-]{16,}/, /hooks\.slack\.com\/services\/T\w+\/B\w+\/\w{16,}/,
-  /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sftp|smtps?):\/\/[^\s:/@"']+:[^\s@/"'$]{3,}@/i,
-];
+// 清單在 core/出口鎖.mjs，跟網站的出口鎖共用
 const 祕密樣們 = [
   ...金鑰樣們,
   /(^|[\s"'=@<])(\.\/)?(\.env(\.[\w-]+)?|id_rsa|id_ed25519|\.netrc|\.npmrc|\.pypirc|credentials(\.json)?|\.aws\/credentials)(?=[\s"'|;)&]|$)/,

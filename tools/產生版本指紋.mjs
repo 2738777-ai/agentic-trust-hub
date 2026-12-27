@@ -12,7 +12,7 @@ const 執行程式 = (await readdir(path.join(根, "runtime"))).filter((f) => /\
 
 // 網站上真的會被瀏覽器載入、和安全有關的檔案
 export const 網站檔們 = [
-  "index.html", "site.js", "site-actions.js", "trust-gate.js",
+  "index.html", "site.js", "site-actions.js", "trust-gate.js", "core/動作標籤.mjs", "core/出口鎖.mjs",
   "gate/trust-hub-gate.js", "gate/入口.mjs", "gate/規矩表.mjs",
   "web/核心包.js", "core/法典.en.txt",
   "agent-manifest.json", "agent-mcp.json", "links.json", "trust_hub.network.json",
