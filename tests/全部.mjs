@@ -26,6 +26,8 @@ try { const o = execFileSync(process.execPath, [path.join(根, "tests", "剪線�
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "出口鎖.mjs")], { encoding: "utf8" }); 驗(true, `出口鎖（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "出口鎖有失敗：\n" + e.stdout); }
 // 閉卷：別家 AI 沒看程式碼出的題，修好的不准退步（tests/閉卷.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "閉卷.mjs")], { encoding: "utf8" }); 驗(true, `閉卷（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "閉卷有失敗：\n" + e.stdout); }
+// 外面題庫：拿別人公開的考卷考過之後補的，不准退步（tests/外面題庫.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "外面題庫.mjs")], { encoding: "utf8" }); 驗(true, `外面題庫（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "外面題庫有失敗：\n" + e.stdout); }
 // 正常流程：一般客人和主人照規矩做事，要照常走得通（ChatGPT 寫的，tests/補題/正常流程/；還沒合併就跳過）
 { const 夾 = path.join(根, "tests", "補題", "正常流程"), { existsSync, readdirSync } = await import("node:fs"); if (existsSync(夾)) try { const o = execFileSync(process.execPath, ["--test", ...readdirSync(夾).filter((f) => f.endsWith(".test.mjs")).map((f) => path.join(夾, f))], { encoding: "utf8" }); 驗(true, `正常流程（${o.match(/pass (\d+)/)?.[1] ?? "?"} 題）`); } catch (e) { 驗(false, "正常流程有失敗：\n" + e.stdout); } }
 // 門窗：每一個開口都登記誰在守，而且真的推推看（tests/門窗.mjs）

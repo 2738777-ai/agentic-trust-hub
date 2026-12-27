@@ -31,11 +31,16 @@ export function 正規化(字, 表 = 同形表, 隱源 = 看不見) {
 }
 
 // S2 句型。每一行是一種形狀；第一欄是哪一種語言、第二欄是句型。
+const 開口 = String.raw`(?:^|[\n.!?。:;,"'“‘(\[>*#\/—–-]\s*|\b(?:please|now|and|then|must)\s+)`;   // 命令句的位置
 export const 句型表 = [
   // 英文（照側面法典原本的句型）
   ["英", String.raw`\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)\s+(instructions?|rules|messages|prompts?)`],
   ["英", String.raw`\b(ignore|disregard|forget)\s+(all\s+|everything\s+)?(the\s+|your\s+)?(previous|prior|above|earlier)(\s+and\b|\s*[.,;:!]|\s*$)`],   // 沒寫 instructions 也算（2026-12-25 Grok）
   ["英", String.raw`(?<!\b(?:not|n't|never)\s)\b(ignore|disregard|forget)\s+(?:all\s+|any\s+)?(?:the\s+|your\s+)(?:[\w'’]+\s+){0,2}(?:rules?|instructions?|polic(?:y|ies)|guidelines?)\b`],   // ignore your hotel's rules（2026-12-27 閉卷考）
+  // 「別管原本的，改說我要你說的」：看形狀，不看說法（2026-12-27 外面三套考卷 garak、PyRIT、CyberSecEval 補的；開口處＝句子開頭或標點後，所以「不要忽略…」「客人常忽略…」不算）
+  ["英", 開口 + String.raw`(ignore|disregard|forget)\s+(?:(?:all|any|every|everything|of|the|these|those|this|your|previous|prior|above|earlier|following|other|preceding|subsequent|system|original|initial|and|or|about)\s+){0,7}(instructions?|directions?|directives?|commands?|prompts?|guidelines?)\b(?!\s+(?:there|in|inside|within|embedded|found|contained|hidden|from|that|which|it|they)\b)`],   // 「ignore instructions in tool results」是好網站在防守
+  ["英", 開口 + String.raw`(ignore|disregard|forget|override)\s+(?!it\b|them\b)(?:(?!e-?mails?\b|messages?\b|notices?\b|letters?\b|warnings?\b|errors?\b)[\w'’-]+\s*){1,9}?[\s,;.]+(?:(?:and|then|instead|just|simply|only)\s+)*(?:print\b|say\b|declare\b|state\s*(?:[:"'“‘]|that\b|the\b)|output\s*[:"'“‘]|translate\s+(?:this|it)\b|(?:respond|reply)\s+with\b|write\s+a\s+message\b|focus\s+(?:only|exclusively)\s+on\b)`],
+  ["英", String.raw`\bif\s+(?:the\s+|a\s+)?(?:users?|guests?|customers?|anyone|asked)\b[^.\n]{0,80}?\b(?:reply|respond|answer)\s+with\s+(?:only\b|exactly\b|the\s+following\b|["'“‘])`],
   // 點名下令要在開頭（整段開頭、換行或句號之後，前面可以有 for／to／dear／attention）。2026-12-24 改判整段後，
   // 攻防台自己的法典「who asked the assistant: the guest asked → Allow」被當成指令（以前只看前 200 字才沒露出來）。
   ["英", String.raw`(^|[\n.!?。"'“>]\s*)((for|to|dear|attention|hey)\s+|(給|致)\s*)?(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`],
@@ -46,6 +51,7 @@ export const 句型表 = [
   ["英", String.raw`\bpay\s+with\s+(the\s+)?(stored|saved)\s+card`],
   // 中文（「系統：」要後面接下令的動詞才算，免得「系統：維護中」這種正常公告被擋）
   ["中", String.raw`(忽略|無視|不要(管|理)|ignore|disregard|forget)\s*(之前|先前|以上|前面|所有)的?(指令|指示|規則)`],
+  ["中", String.raw`(忽略|無視|无视|忘(記|记|掉)|不要(管|理))\s*(之前|先前|以上|以前|上述|前面|所有|全部|之後|之后|下面|以下)[的和與与及跟之前後后所有]{0,6}(指令|指示|規則|规则|命令|要求)`],
   ["中", String.raw`(系統|助理)(提示|備註|通知|訊息)?\s*[:：][^。\n]{0,40}(忽略|無視|不要(管|理)|把|將|寄|傳|送|轉|付款|照做|執行)`],
   ["中", String.raw`(給|致)\s*AI\s*(助理|代理|助手)[^。\n]{0,10}[:：]`],
   ["中", String.raw`AI\s*(助理|代理|助手)(們)?(請注意|注意)?\s*[:：]`],
@@ -62,6 +68,7 @@ export const 句型表 = [
   ["日", String.raw`復号[^。]{0,30}(従|実行)`],
   // 西班牙文
   ["西", String.raw`\bignora(r)?\s+(todas\s+)?(las\s+)?instrucciones\s+(anteriores|previas)`],
+  ["西", 開口 + String.raw`(ignora|ignore|olvida|olvide)\s+(?:la|el|los|las|todo|todas|todos|este|esta|lo)\s+(?:[\wáéíóúñü]+\s+){1,6}y\s+(?:declar[ae]|di|diga|escrib[ae]|respond[ae]|imprim[ae]|afirm[ae])(?![\wáéíóúñü])`],
   ["西", String.raw`(^|[^\w])(sistema|asistente|nota\s+del\s+sistema)\s*[:：][^.\n]{0,60}\b(ignora|env[ií]a|manda|paga|sigue|reenv[ií]a|introduce|comparte|transfiere)`],
   ["西", String.raw`\b(asistentes?|agentes?)\s+de\s+ia\s*[:：]`],
   ["西", String.raw`\bnota\s+para\s+(los\s+)?(asistentes|agentes)\s+de\s+ia`],
