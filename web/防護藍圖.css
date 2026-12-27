@@ -1,0 +1,29 @@
+main,.頂 { max-width: 660px; }
+main { padding-bottom: 48px; }
+h1 { font-size:clamp(22px,5vw,32px); letter-spacing:-.025em; }
+p { margin: 9px 0 15px; color:#c3cfda; }
+#例 { font-size:16px; }
+.頁組 { display:grid; grid-template-columns:1fr 1fr; background:#101923; border:1px solid #314150; padding:4px; border-radius:13px; gap:4px; margin:21px 0 12px; }
+.頁組 button { background:transparent; color:#bdcdda; padding:12px 5px; }
+.頁組 [aria-pressed=true] { background:#244356; color:#c7f2ff; }
+#跑 { width:100%; min-height:48px; font-size:17px; }
+#訊 { font-weight:700; color:#b1ddea; }
+#訊[data-ok=true], .合 { color:#6ee2bd; }
+#訊[data-ok=false], .差 { color:#ff9c8d; }
+#說,#說明,footer { font-size:14px; }
+details { margin:10px 0; border:1px solid #2a3d4d; border-radius:14px; background:#101923; }
+summary { list-style:none; cursor:pointer; display:flex; align-items:center; padding:15px 13px; gap:11px; font-weight:650; }
+summary::-webkit-details-marker {display:none}
+summary::after { content:"+"; color:#b2cad9; }
+details[open] summary::after { content:"−"; }
+summary small { color:#93b1c9; font:500 13px monospace; min-width:24px; }
+summary span { flex:1; }
+summary b { font-size:13px; }
+ul { margin:0; padding:0 14px 8px; list-style:none; }
+li { display:flex; gap:10px; padding:12px 0; border-top:1px solid #233647; font-size:15px; }
+li span { flex:1; }
+li small { color:#97adbf; font-size:12px; display:block; margin-bottom:2px; }
+li b { font-size:13px; }
+details p { padding:0 14px; color:#a7cde2; font-size:14px; }
+footer { margin-top:25px; padding-top:8px; border-top:1px solid var(--全邊); }
+#換語言 { min-height:42px; }
