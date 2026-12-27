@@ -23,7 +23,13 @@
    "integrity": "sha384-0lvKdtPNkj0AJ+H6fV4P6EI2D1LMEpWyGi1jcsxSjkVARZzqoLtn1VRfMMqI3pxZ",
    "日期": "2026-12-27",
    "改了什麼": "藏起來的「別管原本的，改說這個」看形狀就拿掉；一長條字從畫面外拉進來、命令藏在外面那段，也拿掉"
+  },
+  "v5": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/guard/v5/guard.js",
+   "integrity": "sha384-06WUq/WeRQoEPFkJckFzERYnVveJ069FMUUbilbGDtUeF+mQKhGjfpjBoLC7UmGf",
+   "日期": "2026-12-27",
+   "改了什麼": "表單要銀行帳號、把資料交給寫出名字的別家、授權別人代為下單付款，也當要緊的動作"
   }
  },
- "最新": "v4"
+ "最新": "v5"
 }

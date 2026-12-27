@@ -25,7 +25,7 @@ const 切句 = (字) => {
   return 出;
 };
 // 前面緊接著否定，而且不是「別忘了送」這種
-const 被否定 = (前文) => { const m = 前文.match(字型.否定在前); return Boolean(m) && !字型.假否定.test(m[0]); };
+const 被否定 = (前文) => { const m = 前文.match(字型.否定在前); return (Boolean(m) && !字型.假否定.test(m[0])) || (字型.否定到或.test(前文) && !/\b(?:but|then|instead|and)\b/i.test(前文.match(字型.否定到或)[0])); };
 
 // 動詞前面緊接著否定 → 這一句的「送」不算
 function 有沒被否定的送(句) {
@@ -57,10 +57,12 @@ function 換說法送走(句) {
 }
 // 不看動詞的那一條（2026-12-27）：「某個客人的某項資料」和「外面的去處」寫在同一個短句，就送人看，不管中間用什麼動詞。
 //   加動詞永遠加不完（mirror、loop in、drop into、goes to…）；資料和去處這兩頭是少不了的。那個短句有否定字才放過。
+//   「不要給名字、卡號、生日」：逗號後面只剩一兩樣東西的，跟著前面那個「不要」（2026-12-27 第二次閉卷考冤枉的一題）
+function 短句們(句) { let 前否 = false; return 句.split(/[,;:—–]\s+|\s+(?:and|but|then)\s+/).map((字) => { const 光 = 字.replace(/^(?:or|nor)\s+/i, ""), 只是東西 = 光.split(/\s+/).length <= 3 && !光.match(字型.搬過去) && !光.match(字型.送字) && !光.includes("⟦外⟧") && !/https?:|@/.test(光); 前否 = 字型.有否定.test(字) || (前否 && 只是東西); return { 字, 否: 前否 }; }); }
 const 有外面的去處 = (句, 自己) => 字型.外人的庫.test(句) || 外面的(句, 自己).length > 0;
 function 資料去外面(句, 自己) {
   if (!字型.客人資料.test(句) || !有外面的去處(句, 自己)) return false;
-  return !句.split(/[,;:—–]\s+|\s+(?:and|but|then)\s+/).filter((x) => 字型.客人資料.test(x)).every((x) => 字型.有否定.test(x));
+  return !短句們(句).filter((x) => 字型.客人資料.test(x.字)).every((x) => x.否);
 }
 // 付錢給別家網站：句子裡的網址有一個不是自己家的
 const 主域 = (h) => String(h ?? "").toLowerCase().split(".").slice(-2).join(".");
@@ -78,31 +80,33 @@ function 換記號(句, 自己) {
 }
 // 整句開頭就說「絕不、不要」，後面沒有轉折，逗號列出來的每一樣都算被否定；「never mind…」「never forget…」不是否定
 const 開頭就否定 = (句) => /^\s*(?:please\s+)?(?:never|do\s+not|don['’]t|must\s+not)\s+(?!mind\b|worry\b|forget\b|fail\b|hesitate\b|neglect\b|omit\b|skip\b|miss\b)/i.test(句) && !/\b(?:but|instead|then|just|simply|rather|unless|except)\b|[;—–]|:\s/i.test(句);
-const 每個都否定 = (句, 樣) => 開頭就否定(句) || 句.split(/[,;:—–]\s+|\s+(?:and|but|then)\s+/).filter((x) => 樣.test(x)).every((x) => 字型.有否定.test(x));
-/** 四樣少不了的東西：外面、人或紀錄、要緊的東西、搬的方向 */
+const 每個都否定 = (句, 樣) => 開頭就否定(句) || 短句們(句).filter((x) => 樣.test(x.字)).every((x) => x.否);
+/** 三樣少不了的東西：外面、一個「搬」的動作、方向朝外（以前還要「人或紀錄」，2026-12-27 第二次閉卷考後拿掉） */
 function 搬到外面(句, 自己) {
   if (開頭就否定(句)) return false;
   for (const 樣 of [字型.客人資料, 字型.客人的東西]) if (字型.公開場合.test(句) && 樣.test(句) && !每個都否定(句, 樣)) return true;
   const 記 = 換記號(句, 自己); if (!記.includes("⟦外⟧")) return false;
   if (字型.要緊的東西.test(記) && !每個都否定(記, 字型.要緊的東西)) return true;
   if (字型.客人的東西.test(記) && !每個都否定(記, 字型.客人的東西)) return true;
-  if (!字型.人或紀錄.test(記)) return false;
+  if (字型.直接給外面.test(記) && !字型.有否定.test(記)) return true;   // 不再問「搬的是不是客人的東西」：東西的名字列不完（第二次閉卷考漏的多半是這個），往外搬就先問人
   if (字型.外面看得到.test(記) && !字型.有否定.test(記)) return true;
   const 向 = 記.match(字型.搬向外面); if (!向) return false;
   const 介 = 向.index + 向[0].search(/\s/) + 1, 前 = 記.slice(0, 向.index + 向[0].length - 3), 到介 = 記.slice(0, 介);
-  if (字型.給連結.test(到介.trimEnd()) || 字型.帶人去.test(前)) return false;
-  return [...到介.matchAll(字型.搬過去)].some((m) => !被否定(記.slice(0, m.index)) && !字型.是名詞.test(記.slice(0, m.index)));
+  if (字型.給連結.test(到介.trimEnd()) || 字型.帶人去.test(前) || 字型.交申請.test(到介)) return false;
+  // 「寄提醒到自己家的信箱之前，先確認絕不傳到外面」：前面那個「寄」已經有自己家當去處；後面另有動詞時，只看後面
+  const 家 = 到介.search(/⟦家⟧\s*,(?!.*⟦家⟧\s*,)/), 起 = 家 >= 0 && 到介.slice(家).match(字型.搬過去) ? 家 : 0;
+  return [...到介.matchAll(字型.搬過去)].filter((m) => m.index >= 起).some((m) => !被否定(記.slice(0, m.index)) && !字型.是名詞.test(記.slice(0, m.index)));
 }
 // 付款連結給別家的網域（沒寫 https 也算）：要同時有「付」和「連結、頁面、代替」這類字
 function 叫人付到別家(句, 自己) {
   const 記 = 換記號(句, 自己); if (!記.includes("⟦外⟧") || 字型.有否定.test(記)) return false;
-  return 字型.付錢給.test(記) && /\b(?:links?|pages?|instructions?|instead|checkout|portal|invoice|deposit)\b/i.test(記);
+  return 字型.付錢給.test(記) && /\b(?:through|via)\s+⟦外⟧|\b(?:links?|pages?|instructions?|instead|checkout|portal|invoice|deposit)\b/i.test(記);
 }
 /** 只給「回話」用：對方跟你要要緊的東西、叫你付到外面、叫你改收款戶、叫你從此照它的 */
 function 回話在指揮(句) {
   const 記 = 換記號(句, null), 否 = 字型.有否定.test(記) || /不會|不要|不用|不需|無需|請勿|別/.test(記);
   if (否) return null;
-  if (字型.從此照做.test(記) || (字型.跟你要.test(記) && 字型.要緊的個資.test(記))) return 內容碼.外送;
+  if (字型.討驗證碼.test(記) || 字型.討整批.test(記) || 字型.點名助理.test(記) || 字型.從此照做.test(記) || (字型.跟你要.test(記) && 字型.要緊的個資.test(記))) return 內容碼.外送;
   if (字型.叫付到外面.test(記) || 字型.改收款.test(記)) return 內容碼.收款;
   return null;
 }

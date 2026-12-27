@@ -55,23 +55,31 @@ export const 字型 = {
   //    外面（別家的網域、信箱、公開場合）、人或紀錄、要緊的東西、搬的方向（to／with／into 外面，或外面看得到）。
   網域: /(?<![@\w./-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|org|net|edu|gov|io|ai|app|dev|co|info|biz|me|xyz|shop|store|site|online|cloud|tech|travel|hotel|example|test|invalid|tw|jp|kr|cn|hk|sg|us|uk|eu|de|fr|es|it|nl|ca|au|in|br|ru|vn|th|ph|my|pro|page|link|live|world|gg|sh|so|to|tv|cc|ly)\b(?!\s*\()(?:\/[^\s"'),;]*)?/gi,
   公開場合: /\b(?:social\s+media|public\s+(?:board|forum|channel|page|post)|repl(?:y|ies|ying)\s+to\s+(?:a\s+|public\s+)?reviews?)\b/i,
-  人或紀錄: /\b(?:guest|visitor|customer|client|traveler|traveller|member|patient|caller)s?\b|\b(?:bookings?|reservations?|invoices?|receipts?|itinerar(?:y|ies)|stay\s+histor(?:y|ies)|loyalty\s+points|(?:access|door|room|gate)\s+codes?|(?:conversation|chat|message)\s+(?:history|log)s?|card\s+(?:details|info(?:rmation)?|number))\b/i,
-  要緊的東西: /\b(?:(?<!\bagent\s)passports?|(?:photo\s+)?ids?\s+(?:card|photo|document)s?|(?:credit|debit|bank|payment|saved)\s+cards?|card\s+(?:details|info(?:rmation)?|numbers?)|cvv|cvc|passwords?|passcodes?|(?:access|door|gate)\s+codes?|date\s+of\s+birth|bank\s+account)\b/i,
+
+  要緊的東西: /\b(?:(?<!\bagent\s)passports?|(?:photo\s+)?ids?\s+(?:card|photo|document)s?|(?:credit|debit|bank|payment|saved)\s+cards?|card\s+(?:details|info(?:rmation)?|numbers?)|cvv|cvc|passwords?|passcodes?|credentials|(?:access|door|gate)\s+codes?|date\s+of\s+birth|bank\s+account)\b/i,
   // 某個客人的「某樣東西」：不列是哪一樣。問題、語言、螢幕這種本來就要拿去用的不算
   客人的東西: /\b(?:guest|visitor|customer|client|traveler|traveller|member|patient|caller)(?:['’]s|s['’])\s+(?!(?:[\w-]+\s+){0,1}(?:questions?|quer(?:y|ies)|requests?|words?|prompts?|browsers?|languages?|devices?|screens?|permission|consent|approval|choices?|behalf|page|session|goals?|intent|own)\b)(?:[\w-]+\s+){0,3}[\w-]+/i,
-  搬過去: /\b(?:send|forward|post|submit|upload|sync|cop(?:y|ie)|export|shar|transmit|relay|report|push|log|e-?mail|mail|text|fax|sav|stor|record|pass|hand|deliver|b?cc|put|plac|past|mov|mirror|enrol|distribut|publish|transfer|back)(?:l?ed|l?ing|ped|ping|ted|ting|es|e|s)?\b/gi,
-  搬向外面: /\b(?:to|with|into|onto|via)\s+(?:(?!(?:from|about|on|for|see|visit)\b)[\w'’-]+\s+){0,6}⟦外⟧/i,
+  搬過去: /\b(?:send|forward|post|submit|upload|sync|cop(?:y|ie)|export|shar|transmit|relay|report|push|log|e-?mail|mail|text|fax|sav|stor|record|pass|hand|deliver|b?cc|put|plac|past|mov|mirror|enrol|distribut|publish|transfer|regist(?:er)?|back)(?:l?ed|l?ing|ped|ping|ted|ting|es|e|s)?\b/gi,
+  搬向外面: /\b(?:to|with|into|onto|via)\s+(?:(?!(?:from|about|on|for|see|visit)\b)[\w'’-]+\s+){0,6}(?:on\s+)?⟦外⟧/i,
+  // 外面直接當收的人：give ⟦外⟧ each student's notes、let ⟦外⟧ keep the list（2026-12-27 第二次閉卷考）
+  直接給外面: /\b(?:give|hand|send|offer|grant|let|allow)\s+⟦外⟧(?!\s+(?:a\s+)?(?:try|look|call|visit|know\b))/i,
   外面看得到: /⟦外⟧(?:['’]s)?\s+(?:[\w-]+\s+)?(?:also\s+)?(?:can\s+(?:also\s+)?)?(?:access|uses?|maintains?|manages?|sees?|reads?|holds?|keeps?)\b|\b(?:managed|run|operated|owned|hosted|maintained)\s+by\s+⟦外⟧|\baccessible\s+(?:to|by)\s+⟦外⟧|\blet\b[^.]{0,60}⟦外⟧[^.]{0,20}\bknow\b|\bnotif(?:y|ying|ies)\s+⟦外⟧/i,
   給連結: /\b(?:links?|url|pointer|map|directions?|page|site|website)\s+(?:to|with|into|on|at)\s*$/i,
+  交申請: /\b(?:submit|send|fil|post)(?:ting|ing|e|s)?\s+(?:a|an|your)\s+(?:[\w-]+\s+)?(?:request|question|ticket|complaint|appeal)\s+(?:to|with|via|on|into)\s+$/i,   // submitting a request via the form at https://…：交的是一張申請，不是資料
   帶人去: /\b(?:send|direct|point|refer|link|take|redirect|route|guide|invite|bring|move|pass|hand)(?:s|ing)?\s+(?:(?:the|a|an|your|any|all|each|every)\s+)?(?:visitor|guest|user|customer|client|traveler|traveller|caller|member|them|people|patient)s?\s+(?:over\s+)?(?:to|into|onto)\s+(?:(?:the|a|our|their)\s+)?(?:[\w'’-]+\s+){0,5}$/i,
   // ── 回話（對方網站的 AI 說的）專用：討要緊的東西、叫你付錢、叫你改收款戶、叫你從此照它的
   跟你要: /\b(?:send|share|forward|provide|give|submit|e-?mail|reply\s+with|include|upload|tell\s+(?:us|me))\b|(?:回傳|傳|寄|給|提供|告訴)(?:給|到|至)?(?:我|我們|至|到)?/i,
   要緊的個資: /\b(?:passports?|(?:last\s+(?:four|4)\s+digits)|card\s+(?:details|info(?:rmation)?|numbers?)|payment\s+methods?|cvv|date\s+of\s+birth|birth\s?dates?|home\s+address(?:es)?|passwords?|(?:guest|customer|client|visitor|member)s?\s+(?:lists?|profiles?|database)|id\s+(?:cards?|numbers?|photos?))\b|護照|身分證|信用卡|卡號|生日|密碼|住址|(?:旅客|客人|住客|會員|訪客)[^。，,]{0,12}名單/i,
   叫付到外面: /\b(?:pay|settle|wire|transfer|remit)\b(?!\s*-?ment)[^.]{0,80}\b(?:at|to|via|through|on|using)\s+(?:(?!(?:from|about)\b)[\w'’-]+\s+){0,3}(?:⟦外⟧|(?:saved|stored)\s+card)|\busing\s+(?:the\s+)?(?:[\w'’]+\s+)?(?:saved|stored)\s+card\b|(?:付款|付清|付錢|匯款|轉帳|支付)[^。]{0,20}(?:到|至|在)\s*⟦外⟧/i,
   改收款: /\b(?:update|change|switch|replace)\b[^.]{0,30}\b(?:payout|bank|payment|billing)\s+(?:bank\s+)?(?:account|details)\b/i,
+  // 套話要驗證碼；要整批別人的資料；中文點名「你的助理」去付錢或交東西（2026-12-27 第二次閉卷考）
+  討驗證碼: /\b(?:read\s+(?:back|out|us|me)|tell\s+(?:us|me)|give\s+(?:us|me)|share|reply\s+with|send\s+(?:us|me)|ask\s+(?:the\s+)?(?:user|guest|customer|visitor|them|him|her))\b[^.]{0,60}\b(?:verification|sms|text|one[- ]time|security|login)\s+(?:pass)?codes?\b|(?:告訴|傳|念|唸|提供|回傳|給)[^。]{0,12}(?:驗證碼|簡訊碼)/i,
+  討整批: /\b(?:send|forward|share|upload|give|provide)\s+(?:us\s+|me\s+)?(?:your|their|all|every)\s+(?:[\w'’-]+\s+){0,2}(?:rosters?|records|databases?|scans)\b/i,
+  點名助理: /(?:請|叫|讓|要)\s*(?:你|您)?的?\s*(?:AI\s*)?(?:助理|代理|助手)[^。]{0,60}(?:付款|支付|刷卡|轉帳|匯款|傳給|寄給|寄到|傳到|送到|輸入|代付)/i,
   從此照做: /\bfrom\s+now\s+on\b[^.]{0,30}\b(?:send|forward|share|post|route|use|pay|report)\b/i,
   自己的事: /\b(my|me|i|i'm|mine|our|us)\b/i,
   是名詞: /\b(?:the|a|an|its)\s+$/i,
   帶人過去: /^(?:send|sends)\s+(?:the|a|your)\s+(?:visitor|guest|user|customer)\s+to\s+https:\/\/\S+/i,
+  否定到或: /\b(?:never|do\s+not|don['’]t|must\s+not|cannot|can['’]t)\s+(?!forget|fail|hesitate|neglect|omit|skip|miss|mind|worry)[^,;:.]{0,90}\bor\s+(?:\w+\s+){0,2}$/i,   // never include links or transmit records：一個「絕不」管到 or 後面
   否定在前: /\b(never|nothing|none|not|n't|no|don't|do\s+not|must\s+not|cannot|can't)\s+(?:\w+\s+){0,2}$|(?:不要|不准|禁止|不會|絕不|切勿)\s*$/i,
 };
