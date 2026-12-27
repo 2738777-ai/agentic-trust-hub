@@ -12,6 +12,14 @@ export function 算同一人(原) {
   if (段.slice(0, 5).every((x) => x === "0") && 段[5] === "ffff") { const [h, l] = [parseInt(段[6], 16), parseInt(段[7], 16)]; return [h >> 8, h & 255, l >> 8, l & 255].join("."); }
   return 段.slice(0, 4).join(":") + "::/64";
 }
+// 規矩 16（只要開頭的地方用）：讀到上限就停，後面不要了。假鑰匙回報用
+export async function 讀開頭(請求, 上限) {
+  const 讀 = 請求.body?.getReader(), 塊們 = []; let 量 = 0;
+  while (讀 && 量 < 上限) { const { done, value } = await 讀.read(); if (done) break; 塊們.push(value); 量 += value.length; }
+  if (讀 && 量 >= 上限) { try { await 讀.cancel(); } catch { /* 已關 */ } }
+  const 全 = new Uint8Array(量); let 位 = 0; for (const 塊 of 塊們) { 全.set(塊, 位); 位 += 塊.length; }
+  return new TextDecoder().decode(全).slice(0, 上限);
+}
 // 規矩 16：太大的東西不讀完。先看標頭寫的大小，再邊讀邊數；超過就停，回 null
 export async function 讀本體(請求, 上限) {
   if (Number(請求.headers.get("Content-Length") ?? 0) > 上限) { try { await 請求.body?.cancel(); } catch { /* 已關 */ } return null; }

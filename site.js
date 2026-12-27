@@ -213,6 +213,10 @@ export class AssistantMount {
       ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，放行。`, `Universal Socket: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.`) + 私
       : x.reason === "bait-and-switch"
         ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）檢查的和要跑的不一樣（掉包），擋下。`, `Universal Socket blocked ${x.partner}: bait-and-switch.`)
+        : x.reason === "exit-lock"
+          ? 話(`萬用插座：要送給 ${x.host} 的內容裡有卡號、帳號、證號或金鑰，沒有送出。`, `Universal Socket did not send a message to ${x.host}: it held a card, account, ID number or key.`)
+        : ["reply", "live-service", "action-result"].includes(x.reason)
+          ? 話(`萬用插座：${x.host} 回來的內容像在命令 AI，或要動錢、動個資，先扣住。`, `Universal Socket held back what ${x.host} sent back.`)
         : x.reason === "unreadable"
           ? 話(`萬用插座：讀不到夥伴 ${x.partner}（${x.host}），擋下。`, `Universal Socket could not check ${x.partner}, so it was blocked.`)
           : 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，擋下，它的代理一個都沒跑。`, `Universal Socket blocked ${x.partner} (${x.decision}); none of its agents ran.`);

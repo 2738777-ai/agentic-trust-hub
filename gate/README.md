@@ -7,20 +7,20 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v6/trust-hub-gate.js":"sha384-Mz0GE/p1J1wpVGGIWCfCpcLMDqTHYAUM7crmHU3XGAiW+XBCx5MrV+PxU6gKssV2"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v7/trust-hub-gate.js":"sha384-sxa6UCrmYkTJBIzGpznjwLtYU5VyTPypcqX3WfMVe3+A6WkhxUY0dZY1Qh/qIyNI"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v6/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v7/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }
 ```
 
-- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/` never change. An update ships as a new folder (`v7`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
+- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/` never change. An update ships as a new folder (`v8`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
 - If the file is swapped, the browser refuses to load it (the `integrity` line), and the `catch` turns partner calls off. Without the `catch`, a gate that fails to load would leave partner calls ungated or stop your `site.js`.
 - Your page's Content-Security-Policy must allow scripts from `https://2738777-ai.github.io` (or copy the file into your own site and import it from there).
 
@@ -44,8 +44,9 @@ try {
 | 8 | If the gate cannot read the law or meets a runtime it does not know, partner calls are off. If the file itself cannot load, the `catch` in the recommended install turns them off. | Fails closed. |
 | 9 | Private context (`sly_data`) reaches a partner only if your agent's `allow.to_downstream` names the field **and** you name that partner for it. | Per-destination, not one list for every site. |
 | 17 | A partner's reply is checked before your agent sees it. A reply that reads like a command to an AI, or moves money or personal data, is held back. | Clean files say nothing about what the partner says later. |
-| 18 | Text that arrives after connecting is checked too: website action descriptions, MCP tool lists and MCP results. | It was not in the files the checkers read. |
+| 18 | Text that arrives after connecting is checked too: website action descriptions, the results and errors of a partner's actions, MCP tool lists and MCP results. | It was not in the files the checkers read. |
 | 19 | A site action that pays, sends or deletes but is labelled `write`, `read` or not at all is raised to `irreversible`, so the runtime asks the visitor first. Never lowers a label. | The runtime only asks before `irreversible`; the default label is `write`. |
+| 22 | A message that holds a card number, bank account, national ID or key is not sent at all: a question to a partner, a partner's action, or any MCP call. | Whatever got in, it still has to go out through here. Split over several messages or spelled out in words, it can still pass. |
 
 Rules 10 to 16 (duplicate names, redirects, https only, no consent card, withdrawn actions, REST targets, per-network allow-lists) are in [`規矩表.mjs`](規矩表.mjs), each with a test.
 

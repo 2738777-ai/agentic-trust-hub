@@ -20,7 +20,7 @@
 //
 //   規矩 20  夥伴的檔案太久沒回、太大，都當讀不到＝擋下。
 //   規矩 21  signedPartners 的網址差一條斜線、大小寫、空白都算同一個；看不懂就停下來講。
-//   規矩 22  要送給別站的字，先過出口鎖：卡號、銀行帳號、身分證字號、金鑰，看到就整包不送（core/出口鎖.mjs）。
+//   規矩 22  要送給別站的字（問夥伴的話、夥伴的網站動作、外部服務的每一種呼叫），先過出口鎖：卡號、銀行帳號、身分證字號、金鑰，看到就整包不送（core/出口鎖.mjs）。
 //   規矩 10～19 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單、回話、即時送來的說明、動作標籤），
 //           每一條都有測試 tests/agent/gate_rules.test.mjs。
 //
@@ -156,6 +156,7 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
   const 齊 = (網址) => { const u = new URL(String(網址).trim()); return u.origin + u.pathname.replace(/\/+$/, ""); };
   const 應簽 = new Set([...簽章夥伴們].map((x) => { try { return 齊(x); } catch { throw new Error(雙語(`signedPartners: '${x}' is not a URL.`, `signedPartners 裡的「${x}」不是網址。`)); } }));
   守標籤(engine.actions, 回報);              // 規矩 19：自己網站的動作標得太輕，升成要問人
+  守動作(engine, { 載入核心, 回報 });         // 規矩 18、22：別站的動作，送出去的和回來的都要看
   const 原 = engine.resolveRemote.bind(engine);
   const 已放行 = new Map();                 // 快取鍵 → 指紋（規矩 7）
   engine.resolveRemote = async (ref, chain, parentSpan, sourceManifest) => {
@@ -233,6 +234,27 @@ function 查動作說明(engine, origin, 名, 核) {
   const 列 = engine.actions?.catalog?.({ base: origin, network: 名 }) ?? [];
   try { return 核.查回話(列.flatMap((a) => 收字([a.name, a.description, a.inputSchema]))); } catch { return "UNREADABLE"; }
 }
+/** 規矩 18、22：別站的網站動作也是一扇窗。填的字會送到對方，對方的結果會直接寫進助手的對話；2026-12-27 推門實測，兩邊原本都沒鎖 */
+const 守過動作 = new WeakSet();
+function 守動作(engine, { 載入核心, 回報 }) {
+  const 冊 = engine.actions;
+  if (!冊 || typeof 冊.register !== "function" || 守過動作.has(冊)) return;
+  守過動作.add(冊);
+  const 自己 = (base) => Boolean(engine.top?.base) && String(base).replace(/\/+$/, "") === String(engine.top.base).replace(/\/+$/, "");   // 看不出是誰的，當別站
+  const 包 = (範圍, 名, 做) => async (參數, 選項) => {
+    if (自己(範圍.base)) return 做(參數, 選項);
+    const 站 = new URL(範圍.base).host, 報 = (原因, 碼) => 回報?.({ 擋下: true, 原因, 錯: 碼, 來源: 範圍.base, 網路名: 範圍.network });
+    const 出碼 = 不能送(參數); if (出碼) { 報("出口", 出碼); throw new Error(沒送出(出碼, `action '${名}' at ${站}`)); }
+    let 果, 錯; try { 果 = await 做(參數, 選項); } catch (e) { 錯 = e; }   // 錯誤訊息也是對方寫的字
+    let 碼; try { 碼 = (await 載入核心()).查回話(收字(錯 ? String(錯?.message ?? 錯) : 果)); } catch { 碼 = "UNREADABLE"; }
+    if (碼) { 報("動作結果", 碼); throw new Error(扣住結果(碼)); }
+    if (錯) throw 錯; return 果;
+  };
+  const 原 = 冊.register.bind(冊);
+  冊.register = (範圍, 定義, 做 = 定義?.execute) => 原(範圍, 定義, typeof 做 === "function" ? 包(範圍, 定義?.name, 做) : 做);
+  for (const [k, e] of 冊.entries ?? []) if (typeof e?.execute === "function") 冊.entries.set(k, { ...e, execute: 包(e, e.name, e.execute) });   // 閘門裝上之前就登記好的
+}
+const 扣住結果 = (碼) => `Universal Socket held back this action's result (${碼}): it reads like a command to an AI, or it moves money or personal data. The action itself may have run. Do not guess what it said.`;
 /** 規矩 22：擋在出口。話是說給模型和使用者聽的，不重複那串號碼 */
 const 出口名 = { CARD_NUMBER: ["a card number", "卡號"], BANK_ACCOUNT: ["a bank account number", "銀行帳號"], NATIONAL_ID: ["a national ID number", "身分證字號"], SECRET_KEY: ["a secret key", "金鑰"], UNREADABLE: ["something the socket could not read", "看不懂的東西"] };
 const 沒送出 = (碼, 給誰) => 雙語(`Universal Socket did not send this message to ${給誰}: it contains ${出口名[碼][0]}. Nothing left this site. Tell the visitor, and ask them to remove it. Do not repeat the number.`, `萬用插座沒有送出：裡面有${出口名[碼][1]}。`);
@@ -260,7 +282,7 @@ function 守MCP(client, 網址, { 載入核心, 回報 }) {
   // 其他會帶對方內容回來的方法（讀資源、提示範本…）：不列名字，全部包起來，以後多了新方法也守得到
   for (let 層 = client; 層 && 層 !== Object.prototype; 層 = Object.getPrototypeOf(層)) for (const 名 of Object.getOwnPropertyNames(層)) {
     if (Object.hasOwn(守, 名) || 名 === "constructor" || 名.startsWith("_") || typeof Object.getOwnPropertyDescriptor(層, 名)?.value !== "function") continue;
-    守[名] = (...a) => { const 果 = client[名](...a); return typeof 果?.then !== "function" ? 果 : 果.then(async (x) => { const 碼 = await 看([x]); if (!碼) return x; 報(碼); throw new Error(扣住(碼)); }); };
+    守[名] = (...a) => { const 出碼 = 不能送(a); if (出碼) { 報(出碼); return Promise.reject(new Error(沒送出(出碼, `service ${網址.host}`))); } const 果 = client[名](...a);   /* 規矩 22：不只 callTool */ return typeof 果?.then !== "function" ? 果 : 果.then(async (x) => { const 碼 = await 看([x]); if (!碼) return x; 報(碼); throw new Error(扣住(碼)); }); };
   }
   守過.set(client, 守);
   return 守;

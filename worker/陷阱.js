@@ -3,6 +3,7 @@
 // and recognises those keys when they come back. Follows worker/陷阱法典.js only.
 
 import { 陷阱法典 as 法 } from "./陷阱法典.js";
+import { 讀開頭 } from "./來客.js";
 
 const 編 = new TextEncoder();
 const 十六 = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -228,7 +229,7 @@ export async function 陷阱關卡(請求, env, ctx) {
   // T13 回報路：先於 T6，回報不算回流
   if (網址.pathname === 反.回報路 && (方法 === "GET" || 方法 === "POST")) {
     let 本體 = "";
-    if (方法 === "POST") { try { 本體 = (await 請求.text()).slice(0, 反.回報本體上限); } catch { /* 讀不到就當沒帶 */ } }
+    if (方法 === "POST") { try { 本體 = await 讀開頭(請求, 反.回報本體上限); } catch { /* 讀不到就當沒帶 */ } }
     const 帶來的 = await 認鑰匙(鹽, [網址.searchParams.get("key") ?? "", 本體]);
     for (const { 碼, 發放號 } of 帶來的) {
       await 記({ ...(await 來源()), 動作: "回報", 種類: 碼表.get(碼).種類, 路徑: 反.回報路, 碼, 發放號 });
