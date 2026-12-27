@@ -12,6 +12,7 @@ import { 套用, 選, 語 } from "./語言.mjs";
   限制標: ["已知限制，白話說", "Known limits, in plain words"],
   怎麼考標: ["這份考卷怎麼考的", "How the exam works"],
   回首頁: ["← 萬用插座", "← Universal Socket"],
+  去藍圖: ["防護藍圖 · 跑代理情境，查看網站設計要求 →", "Agent checks and web design requirements →"],
   去權限: ["一個任務只拿它需要的權限", "One task, only the permissions it needs"],
   看考卷: ["看考卷和跑分程式", "Read the exam and the runner"],
 });
