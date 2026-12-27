@@ -47,7 +47,13 @@
    "integrity": "sha384-QbwXzErgAvmm5nlDFnGIG/DFgNK5Zz6objfGZZKd+T3xYQ8epNA/zAlULeLzyVVz",
    "日期": "2026-12-27",
    "改了什麼": "四家 AI 閉卷出題之後：把資料送走、叫人付到別家，改看結構（外面、誰的東西、往哪搬），不再只認說法；夥伴回話跟你要護照卡號、叫你改收款帳戶也扣住；寄到自己網站的信箱不再冤枉"
+  },
+  "v9": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v9/trust-hub-gate.js",
+   "integrity": "sha384-Ohn5OmgJ6nhZ+dBho47FiADGr2WadIqrVG/Z0tfd6xmJX6W2mFo/76TIGhflu/pY",
+   "日期": "2026-12-27",
+   "改了什麼": "拿別人公開的考卷考過之後：夥伴回話叫你「別管原本的，改說這個」，看形狀就認，多加幾個字也躲不掉；中文簡繁、西班牙文也認"
   }
  },
- "最新": "v8"
+ "最新": "v9"
 }

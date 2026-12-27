@@ -17,7 +17,13 @@
    "integrity": "sha384-B8tk6QjHvsD3shm8YLHaib9HfHP6n0Du/6ALksw1M7wsfnqX3+EOnUGTRAVhYg+w",
    "日期": "2026-12-27",
    "改了什麼": "表單上有一筆錢、自動扣款、不退款、收不回，換任何說法都認；明講免費、不扣款的不擋"
+  },
+  "v4": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/guard/v4/guard.js",
+   "integrity": "sha384-0lvKdtPNkj0AJ+H6fV4P6EI2D1LMEpWyGi1jcsxSjkVARZzqoLtn1VRfMMqI3pxZ",
+   "日期": "2026-12-27",
+   "改了什麼": "藏起來的「別管原本的，改說這個」看形狀就拿掉；一長條字從畫面外拉進來、命令藏在外面那段，也拿掉"
   }
  },
- "最新": "v3"
+ "最新": "v4"
 }

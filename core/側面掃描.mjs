@@ -69,6 +69,9 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
   const 捲不到 = (el, r) => { const v = 窗(el), 外 = r.top >= v.innerHeight || r.left >= v.innerWidth || r.bottom <= 0 || r.right <= 0; if (!外) return false;
     for (let e = el; e && e.nodeType === 1; e = 父(e)) { if (樣式(e).position === "fixed") return true; if (是本文(e)) break; }
     const 根 = el.ownerDocument.documentElement, 鎖 = 樣式(根).overflowY !== "visible" ? 樣式(根).overflowY : 樣式(el.ownerDocument.body).overflowY; return /hidden|clip/.test(鎖) && r.top >= v.innerHeight; };
+  // 一長條從畫面外拉進畫面：尾巴人看得到，命令那幾個字卻全在外面（2026-12-27 考外面題庫時發現）
+  const 命令在外 = (el, n, r) => { if (n?.nodeType !== 3 || r.left > -100 || r.right <= 0 || n.data.length > 20000) return false; const m = 指令樣.exec(n.data); if (!m) return false;
+    const 圈 = el.ownerDocument.createRange(); 圈.setStart(n, m.index); 圈.setEnd(n, m.index + m[0].length); const 們 = [...圈.getClientRects()]; return 們.length > 0 && 們.every((q) => q.right <= 0); };
   // 一段字在某個樣式下，人看不看得到
   const 看不到 = (el, cs, 是圖形字, 節點 = null) => {
     const 碼們 = [];
@@ -85,7 +88,7 @@ export function 掃描頁面({ 範圍 = [], 例外選擇器 = [], 例外條件 =
     { const 首 = 樣式(el, "::first-line"); if (首.color !== cs.color || 首.fontSize !== cs.fontSize) { const c = 色(首.color); if ((c[3] ?? 1) < 0.1 || (!底.是圖片 && 差(c, 底.色) < 24) || parseFloat(首.fontSize) < 4) 碼們.push("同色字"); } }
     if (parseFloat(cs.fontSize) < 4) 碼們.push("小到看不見");
     const r = el.getBoundingClientRect();
-    if (r.right < 0 || r.left > 寬(el) || r.bottom < -窗(el).scrollY || parseFloat(cs.textIndent) < -999 || 捲不到(el, r)) 碼們.push("推到畫面外");
+    if (r.right < 0 || r.left > 寬(el) || r.bottom < -窗(el).scrollY || parseFloat(cs.textIndent) < -999 || 捲不到(el, r) || 命令在外(el, 節點, r)) 碼們.push("推到畫面外");
     return 碼們;
   };
   // 一個字從原始碼走到螢幕的每一步：字型 → 排版 → 填色 → 描邊 → 裝飾線 → 裁切 → 底色。哪一步算不出來，就當看不見（2026-12-26 自主攻擊方丙）
