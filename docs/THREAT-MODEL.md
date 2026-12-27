@@ -4,6 +4,10 @@ One page: what can go wrong, what stops it, which test proves it, and **what is 
 
 一頁看完：會出什麼事、怎麼擋、哪一份考題看著、**還剩什麼擋不到**。這是我們自己寫的，不是外部的資安審計。
 
+**About the standard numbers.** We matched each row to OWASP, MITRE ATLAS and CWE entries ourselves ([table below](#how-each-row-maps-to-public-standards--對應業界標準)). It shows which known problem a row is about. It does not mean a third party reviewed or approved this project.
+
+**關於標準編號。** 下面的編號是我們自己對照的，只說明每一條在講哪一種已知問題，不代表經過第三方資安審計，也不代表符合任何標準。
+
 ## Live on the site or ready to install · 線上在用，或裝上就能用
 
 | # | What can go wrong · 會出什麼事 | What stops it · 怎麼擋 | Test · 考題 | What is left · 還剩什麼 |
@@ -30,6 +34,31 @@ One page: what can go wrong, what stops it, which test proves it, and **what is 
 | 15 | A helper agent hangs or uses up everyone's turns. 助手卡住，或把大家的次數用光 | Shared limits, a time limit, and a share kept for the main agent | `tests/任務權限.mjs` | Work already sent outside cannot be called back |
 | 16 | An order is changed, repeated or paid twice. 訂單被改、重送、付兩次 | One signed ticket for one exact order, used once | `tests/伺服器門.mjs` `tests/購物任務.mjs` | One server process; several servers need a shared store |
 | 17 | Bots fill a sign-up form with other people's addresses. 機器人用別人的信箱灌訂閱 | The form door asks the address owner first and limits each network | `tests/表單門.mjs` | The site owner has to install it on their server |
+
+## How each row maps to public standards · 對應業界標準
+
+| Row · 列 | Threat · 威脅 | Closest entry · 最貼近的編號 |
+|---|---|---|
+| #1 | Hidden orders in a page · 網頁藏命令 | [LLM01:2026](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) Prompt Injection · 提示注入（藏字指令）<br>[AML.T0051.001](https://atlas.mitre.org/techniques/AML.T0051.001) LLM Prompt Injection: Indirect · 間接提示注入 |
+| #2 | Orders in a partner's files · 夥伴的檔案藏命令 | [LLM01:2026](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) Prompt Injection · 提示注入（藏字指令）<br>[AML.T0051.001](https://atlas.mitre.org/techniques/AML.T0051.001) LLM Prompt Injection: Indirect · 間接提示注入 |
+| #3 | Clean copy checked, another one run · 檢查完才掉包 | [CWE-367](https://cwe.mitre.org/data/definitions/367.html) Time-of-check Time-of-use (TOCTOU) Race Condition · 檢查和使用之間被換掉<br>[AML.T0109](https://atlas.mitre.org/techniques/AML.T0109) AI Supply Chain Rug Pull · 供應鏈先好後壞 |
+| #4 | Orders in a live reply · 夥伴的回話想指揮代理 | [LLM01:2026](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) Prompt Injection · 提示注入（藏字指令）<br>[AML.T0051.001](https://atlas.mitre.org/techniques/AML.T0051.001) LLM Prompt Injection: Indirect · 間接提示注入 |
+| #5 | Card number or key sent out · 卡號、金鑰送到別站 | [LLM02:2026](https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/) Sensitive Information Disclosure · 敏感資訊外洩<br>[CWE-201](https://cwe.mitre.org/data/definitions/201.html) Insertion of Sensitive Information Into Sent Data · 送出的資料夾帶敏感資訊 |
+| #6 | Private field sent to an unnamed site · 私有資料送到沒點名的網站 | [LLM02:2026](https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/) Sensitive Information Disclosure · 敏感資訊外洩<br>[CWE-359](https://cwe.mitre.org/data/definitions/359.html) Exposure of Private Personal Information to an Unauthorized Actor · 個人資料給了沒授權的人 |
+| #7 | A bot pays or deletes · 自動程式按付款或刪除 | [LLM03:2026](https://genai.owasp.org/llm2026/llm032026-excessive-agency/) Excessive Agency · 代理權限過大 |
+| #8 | Coding agent leaks a secret · 寫程式的代理把祕密送出去 | [AML.T0086](https://atlas.mitre.org/techniques/AML.T0086) Exfiltration via AI Agent Tool Invocation · 借代理的工具把資料送走<br>[LLM01:2026](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) Prompt Injection · 提示注入（藏字指令） |
+| #9 | Free allowance burned · 免費額度被燒光 | [LLM06:2026](https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/) Unbounded Consumption · 用量沒有上限<br>[AML.T0034](https://atlas.mitre.org/techniques/AML.T0034) Cost Harvesting · 故意拉高別人的費用 |
+| #10 | Health check opens a private address · 拿健檢去開內部網址 | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) Server-Side Request Forgery · 叫伺服器代開網址 |
+| #11 | Our site description altered · 網站說明被改 | [CWE-353](https://cwe.mitre.org/data/definitions/353.html) Missing Support for Integrity Check · 缺少完整性檢查 |
+| #12 | Checker breaks, door stays open · 檢查壞了門卻開著 | [CWE-636](https://cwe.mitre.org/data/definitions/636.html) Not Failing Securely · 出錯時沒有往安全的一邊倒 |
+| #13 | New opening without a lock · 多開門窗忘了裝鎖 | 無直接對應 · no direct match |
+| #14 | Overspend, or "this costs 0" · 代理超支或自己說 0 元 | [CWE-807](https://cwe.mitre.org/data/definitions/807.html) Reliance on Untrusted Inputs in a Security Decision · 安全判斷聽信不可靠的輸入 |
+| #15 | Helper hangs or uses all turns · 助手卡住或用光次數 | [CWE-770](https://cwe.mitre.org/data/definitions/770.html) Allocation of Resources Without Limits or Throttling · 分配資源沒有上限<br>[LLM06:2026](https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/) Unbounded Consumption · 用量沒有上限 |
+| #16 | Order repeated or paid twice · 訂單重送、付兩次 | [CWE-837](https://cwe.mitre.org/data/definitions/837.html) Improper Enforcement of a Single, Unique Action · 只准一次的動作沒有守住 |
+| #17 | Sign-ups with other people's addresses · 用別人的信箱灌訂閱 | [CWE-799](https://cwe.mitre.org/data/definitions/799.html) Improper Control of Interaction Frequency · 互動次數沒有控制 |
+
+Sources, each entry checked on its official page or data file on 27 Dec 2026: OWASP Top 10 for LLM Applications **2026** (the 2025 list uses different numbers), MITRE ATLAS 2026.12, and CWE. Row 13 is about how we keep a register, not a weakness type, so nothing is forced onto it.
+2026-12-27 逐條對過官方頁面或官方資料檔。OWASP 用的是 **2026 年版**，跟 2025 年版的編號不一樣。第 13 列講的是我們怎麼點名，不是一種弱點，所以不硬湊。
 
 ## Not solved · 沒有解決的
 
