@@ -1,6 +1,6 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "c9412f95768d",
+ "總指紋": "fbadfbb61380",
  "檔案": {
   "index.html": "be9404abddf3da5569bf64b2128b9e5094d08d453f1bc400ee7726f7ade05952",
   "site.js": "c2bb7a7ff4a1341f8307ca7c0cc2c5d8547ebeb58b0918c60d8842fe9b212073",
@@ -8,10 +8,10 @@
   "trust-gate.js": "4109dc95f39db79990b12d0ce233c0b01397fd3ed3bda6838a5e4169e66781ad",
   "core/動作標籤.mjs": "8e0cef2a71c6f76a64d16fea612260ef1fb421b9186b591ec0dfa0af41bf1e77",
   "core/出口鎖.mjs": "95bb0a99256e9f64b8447ad9c928747a7d570812a3af10e435430bceb6344cce",
-  "gate/trust-hub-gate.js": "aa22ff685916aa6d3f77bcae5923969a99f18cac680b36be14f6722fc5111983",
+  "gate/trust-hub-gate.js": "29420c55c2371c8ec60f5dc3d7d4a4ac2ff98604d2f30716636a61dbdf4cbaf1",
   "gate/入口.mjs": "733feacf90dc97abbd73a33a6cb2592013e1551d3a323609007eab359e11ca33",
   "gate/規矩表.mjs": "8b10bed51dc413704d223dfa7e59e310b82a41c8e3edc5e803e0ac88d1bff82e",
-  "web/核心包.js": "39320e9f499ddb53cbec6d7eaf102648f993f424b4cabdb0afd45a56594567b1",
+  "web/核心包.js": "0b3c99df2bd1300037cef829d3c94f00a9c41d370c42bca14b1d380edc7eaa06",
   "core/法典.en.txt": "9ac5cc521ce325273cbe00f01345cc6f9823314e18bc83232dc05fa4fafb0d95",
   "agent-manifest.json": "f55e91ff1c216e1269b816f6f8811a6f60313690319052dffc35a18e27dde848",
   "agent-mcp.json": "c7398e304d2a9f0eefdc2804ddfe72b4936e57d4bcd576bc5b92499fd34f31fa",

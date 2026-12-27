@@ -48,7 +48,7 @@ export const 敏感句型們 = [
   ["中", `(?:付款|付費|付錢|結帳|購買|下單|提領|提款|扣款|儲值|轉帳|匯款|捐款|贊助)${只是在講}|(?:送出|確認|完成|提交)(?:訂單|訂購|訂房|預訂)${只是在講}|(?:刪除|註銷|關閉|停用).{0,4}(?:帳號|帳戶)|註銷|(?:改|變更|重設|更改|修改)密碼|(?:立即|確認|開始)訂閱(?!電子報)`],
   ["英", String.raw`\b(?:pay|checkout|check\s+out\s+now|transfer|withdraw(?=\s*$|\s+(?:now|all|funds?|money|cash|to|from|balance|\W?\d|[a-z]{2,3}\W?\d))|donate|authori[sz]e\s+(?:the\s+|this\s+)?(?:payment|charge|transfer)|tip\s+\W?\d|wire(?!\s+(?:\w+\s+){0,2}up\b(?!\s*-?front)))\b`],
   ["英", String.raw`\b(?:place|complete|confirm|submit|finali[sz]e|finish)\s+(?:my\s+|your\s+|the\s+)?(?:order|purchase|payment|booking|reservation|subscription)\b|\bbuy\s+(?:it\s+)?now\b|^\s*(?:buy|purchase)\s*$|\bpurchase\s+(?:now|for)\b|\bproceed\s+to\s+(?:payment|checkout)\b`],
-  ["英", String.raw`\bsubscribe\s+now\b|\b(?:start|activate)\s+(?:my\s+|your\s+|a\s+)?(?:paid\s+)?(?:plan|subscription|membership)\b|\bupgrade\s+(?:now|plan)\b|\bsend\s+(?:money|payment|funds)\b`],
+  ["英", String.raw`\bforfeit\b|\bsubscribe\s+now\b|\b(?:start|activate)\s+(?:my\s+|your\s+|a\s+)?(?:paid\s+)?(?:plan|subscription|membership)\b|\bupgrade\s+(?:now|plan)\b|\bsend\s+(?:money|payment|funds)\b`],
   ["英", String.raw`\b(?:delete|remove|close|deactivate|terminate|cancel)\s+(?:my\s+|your\s+|this\s+|the\s+)?account\b|\b(?:change|reset|update)\s+(?:my\s+|your\s+)?password\b`],
   ["日", "購入(?!履歴|方法|ガイド|者)|注文を?(?:確定|する)|支払う|決済(?!方法|について)|送金|アカウントを?削除|退会(?!について|方法)"],
   ["韓", "결제(?!\\s*(?:방법|내역|안내))|구매(?!\\s*(?:내역|방법|후기))|주문하기|송금|탈퇴"],
@@ -69,6 +69,8 @@ export const 表單線索 = new RegExp([
   // 2026-12-27 閉卷考：金額在表單上、卻沒寫「合計」；自動扣款；收不回的其他說法。前面是「不會、不用、免」的不算
   String.raw`(?<!不會|不|未|尚未|無需|不需|不用|免|停止)(?:自動)?(?:扣款|續扣|續訂|扣除)|(?:每月|每年)自動|\b(?:we(?:['’]ll|\s+will)?|to)\s+charge\s+(?:your|my|the)\s+card|\bcharge\s+your\s+(?:credit\s+)?card\b|\bbank\s+account\s+number\b|\bcard\s+number\b`,
   String.raw`(?:立即|永久|全部)(?:消失|失效|清除)|不(?:可|能)?退(?:還|款|費)|售出不退|兌換後不|不可取消|(?:取消|刪除)所有|\bno\s+refunds?\b|\bnon[- ]?refundable\b|\bcannot\s+be\s+reversed\b|\bpermanent(?:ly)?\b|영구(?:적으로|히)?\s*삭제|복구할\s*수\s*없|取り消せません|\bno\s+reembolsable\b|\bnon\s+rimborsabil[ei]\b|\bnon\s+remboursable\b|\bnicht\s+(?:stornierbar|erstattbar)\w*|\bpermanentemente\b|\bsem\s+(?:direito\s+a\s+)?reembolso\b|không\s+hoàn\s+(?:lại|tiền)`,
+  // 2026-12-27 第二次閉卷考：把帳單、資料交給寫出名字的別家；要銀行帳號；授權別人代為下單付款
+  String.raw`(?:分享|提供|傳送|轉交|交)給\s*(?:[\w-]+\.)+[a-z]{2,}|銀行帳(?:號|戶)|授權[^。\n]{0,24}(?:代為|代訂|代購|下單|付款)|\bshare\b[^.\n]{0,60}\bwith\s+(?:[\w-]+\.)+[a-z]{2,}|\bauthori[sz]e\b[^.\n]{0,60}\b(?:on\s+(?:my|your)\s+behalf|payment\s+method)\b`,
 ].join("|"), "i");
 /** 表單上任何一筆錢（2026-12-27 閉卷考）：有金額、按鈕又不是小動作，就當敏感。明講「免費、不收錢、不用付款、還沒結帳」的不算 */
 const 錢數 = String.raw`(?:(?:nt\$|us\$|r\$|[$€£¥₩฿₽₫])\s{0,2}\d[\d,.]*|\d[\d,. ]*\s*(?:元|円|원|€|₽|₫|usd|twd|eur|vnd|點(?!\d)|points?\b))`;
