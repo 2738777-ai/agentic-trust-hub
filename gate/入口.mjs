@@ -12,7 +12,7 @@ export const VERSION = "1.0.0";
 export const DEFAULT_LAW = 預設法典;
 
 const 英文格 = { 綠: "GREEN", 黃: "YELLOW", 待審: "REVIEW", 拒: "DENY" };
-const 英文原因 = { 法典: "law", 掉包: "bait-and-switch", 讀不到: "unreadable", 回話: "reply", 動作說明: "live-actions", MCP: "live-service" };
+const 英文原因 = { 法典: "law", 掉包: "bait-and-switch", 讀不到: "unreadable", 回話: "reply", 動作說明: "live-actions", MCP: "live-service", 出口: "exit-lock", 動作結果: "action-result" };
 const 標籤回報 = (r) => ({ reason: "action-label", allowed: true, action: r.動作, was: r.原標 === "沒標" ? "unset" : r.原標, now: "irreversible" });   // 規矩 19
 
 /** 規矩 8：認得的官方執行程式才裝；不認得就關掉別站呼叫 */
@@ -52,6 +52,10 @@ function 寫狀態(元素, x) {
       ? `Universal Socket blocked ${x.partner} at ${x.host}: the files it would run are not the files it checked.`
       : x.reason === "reply"
       ? `Universal Socket held back the reply from ${x.partner} at ${x.host}.`
+      : x.reason === "exit-lock"
+      ? `Universal Socket did not send a message to ${x.host}: it held a card, account, ID number or key.`
+      : x.reason === "action-result"
+      ? `Universal Socket held back the result of an action at ${x.host}.`
       : x.reason === "live-service"
       ? `Universal Socket held back a tool or a result from ${x.host}.`
       : x.reason === "unreadable"
