@@ -1,0 +1,21 @@
+# 補題驗收：合併申請有動到補題，就把它守的線一條一條剪掉，看它會不會叫。全部算數才綠。
+name: 補題驗收
+on:
+  pull_request:
+    paths: ["tests/補題/**", "tools/剪線機.cjs", "tests/剪線機.mjs"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 每一題守的線都剪一次
+        run: node --expose-internals tools/剪線機.cjs 驗
+      - name: 假題一種都不准算
+        run: node tests/剪線機.mjs

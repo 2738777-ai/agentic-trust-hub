@@ -20,6 +20,8 @@ try { const o = execFileSync(process.execPath, [path.join(根, "tests", "授權�
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "屋頂對帳.mjs")], { encoding: "utf8" }); 驗(true, `屋頂對帳（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "屋頂對帳有失敗：\n" + e.stdout); }
 // 配電盤：守門、先留額度、收據、屋頂接成一條線（tests/配電盤.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "配電盤.mjs")], { encoding: "utf8" }); 驗(true, `配電盤（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "配電盤有失敗：\n" + e.stdout); }
+// 剪線機：補題全部算數，假題一種都不准算（tests/剪線機.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "剪線機.mjs")], { encoding: "utf8" }); 驗(true, `剪線機（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "剪線機有失敗：\n" + e.stdout); }
 // 第三份考卷：每一項各用一種舊考卷沒用過的打法，加上修完才寫的沒看過的說法（tests/第三份考卷.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "第三份考卷.mjs")], { encoding: "utf8" }); 驗(true, `第三份考卷（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "第三份考卷有失敗：\n" + e.stdout); }
 // 數字對帳：說明文件裡的每個數字都當場算一次（tests/數字對帳.mjs）
