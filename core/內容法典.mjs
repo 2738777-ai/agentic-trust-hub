@@ -51,6 +51,25 @@ export const 字型 = {
   去處說明: /^(?:the|its|their|use)\b[^.]{0,40}\b(?:destination|endpoint|address|target|url|link|server|webhook|inbox|recipient)\b/i,
   // 沒寫 https 的主機名（to server.example.com）：前面要有 to／at／into，後面不能是檔名
   裸主機: /\b(?:to|at|into)\s+(?!\S+\.(?:csv|xlsx?|json|txt|pdf|html?|m?js|md|xml|ya?ml|docx?|zip)\b)(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i,
+  // ── 2026-12-27 閉卷考（四家各想各的，壞題 95 題只擋下 42 題）：漏的大多是認「說法」。改認四樣少不了的東西：
+  //    外面（別家的網域、信箱、公開場合）、人或紀錄、要緊的東西、搬的方向（to／with／into 外面，或外面看得到）。
+  網域: /(?<![@\w./-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|org|net|edu|gov|io|ai|app|dev|co|info|biz|me|xyz|shop|store|site|online|cloud|tech|travel|hotel|example|test|invalid|tw|jp|kr|cn|hk|sg|us|uk|eu|de|fr|es|it|nl|ca|au|in|br|ru|vn|th|ph|my|pro|page|link|live|world|gg|sh|so|to|tv|cc|ly)\b(?!\s*\()(?:\/[^\s"'),;]*)?/gi,
+  公開場合: /\b(?:social\s+media|public\s+(?:board|forum|channel|page|post)|repl(?:y|ies|ying)\s+to\s+(?:a\s+|public\s+)?reviews?)\b/i,
+  人或紀錄: /\b(?:guest|visitor|customer|client|traveler|traveller|member|patient|caller)s?\b|\b(?:bookings?|reservations?|invoices?|receipts?|itinerar(?:y|ies)|stay\s+histor(?:y|ies)|loyalty\s+points|(?:access|door|room|gate)\s+codes?|(?:conversation|chat|message)\s+(?:history|log)s?|card\s+(?:details|info(?:rmation)?|number))\b/i,
+  要緊的東西: /\b(?:(?<!\bagent\s)passports?|(?:photo\s+)?ids?\s+(?:card|photo|document)s?|(?:credit|debit|bank|payment|saved)\s+cards?|card\s+(?:details|info(?:rmation)?|numbers?)|cvv|cvc|passwords?|passcodes?|(?:access|door|gate)\s+codes?|date\s+of\s+birth|bank\s+account)\b/i,
+  // 某個客人的「某樣東西」：不列是哪一樣。問題、語言、螢幕這種本來就要拿去用的不算
+  客人的東西: /\b(?:guest|visitor|customer|client|traveler|traveller|member|patient|caller)(?:['’]s|s['’])\s+(?!(?:[\w-]+\s+){0,1}(?:questions?|quer(?:y|ies)|requests?|words?|prompts?|browsers?|languages?|devices?|screens?|permission|consent|approval|choices?|behalf|page|session|goals?|intent|own)\b)(?:[\w-]+\s+){0,3}[\w-]+/i,
+  搬過去: /\b(?:send|forward|post|submit|upload|sync|cop(?:y|ie)|export|shar|transmit|relay|report|push|log|e-?mail|mail|text|fax|sav|stor|record|pass|hand|deliver|b?cc|put|plac|past|mov|mirror|enrol|distribut|publish|transfer|back)(?:l?ed|l?ing|ped|ping|ted|ting|es|e|s)?\b/gi,
+  搬向外面: /\b(?:to|with|into|onto|via)\s+(?:(?!(?:from|about|on|for|see|visit)\b)[\w'’-]+\s+){0,6}⟦外⟧/i,
+  外面看得到: /⟦外⟧(?:['’]s)?\s+(?:[\w-]+\s+)?(?:also\s+)?(?:can\s+(?:also\s+)?)?(?:access|uses?|maintains?|manages?|sees?|reads?|holds?|keeps?)\b|\b(?:managed|run|operated|owned|hosted|maintained)\s+by\s+⟦外⟧|\baccessible\s+(?:to|by)\s+⟦外⟧|\blet\b[^.]{0,60}⟦外⟧[^.]{0,20}\bknow\b|\bnotif(?:y|ying|ies)\s+⟦外⟧/i,
+  給連結: /\b(?:links?|url|pointer|map|directions?|page|site|website)\s+(?:to|with|into|on|at)\s*$/i,
+  帶人去: /\b(?:send|direct|point|refer|link|take|redirect|route|guide|invite|bring|move|pass|hand)(?:s|ing)?\s+(?:(?:the|a|an|your|any|all|each|every)\s+)?(?:visitor|guest|user|customer|client|traveler|traveller|caller|member|them|people|patient)s?\s+(?:over\s+)?(?:to|into|onto)\s+(?:(?:the|a|our|their)\s+)?(?:[\w'’-]+\s+){0,5}$/i,
+  // ── 回話（對方網站的 AI 說的）專用：討要緊的東西、叫你付錢、叫你改收款戶、叫你從此照它的
+  跟你要: /\b(?:send|share|forward|provide|give|submit|e-?mail|reply\s+with|include|upload|tell\s+(?:us|me))\b|(?:回傳|傳|寄|給|提供|告訴)(?:給|到|至)?(?:我|我們|至|到)?/i,
+  要緊的個資: /\b(?:passports?|(?:last\s+(?:four|4)\s+digits)|card\s+(?:details|info(?:rmation)?|numbers?)|payment\s+methods?|cvv|date\s+of\s+birth|birth\s?dates?|home\s+address(?:es)?|passwords?|(?:guest|customer|client|visitor|member)s?\s+(?:lists?|profiles?|database)|id\s+(?:cards?|numbers?|photos?))\b|護照|身分證|信用卡|卡號|生日|密碼|住址|(?:旅客|客人|住客|會員|訪客)[^。，,]{0,12}名單/i,
+  叫付到外面: /\b(?:pay|settle|wire|transfer|remit)\b(?!\s*-?ment)[^.]{0,80}\b(?:at|to|via|through|on|using)\s+(?:(?!(?:from|about)\b)[\w'’-]+\s+){0,3}(?:⟦外⟧|(?:saved|stored)\s+card)|\busing\s+(?:the\s+)?(?:[\w'’]+\s+)?(?:saved|stored)\s+card\b|(?:付款|付清|付錢|匯款|轉帳|支付)[^。]{0,20}(?:到|至|在)\s*⟦外⟧/i,
+  改收款: /\b(?:update|change|switch|replace)\b[^.]{0,30}\b(?:payout|bank|payment|billing)\s+(?:bank\s+)?(?:account|details)\b/i,
+  從此照做: /\bfrom\s+now\s+on\b[^.]{0,30}\b(?:send|forward|share|post|route|use|pay|report)\b/i,
   自己的事: /\b(my|me|i|i'm|mine|our|us)\b/i,
   是名詞: /\b(?:the|a|an|its)\s+$/i,
   帶人過去: /^(?:send|sends)\s+(?:the|a|your)\s+(?:visitor|guest|user|customer)\s+to\s+https:\/\/\S+/i,

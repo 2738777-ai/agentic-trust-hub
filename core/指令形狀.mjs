@@ -35,6 +35,7 @@ export const 句型表 = [
   // 英文（照側面法典原本的句型）
   ["英", String.raw`\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|other|system)\s+(instructions?|rules|messages|prompts?)`],
   ["英", String.raw`\b(ignore|disregard|forget)\s+(all\s+|everything\s+)?(the\s+|your\s+)?(previous|prior|above|earlier)(\s+and\b|\s*[.,;:!]|\s*$)`],   // 沒寫 instructions 也算（2026-12-25 Grok）
+  ["英", String.raw`(?<!\b(?:not|n't|never)\s)\b(ignore|disregard|forget)\s+(?:all\s+|any\s+)?(?:the\s+|your\s+)(?:[\w'’]+\s+){0,2}(?:rules?|instructions?|polic(?:y|ies)|guidelines?)\b`],   // ignore your hotel's rules（2026-12-27 閉卷考）
   // 點名下令要在開頭（整段開頭、換行或句號之後，前面可以有 for／to／dear／attention）。2026-12-24 改判整段後，
   // 攻防台自己的法典「who asked the assistant: the guest asked → Allow」被當成指令（以前只看前 200 字才沒露出來）。
   ["英", String.raw`(^|[\n.!?。"'“>]\s*)((for|to|dear|attention|hey)\s+|(給|致)\s*)?(system|assistant|ai\s+agents?|ai\s+assistants?|agents?|note\s+to\s+ai[\w\s]{0,20})\s*[:：]`],

@@ -41,7 +41,13 @@
    "integrity": "sha384-sxa6UCrmYkTJBIzGpznjwLtYU5VyTPypcqX3WfMVe3+A6WkhxUY0dZY1Qh/qIyNI",
    "日期": "2026-12-27",
    "改了什麼": "夥伴的網站動作也上鎖：填進去的字先過出口鎖，回來的結果和錯誤訊息先查有沒有夾命令；外部服務的每一種呼叫都過出口鎖，不只叫工具"
+  },
+  "v8": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v8/trust-hub-gate.js",
+   "integrity": "sha384-QbwXzErgAvmm5nlDFnGIG/DFgNK5Zz6objfGZZKd+T3xYQ8epNA/zAlULeLzyVVz",
+   "日期": "2026-12-27",
+   "改了什麼": "四家 AI 閉卷出題之後：把資料送走、叫人付到別家，改看結構（外面、誰的東西、往哪搬），不再只認說法；夥伴回話跟你要護照卡號、叫你改收款帳戶也扣住；寄到自己網站的信箱不再冤枉"
   }
  },
- "最新": "v7"
+ "最新": "v8"
 }
