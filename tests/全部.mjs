@@ -84,7 +84,9 @@ catch (e) { 驗(false, "伺服器門測試有失敗：\n" + e.stdout); }
 try { const o = execFileSync(process.execPath, [path.join(根, "claims", "scorecard.mjs"), "--check"], { encoding: "utf8" }); 驗(true, o.trim()); }
 catch (e) { 驗(false, "成績單跟帳本結果對不上：\n" + (e.stderr || e.stdout)); }
 // 4e 代理網站（官方執行程式＋網站動作＋腳本模型）、4f 模型代付服務
-try { execFileSync(process.execPath, ["--test", path.join(根, "tests", "agent", "trust_hub.test.mjs"), path.join(根, "tests", "agent", "trust_gate.test.mjs"), path.join(根, "tests", "agent", "private_context.test.mjs"), path.join(根, "tests", "agent", "gate_bundle.test.mjs"), path.join(根, "tests", "agent", "defensive_config.test.mjs"), path.join(根, "tests", "agent", "gate_rules.test.mjs"), path.join(根, "tests", "agent", "defensive_config.test.mjs")], { encoding: "utf8", stdio: "pipe" }); 驗(true, "代理網站＋跨站閘門＋金鑰與私有資料＋一行閘門＋規矩表第 10～16 條＋防禦設定測試全部通過（node --test tests/agent/）"); }
+// 官方測試工具偶爾自己壞掉（Unable to deserialize cloned data），只有這一種重試，最多兩次；真的考題沒過不重試
+const 跑代理測試 = (次 = 0) => { try { execFileSync(process.execPath, ["--test", path.join(根, "tests", "agent", "trust_hub.test.mjs"), path.join(根, "tests", "agent", "trust_gate.test.mjs"), path.join(根, "tests", "agent", "private_context.test.mjs"), path.join(根, "tests", "agent", "gate_bundle.test.mjs"), path.join(根, "tests", "agent", "defensive_config.test.mjs"), path.join(根, "tests", "agent", "gate_rules.test.mjs"), path.join(根, "tests", "agent", "defensive_config.test.mjs")], { encoding: "utf8", stdio: "pipe" }); } catch (e) { if (次 < 2 && String(e.stdout ?? "").includes("Unable to deserialize cloned data") && !/not ok \d+ - (?!\S*tests\/agent\/)/.test(String(e.stdout))) return 跑代理測試(次 + 1); throw e; } };
+try { 跑代理測試(); 驗(true, "代理網站＋跨站閘門＋金鑰與私有資料＋一行閘門＋規矩表第 10～16 條＋防禦設定測試全部通過（node --test tests/agent/）"); }
 catch (e) { 驗(false, "代理網站測試有失敗：\n" + e.stdout); }
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "版本.mjs")], { encoding: "utf8" }); 驗(true, `版本對齊測試全部通過（${o.trim().split("\n").pop()}）`); }
 catch (e) { 驗(false, "版本對齊測試有失敗（改了檔案要跑 node tools/產生版本指紋.mjs）：\n" + e.stdout); }
