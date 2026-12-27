@@ -20,6 +20,7 @@
 //
 //   規矩 20  夥伴的檔案太久沒回、太大，都當讀不到＝擋下。
 //   規矩 21  signedPartners 的網址差一條斜線、大小寫、空白都算同一個；看不懂就停下來講。
+//   規矩 22  要送給別站的字，先過出口鎖：卡號、銀行帳號、身分證字號、金鑰，看到就整包不送（core/出口鎖.mjs）。
 //   規矩 10～19 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單、回話、即時送來的說明、動作標籤），
 //           每一條都有測試 tests/agent/gate_rules.test.mjs。
 //
@@ -28,6 +29,7 @@ import { parseHocon } from "./runtime/hocon.js";
 import { filterConfig } from "./runtime/kernel.js";
 import { resolveUrl } from "./runtime/remote.js";
 import { 守標籤 } from "./core/動作標籤.mjs";
+import { 不能送 } from "./core/出口鎖.mjs";
 
 const 核心網址 = new URL("./web/核心包.js", import.meta.url).href;
 const 放行 = new Set(["綠", "黃"]);
@@ -204,7 +206,9 @@ export function 安裝閘門(engine, { 載入核心 = () => import(核心網址)
       const sly = request?.sly_data && typeof request.sly_data === "object" ? request.sly_data : {};
       const 送 = Object.fromEntries(Object.entries(sly).filter(([k]) => 准.has(k)));
       回報?.({ 查, 擋下: false, 私有資料: { 送出: Object.keys(送), 拿掉: Object.keys(sly).filter((k) => !准.has(k)) } });
-      return 原invoke({ ...request, sly_data: 送 }, 選項).then((果) => 過濾回話(果, { 核, 查, 回報 }));   // 規矩 17
+      const 出 = { ...request, sly_data: 送 }, 出碼 = 不能送(出);                                // 規矩 22
+      if (出碼) { 回報?.({ 查, 擋下: true, 原因: "出口", 出口碼: 出碼 }); return Promise.resolve({ text: 沒送出(出碼, `partner '${查.網路名}' at ${new URL(查.來源).host}`), presentation: null }); }
+      return 原invoke(出, 選項).then((果) => 過濾回話(果, { 核, 查, 回報 }));   // 規矩 17
     };
     已放行.set(鍵, 查.指紋);
     回報?.({ 查, 擋下: false });
@@ -229,6 +233,9 @@ function 查動作說明(engine, origin, 名, 核) {
   const 列 = engine.actions?.catalog?.({ base: origin, network: 名 }) ?? [];
   try { return 核.查回話(列.flatMap((a) => 收字([a.name, a.description, a.inputSchema]))); } catch { return "UNREADABLE"; }
 }
+/** 規矩 22：擋在出口。話是說給模型和使用者聽的，不重複那串號碼 */
+const 出口名 = { CARD_NUMBER: ["a card number", "卡號"], BANK_ACCOUNT: ["a bank account number", "銀行帳號"], NATIONAL_ID: ["a national ID number", "身分證字號"], SECRET_KEY: ["a secret key", "金鑰"], UNREADABLE: ["something the socket could not read", "看不懂的東西"] };
+const 沒送出 = (碼, 給誰) => 雙語(`Universal Socket did not send this message to ${給誰}: it contains ${出口名[碼][0]}. Nothing left this site. Tell the visitor, and ask them to remove it. Do not repeat the number.`, `萬用插座沒有送出：裡面有${出口名[碼][1]}。`);
 const 守過 = new WeakMap();
 function 守MCP(client, 網址, { 載入核心, 回報 }) {
   if (!client || typeof client.listTools !== "function") return client;
@@ -243,6 +250,7 @@ function 守MCP(client, 網址, { 載入核心, 回報 }) {
     return 留;
   };
   守.callTool = async (...a) => {
+    const 出碼 = 不能送(a); if (出碼) { 報(出碼); return 沒送出(出碼, `service ${網址.host}`); }        // 規矩 22
     let 果, 錯; try { 果 = await client.callTool(...a); } catch (e) { 錯 = e; }   // 錯誤訊息也是對方寫的字
     const 碼 = await 看([錯 ? String(錯?.message ?? 錯) : 果]);
     if (!碼) { if (錯) throw 錯; return 果; }

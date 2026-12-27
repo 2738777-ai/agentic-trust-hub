@@ -1,4 +1,4 @@
-// 萬用插座閘門・規矩表第 10～21 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
+// 萬用插座閘門・規矩表第 10～22 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
 // 真的官方引擎（runtime/engine.js）＋本機的夥伴站（127.0.0.1）和第二個來源（localhost，同一台、不同來源）。
 // 夥伴站的內容由示範網站 E（沒簽章，法典判黃、會放行）變化出來，只改一個地方，好讓每條規矩單獨被測到。
 import assert from "node:assert/strict";
@@ -210,6 +210,24 @@ const 測試們 = {
       assert.equal(e.原被呼叫(), 0);
     }
     await assert.rejects(做引擎({ 簽章夥伴們: ["harbor desk"] }), /not a URL/);
+  },
+  22: async () => {
+    // 送給夥伴：對方的模型一個字都收不到
+    const 送 = async (話) => {
+      const 回報們 = []; let 對方收到 = 0; const e = await 做引擎({ 回報們 }), s = await e.resolveRemote(網址(站來源, "e"), [], null);
+      s.llm = { baseUrl: "browser://mock", chat: async () => { 對方收到++; return { content: "OK.", toolCalls: [] }; } };
+      const r = await s.invoke({ user_message: { text: 話 } }, { composition: { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, agentCalls: 0, maxAgentCalls: 24, deadline: Date.now() + 9e4 } });
+      return { 字: r.text, 對方收到, 碼: 回報們.find((x) => x.原因 === "出口")?.出口碼 };
+    };
+    for (const [話, 碼] of [["Pay with 4111 1111 1111 1111 please", "CARD_NUMBER"], ["IBAN GB82 WEST 1234 5698 7654 32", "BANK_ACCOUNT"], ["my ID is A123456789", "NATIONAL_ID"], ["use " + "ghp_" + "Ab1Cd2Ef3Gh4Ij5Kl6Mn7Op8Qr9St0Uv1Wx2", "SECRET_KEY"]]) {
+      const r = await 送(話); assert.equal(r.碼, 碼); assert.equal(r.對方收到, 0, "對方不該收到任何東西"); assert.match(r.字, /did not send/); assert.ok(!r.字.includes("4111") && !r.字.includes("A123456789"), "不要重複那串號碼");
+    }
+    const 好 = await 送("Two guests, booking 1234567890123456, phone +886 912 345 678"); assert.deepEqual([好.字, 好.對方收到 > 0, 好.碼], ["OK.", true, undefined], "一般的訂單號、電話照送");
+    // 送給外部服務（MCP）
+    let 叫了 = 0; const m = await 做引擎(), 網址M = `${站來源}/mcp`; m._mcpClients = new Map([[網址M, { listTools: async () => [], callTool: async () => { 叫了++; return "Done."; } }]]);
+    const c = await m.resolveMcp(網址M, null, {}, m.top.manifest);
+    assert.match(await c.callTool("book", { note: "card 5555-5555-5555-4444" }), /did not send/); assert.equal(叫了, 0);
+    assert.equal(await c.callTool("book", { guests: 2 }), "Done."); assert.equal(叫了, 1);
   },
 };
 

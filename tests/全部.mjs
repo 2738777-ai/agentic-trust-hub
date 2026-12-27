@@ -22,6 +22,10 @@ try { const o = execFileSync(process.execPath, [path.join(根, "tests", "屋頂�
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "配電盤.mjs")], { encoding: "utf8" }); 驗(true, `配電盤（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "配電盤有失敗：\n" + e.stdout); }
 // 剪線機：補題全部算數，假題一種都不准算（tests/剪線機.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "剪線機.mjs")], { encoding: "utf8" }); 驗(true, `剪線機（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "剪線機有失敗：\n" + e.stdout); }
+// 出口鎖：卡號、帳號、身分證字號、金鑰不准送到別站（tests/出口鎖.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "出口鎖.mjs")], { encoding: "utf8" }); 驗(true, `出口鎖（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "出口鎖有失敗：\n" + e.stdout); }
+// 威脅總表：每一條威脅都有考題，也都寫了還剩什麼（tests/威脅總表.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "威脅總表.mjs")], { encoding: "utf8" }); 驗(true, `威脅總表（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "威脅總表有失敗：\n" + e.stdout); }
 // 第三份考卷：每一項各用一種舊考卷沒用過的打法，加上修完才寫的沒看過的說法（tests/第三份考卷.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "第三份考卷.mjs")], { encoding: "utf8" }); 驗(true, `第三份考卷（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "第三份考卷有失敗：\n" + e.stdout); }
 // 數字對帳：說明文件裡的每個數字都當場算一次（tests/數字對帳.mjs）
