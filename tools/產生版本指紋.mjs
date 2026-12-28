@@ -15,6 +15,7 @@ export const 網站檔們 = [
   "index.html", "site.js", "site-actions.js", "trust-gate.js", "core/動作標籤.mjs", "core/出口鎖.mjs", "core/看門鈴.mjs",
   "gate/trust-hub-gate.js", "gate/入口.mjs", "gate/規矩表.mjs",
   "web/核心包.js", "core/法典.en.txt",
+  "inside.html", "web/坐進去.mjs", "web/坐進去帳.mjs", "web/坐進去.css",   // 首頁第一屏：裡面真的跑兩道關
   "agent-manifest.json", "agent-mcp.json", "links.json", "trust_hub.network.json",
   ...執行程式,
 ];

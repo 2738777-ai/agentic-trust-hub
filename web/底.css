@@ -9,7 +9,7 @@
   color-scheme: dark;
 }
 html { min-height: 100%; background: radial-gradient(800px 420px at 50% -160px, #172433, var(--全底)) no-repeat var(--全底); }
-body { background: transparent; color: var(--全字); }
+body { background: transparent; color: var(--全字); overflow-x: clip; }
 
 /* 第一屏：一句話、一顆金色大鈕（跟攻防台同一顆） */
 .首屏 { min-height: calc(100vh - 73px); min-height: calc(100svh - 73px); display: flex; flex-direction: column; }
@@ -95,9 +95,19 @@ body { background: transparent; color: var(--全字); }
 .二選一 small { display: block; font-size: 13px; font-weight: 400; color: var(--全次字); }
 .代理列 { text-align: center; margin: 10px 0 0; font-size: 14px; color: var(--全次字); } .代理列 .輕鈕 { color: var(--全藍); font-size: 14px; padding: 8px 4px; }
 @media (min-width: 900px) {
-  /* 電腦：左邊臉、右邊路，一個畫面看完 */
+  /* 電腦：舞台滿版；底下左邊三步驟、右邊插頭區 */
   .首頁:has(.一條路) { max-width: 1120px; }
-  .首屏:has(.一條路) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto auto; column-gap: 56px; align-items: center; }
-  .首屏:has(.一條路) > .頂列, .首屏:has(.一條路) > .全場列, .首屏:has(.一條路) > .代理列, .首屏:has(.一條路) > .輕列 { grid-column: 1 / -1; }
+  .首屏:has(.一條路) { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; column-gap: 56px; align-items: start; }   /* dense：插頭區補進三步驟右邊的空位 */
+  .首屏:has(.一條路) > .坐進去, .首屏:has(.一條路) > .站內列, .首屏:has(.一條路) > .三行, .首屏:has(.一條路) > .頂列, .首屏:has(.一條路) > .全場列, .首屏:has(.一條路) > .代理列, .首屏:has(.一條路) > .輕列 { grid-column: 1 / -1; }
   .首屏:has(.一條路) h1 { font-size: 32px; }
 }
+
+/* 第一屏：坐進去看。滿版寬；下面露一點，讓人知道還能往下 */
+.坐進去 { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: clamp(540px, calc(100svh - 34px), 920px); background: #20142b; }
+.坐進去 iframe { display: block; width: 100%; height: 100%; border: 0; }
+.坐題 { position: absolute; top: 0; left: 0; right: 0; padding: 14px 16px 0; text-align: center; pointer-events: none; text-shadow: 0 2px 12px #000a; }
+.坐題 button { pointer-events: auto; } .坐題 .頂列 { max-width: 1100px; margin: 0 auto; }
+.坐題 h1 { font-size: clamp(25px, 7vw, 42px); margin: 6px 0 2px; } .首屏 .坐題 .一句 { font-size: 16px; color: #e2cdbf; margin-bottom: 0; }
+.坐進去[data-who]:not([data-who=""]) .坐題 { display: none; }
+.三行 { list-style: none; margin: 22px 0 6px; padding: 0; display: grid; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--全次字); } .三行 b { color: var(--全字); }
+.插區 { margin-top: 34px; } .插區 h2 { margin: 0 0 6px; font-size: 22px; }

@@ -1,8 +1,8 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "7c31694aef76",
+ "總指紋": "d8a2eeae850e",
  "檔案": {
-  "index.html": "be9404abddf3da5569bf64b2128b9e5094d08d453f1bc400ee7726f7ade05952",
+  "index.html": "ef540f866327f982de6b7a3634bf032683b7ed5fcb4ddb6613d2ad1ddac32e8b",
   "site.js": "c2bb7a7ff4a1341f8307ca7c0cc2c5d8547ebeb58b0918c60d8842fe9b212073",
   "site-actions.js": "0877b46ac6925cac45b8bd259e670bdce8f290bf586f9d955ca3064d7a81c74a",
   "trust-gate.js": "af9e03c6a790d1b866cbc44187bffa8786f169a4f3387eb38bee6bd6833240d5",
@@ -14,6 +14,10 @@
   "gate/規矩表.mjs": "f2a571369b8ec935fdb4c24445e1a92e3e43a3fc843666bae7e2c3177753847e",
   "web/核心包.js": "0b3c99df2bd1300037cef829d3c94f00a9c41d370c42bca14b1d380edc7eaa06",
   "core/法典.en.txt": "9ac5cc521ce325273cbe00f01345cc6f9823314e18bc83232dc05fa4fafb0d95",
+  "inside.html": "9cf28f14298b85a483060ee95b7362a6cedcdeb93204b355adcacc7e52695cc0",
+  "web/坐進去.mjs": "bdc73d6e4a4a2ddcb350d4ae27b389be8af1b8a310ef38dec4aef8d2c64dcf3b",
+  "web/坐進去帳.mjs": "8529503b09c806cf28902f3c96c84eed3a65281494c2951ec6d305272b9bbdf8",
+  "web/坐進去.css": "d1c790aec6daee1177c7f28025d7d59d1d17efe1629acab9f341209921e1a355",
   "agent-manifest.json": "f55e91ff1c216e1269b816f6f8811a6f60313690319052dffc35a18e27dde848",
   "agent-mcp.json": "c7398e304d2a9f0eefdc2804ddfe72b4936e57d4bcd576bc5b92499fd34f31fa",
   "links.json": "3f837693d5cd15110b5744f8f2c610e14bb9543fb86d0def15e5964a1c896074",

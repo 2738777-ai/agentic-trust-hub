@@ -18,18 +18,18 @@
 <body>
 <main class="頁 首頁">
   <header class="首屏">
-    <div class="頂列"><span class="眉" data-字="標題">Universal Socket</span><button id="換語言" class="換語言" type="button" lang="zh-Hant">中文</button></div>
-    <div class="中段">
-      <h1 data-字="大標">Before your AI connects, plug the site in here</h1>
-      <p class="一句" data-字="一句">A checkpoint between websites and your AI. Hidden commands and swapped files stop here.</p>
-      <!-- 入口是一個動作：插頭是網站，插座是三個檢查加一部法典。燈號和判決都在你的瀏覽器裡當場算（web/插頭台.mjs） -->
-      <svg id="插頭圖" class="插頭圖" viewBox="0 0 360 388" role="group" data-標籤="插頭標籤" aria-label="The Universal Socket and five website plugs"></svg>
-      <div class="插說" aria-live="polite" aria-atomic="true">
-        <p id="插標" class="插標" data-字="插標">Tap a plug to try it</p>
-        <p id="插話" class="插話" data-字="插話">It powers on, or gets thrown out. The inn and the attacker are fake; the checks really run.</p>
-      </div>
-      <div id="插下步" class="插下步"></div>
+    <!-- 第一屏：坐進去看（inside.html）。換位子＝換誰的眼睛，靠近看＝看多深。做成小框，跟下面的助手、金鑰分開；大標留在這一頁，不會跑程式的工具也讀得到 -->
+    <div id="坐進去" class="坐進去">
+      <iframe src="inside.html" title="One purchase, three pairs of eyes: sit as the customer, the shop's site or the attacker" data-標籤="坐標籤"></iframe>
+      <div class="坐題"><div class="頂列"><span class="眉" data-字="標題">Universal Socket</span><button id="換語言" class="換語言" type="button" lang="zh-Hant">中文</button></div>
+      <h1 data-字="大標">One purchase, three pairs of eyes</h1>
+      <p class="一句" data-字="一句">Two websites' AIs are helping each other. One was tampered with.</p></div>
     </div>
+    <ul class="三行">
+      <li data-字="三行1"><b>What it is.</b> A lock that sits outside your site's AI. It checks the other site before connecting, and the order before paying.</li>
+      <li data-字="三行2"><b>How it does.</b> 1,239 test questions: 1,148 passed, 16 still fail. <a href="scorecard.html?lang=en">See them</a></li>
+      <li data-字="三行3"><b>What is real above.</b> The shops, the money and the fooled AI are scripted. The two gates really run in your browser.</li>
+    </ul>
 
     <ol class="一條路">
       <li><h2 data-字="路1">Be the attacker</h2>
@@ -43,6 +43,18 @@
     </ol>
 
     <a class="全場列" id="全場列" href="fleet.html" data-帶語言 data-字="全場列">We checked the public files of 284 contest sites (Dec 23) · 37 risky designs, 15 the socket can't read yet →</a>
+    <div class="中段 插區">
+      <h2 data-字="插區標">Look closer: what each check catches</h2>
+      <p class="一句" data-字="插區句">A checkpoint between websites and your AI. Hidden commands and swapped files stop here.</p>
+      <!-- 入口是一個動作：插頭是網站，插座是三個檢查加一部法典。燈號和判決都在你的瀏覽器裡當場算（web/插頭台.mjs） -->
+      <svg id="插頭圖" class="插頭圖" viewBox="0 0 360 388" role="group" data-標籤="插頭標籤" aria-label="The Universal Socket and five website plugs"></svg>
+      <div class="插說" aria-live="polite" aria-atomic="true">
+        <p id="插標" class="插標" data-字="插標">Tap a plug to try it</p>
+        <p id="插話" class="插話" data-字="插話">It powers on, or gets thrown out. The inn and the attacker are fake; the checks really run.</p>
+      </div>
+      <div id="插下步" class="插下步"></div>
+    </div>
+
     <p class="代理列"><span data-字="代理列">AI agents can work on this page too.</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">Watch the live agent test</button></p>
     <div class="輕列">
       <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">What else ▾</button>
