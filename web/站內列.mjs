@@ -15,7 +15,9 @@ for (const [頁, 中, 英, 段 = ""] of 路標們) {
   列.append(a);
 }
 // 動畫頁要在一個畫面裡看完，路標放頁尾；其他頁放最上面，並貼齊視窗邊（有的頁 body 有留白）
-if (在 === "show.html") { 列.classList.add("在底"); document.body.append(列); }
+const 坐 = document.getElementById("坐進去");   // 首頁第一屏留給轉盤，路標接在它下面（轉盤裡另有「全部頁面」）
+if (坐) { 列.classList.add("在中"); 坐.after(列); }
+else if (在 === "show.html") { 列.classList.add("在底"); document.body.append(列); }
 else {
   const 邊 = getComputedStyle(document.body);
   列.style.margin = `-${邊.paddingTop} -${邊.paddingRight} 12px -${邊.paddingLeft}`;

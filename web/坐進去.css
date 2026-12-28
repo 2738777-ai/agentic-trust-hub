@@ -1,0 +1,42 @@
+/* 坐進去看（inside.html）：首頁第一屏的轉盤 */
+:root{color-scheme:dark;--ink:#fff6ea;--soft:#e2cdbf;--red:#ff6a5e;--ok:#5fe3bb;--gold:#ffc861}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#20142b;color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Noto Sans CJK TC",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+:root[lang="en"] body{font-family:Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#台{touch-action:pan-y;position:fixed;inset:0;width:100%;height:100%;display:block}
+#框{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+body[data-who=hacker] #框{opacity:1;background:radial-gradient(ellipse 62% 48% at 50% 34%,transparent 78%,#0b0710 100%)}
+body[data-who=shop] #框{opacity:1;background:repeating-linear-gradient(90deg,#d8412f 0 46px,#fff1dc 46px 92px) top/100% 30px no-repeat}
+#幕{position:fixed;inset:0;background:#120a1a;opacity:0;pointer-events:none;transition:opacity .28s}#幕.黑{opacity:1}
+#頂{position:fixed;top:0;left:0;right:0;padding:14px 16px;text-align:center;pointer-events:none;text-shadow:0 2px 10px #0009}
+#頂 h1{margin:0;font-size:clamp(25px,7vw,40px);line-height:1.2;font-weight:800}#頂 p{margin:4px 0 0;color:var(--soft)}
+#回{position:fixed;top:12px;left:12px;padding:0 16px;border-radius:22px;background:#2b1b38e6;display:none}
+body[data-who] #回{display:block}body[data-who] #頂{padding:18px 18px 0 120px;text-align:right}body[data-who] #頂 h1{font-size:20px}body[data-who=shop] #回{top:40px}body[data-who=shop] #頂{padding-top:46px}
+#板{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,500px);padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:#2b1b38;border-radius:26px 26px 0 0;box-shadow:0 -14px 40px #0007}
+body[data-who=me] #板{background:#fff8ee;color:#2a1a24;width:min(90%,420px);border:7px solid #1a1220;border-bottom:0;border-radius:34px 34px 0 0}
+body[data-who=hacker] #板{background:#170c14;border:2px solid #ff6a5e88;border-bottom:0}
+body[data-who=shop] #板{background:#6d3f26;border-top:8px solid #8d5836}
+#板 h2{margin:0;font-size:23px;line-height:1.25}#板 p{margin:4px 0 0}
+.主{display:block;width:100%;margin-top:14px;min-height:54px;border-radius:16px;background:var(--gold);color:#2a1a10;font-weight:800;font-size:18px}
+body[data-who=hacker] .主{background:var(--red);color:#24060a}.主:disabled{opacity:.45;cursor:default}
+.列{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.列 a{flex:1 1 auto;display:grid;place-items:center;min-height:44px;padding:0 13px;border-radius:22px;background:var(--gold);color:#2a1a10;font-weight:800;text-decoration:none}.列 button{flex:1 1 auto;padding:0 13px;border-radius:22px;background:#ffffff1c;white-space:nowrap}
+body[data-who=me] .列 button{background:#eadbc9}.列 button[aria-pressed=true]{background:var(--red);color:#24060a;font-weight:800}
+.字條{font-size:17px;color:#ff9c92;font-weight:700}
+.開關{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:6px 14px;border-radius:16px;background:#4c2a18;text-align:left;font-weight:700}
+.開關 i{flex:none;width:58px;height:32px;border-radius:16px;background:#2a160c;position:relative;transition:background .2s}.開關 i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#cbb;transition:left .2s,background .2s}
+.開關[aria-checked=true] i{background:#1f8f70}.開關[aria-checked=true] i::after{left:30px;background:#dffff4}
+.好{color:var(--ok)}.壞{color:var(--red)}body[data-who=me] .好{color:#0a7a5a}body[data-who=me] .壞{color:#c02a20}
+.勾{margin-top:12px!important;font-weight:700}
+#轉{display:flex;gap:10px;align-items:center}#轉 button{flex:none;width:48px;border-radius:24px;background:#ffffff1c;font-size:22px}#轉 div{flex:1;text-align:center}
+.尺{display:flex;align-items:center;gap:12px;margin-top:14px}.尺 button{flex:none;min-width:96px;padding:0 16px;border-radius:22px;background:#ffffff24;font-weight:800}.尺 button:last-child{background:var(--gold);color:#2a1a10}.尺 button:disabled{opacity:.35}.尺 span{flex:1;display:flex;justify-content:center;gap:8px}.尺 i{width:10px;height:10px;border-radius:50%;background:#8886}.尺 i.亮{background:var(--gold)}
+body[data-who=me] .尺 button:first-child{background:#eadbc9}body[data-who=me] .尺 i.亮{background:#c98a1c}
+.比{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.比 div{padding:10px 14px;border-radius:14px;background:#5fe3bb26;border:2px solid #2fa583}.比 div+div{background:#ff6a5e22;border-color:var(--red)}.比 span{display:block;font-size:14px}.比 b{font-size:22px}
+.規{display:inline-block;margin-top:10px!important;padding:8px 14px;border-radius:12px;background:#0004;font-weight:800}body[data-who=me] .規{background:#eadbc9}
+a.主{display:grid;place-items:center;text-decoration:none}.字{min-height:32px;padding:0 4px;background:none;color:inherit;text-decoration:underline;font-size:14px}
+small{display:block;margin-top:10px;font-size:13px;color:var(--soft);text-align:center}body[data-who=me] small{color:#7a6258}
+@media(min-width:900px){#板{bottom:24px;border-radius:26px}body[data-who=me] #板{border-bottom:7px solid #1a1220;border-radius:34px}body[data-who=hacker] #板{border-bottom:2px solid #ff6a5e88}}
+#平{position:fixed;top:38%;left:0;right:0;text-align:center;padding:0 24px;color:var(--soft)}
+body[data-embed]:not([data-who]) #頂{display:none}   /* 嵌在首頁時，大標由首頁自己畫 */
+@media (max-height:640px){#板{padding:12px 16px}.主{margin-top:10px;min-height:48px}#板 h2{font-size:20px}}
