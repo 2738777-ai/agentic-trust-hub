@@ -3,7 +3,7 @@
 import { 是英文 } from "./語言.mjs";
 export const 路標們 = [
   ["index.html", "首頁", "Home"], ["arena.html", "打打看", "Attack"], ["health.html", "健檢", "Check"],
-  ["index.html", "法典", "Law", "#law"], ["guard.html", "防護", "Guard"], ["fleet.html", "全場", "Contest"],
+  ["index.html", "法典", "Law", "#law"], ["guard.html", "防護", "Guard"], ["doorlog.html", "看門", "Log"], ["fleet.html", "全場", "Contest"],
 ];
 const 在 = location.pathname.split("/").pop() || "index.html";
 const 列 = document.createElement("nav");
