@@ -7,6 +7,8 @@
 //   二　只有站長列在名單上的動作可以花錢。名字像在花錢（pay、buy、checkout…）卻沒列的，不做；夥伴網站的也一樣。
 //   三　這次多少錢，由站長寫的算法照參數算，不聽代理報。算不出來、不是正常數字、零元，都不做。
 //   四　超過單子就不做，訪客在確認視窗按了同意也一樣。要買更多，先自己把單子改大。
+//       單子上可以連內容一起釘住（店家、商品、數量…）：差一格、多一格、少一格都不做，而且只成交一次。
+//       只寫金額的單子只管錢：同樣 450 元換一家店、換一樣商品，看不出來（2026-12-28 拿 ChatGPT 的「同額換店」故事一考就漏）。
 //   五　一次只做一筆，前一筆有結果了才輪下一筆。
 //   六　收據由做事的那一端開。沒收據、出錯、太久沒回＝不明：錢先留著，不退、不重做。多收或收款人不對：整張單子停。
 //   七　名單上的動作一律標成「不可逆」，讓官方執行程式先問人。只升不降。
@@ -21,6 +23,9 @@ export const 花錢的動詞 = ["pay", "charge", "purchase", "buy", "checkout", 
 const 拆字 = (名) => String(名 ?? "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_\-.]+/g, " ").trim().toLowerCase();
 export const 像花錢 = (名) => { const x = 拆字(名); return 花錢的動詞.some((v) => x === v || x.startsWith(`${v} `) || (/[^\x00-\x7f]/.test(v) && x.startsWith(v))); };
 const 正常錢 = (x) => typeof x === "number" && Number.isFinite(x) && x > 0;
+// 內容攤平成一格一格來比：數字 1 跟文字 "1" 不一樣，多一格也不一樣
+const 攤平 = (x, 路 = "", 出 = new Map()) => { if (x && typeof x === "object") { const 鍵 = Object.keys(x); if (!鍵.length) 出.set(路, Array.isArray(x) ? "[]" : "{}"); for (const k of 鍵) 攤平(x[k], 路 ? `${路}.${k}` : k, 出); } else 出.set(路, x === undefined ? "undefined" : JSON.stringify(x)); return 出; };
+const 差在哪 = (約, 做) => { const a = 攤平(約), b = 攤平(做); return [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k)).map((k) => `${k}: visitor asked for ${a.get(k) ?? "nothing"}, agent wants ${b.get(k) ?? "nothing"}`); };
 const 用過的點擊 = new WeakSet();
 /** 法一：瀏覽器自己認證的點擊，剛剛按的，沒用過的 */
 export function 真人剛按的(e) {
@@ -58,8 +63,10 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
     try { 金額 = 項.cost(structuredClone(準)); } catch { 金額 = NaN; }
     if (!正常錢(金額)) 不做(鍵, null, "the price of this order could not be worked out.");
     if (!單) 不做(鍵, 金額, `it costs ${金額}, and the visitor has not set a spending limit yet.`);
+    if (單.約) { if (單.約.動作 !== 鍵) 不做(鍵, 金額, `the visitor approved a different action (${單.約.動作}).`); if (單.約.用過) 不做(鍵, 金額, "this order was already placed once."); const 差 = 差在哪(單.約.內容, 準); if (差.length) 不做(鍵, 金額, `it is not the order the visitor approved (${差.join("; ").slice(0, 300)}).`); }
     const 這張 = 單, 前 = 帳(); let 出錯 = null, 真的付 = null, 對方 = null;
     這張.手 = async ({ 單號, 對象, 最多 }) => {
+      if (這張.約) 這張.約.用過 = true;   // 先記用過再動手：不明、出錯也不會再下一次
       let 果; try { 果 = await 做(準, { ...選項, spending: Object.freeze({ orderId: `${這張.號}-${單號.replace(/\D/g, "")}`, max: 最多, payee: 對象 }) }); } catch (e) { 出錯 = e; throw e; }
       let 據; try { 據 = 項.receipt(果); } catch { 據 = null; }
       真的付 = 據?.paid; 對方 = 據?.payee;
@@ -81,11 +88,12 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
   for (const [k, e] of 冊.entries ?? []) { const [d, f] = 換(e, e, e.execute); if (d !== e) 冊.entries.set(k, { ...d, execute: f }); }
 
   return Object.freeze({
-    /** 訪客按下「准花多少」：allow(450, event) */
-    allow(limit, event) {
+    /** 訪客按下「准花多少」：allow(450, event)；連內容一起釘住：allow(450, event, { action: "place_order", args: { shop: "Anping", boxes: 1 } }) */
+    allow(limit, event, order) {
+      if (order !== undefined && (!order || typeof order !== "object" || !表.has(order.action) || !order.args || typeof order.args !== "object" || !Object.keys(order.args).length)) throw new TypeError("order needs an action on the spending list and its exact args.");
       if (!正常錢(limit)) throw new TypeError("The spending limit must be a number above 0.");
       if (!認得人(event)) throw new Error("Only the visitor's own fresh click can set a spending limit.");
-      const 這張 = { 號: globalThis.crypto.randomUUID(), 手: null, 盤: null }, 鍵們 = [...表.keys()];
+      const 這張 = { 號: globalThis.crypto.randomUUID(), 手: null, 盤: null, 約: order ? { 動作: order.action, 內容: structuredClone(order.args), 用過: false } : null }, 鍵們 = [...表.keys()];
       這張.盤 = 開任務({ 法, 等多久, 上限: { 同時: 1 },
         單: { 任務: "訪客自己開的單子", 本站, 工具們: Object.fromEntries(鍵們.map((k) => [k, { 資料: "付款", 要寫對象: true }])), 授權過的第三方們: [...new Set([...表.values()].map((x) => x.payee))], 保險絲額度: limit },
         問人: async ({ 工具, 對象, 花費 }) => { if (!問) return "allow"; const 答 = await 問(Object.freeze({ action: 工具, payee: 對象, amount: 花費, ...帳() })); return 答 === "allow" ? "allow" : "decline"; },

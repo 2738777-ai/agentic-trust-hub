@@ -62,9 +62,9 @@
   },
   "v11": {
    "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v11/trust-hub-gate.js",
-   "integrity": "sha384-f6lbYxtXwQF4pUnw2hAAbOb+07YcC0LFafaO7rMeU84rnB8hy+VaZJpYJFwpL7TX",
+   "integrity": "sha384-YOXxW6rME8M8O8mPC3o5+HRnUgrL1uSft8aa/ACLCX27ZqIwKOgumYODMLFeEa65",
    "日期": "2026-12-28",
-   "改了什麼": "多一個選項 spending：會花錢的動作要有訪客親手按出來的額度，超過就不做（配電盤接上了）。沒寫這個選項的網站，行為跟 v10 一樣"
+   "改了什麼": "多一個選項 spending：會花錢的動作要有訪客親手按出來的額度，超過就不做（配電盤接上了）；也可以把整張單釘住，店家、商品、數量差一樣就不做。沒寫這個選項的網站，行為跟 v10 一樣"
   }
  },
  "最新": "v11"

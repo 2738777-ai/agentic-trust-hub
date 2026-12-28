@@ -7,7 +7,7 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v11/trust-hub-gate.js":"sha384-f6lbYxtXwQF4pUnw2hAAbOb+07YcC0LFafaO7rMeU84rnB8hy+VaZJpYJFwpL7TX"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v11/trust-hub-gate.js":"sha384-YOXxW6rME8M8O8mPC3o5+HRnUgrL1uSft8aa/ACLCX27ZqIwKOgumYODMLFeEa65"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
@@ -87,11 +87,14 @@ const gate = (await import(".../trust-hub-gate.js")).install(booted.engine, {
   },
 });
 okButton.addEventListener("click", (event) => gate.spending.allow(450, event));   // a real click, or it throws
+// better, when the visitor chose something exact: pin the whole order. One changed field and it does not run; it runs once.
+okButton.addEventListener("click", (event) => gate.spending.allow(450, event, { action: "place_order", args: { shop: "Anping", item: "original", boxes: 1 } }));
 stopButton.addEventListener("click", () => gate.spending.stop());
 gate.spending.status();                        // { open, limit, spent, held, left, stopped }
 ```
 
 - No limit set, no spending. A script cannot set one: the browser must mark the click as real, it must be fresh, and it works once.
+- A limit alone watches money only: the same 450 paid to another shop, or for another item, gets through. Pin the order if that matters.
 - An action named like a payment (`pay…`, `buy…`, `checkout…`) that is not on your list does not run. Partner sites' payment actions are listed by full reference, `https://partner.example/network#action`.
 - No clear receipt: the money stays reserved and the agent is told not to retry. Charged more, or paid to someone else: all spending stops until the visitor sets a new limit.
 - Your action also receives `options.spending = { orderId, max, payee }`. Send them to your server and refuse anything above `max` or an `orderId` you have seen: the browser can only stop the *second* overcharge, your server can stop the first.
