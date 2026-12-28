@@ -29,7 +29,13 @@
    "integrity": "sha384-06WUq/WeRQoEPFkJckFzERYnVveJ069FMUUbilbGDtUeF+mQKhGjfpjBoLC7UmGf",
    "日期": "2026-12-27",
    "改了什麼": "表單要銀行帳號、把資料交給寫出名字的別家、授權別人代為下單付款，也當要緊的動作"
+  },
+  "v6": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/guard/v6/guard.js",
+   "integrity": "sha384-mgFH6R9pdN3EmPgBYhKnkUVcdORA7ErZoYmB6IxQbi8fB/2NS0uPpdZQ9/NGikxd",
+   "日期": "2026-12-28",
+   "改了什麼": "多一個選項 data-alerts：站長可以看到擋了幾次、哪一類（看門紀錄）。只送類別。沒寫就跟第 5 版一樣，不送任何東西"
   }
  },
- "最新": "v5"
+ "最新": "v6"
 }

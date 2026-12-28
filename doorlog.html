@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-預設語言="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://trust-hub-llm.2738777.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Universal Socket · Door log</title>
+<link rel="stylesheet" href="web/樣式.css">
+<link rel="stylesheet" href="web/防護頁.css">
+<link rel="stylesheet" href="web/看門頁.css">
+<script type="module" src="web/看門頁.mjs"></script>
+<link rel="stylesheet" href="web/站內列.css">
+<script type="module" src="web/站內列.mjs"></script>
+</head>
+<body>
+<main class="頁">
+<p class="小標"><a href="./" data-帶語言 data-字="回">Universal Socket</a> <button id="換語言" type="button">中文</button></p>
+<h1 data-字="大標">Door log</h1>
+
+<div id="沒開">
+<p class="大話" data-字="一句">When the socket stops something on your site, this page keeps count for you.</p>
+<button id="開" class="大鈕 主" type="button" data-字="開鈕">Open my log</button>
+<p class="免費" data-字="免費">Free, no sign-up. We keep only the kind and the count: no addresses, nothing about your visitors.</p>
+<details class="細節"><summary data-字="有鑰標">I already have a private key</summary>
+<div class="一行"><input id="貼鑰" type="password" autocomplete="off" spellcheck="false" aria-label="Private key" data-標籤="貼鑰"><button id="用鑰" type="button" data-字="打開">Open</button></div></details>
+</div>
+
+<div id="開了" hidden>
+<section class="總" aria-live="polite"><p id="大句"></p><p id="小句"></p></section>
+<div id="七天" role="img"></div>
+<ul id="單"></ul>
+<p class="列鈕"><button id="重看" class="大鈕" type="button" data-字="重看">Refresh</button> <button id="測" class="大鈕" type="button" data-字="測">Send a test</button></p>
+
+<h2 data-字="裝標">Put it on your site</h2>
+<p data-字="裝一">Ordinary website: paste this before <code>&lt;/head&gt;</code>.</p>
+<div class="一行"><code id="罩行"></code><button data-複製="罩行" type="button" data-字="複製">Copy</button></div>
+<p data-字="裝二">Site with its own AI agent: add <code>alerts</code> where you install the gate.</p>
+<div class="一行"><code id="閘行"></code><button data-複製="閘行" type="button" data-字="複製">Copy</button></div>
+
+<h2 data-字="存標">Keep this private link</h2>
+<p data-字="存">It is the only way back to this log from another device. Anyone who has it can read your counts. If you lose it, open a new log.</p>
+<div class="一行"><code id="私址" class="遮"></code><button data-複製="私址" type="button" data-字="複製">Copy</button></div>
+<p><button id="忘" class="小字鈕" type="button" data-字="忘">Forget it on this device</button></p>
+</div>
+<p id="話" role="status"></p>
+
+<details class="細節"><summary data-字="懂標">What the counts can and can't tell you</summary>
+<div data-字="懂">
+<p>A count means the socket stopped something <b>as it happened</b>. It can't tell you that someone already stole a password or is inside your server.</p>
+<p>The numbers come from visitors' browsers, and the ID on your page is public, so someone could send false ones. Treat this as a doorbell, not as evidence.</p>
+<p>Some content blockers stop these messages, so the real number can be higher.</p>
+<p>You need to open this page to look. It does not send mail or phone alerts. Days follow UTC. Counts are kept for 30 days.</p>
+</div></details>
+</main>
+</body>
+</html>

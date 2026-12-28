@@ -7,20 +7,20 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v11/trust-hub-gate.js":"sha384-YOXxW6rME8M8O8mPC3o5+HRnUgrL1uSft8aa/ACLCX27ZqIwKOgumYODMLFeEa65"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v12/trust-hub-gate.js":"sha384-oy34bqB+C72orU6oopf4gUTHeyUawwLkcwnBFLmIzckv77cn3B+jluEB79tUSpUd"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v11/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v12/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }
 ```
 
-- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v11/` never change. An update ships as a new folder (`v12`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
+- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v12/` never change. An update ships as a new folder (`v12`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
 - If the file is swapped, the browser refuses to load it (the `integrity` line), and the `catch` turns partner calls off. Without the `catch`, a gate that fails to load would leave partner calls ungated or stop your `site.js`.
 - Your page's Content-Security-Policy must allow scripts from `https://2738777-ai.github.io` (or copy the file into your own site and import it from there).
 
@@ -65,9 +65,20 @@ const gate = (await import(".../trust-hub-gate.js")).install(booted.engine, {
   },
   signedPartners: ["https://partner.example/their_network"],  // these partners were signed: if the signature file disappears, DENY instead of YELLOW
   statusElement: document.querySelector("#assistant-status"),  // writes each decision there
+  alerts: "your 32-character log ID",   // optional door log, see below; leave it out and nothing is ever sent
   onReport: (r) => console.log(r),      // { partner, host, allowed, decision, reason, reasons[], privateContextSent? }
 });
 ```
+
+### A door log for the site owner
+
+The gate works in your visitor's browser, so you are not there when it stops something. Open a log at [doorlog.html](https://2738777-ai.github.io/agentic-trust-hub/doorlog.html) (no sign-up) and pass its ID as `alerts`. The page then shows how many times the gate stopped something, and of which kind.
+
+- What is sent: the log ID and one word such as `law`, `spending` or `ok`. No addresses, partner names, messages, amounts or visitor details. The law is [`worker/看門法典.js`](../worker/看門法典.js).
+- The gate never waits for it. If it cannot be sent, the decision is the same.
+- The ID is public, so someone could send false counts. Treat it as a doorbell, not as evidence. To read the log you need the private key, which stays with you.
+- It is not mail or a phone alert: open the page to look. To build your own, pass an https address of your own as `alerts`; it receives `{"kind":"law"}` as plain text.
+- If your page has a Content-Security-Policy, add `https://trust-hub-llm.2738777.workers.dev` to `connect-src`.
 
 ### A spending limit (rule 23)
 

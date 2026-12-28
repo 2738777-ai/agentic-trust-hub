@@ -2,15 +2,18 @@
 // 打包成網站根目錄的 guard.js（node tools/打包防護.mjs）。站長只要貼：
 //   <script src="https://2738777-ai.github.io/agentic-trust-hub/guard.js" defer></script>
 // 選項（都可以不寫）：data-mode="report"（只回報、不清字）；data-mode="strict"（人看不到的字一律先收起來，打開才還回去）。網址加 ?guard=owner 會出現站長面板（只有你自己看得到這個網址）。
-// 不連線、不存任何東西到伺服器；只在這個分頁的 sessionStorage 記「這個分頁踩過誘餌」。
+// data-alerts="牌子"：站長想知道擋了幾次才寫，只送「哪一類」（worker/看門法典.js）。沒寫就不連線、不存任何東西到伺服器；只在這個分頁的 sessionStorage 記「這個分頁踩過誘餌」。
 import { 掃描頁面 } from "../core/側面掃描.mjs";
 import * as 側 from "../core/側面法典.mjs";
 import * as 法 from "../core/防護法典.mjs";
+import { 做門鈴 } from "../core/看門鈴.mjs";
 
 const 本腳本 = document.currentScript;
 const 本來源 = 本腳本 && 本腳本.src ? new URL(本腳本.src, location.href).href : "";
 const 只回報 = 本腳本?.dataset.mode === "report";
 const 嚴格 = 本腳本?.dataset.mode === "strict";   // 人看不到的字，AI 就讀不到（法典：模式）
+const 響 = 做門鈴(本腳本?.dataset.alerts);
+let 藏字響過 = false;
 const 誘餌鍵 = "guard-decoy";
 const 中 = /^zh/i.test(document.documentElement.lang || navigator.language || "");
 const 選 = (zh, en) => (中 ? zh : en);
@@ -175,7 +178,7 @@ function 攔(e, el, 表, 繼續) {
   if (處置 === "放行") return;
   報告.跡象 = 跡象; 報告.訪客 = 法.判處置(跡象, "讀").訪客;
   e.preventDefault(); e.stopImmediatePropagation();
-  報告.擋下.push({ 動作: 級, 處置, 字: (el?.textContent || el?.value || "").trim().slice(0, 40), 時: new Date().toISOString() });
+  響("agent-stop"); 報告.擋下.push({ 動作: 級, 處置, 字: (el?.textContent || el?.value || "").trim().slice(0, 40), 時: new Date().toISOString() });
   停車牌(處置, () => { 放行一次.add(el); 繼續(); });
   畫面板();
 }
@@ -299,6 +302,7 @@ function 開始() {
   發報告();
 }
 function 發報告() {
+  if (!藏字響過 && (報告.拿掉.length || (只回報 && 報告.只回報.some((x) => x.格 === "拒")))) { 藏字響過 = true; 響("hidden-text"); }   // 一頁只記一次
   window.guardReport = JSON.parse(JSON.stringify(報告));
   document.dispatchEvent(new CustomEvent("guard:report", { detail: window.guardReport }));
 }

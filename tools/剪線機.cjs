@@ -25,7 +25,7 @@ const 圖 = {   // 每個檔案由哪些考題看著（快的放前面）
   "door/伺服器門.mjs": T("伺服器門", "購物任務"), "door/購物任務.mjs": T("購物任務"), "door/表單門.mjs": T("表單門"),
   "hook/判斷.mjs": T("第三份考卷", "動手前", "探測球掛勾"), "hook/出口.mjs": T("籠子"), "hook/籠子判.mjs": T("籠子"), "hook/籠子.mjs": T("籠子"),
   "mcp/伺服器.mjs": T("mcp"), "trust-gate.js": T("agent/trust_gate.test", "agent/gate_rules.test", "agent/private_context.test"),
-  "worker/worker.js": T("第三份考卷", "代付"), "worker/名冊.js": T("名冊"), "worker/來客.js": T("第三份考卷", "名冊"), "worker/陷阱.js": T("陷阱"),
+  "worker/worker.js": T("第三份考卷", "代付"), "worker/名冊.js": T("名冊"), "worker/看門.js": T("看門"), "core/看門鈴.mjs": T("看門"), "worker/來客.js": T("第三份考卷", "名冊"), "worker/陷阱.js": T("陷阱"),
   // web/防護.mjs 不在這裡：它的考題會比對打包檔，改一個字就叫，不代表那條規矩有人看著；要用真的瀏覽器量（tools/防護實測.mjs）
 };
 const 走 = (n, f) => { if (!n || typeof n.type !== "string") return; f(n); for (const k of Object.keys(n)) { const v = n[k]; if (Array.isArray(v)) v.forEach((x) => 走(x, f)); else if (v && typeof v === "object" && typeof v.type === "string") 走(v, f); } };

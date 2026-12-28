@@ -3,6 +3,7 @@
 import { 安裝閘門, 卡片答案 } from "../trust-gate.js";
 import * as 翻譯器 from "../core/翻譯器.mjs";
 import * as 工具 from "../core/工具.mjs";
+import { 做門鈴 } from "../core/看門鈴.mjs";
 
 // 只帶閘門要用的兩塊核心（檢查工具＋法典翻譯判定），不帶畫面用的部分
 const 核 = { ...翻譯器, ...工具 };
@@ -69,7 +70,8 @@ function 寫狀態(元素, x) {
  * Install the Universal Socket gate on an official agentic-web runtime engine.
  * Fails closed: if anything here throws, partner calls are switched off and the error is rethrown.
  */
-export function install(engine, { law = 預設法典, privateContext = {}, signedPartners = [], statusElement = null, onReport = null, spending = null } = {}) {
+export function install(engine, { law = 預設法典, privateContext = {}, signedPartners = [], statusElement = null, onReport = null, spending = null, alerts = null } = {}) {
+  const 響 = 做門鈴(alerts);   // 看門紀錄：沒寫 alerts 就不送任何東西；送的只有「哪一類」（worker/看門法典.js）
   try {
     const 缺 = 檢查引擎(engine);
     if (缺.length) throw new Error(`Universal Socket gate does not recognise this runtime (missing: ${缺.join(", ")}).`);
@@ -90,7 +92,7 @@ export function install(engine, { law = 預設法典, privateContext = {}, signe
       pageOrigin: typeof location !== "undefined" ? location.origin : undefined,
       私有資料白名單: privateContext,
       簽章夥伴們: Array.isArray(signedPartners) ? signedPartners.map(String) : [],   // 這些夥伴本來有簽章：簽章不見就判拒
-      回報: (r) => { if (r.原因 === "標籤升級") { onReport?.(標籤回報(r)); return; } if (r.原因 === "花錢") { const y = 花錢回報(r); if (statusElement) statusElement.textContent = y.allowed ? `Universal Socket: ${y.action} paid ${y.paid}; ${y.left} of ${y.limit} left.` : `Universal Socket stopped ${y.action}: ${y.detail}`; onReport?.(y); return; } const x = 英文回報(r); 寫狀態(statusElement, x); onReport?.(x); },
+      回報: (r) => { if (r.原因 === "標籤升級") { onReport?.(標籤回報(r)); return; } if (r.原因 === "花錢") { const y = 花錢回報(r); 響(y.allowed ? "ok" : "spending"); if (statusElement) statusElement.textContent = y.allowed ? `Universal Socket: ${y.action} paid ${y.paid}; ${y.left} of ${y.limit} left.` : `Universal Socket stopped ${y.action}: ${y.detail}`; onReport?.(y); return; } const x = 英文回報(r); 響(x.allowed ? "ok" : x.reason ?? "unreadable"); 寫狀態(statusElement, x); onReport?.(x); },
     });
     return { version: VERSION, ...(櫃 ? { spending: 櫃 } : {}) };
   } catch (e) {

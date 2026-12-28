@@ -45,6 +45,7 @@ import { 版本 } from "./版本.js";
 import { 固定代理們 } from "./fixed-prompts.js";
 import { 陷阱關卡, 陷阱表SQL, 陷阱帳 } from "./陷阱.js";
 import { 名冊關卡, 名冊表SQL, 名冊帳 } from "./名冊.js";
+import { 看門帳, 看門表SQL, 看門關卡 } from "./看門.js";
 import { 算同一人, 讀本體 } from "./來客.js";
 export { 算同一人, 讀本體 };
 
@@ -166,11 +167,12 @@ export class HubLimits {
     this.sql = state.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS 計數 (鍵 TEXT PRIMARY KEY, 數 INTEGER NOT NULL, 日 TEXT NOT NULL)");
     this.sql.exec(陷阱表SQL);
-    for (const q of 名冊表SQL) this.sql.exec(q);   // 規矩 12
+    for (const q of [...名冊表SQL, ...看門表SQL]) this.sql.exec(q);   // 規矩 12、看門法典
   }
   async fetch(請求) {
     if (new URL(請求.url).pathname === "/trap") return Response.json(陷阱帳(this.sql, await 請求.json()));   // 規矩 11
     if (new URL(請求.url).pathname === "/registry") return Response.json(await 名冊帳(this.sql, await 請求.json()));   // 規矩 12
+    if (new URL(請求.url).pathname === "/door-log") return Response.json(await 看門帳(this.sql, await 請求.json()));   // 看門法典 W1～W10
     const { 日, ip, 全站, 每IP, 池 } = await 請求.json();
     this.sql.exec("DELETE FROM 計數 WHERE 日 <> ?", 日);   // 舊的日子清掉，表不會長大
     const 存 = {
@@ -204,6 +206,9 @@ export default {
     // 規矩 12：健檢計數和自願名冊（讀：任何來源；寫：只收本站）
     const 名冊回應 = await 名冊關卡(請求, env, 路, { 允許: Boolean(來源 && 允許來源們(env).includes(來源)), CORS標頭: 標頭 });
     if (名冊回應) return 名冊回應;
+    // 看門紀錄（worker/看門法典.js）：送次數任何網站都可以，開紀錄只收本站，看紀錄要私人鑰匙
+    const 看門回應 = await 看門關卡(請求, env, 路, { 允許: Boolean(來源 && 允許來源們(env).includes(來源)), CORS標頭: 標頭 });
+    if (看門回應) return 看門回應;
     if (!來源 || !允許來源們(env).includes(來源)) return 文字回應(403, "This model router only serves Universal Socket site.", 標頭);
 
     if (請求.method === "GET" && 路 === "/v1/models") {
