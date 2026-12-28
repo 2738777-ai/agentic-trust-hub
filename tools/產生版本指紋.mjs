@@ -12,14 +12,14 @@ const 執行程式 = (await readdir(path.join(根, "runtime"))).filter((f) => /\
 
 // 網站上真的會被瀏覽器載入、和安全有關的檔案
 export const 網站檔們 = [
-  "index.html", "site.js", "site-actions.js", "trust-gate.js", "core/動作標籤.mjs", "core/出口鎖.mjs",
+  "index.html", "site.js", "site-actions.js", "trust-gate.js", "core/動作標籤.mjs", "core/出口鎖.mjs", "core/看門鈴.mjs",
   "gate/trust-hub-gate.js", "gate/入口.mjs", "gate/規矩表.mjs",
   "web/核心包.js", "core/法典.en.txt",
   "agent-manifest.json", "agent-mcp.json", "links.json", "trust_hub.network.json",
   ...執行程式,
 ];
 // 代付服務部署的檔案（版本.js 自己不算，不然永遠算不完）
-export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml", "worker/陷阱.js", "worker/陷阱法典.js", "worker/名冊.js", "worker/名冊法典.js", "worker/來客.js"];
+export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml", "worker/陷阱.js", "worker/陷阱法典.js", "worker/名冊.js", "worker/名冊法典.js", "worker/來客.js", "worker/看門.js", "worker/看門法典.js"];
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 export function 算指紋(檔們) {
