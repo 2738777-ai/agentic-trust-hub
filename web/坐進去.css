@@ -29,6 +29,7 @@ body[data-who=me] .列 button{background:#eadbc9}.列 button[aria-pressed=true]{
 .開關[aria-checked=true] i{background:#1f8f70}.開關[aria-checked=true] i::after{left:30px;background:#dffff4}
 progress{display:block;width:100%;height:8px;margin-top:14px;appearance:none;border:0;border-radius:4px;background:#8884;overflow:hidden}progress::-webkit-progress-bar{background:#8884}progress::-webkit-progress-value{background:var(--gold)}progress::-moz-progress-bar{background:var(--gold)}
 body[data-who] #頂 p{display:inline-block;font-size:14px;margin:2px 0 0;padding:1px 10px;border-radius:12px;background:#174e42;color:#dffff4;text-shadow:none}body[data-who] #頂 p:empty{display:none}
+.開關 small{display:block;margin:0;text-align:left;font-weight:400;font-size:13px;color:#f3d9b4}
 .好{color:var(--ok)}.壞{color:var(--red)}body[data-who=me] .好{color:#0a7a5a}body[data-who=me] .壞{color:#c02a20}
 .勾{margin-top:12px!important;font-weight:700}
 #轉{display:flex;gap:10px;align-items:center}#轉 button{flex:none;width:48px;border-radius:24px;background:#ffffff1c;font-size:22px}#轉 div{flex:1;text-align:center}
