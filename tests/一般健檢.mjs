@@ -1,5 +1,5 @@
 // 一般網站健檢測試：法典、每一條判法、不冤枉、故意寫壞的網頁不會卡死
-import { 一般健檢, 切標籤 } from "../core/一般健檢.mjs"; import { 一般法典, 一般修法 } from "../core/一般健檢法典.mjs";
+import { 一般健檢, 切標籤, 誰家 } from "../core/一般健檢.mjs"; import { 一般法典, 一般修法 } from "../core/一般健檢法典.mjs";
 let 過 = 0, 錯 = 0; const 驗 = (c, n) => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失敗 ") + n); }; const 站 = "https://blog.test/", 查 = (h, u = 站) => 一般健檢(`<!doctype html><html><body>${h}</body></html>`, u), 碼 = (h, u) => { const r = 查(h, u); return Object.fromEntries(r.結果.map((x) => [x.id, x.細.map((y) => y.碼.split(".")[1])])); }, 級 = (h, id) => 查(h).結果.find((x) => x.id === id).級;
 驗(一般法典.length === 7 && Object.values(一般修法).every((x) => x.length === 2 && x.every(Boolean)), "七條都在，修法中英都有");
 驗(查("<p>hi</p>").結果.every((x) => ["PASS", "INFO", "UNKNOWN"].includes(x.級)), "普通一頁：沒有紅、沒有黃");
@@ -16,6 +16,12 @@ let 過 = 0, 錯 = 0; const 驗 = (c, n) => { c ? 過++ : 錯++; console.log((c 
 驗(碼(`<form action="/" role=search><input name=s></form>`).G6[0] === "沒表單", "搜尋框不算會寄信的表單");
 驗(碼(`<!-- <form action="http://a.test"><input type=password></form> --><script>var x='<form action="http://a.test"><input type=password></form>'</script>`).G5[0] === "沒有", "註解和程式裡的字，不當成表單");
 驗(碼(`<script src="https://cdn.jsdelivr.net/npm/vue@latest"></script>`).G3[0] === "沒鎖" && 碼(`<script src="https://cdn.jsdelivr.net/npm/vue@3.4.1/dist/vue.js"></script>`).G3[0] === "沒驗" && 碼(`<script src="https://cdn.jsdelivr.net/npm/vue@3.4.1/dist/vue.js" integrity="sha384-x"></script>`).G3[0] === "好", "外站程式：沒鎖版本、沒驗證碼、都好，三種分開");
+{ const 夾 = (...們) => 們.map((u) => `<script defer src="${u}"></script>`).join(""), G = "https://cdn.jsdelivr.net/ghost/", 站主 = 碼(夾(`${G}portal@~2.72/umd/portal.min.js`, `${G}sodo-search@~1.9/umd/sodo-search.min.js`, "https://umami.candle.com.tw/script.js"), "https://1962.candle.com.tw/").G3;
+  驗(站主.join() === "架站,自家", "第一位外面的使用者：Ghost 內建的和他自己的統計，都不叫外站、不打黃");
+  驗([`${G}portal@latest/umd/portal.min.js`, `${G}portal/umd/portal.min.js`, `${G}evil@~1.0/umd/evil.min.js`, `${G}../npm/evil@~1.0/umd/portal.min.js`, "https://cdn.jsdelivr.net/npm/ghost/portal@~2.72/umd/portal.min.js", "https://cdn.jsdelivr.net/gh/x/ghost/portal@~2.72/umd/portal.min.js"].every((u) => 碼(夾(u)).G3[0] === "沒鎖") && 碼(夾("https://cdn.jsdelivr.net.evil.test/ghost/portal@~2.72/umd/portal.min.js")).G3[0] === "沒驗", "裝成 Ghost 的：版本不對、名稱不對、資料夾不對、主機不對，都照舊提醒");
+  驗(碼(夾(`${G}portal@~2.72/umd/portal.min.js`, "https://cdn.jsdelivr.net/npm/vue@latest")).G3.join() === "沒鎖,架站", "Ghost 旁邊另外放了沒鎖版本的程式：照樣打黃");
+  驗([["a.com.tw", "b.com.tw"], ["a.github.io", "b.github.io"], ["a.2738777.workers.dev", "b.other.workers.dev"], ["shop.myshopify.com", "bad.myshopify.com"], ["candle.com.tw", "candle.com.tw.evil.test"], ["candle.com.tw", "evilcandle.com.tw"], ["10.0.0.1", "11.0.0.1"], ["[::1]", "[::2]"], ["localhost", "x.localhost"], ["a.co.uk", "b.co.uk"]].every(([我, 他]) => 碼(夾(`https://${他}/x.js`), `https://${我}/`).G3[0] === "沒驗"), "鄰居、同名、長得像的、數字網址：都不當自己人");
+  驗(["www.shop.test>cdn.shop.test", "shop.test>a.b.shop.test", "1962.candle.com.tw>candle.com.tw"].every((x) => { const [我, 他] = x.split(">"); return 碼(夾(`https://${他}/x.js`), `https://${我}/`).G3[0] === "自家"; }) && 誰家("com.tw") === null && 誰家("github.io") === null, "同一家的子網域：認得"); }
 { const k = "AKIA" + "ABCDEFGHIJKLMNOP", r = JSON.stringify(查(`<script>k="sk-ant-api03-${"a".repeat(40)}"</script>`)); 驗(級(`<script>k="sk-ant-api03-${"a".repeat(40)}"</script>`, "G2") === "FAIL" && !r.includes("a".repeat(20)) && k, "金鑰找得到，而且畫面上是遮住的"); }
 驗(一般健檢("只是一段字", 站).錯誤 && 一般健檢("<p>x</p>", "javascript:alert(1)").錯誤, "貼錯東西、怪網址：說清楚，不亂判");
 { const 大 = 200000, 慢們 = ["<script>", "<form ", "<form>", "<!--", '<form "', "<style>", "<input ", "<a b=", "</form"].map((x) => { const t = performance.now(); 一般健檢("<p>" + x.repeat(大 / x.length), 站); return performance.now() - t; }); 驗(Math.max(...慢們) < 1500, `故意寫壞的網頁：最慢 ${Math.round(Math.max(...慢們))} 毫秒，不會卡死`); }
