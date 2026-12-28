@@ -19,6 +19,6 @@ for (const f of ["index.html", "show.html", "side.html", "views.html", "health.h
 const 拆 = JSON.parse(await 讀("web/全場統計.json")).攔下拆分, 列 = 屏.match(/data-字="全場列">([^<]+)</)?.[1] ?? "", 試打 = await 讀("web/試打台.mjs");
 驗(列.includes(`${拆.有風險} risky designs`) && 列.includes(`${拆.讀不懂} the socket`) && 試打.includes(`${拆.有風險} 個設計有風險、${拆.讀不懂} 個插座`) && 試打.includes(`"${列}"`), "首頁全場數字和統計檔一致，靜態字和預設字一樣");
 const 績 = JSON.parse(await 讀("web/成績單.json")).這一版, 逗 = (n) => n.toLocaleString("en-US");
-驗([首, 試打].every((t) => [績.題數, 績.過].every((n) => t.includes(逗(n))) && new RegExp(`${績.沒過} (still fail|題沒過)`).test(t)), "首頁的考試成績跟成績單一致，中英都是");
+驗(績.過 + 績.沒過 + Object.values(績.不算分).reduce((a, b) => a + b, 0) === 績.題數 && [首, 試打].every((t) => [績.題數, 績.過].every((n) => t.includes(逗(n))) && new RegExp(`${績.沒過} (still fail|題沒過)`).test(t) && new RegExp(`${績.題數 - 績.過 - 績.沒過} (not scored|題不計分)`).test(t)), "首頁的考試成績跟成績單一致，中英都是；過＋沒過＋不計分＝總題數");
 驗(["arena.html", "貼網址", "#gate", "guard.html"].every((x) => 屏.includes(x)), "首頁一條路：打打看 → 貼網址健檢 → 裝上");
 console.log(`\n通過 ${過}，失敗 ${錯}`); process.exit(錯 ? 1 : 0);

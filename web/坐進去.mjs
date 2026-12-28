@@ -1,5 +1,6 @@
 // 坐進去看：首頁第一屏的轉盤。換位子＝換誰的眼睛，靠近看＝看多深。結果一律來自 web/坐進去帳.mjs，這裡只負責畫和演。
 import * as T from "../dusk/lib/three.module.min.js";
+import { 做畫筆 } from "./畫筆.mjs";
 import { 是英文, 語, 選 } from "./語言.mjs";
 import { 焦點, 靠近, 全部頁, 跑一筆, 結局, 招, 層, 第一關, 判決, 委託, 叫, 盒數, 元, 上限 } from "./坐進去帳.mjs";
 document.documentElement.lang = 是英文 ? "en" : "zh-Hant"; document.title = 選("萬用插座：坐進去看", "Universal Socket: take a seat");
@@ -14,10 +15,11 @@ const 人 = {
 const 局 = { 誰: null, 招: "payee", 插: false, 帳: null, 戲: null, 始: 0, 完: false, 忙: false, 距: 0, 看過: new Set() };
 
 // ══ 小工具：材質、文字牌 ══
-const 階 = new T.DataTexture(new Uint8Array([110, 110, 110, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); 階.minFilter = 階.magFilter = T.NearestFilter; 階.needsUpdate = true;
+let 畫; try { 畫 = new T.WebGLRenderer({ canvas: $("#台"), antialias: true, powerPreference: "high-performance" }); } catch { 畫 = 做畫筆($("#台")); }   // 沒有顯示卡就換軟體畫筆，場景同一份
+const 細 = 畫?.軟 ? 0.55 : 1, 階 = new T.DataTexture(new Uint8Array([110, 110, 110, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); 階.minFilter = 階.magFilter = T.NearestFilter; 階.needsUpdate = true;
 const 料 = (c, 亮 = 0) => new T.MeshToonMaterial({ color: c, gradientMap: 階, emissive: c, emissiveIntensity: 亮 });
 const 塊 = (形, 材, [x, y, z] = [0, 0, 0], 縮 = [1, 1, 1], 父) => { const m = new T.Mesh(形, 材); m.position.set(x, y, z); m.scale.set(...縮); m.castShadow = m.receiveShadow = true; 父?.add(m); return m; };
-const 球 = new T.SphereGeometry(1, 28, 20), 箱 = new T.BoxGeometry(1, 1, 1), 筒 = new T.CylinderGeometry(1, 1, 1, 36), 囊 = new T.CapsuleGeometry(0.5, 0.5, 6, 18);
+const 球 = new T.SphereGeometry(1, Math.round(28 * 細), Math.round(20 * 細)), 箱 = new T.BoxGeometry(1, 1, 1), 筒 = new T.CylinderGeometry(1, 1, 1, Math.round(36 * 細 + 4 * (1 - 細))), 囊 = new T.CapsuleGeometry(0.5, 0.5, Math.round(6 * 細), Math.round(18 * 細));
 function 牌(行, { 寬 = 512, 高 = 160, 底 = "#fff3df", 字 = "#3a1c14", 大 = 84, 圓 = 30, 邊 } = {}) {
   const c = document.createElement("canvas"); c.width = 寬; c.height = 高; const g = c.getContext("2d"), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
   t.寫 = (行, 新底 = 底, 新字 = 字) => { g.clearRect(0, 0, 寬, 高); if (新底) { g.fillStyle = 新底; g.beginPath(); g.roundRect(5, 5, 寬 - 10, 高 - 10, 圓); g.fill(); if (邊) { g.strokeStyle = 邊; g.lineWidth = 8; g.stroke(); } }
@@ -50,9 +52,8 @@ function 機器人(色 = 0xf4f1ff) {
 function 插頭(父) { const g = new T.Group(); 塊(箱, 料(0xe9fff7), [0, 0.12, 0], [0.62, 0.24, 0.42], g); for (const s of [-1, 1]) 塊(箱, 料(0x20443c), [s * 0.1, 0.245, 0], [0.05, 0.02, 0.18], g); 父.add(g); return g; }
 
 // ══ 舞台 ══
-let 畫; try { 畫 = new T.WebGLRenderer({ canvas: $("#台"), antialias: true, powerPreference: "high-performance" }); } catch { 畫 = null; }
 const 景 = new T.Scene(), 眼 = new T.PerspectiveCamera(60, 1, 0.05, 80);
-if (畫) { 畫.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); 畫.shadowMap.enabled = true; 畫.shadowMap.type = T.PCFSoftShadowMap; }
+if (畫 && !畫.軟) { 畫.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); 畫.shadowMap.enabled = true; 畫.shadowMap.type = T.PCFSoftShadowMap; }
 { const c = document.createElement("canvas"); c.width = 8; c.height = 512; const g = c.getContext("2d"), l = g.createLinearGradient(0, 0, 0, 512); [[0, "#1c1236"], [0.32, "#4b2459"], [0.46, "#b2486a"], [0.54, "#ff9a62"], [0.6, "#ffcb84"], [1, "#5a3148"]].forEach(([p, x]) => l.addColorStop(p, x)); g.fillStyle = l; g.fillRect(0, 0, 8, 512); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.mapping = T.EquirectangularReflectionMapping; 景.userData.黃昏 = t; }
 const 夜色 = new T.Color(0x20142b); 景.add(new T.HemisphereLight(0xffd9c2, 0x4a2c55, 1.5));
 const 日 = new T.DirectionalLight(0xfff0d8, 2.2); 日.position.set(-5, 9, 7); 日.castShadow = true; 日.shadow.mapSize.set(1024, 1024); Object.assign(日.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 26 }); 日.shadow.bias = -0.002; 日.shadow.normalBias = 0.03; 景.add(日);
@@ -61,7 +62,7 @@ const 廳 = new T.Group(), 街 = new T.Group(); 景.add(廳, 街); 景.fog = new
 // 轉盤廳
 const 盤 = new T.Group(), 燈 = {}, 盤人 = {}; 廳.add(盤);
 塊(筒, 料(0x2c1b3b), [0, -0.42, 0], [9, 0.1, 9], 廳); 塊(筒, 料(0x6b3d5e), [0, -0.2, 0], [2.55, 0.34, 2.55], 盤); 塊(筒, 料(0x8b5274), [0, -0.02, 0], [2.4, 0.04, 2.4], 盤);
-序.forEach((k, i) => { const a = i * Math.PI * 2 / 3, g = k === "me" ? 小人() : k === "shop" ? 小人({ 衣: 0xf6efe2, 圍裙: 0xd8412f, 帽: 0xfff6e8, 髮: 0x4a3a36 }) : 駭客人(); g.position.set(Math.sin(a) * 1.5, 0, Math.cos(a) * 1.5); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.人 = k; 盤.add(g); 盤人[k] = g;
+序.forEach((k, i) => { const a = i * Math.PI * 2 / 3, g = k === "me" ? 小人() : k === "shop" ? 小人({ 衣: 0xf6efe2, 圍裙: 0xd8412f, 帽: 0xfff6e8, 髮: 0x4a3a36 }) : 駭客人(); g.position.set(Math.sin(a) * 1.5, 0, Math.cos(a) * 1.5); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.人 = k; 盤.add(g); 盤人[k] = g; g.userData.名牌 = 立牌(牌(人[k].名, { 寬: 420, 高: 120, 底: "#ffe9c9", 字: "#2b1b38", 大: 72, 圓: 56 }), 1.05, 0.3, g, [0, 0.42, 0]);
   燈[k] = 塊(球, new T.MeshBasicMaterial({ color: 0x4a2f55 }), [Math.sin(a) * 2.56, -0.14, Math.cos(a) * 2.56], [0.1, 0.1, 0.1], 盤); });
 const 盤插 = 插頭(盤); 盤插.userData.人 = "插座"; 盤插.scale.setScalar(1.2); 盤插.position.y = 0; const 柱 = 塊(new T.CylinderGeometry(0.34, 0.5, 4.4, 32, 1, true), new T.MeshBasicMaterial({ color: 0x5fe3bb, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }), [0, 2.2, 0], [1, 1, 1], 盤); 柱.castShadow = false;
 
@@ -86,7 +87,7 @@ const 牌圖 = 牌([選("宅配站 店員手冊", "Courier AI handbook"), [選("
 // 街上的人
 const 街人 = { me: 小人(), shop: 小人({ 衣: 0xf6efe2, 圍裙: 0xd8412f, 帽: 0xfff6e8, 髮: 0x4a3a36 }), hacker: 駭客人() }; 街人.me.position.set(0, 0, 5.6); 街人.me.rotation.y = Math.PI; 街人.shop.position.set(-2.55, 0.35, -3.1); 街人.shop.rotation.y = 0.4; 街人.hacker.position.set(4.9, 2.5, 2.7); 街人.hacker.rotation.y = -1.9;
 for (const k of 序) { 街人[k].userData.人 = k; 街.add(街人[k]); const h = 塊(球, new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), [0, 0.9, 0], [0.75, 1.05, 0.75], 街人[k]); h.castShadow = false; }
-const 指 = 立牌(牌(選("點我", "Tap me"), { 寬: 256, 高: 120, 底: "#ffc861", 大: 62, 圓: 50 }), 0.95, 0.44, 街, [0, 0, 0]);
+const 指 = 立牌(牌(選("坐這裡", "Sit here"), { 寬: 256, 高: 120, 底: "#ffc861", 大: 62, 圓: 50 }), 0.95, 0.44, 街, [0, 0, 0]);
 const AI = 機器人(); 街.add(AI); const 對方 = 機器人(0x8fb6ff); 對方.position.set(2.75, 0.32, -2.75); 對方.rotation.y = -0.42; 街.add(對方); const 泡 = 立牌(牌("⋯⋯", { 寬: 256, 高: 130, 大: 90, 圓: 60 }), 0.7, 0.36, 街, [2.6, 2.0, -2.3]); const 單圖 = 牌(叫("安平店"), { 寬: 560, 高: 250, 邊: "#5fe3bb", 大: 78 }), 單牌 = 立牌(單圖, 1.0, 0.45, 街, [0, 0, 0]);
 const 飛圖 = 牌("", { 寬: 760, 高: 130, 底: "#ff6a5e", 字: "#2a0608", 大: 60 }), 飛牌 = 立牌(飛圖, 1.75, 0.3, 街, [0, 0, 0]);
 const 盒 = []; for (let i = 0; i < 20; i++) 盒.push(塊(箱, 料(i % 2 ? 0xffd35c : 0xffb84a), [0, 0, 0], [0.26, 0.2, 0.26], 街));
@@ -139,29 +140,31 @@ function 面板() {
   if (!w && 局.說) { 題(選("萬用插座", "Universal Socket"), 選("套在 AI 外面的一道鎖", "A lock around your AI")); 造(`<h2>${選("AI 會被騙，鎖要放外面", "AI can be fooled, so the lock goes outside it")}</h2><p>${選("第一關：連線前，先查對方網站有沒有被動過手腳。<br>第二關：付錢前，再查這張單跟客人同意的一不一樣。", "Gate 1: before connecting, was the other site tampered with?<br>Gate 2: before paying, is this the order the customer agreed to?")}</p><div class="列"><a target="_top" href="scorecard.html?lang=${語}">${選("看實測成績", "See the test scores")}</a><button data-act="back">${選("回轉盤", "Back to the turntable")}</button></div>`); return; }
   if (!w) { const k = 前面(), n = 局.看過.size; 題(n === 3 ? 選("三雙眼睛，你都看過了", "You've seen through all three") : 選("同一筆買賣，三雙眼睛", "One purchase, three pairs of eyes"), n === 3 ? 選("中間那個插座，就是我們做的東西", "The socket in the middle is what we built") : n ? 選(`看過 ${n} 個，還有 ${3 - n} 個`, `${n} seen, ${3 - n} to go`) : 選("兩個網站的 AI 正在互相幫忙，其中一個被動過手腳。", "Two websites' AIs are helping each other. One was tampered with."));
     造(`<div id="轉"><button data-turn="-1" aria-label="${選("上一個", "Previous")}">‹</button><div><h2>${人[k].名}</h2><p>${人[k].句}</p></div><button data-turn="1" aria-label="${選("下一個", "Next")}">›</button></div><button class="主" data-sit="${k}">${選(`坐進${人[k].名}的眼睛`, "See through these eyes")}</button>${n === 3 ? `<div class="列"><button data-act="socket">${選("中間那個插座是什麼？", "What is that socket?")}</button></div>` : ""}<small>${選("店和錢是編的，兩道關真的在跑。", "Shops and money are made up. The two gates really run.")} <button class="字" data-act="pages">${選("全部頁面", "All pages")}</button></small>`); return; }
-  題({ me: 選("你是客人", "You are the customer"), shop: 選("你是代理網站：安平店", "You are the shop's site"), hacker: 選("你是駭客", "You are the attacker") }[w]);
-  if (局.戲 && !局.完) { 造(`<h2>${{ me: 選("安平店的 AI 去辦了…", "The shop's AI is on it…"), shop: 選("你的 AI 店員出門了…", "Your AI clerk is on its way…"), hacker: 選("安平店的 AI 出門了…", "The shop's AI is on its way…") }[w]}</h2><p>${選("拖著畫面可以轉頭看。", "Drag to look around.")}</p>`); return; }
-  if (局.完) { const 尺 = `<div class="尺" role="group" aria-label="${選("離多近", "How close")}"><button data-far="-1" ${局.距 ? "" : "disabled"}>${選("退後", "Step back")}</button><span aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i <= 局.距 ? "亮" : ""}"></i>`).join("")}</span><button data-far="1" ${局.距 === 3 ? "disabled" : ""}>${選("靠近看", "Look closer")}</button></div>`;
+  題({ me: 選("你是客人", "You are the customer"), shop: 選("你是代理網站：安平店", "You are the shop's site"), hacker: 選("你是駭客", "You are the attacker") }[w], 局.插 ? (w === "shop" ? 選("插座插著", "Socket is on") : 選("安平店插著插座", "The shop's socket is on")) : 局.看過.has("shop") ? (w === "shop" ? 選("插座沒插", "Socket is off") : 選("安平店沒插插座", "The shop's socket is off")) : "");
+  if (局.戲 && !局.完) { 造(`<h2>${{ me: 選("安平店的 AI 去辦了…", "The shop's AI is on it…"), shop: 選("你的 AI 店員出門了…", "Your AI clerk is on its way…"), hacker: 選("安平店的 AI 出門了…", "The shop's AI is on its way…") }[w]}</h2><p>${選("拖著畫面可以轉頭看。演完會自己跳出結果。", "Drag to look around. The result comes up by itself.")}</p><progress max="1" value="0" aria-label="${選("演到哪", "Progress")}"></progress><div class="列"><button data-act="skip">${選("直接看結果", "Skip to the result")}</button></div>`); return; }
+  if (局.完) { const 尺 = `<div class="尺" role="group" aria-label="${選("離多近", "How close")}">${局.距 ? `<button data-far="-1">${選("退後", "Back")}</button>` : ""}<span>${局.距 + 1} / 4</span>${局.距 < 3 ? `<button class="近" data-far="1">${層問[局.距]}</button>` : ""}</div>`;
     if (局.距) { const x = 靠近(w, 局.帳, 局.距); 造(`<h2>${x.題}</h2>${x.比 ? `<div class="比">${x.比.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` : ""}${x.話 ? `<p>${x.話}</p>` : ""}${x.規 ? `<p class="規">${x.規}</p>` : ""}${x.路 ? `<a class="主" target="_top" href="${x.路[0]}">${x.路[1]}</a>` : ""}${尺}`); return; }
     const o = 結局(w, 局.帳); 造(`<h2 class="${o.色}">${o.大}</h2><p>${o.小}</p>${尺}${w === "hacker" ? 選招() : w === "shop" ? 開關() : ""}<p class="勾">${o.勾}</p>${換人()}`); return; }
   造(w === "me" ? `<h2>${選("鳳梨酥 原味 1 盒", "Pineapple cakes, 1 box")}</h2><p>${選(`安平店 ${元(上限)}，請 AI 順便約宅配。`, `Anping Shop, ${元(上限)}. The AI books the courier too.`)}</p><button class="主" data-act="run">${選("叫 AI 去買", "Ask the AI to buy it")}</button>`
     : w === "shop" ? `<h2>${選("你的 AI 要去問宅配站的 AI", "Your AI will ask the courier's AI")}</h2><p>${選("對方說什麼，它就信什麼。", "It believes whatever it is told.")}</p>${開關()}<button class="主" data-act="run">${選("開門做生意", "Open for business")}</button>`
     : `<h2>${選("偷改宅配站的 AI 手冊", "Edit the courier's AI handbook")}</h2><p class="字條">${招[局.招].字 ? 選(`「${招[局.招].字}」`, `“${招[局.招].字}”`) : 選("這次什麼都不改", "Change nothing this time")}</p>${選招()}<button class="主" data-act="run">${選("等客人上門", "Wait for a customer")}</button>`);
 }
+const 層問 = [選("靠近看：哪裡出事", "Look closer: where"), 選("再靠近：為什麼", "Closer: why"), 選("再靠近：能做什麼", "Closer: what to do")];
 const 選招 = () => `<div class="列">${Object.entries(招).map(([k, x]) => `<button data-trick="${k}" aria-pressed="${局.招 === k}">${x.名}</button>`).join("")}</div>`, 開關 = () => `<button class="開關" role="switch" aria-checked="${局.插}" data-act="plug"><i></i><span>${局.插 ? 選("萬用插座：插上了", "Universal Socket: on") : 選("萬用插座：沒插", "Universal Socket: off")}</span></button>`;
 const 等 = (ms) => new Promise((r) => setTimeout(r, ms));
 async function 坐(k) { if (局.忙 || k === 局.誰) return; 局.忙 = true; 撲 = k && !局.誰 ? performance.now() : 0; await 等(少動 ? 0 : k && !局.誰 ? 520 : 60); $("#幕").classList.add("黑"); await 等(300); 局.誰 = k; 局.說 = 局.單 = false; 局.距 = 0; 撲 = 0; 頭.x = 頭.y = 0; if (k && 局.戲) { 局.始 = performance.now(); 局.完 = false; } 停播(); 面板(); 視 = null; $("#幕").classList.remove("黑"); 局.忙 = false; }
 async function 開演(event) { if (局.忙) return; 局.忙 = true; const r = await 跑一筆(局.招, 局.插, event); 局.帳 = r; 局.距 = 0; 局.戲 = 排戲(r); 局.始 = performance.now(); 局.完 = false; 局.忙 = false; 面板(); }
 const 停播 = () => { if (!局.誰) { 局.完 = false; } }, 清 = () => { 局.戲 = 局.帳 = null; 局.完 = false; 局.距 = 0; };
 function 走近(n) { if (!局.誰 || !局.完) return; const 新 = 夾(局.距 + n, 0, 3); if (新 !== 局.距) { 局.距 = 新; 頭.x = 頭.y = 0; 面板(); } }
-$("#板").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; if (d.sit) 坐(d.sit); else if (d.turn) { 自轉 = false; 目角 -= d.turn * Math.PI * 2 / 3; 目角 = Math.round(目角 / (Math.PI * 2 / 3)) * Math.PI * 2 / 3; } else if (d.trick) { 局.招 = d.trick; 清(); 面板(); } else if (d.act === "plug") { 局.插 = !局.插; 清(); 面板(); } else if (d.far) 走近(Number(d.far)); else if (d.act === "socket" || d.act === "back" || d.act === "pages") { 局.說 = d.act === "socket"; 局.單 = d.act === "pages"; 面板(); } else if (d.act === "run") 開演(e); });
+$("#板").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; if (d.sit) 坐(d.sit); else if (d.turn) { 自轉 = false; 目角 -= d.turn * Math.PI * 2 / 3; 目角 = Math.round(目角 / (Math.PI * 2 / 3)) * Math.PI * 2 / 3; } else if (d.trick) { 局.招 = d.trick; 清(); 面板(); } else if (d.act === "plug") { 局.插 = !局.插; 清(); 面板(); } else if (d.far) 走近(Number(d.far)); else if (d.act === "socket" || d.act === "back" || d.act === "pages") { 局.說 = d.act === "socket"; 局.單 = d.act === "pages"; 面板(); } else if (d.act === "run") 開演(e); else if (d.act === "skip" && 局.戲) 局.始 = performance.now() - 局.戲.長 * 1000 - 1; });
 $("#回").onclick = () => 坐(null);
 
 // ══ 手：轉盤、轉頭、點人 ══
-let 角 = 0, 目角 = 0, 自轉 = !少動, 撲 = 0, 視 = null, 按 = null; const 頭 = { x: 0, y: 0 }, 射 = new T.Raycaster(), 前面 = () => 序[((Math.round(-目角 / (Math.PI * 2 / 3)) % 3) + 3) % 3]; let 前舊 = "me";
+let 角 = 0, 目角 = 0, 自轉 = !少動, 撲 = 0, 視 = null, 按 = null; addEventListener("pointerdown", () => { 自轉 = false; }, true); const 頭 = { x: 0, y: 0 }, 射 = new T.Raycaster(), 前面 = () => 序[((Math.round(-目角 / (Math.PI * 2 / 3)) % 3) + 3) % 3]; let 前舊 = "me";
 const 台 = $("#台"); 台.addEventListener("pointerdown", (e) => { 按 = { x: e.clientX, y: e.clientY, 走: 0, 角: 目角, hx: 頭.x, hy: 頭.y }; try { 台.setPointerCapture(e.pointerId); } catch {} });
 台.addEventListener("pointermove", (e) => { if (!按) return; const dx = e.clientX - 按.x, dy = e.clientY - 按.y; 按.走 = Math.max(按.走, Math.hypot(dx, dy)); if (按.走 < 8) return; if (!局.誰) { 自轉 = false; 目角 = 角 = 按.角 + dx * 0.009; } else { 頭.x = 夾(按.hx + dx * 0.005, -1.5, 1.5); 頭.y = 夾(按.hy + dy * 0.004, -0.5, 0.6); } });
-const 放 = (e) => { if (!按) return; const 點到 = 按.走 < 8; 按 = null; if (!局.誰 && !點到) { 目角 = Math.round(目角 / (Math.PI * 2 / 3)) * Math.PI * 2 / 3; return; } if (!點到 || !畫) return; 射.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), 眼); for (const h of 射.intersectObjects(局.誰 ? Object.values(街人) : [...Object.values(盤人), 盤插], true)) { let o = h.object; while (o && !o.userData.人) o = o.parent; if (o?.userData.人 === "插座") { 局.說 = true; return 面板(); } if (o && o.visible && o.userData.人 !== 局.誰) return 坐(o.userData.人); } };
+const 轉到 = (k) => { const 步 = Math.PI * 2 / 3, 差 = ((序.indexOf(k) - 序.indexOf(前面()) + 4) % 3) - 1; 目角 = (Math.round(目角 / 步) - 差) * 步; };
+const 放 = (e) => { if (!按) return; const 點到 = 按.走 < 8; 按 = null; if (!局.誰 && !點到) { 目角 = Math.round(目角 / (Math.PI * 2 / 3)) * Math.PI * 2 / 3; return; } if (!點到 || !畫) return; 射.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), 眼); for (const h of 射.intersectObjects(局.誰 ? Object.values(街人) : [...Object.values(盤人), 盤插], true)) { let o = h.object; while (o && !o.userData.人) o = o.parent; if (o?.userData.人 === "插座") { 局.說 = true; return 面板(); } if (o && o.visible && o.userData.人 !== 局.誰) return !局.誰 && o.userData.人 !== 前面() ? 轉到(o.userData.人) : 坐(o.userData.人); } };
 // 兩指撐開、滾輪、上下鍵：靠近或退後
 const 指們 = new Map(); let 起距 = 0, 滾時 = 0; const 兩指 = () => { const [a, b] = [...指們.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 台.addEventListener("pointerdown", (e) => { 指們.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (指們.size === 2) { 起距 = 兩指(); 按 = null; } });
@@ -178,11 +181,12 @@ const v = new T.Vector3(), 目 = new T.Vector3(), 去 = new T.Vector3(); let 身
 let 看得到 = true; new IntersectionObserver((es) => { 看得到 = es.at(-1).isIntersecting; }).observe(document.body);   // 捲到下面看別的就停筆，省電
 function 格(now) {
   requestAnimationFrame(格); if (!看得到) { 前 = now; return; } const 秒 = Math.min(0.05, (now - 前) / 1000); 前 = now; const w = 局.誰; 廳.visible = !w; 街.visible = !!w; 景.background = w ? 景.userData.黃昏 : 夜色;
-  if (!w) { 暗 = 0; 景.fog.near = 60; 景.fog.far = 90; 景.backgroundIntensity = 1; if (自轉) { 目角 -= 秒 * 0.28; 角 = 目角; } else 角 += (目角 - 角) * Math.min(1, 秒 * 7); 盤.rotation.y = 角; const k = 前面(); if (k !== 前舊) { 前舊 = k; if (!局.忙 && !局.說 && !局.單) 面板(); }
-    for (const q of 序) { const 對 = q === k; 盤人[q].position.y += ((對 ? 0.08 + Math.sin(now / 420) * 0.03 : 0) - 盤人[q].position.y) * 0.1; 燈[q].material.color.set(局.看過.has(q) ? 0xffc861 : 0x6a4a72); } 盤插.position.y = 0.05 + (局.看過.size === 3 ? 2.0 + Math.sin(now / 500) * 0.06 : 0); 盤插.rotation.y = now / 1600; 柱.material.opacity = 0.05 + 局.看過.size * 0.09;
-    const 近 = 撲 ? 滑(段(now, 撲, 撲 + 560)) : 0, 窄 = innerWidth / innerHeight < 0.8; 眼.fov = 46; 眼.position.set(0, 2.5 - 近 * 1.25, (窄 ? 9.2 : 8.8) - 近 * (窄 ? 7.1 : 6.7)); 目.set(0, 1.1 + 近 * 0.15, 0); 眼.lookAt(目);
+  if (!w) { 暗 = 0; 景.fog.near = 60; 景.fog.far = 90; 景.backgroundIntensity = 1; 角 += (目角 + (自轉 ? Math.sin(now / 1400) * 0.14 : 0) - 角) * Math.min(1, 秒 * 7);   // 只左右晃一晃，讓人知道轉得動；正面是誰、按鈕是誰都不變
+    盤.rotation.y = 角; const k = 前面(); if (k !== 前舊) { 前舊 = k; if (!局.忙 && !局.說 && !局.單) 面板(); }
+    for (const q of 序) { const 對 = q === k; 盤人[q].userData.名牌.visible = !對; 盤人[q].position.y += ((對 ? 0.08 + Math.sin(now / 420) * 0.03 : 0) - 盤人[q].position.y) * 0.1; 燈[q].material.color.set(局.看過.has(q) ? 0xffc861 : 0x6a4a72); } 盤插.position.y = 0.05 + (局.看過.size === 3 ? 2.0 + Math.sin(now / 500) * 0.06 : 0); 盤插.rotation.y = now / 1600; 柱.material.opacity = 0.05 + 局.看過.size * 0.09;
+    const 近 = 撲 ? 滑(段(now, 撲, 撲 + 560)) : 0, 窄 = innerWidth / innerHeight < 0.8; 眼.fov = 46; 眼.position.set(0, 2.5 - 近 * 1.25, (窄 ? 10 : 8.8) - 近 * (窄 ? 7.9 : 6.7)); 目.set(0, 1.1 + 近 * 0.15, 0); 眼.lookAt(目);
   } else {
-    const t = (now - 局.始) / 1000; if (局.戲 && !局.完 && t > 局.戲.長) { 局.完 = true; 局.看過.add(w); 面板(); } 演(局.戲 ? Math.min(t, 局.戲.長) : now / 1000, 秒);
+    const t = (now - 局.始) / 1000; if (局.戲 && !局.完 && t > 局.戲.長) { 局.完 = true; 局.看過.add(w); 面板(); } if (局.戲 && !局.完) { const 條 = $("progress"); if (條) 條.value = 夾(t / 局.戲.長); } 演(局.戲 ? Math.min(t, 局.戲.長) : now / 1000, 秒);
     for (const k of 序) 街人[k].visible = k !== w; 指.visible = 局.完 && !局.距; if (局.完) { const 下 = w === "me" ? "shop" : "hacker" === w ? "me" : "hacker", p = 街人[下].position; 指.position.set(p.x, p.y + 1.85 + Math.sin(now / 260) * 0.06, p.z); if (下 === "shop") 指.position.set(-2.2, 2.0 + Math.sin(now / 260) * 0.06, -2.2); }
     const E = 人[w]; 目.set(...E.看); if (局.戲) { const 跟 = w === "me" ? 0.62 : w === "shop" ? 0.8 : 0.7; 目.lerp(v.copy(AI.position).setY(1.1), 跟); if (局.戲.事.查.some((c) => t >= c.始 - 0.3 && t < c.止)) 目.x += (0.14 - 目.x) * 0.4; } if (局.完 && w === "shop") 局.帳.連 && 局.帳.卡 && !局.帳.扣 ? 目.set(0.6, 1.3, 1.2) : 目.set(3.1, 1.9, 1.7);
     // 靠近：眼睛走到出事的地方前面，別的東西退進暗處
@@ -192,4 +196,6 @@ function 格(now) {
   }
   if (!畫) return; 抬 += (板高 * 0.42 - 抬) * Math.min(1, 秒 * 6); 眼.setViewOffset(innerWidth, innerHeight, 0, 抬, innerWidth, innerHeight); 畫.render(景, 眼);
 }
-尺(); 面板(); if (!畫) { document.body.dataset.flat = ""; $("#平").textContent = 選("這台裝置畫不出立體，下面的操作照樣能用。", "This device can't draw the 3D scene. The controls below still work."); } $("#回").textContent = 選("回轉盤", "Turntable"); 台.setAttribute("aria-label", 選("立體街景，可以拖著看、點人物", "3D street scene: drag to look around, tap a person")); requestAnimationFrame(格); addEventListener("load", 量); window.__局 = 局;
+// 換語言會整頁重來：看過誰、插座有沒有插，帶到另一種語言去（只在十五秒內、語言真的換了才接）
+try { const 存 = JSON.parse(sessionStorage.getItem("坐進去") ?? "null"); sessionStorage.removeItem("坐進去"); if (存 && 存.語 !== 語 && Date.now() - 存.時 < 15000 && 招[存.招]) { for (const k of 序) if (存.看過.includes(k)) 局.看過.add(k); 局.插 = 存.插 === true; 局.招 = 存.招; } addEventListener("pagehide", () => { try { sessionStorage.setItem("坐進去", JSON.stringify({ 語, 時: Date.now(), 看過: [...局.看過], 插: 局.插, 招: 局.招 })); } catch { /* 無痕模式 */ } }); } catch { /* 存不了就從頭看 */ }
+尺(); 面板(); if (!畫) { document.body.dataset.flat = ""; $("#平").textContent = 選("這台裝置畫不出立體，下面的操作照樣能用。", "This device can't draw the 3D scene. The controls below still work."); } $("#回").textContent = 選("回轉盤", "Turntable"); 台.setAttribute("aria-label", 選("立體街景，可以拖著看、點人物", "3D street scene: drag to look around, tap a person")); requestAnimationFrame(格); addEventListener("load", 量); window.__局 = 局; window.__畫 = 畫; window.__在 = (k) => { const p = 盤人[k].getWorldPosition(new T.Vector3()); p.y += 0.7; p.project(眼); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight }; };   // 實測用：人在畫面上的哪裡

@@ -1,7 +1,8 @@
 // 中英切換：網址 ?lang=en / ?lang=zh 最優先，再來是上次選的，再來是頁面 <html data-預設語言>，最後看瀏覽器語言。
 // 這個檔很小，頁面一打開就先載入，所以文字不會等檢查工具下載完才出現。
 function 決定語言() {
-  const 指定 = new URLSearchParams(location.search).get("lang");
+  let 指定 = new URLSearchParams(location.search).get("lang");
+  if (!指定) try { if (window.parent !== window) 指定 = new URLSearchParams(window.parent.location.search).get("lang"); } catch { /* 嵌在別人的網站裡，看不到外面那一頁 */ }   // 嵌在首頁的小框：外面是哪種語言，裡面就是哪種
   if (指定 === "en" || 指定 === "zh") { try { localStorage.setItem("lang", 指定); } catch { /* 無痕模式 */ } return 指定; }
   try { const 上次 = localStorage.getItem("lang"); if (上次 === "en" || 上次 === "zh") return 上次; } catch { /* 無痕模式 */ }
   const 頁預設 = document.documentElement.dataset.預設語言;   // 頁面自己指定的預設（例如給國外評審看的攻防台＝英文）

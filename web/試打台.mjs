@@ -66,7 +66,7 @@ const 網名 = "tidewhistle_guesthouse";
   一句: ["兩個網站的 AI 正在互相幫忙，其中一個被動過手腳。", "Two websites' AIs are helping each other. One was tampered with."],
   坐標籤: ["同一筆買賣，三雙眼睛：坐到客人、代理網站或駭客的位子", "One purchase, three pairs of eyes: sit as the customer, the shop's site or the attacker"],
   三行1: ["<b>這是什麼。</b>套在網站 AI 外面的一道鎖：連線前先查對方網站，付錢前再查訂單。", "<b>What it is.</b> A lock that sits outside your site's AI. It checks the other site before connecting, and the order before paying."],
-  三行2: ['<b>考得怎樣。</b>1,239 題考過 1,148 題，還有 16 題沒過。<a href="scorecard.html?lang=zh">看是哪些</a>', '<b>How it does.</b> 1,239 test questions: 1,148 passed, 16 still fail. <a href="scorecard.html?lang=en">See them</a>'],
+  三行2: ['<b>考得怎樣。</b>考了 1,239 題：1,148 題過、16 題沒過、75 題不計分（多半是只記錄或題目無效）。<a href="scorecard.html?lang=zh">看是哪些</a>', '<b>How it does.</b> 1,239 test questions: 1,148 passed, 16 still fail, 75 not scored (mostly record-only or invalid). <a href="scorecard.html?lang=en">See them</a>'],
   三行3: ["<b>上面哪些是真的。</b>店、錢、AI 被騙是照劇本演的；兩道關真的在你的瀏覽器裡跑。", "<b>What is real above.</b> The shops, the money and the fooled AI are scripted. The two gates really run in your browser."],
   插區標: ["再看細一點：每個檢查各抓什麼", "Look closer: what each check catches"],
   插區句: ["站在網站和你的 AI 中間的一道檢查。有沒有藏壞指令、檔案有沒有被換過，先查完才放行。", "A checkpoint between websites and your AI. Hidden commands and swapped files stop here."],
