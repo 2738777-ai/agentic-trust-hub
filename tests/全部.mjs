@@ -16,6 +16,8 @@ const r = 窮舉檢查(翻譯(原文));
 
 // 授權球：會改路線的代理走很多步，走不走得出主人准的範圍（tests/授權球.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "授權球.mjs")], { encoding: "utf8" }); 驗(true, `授權球（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "授權球有路走出授權：\n" + e.stdout); }
+// 錢櫃：配電盤接到網站動作上，額度只有訪客的真點擊開得出來（tests/錢櫃.mjs）
+try { const o = execFileSync(process.execPath, [path.join(根, "tests", "錢櫃.mjs")], { encoding: "utf8" }); 驗(true, `錢櫃（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "錢櫃有失敗：\n" + e.stdout); }
 // 屋頂對帳：只拿真的收據對單子和帳本，樓層壞掉時不會一錯再錯（tests/屋頂對帳.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "屋頂對帳.mjs")], { encoding: "utf8" }); 驗(true, `屋頂對帳（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "屋頂對帳有失敗：\n" + e.stdout); }
 // 配電盤：守門、先留額度、收據、屋頂接成一條線（tests/配電盤.mjs）

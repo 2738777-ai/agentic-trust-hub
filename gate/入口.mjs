@@ -7,6 +7,7 @@ import * as 工具 from "../core/工具.mjs";
 // 只帶閘門要用的兩塊核心（檢查工具＋法典翻譯判定），不帶畫面用的部分
 const 核 = { ...翻譯器, ...工具 };
 import 預設法典 from "../core/法典.en.txt";
+import 花錢法典 from "../core/任務權限法典.txt";
 
 export const VERSION = "1.0.0";
 export const DEFAULT_LAW = 預設法典;
@@ -15,6 +16,7 @@ const 英文格 = { 綠: "GREEN", 黃: "YELLOW", 待審: "REVIEW", 拒: "DENY" }
 const 英文原因 = { 法典: "law", 掉包: "bait-and-switch", 讀不到: "unreadable", 回話: "reply", 動作說明: "live-actions", MCP: "live-service", 出口: "exit-lock", 動作結果: "action-result" };
 const 標籤回報 = (r) => ({ reason: "action-label", allowed: true, action: r.動作, was: r.原標 === "沒標" ? "unset" : r.原標, now: "irreversible" });   // 規矩 19
 
+const 花錢回報 = (r) => ({ reason: "spending", allowed: !r.擋下, action: r.動作, amount: r.金額, ...(r.實收 === undefined ? {} : { paid: r.實收 }), ...r.帳, detail: r.話 ?? "paid within the limit" });   // 規矩 23
 /** 規矩 8：認得的官方執行程式才裝；不認得就關掉別站呼叫 */
 function 檢查引擎(engine) {
   const 缺 = [];
@@ -67,7 +69,7 @@ function 寫狀態(元素, x) {
  * Install the Universal Socket gate on an official agentic-web runtime engine.
  * Fails closed: if anything here throws, partner calls are switched off and the error is rethrown.
  */
-export function install(engine, { law = 預設法典, privateContext = {}, signedPartners = [], statusElement = null, onReport = null } = {}) {
+export function install(engine, { law = 預設法典, privateContext = {}, signedPartners = [], statusElement = null, onReport = null, spending = null } = {}) {
   try {
     const 缺 = 檢查引擎(engine);
     if (缺.length) throw new Error(`Universal Socket gate does not recognise this runtime (missing: ${缺.join(", ")}).`);
@@ -80,17 +82,20 @@ export function install(engine, { law = 預設法典, privateContext = {}, signe
       get: () => (typeof 卡片 === "function" ? async (info) => 卡片答案(await 卡片(info)) : async () => "decline"),
       set: (v) => { 卡片 = v; },
     });
+    let 櫃 = null;
     安裝閘門(engine, {
+      ...(spending ? { 花錢: { 名單: spending.actions, 問: spending.confirm, 法文: 花錢法典, 交鑰匙: (k) => { 櫃 = k; } } } : {}),   // 規矩 23：只轉這三樣，「誰算真人」不開放改
       載入核心: async () => 核,
       讀法典: async () => law,
       pageOrigin: typeof location !== "undefined" ? location.origin : undefined,
       私有資料白名單: privateContext,
       簽章夥伴們: Array.isArray(signedPartners) ? signedPartners.map(String) : [],   // 這些夥伴本來有簽章：簽章不見就判拒
-      回報: (r) => { if (r.原因 === "標籤升級") { onReport?.(標籤回報(r)); return; } const x = 英文回報(r); 寫狀態(statusElement, x); onReport?.(x); },
+      回報: (r) => { if (r.原因 === "標籤升級") { onReport?.(標籤回報(r)); return; } if (r.原因 === "花錢") { const y = 花錢回報(r); if (statusElement) statusElement.textContent = y.allowed ? `Universal Socket: ${y.action} paid ${y.paid}; ${y.left} of ${y.limit} left.` : `Universal Socket stopped ${y.action}: ${y.detail}`; onReport?.(y); return; } const x = 英文回報(r); 寫狀態(statusElement, x); onReport?.(x); },
     });
-    return { version: VERSION };
+    return { version: VERSION, ...(櫃 ? { spending: 櫃 } : {}) };
   } catch (e) {
     if (engine && typeof engine === "object") {
+      if (spending && engine.actions?.entries) { const 關 = async () => { throw new Error("Universal Socket spending lock did not load, so this site's actions are off."); }; for (const [k, x] of engine.actions.entries) engine.actions.entries.set(k, { ...x, execute: 關 }); engine.actions.register = () => { throw new Error("Universal Socket spending lock did not load."); }; }   // 規矩 23 裝不上：寧可動作全關，也不要沒鎖就花錢
       engine.resolveRemote = async () => { throw new Error(`Universal Socket gate is not active, so partner sites are off: ${e?.message || e}`); };
     }
     throw e;

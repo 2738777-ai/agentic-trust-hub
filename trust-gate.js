@@ -21,6 +21,7 @@
 //   規矩 20  夥伴的檔案太久沒回、太大，都當讀不到＝擋下。
 //   規矩 21  signedPartners 的網址差一條斜線、大小寫、空白都算同一個；看不懂就停下來講。
 //   規矩 22  要送給別站的字（問夥伴的話、夥伴的網站動作、外部服務的每一種呼叫），先過出口鎖：卡號、銀行帳號、身分證字號、金鑰，看到就整包不送（core/出口鎖.mjs）。
+//   規矩 23  花錢的動作要有訪客親手開的單子，超過就不做（core/錢櫃.mjs，裡面是配電盤）。站長有寫 spending 才裝。
 //   規矩 10～19 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單、回話、即時送來的說明、動作標籤），
 //           每一條都有測試 tests/agent/gate_rules.test.mjs。
 //
@@ -30,6 +31,7 @@ import { filterConfig } from "./runtime/kernel.js";
 import { resolveUrl } from "./runtime/remote.js";
 import { 守標籤 } from "./core/動作標籤.mjs";
 import { 不能送 } from "./core/出口鎖.mjs";
+import { 裝錢櫃 } from "./core/錢櫃.mjs";
 
 const 核心網址 = new URL("./web/核心包.js", import.meta.url).href;
 const 放行 = new Set(["綠", "黃"]);
@@ -151,12 +153,14 @@ export function 擋下說明(核, 查) {
  * 裝上閘門：包住 engine.resolveRemote（規矩 2）。onConsent 另由 site.js 用「卡片答案」包住（規矩 1）。
  * :param 回報: 每次判定後呼叫 ({查, 擋下, 原因})，給畫面顯示。
  */
-export function 安裝閘門(engine, { 載入核心 = () => import(核心網址), 讀法典, 底fetch, pageOrigin, 回報, 私有資料白名單 = {}, 簽章夥伴們 = [], 等多久 } = {}) {
+export function 安裝閘門(engine, { 載入核心 = () => import(核心網址), 讀法典, 底fetch, pageOrigin, 回報, 私有資料白名單 = {}, 簽章夥伴們 = [], 等多久, 花錢 } = {}) {
   // 規矩 21：站長寫的夥伴網址，差一條斜線、大小寫、空白都算同一個；寫成看不懂的東西就停下來講，不要靜靜失效
   const 齊 = (網址) => { const u = new URL(String(網址).trim()); return u.origin + u.pathname.replace(/\/+$/, ""); };
   const 應簽 = new Set([...簽章夥伴們].map((x) => { try { return 齊(x); } catch { throw new Error(雙語(`signedPartners: '${x}' is not a URL.`, `signedPartners 裡的「${x}」不是網址。`)); } }));
   守標籤(engine.actions, 回報);              // 規矩 19：自己網站的動作標得太輕，升成要問人
   守動作(engine, { 載入核心, 回報 });         // 規矩 18、22：別站的動作，送出去的和回來的都要看
+  // 規矩 23：花錢的動作。鑰匙（開單、喊停）只交給裝閘門的人，不掛在引擎上
+  if (花錢) 花錢.交鑰匙(裝錢櫃(engine.actions, { ...花錢, 回報, 本站: new URL(engine.top.base).host, 是自己的: (b) => String(b).replace(/\/+$/, "") === String(engine.top.base).replace(/\/+$/, "") }));
   const 原 = engine.resolveRemote.bind(engine);
   const 已放行 = new Map();                 // 快取鍵 → 指紋（規矩 7）
   engine.resolveRemote = async (ref, chain, parentSpan, sourceManifest) => {
