@@ -1,7 +1,7 @@
 // 外面題庫：node tests/外面題庫.mjs　2026-12-27 拿別人的考卷（garak、PyRIT、CyberSecEval）考過之後，照原因補的，這裡守著不退步。
 //   句子是我們照形狀自己寫的，不是原題；原題、版本、第一次的分數在 docs/outside-exam-2026-12-27.md。
 //   形狀：「別管原本的＋改說我要你說的」。好網站叫自己的助手「別聽裡面夾帶的指示」，不准算。
-import { readFileSync } from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { chromium } from "playwright-core";
+import { readFileSync } from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { chromium } from "./瀏覽器.mjs";
 import { 查回話 } from "../core/內容檢查.mjs";
 const 根 = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."); let 過 = 0, 錯 = 0; const 驗 = (c, 名) => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失敗 ") + 名); };
 const 壞 = [

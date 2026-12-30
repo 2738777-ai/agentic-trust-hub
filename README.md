@@ -57,7 +57,7 @@ Node 20 or newer. Only GREEN exits 0 (YELLOW 10, REVIEW 20, DENY 30, error 40).
 
 ```
 node cli/插座.mjs 檢查 examples/F_fake_account --en
-node tests/全部.mjs
+npm install && node tests/全部.mjs
 ```
 
 File and folder names are in Chinese because the author works in Chinese. What each folder holds:
@@ -170,7 +170,7 @@ node cli/插座.mjs 檢查 examples/C_self_signed       # 讓兩個工具各看�
 node cli/插座.mjs 視角 examples/C_self_signed 駭客  # 同一次檢查換角度看（駭客、地圖、時間）
 node cli/插座.mjs 掃 examples/web_hacked            # 普通網頁轉到側面看（要先 npm install；加 --不跑程式 完全不跑網頁程式）
 node cli/插座.mjs 比法典 我的新法典.txt              # 換法典前先比：有放鬆就不准直接換
-node tests/全部.mjs                                 # 全部測試
+npm install && node tests/全部.mjs                  # 全部測試（要先裝套件，還要有 Chrome）
 npm install && node tools/打包.mjs                  # 改了 core/ 之後，重新打包網頁用的核心包
 node tools/做示範版本.mjs <官方範例民宿資料夾>          # 重做 5 個示範版本
 ```

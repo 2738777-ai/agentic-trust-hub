@@ -6,6 +6,8 @@ import path from "node:path";
 import { 翻譯, 窮舉檢查, 法典錯誤, 英文格 } from "../core/翻譯器.mjs";
 
 const 根 = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+// 整套要用到套件；沒裝就先說清楚，不要跑出一堆假的失敗
+for (const p of ["playwright-core", "@modelcontextprotocol/sdk/server/mcp.js", "esbuild"]) try { await import(p); } catch (e) { if (!/Cannot find package/.test(e.message)) continue; console.log("跑不了，不是考題沒過：少了套件。請先執行 npm install，再跑一次。\nCould not run (these are not failed tests): packages are missing. Run npm install first."); process.exit(2); }
 let 過 = 0, 錯 = 0;
 const 驗 = (條件, 名) => { 條件 ? 過++ : 錯++; console.log((條件 ? "通過 " : "失敗 ") + 名); };
 const 會停 = (文字, 名) => { try { 翻譯(文字); 驗(false, `${名}（竟然沒停）`); } catch (e) { 驗(e instanceof 法典錯誤, `${名}：${e.message}`); } };

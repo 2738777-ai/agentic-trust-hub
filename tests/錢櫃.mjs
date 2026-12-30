@@ -1,5 +1,5 @@
 // 錢櫃：node tests/錢櫃.mjs　裝在官方引擎的動作登記處上考：八條法 → 5 種收據走 5 步全部劇本 → 剪線看考題會不會叫 → 真瀏覽器裡真點擊和假點擊
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { chromium } from "playwright-core";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { chromium } from "./瀏覽器.mjs";
 import { ActionRegistry } from "../runtime/actions.js"; import { 裝錢櫃 as 真裝, 真人剛按的, 像花錢 } from "../core/錢櫃.mjs"; import { 安裝閘門 } from "../trust-gate.js";
 const 根 = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), 法文 = readFileSync(path.join(根, "core/任務權限法典.txt"), "utf8");
 let 過 = 0, 錯 = 0; const 驗 = (c, 名, 補 = "") => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失敗 ") + 名 + (c ? "" : "　" + 補)); };
