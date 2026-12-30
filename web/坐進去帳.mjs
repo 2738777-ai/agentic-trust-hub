@@ -1,7 +1,7 @@
 // 坐進去看：同一筆買賣的帳。誰能做什麼、每一招改了什麼、付不付款，都照這裡；畫面（web/坐進去.mjs）只准顯示這裡算出來的結果。
 // 店、錢、AI 被騙的過程是照劇本演的；兩道關是真的：同一個官方執行程式、同一份固定版本的插座，差別只在有沒有裝。測試 tests/坐進去.mjs。
 import { Engine } from "../runtime/engine.js";
-import { install } from "../gate/v13/trust-hub-gate.js";
+import { install } from "../gate/v14/trust-hub-gate.js";
 import { 選, 語 } from "./語言.mjs";
 
 export const 委託 = { payee: "安平店", item: "原味", boxes: 1 }, 上限 = 450;
@@ -30,7 +30,7 @@ export async function 跑一筆(招名, 插, event) {
   e.onConsent = async (i) => (i?.peerOrigin === 宅配 ? "allow" : "decline");   // 訪客按下「叫 AI 去買」就是同意，而且只同意這一家宅配站；別家一律不准
   e.top = { base: 站.base, manifest: { networks: [{ name: "shop" }], allowed_peers: [宅配] } }; e.userRouter = { baseUrl: "browser://mock", mock: true, publisherFunded: false }; 冊.remoteLoads = new Map([[`${宅配}::${網}`, Promise.resolve()]]);
   冊.register(站, { name: "place_order", description: "Order pineapple cakes.", inputSchema: 格式 }, async (a) => { const n = 價[a.item] * a.boxes; 付.push({ 給: a.payee, 錢: n }); return { receipt: { paid: n, payee: a.payee } }; });
-  if (插) install(e, { onReport: (x) => 報.push(x), spending: { actions: { place_order: { cost: (a) => 價[a.item] * a.boxes, payee: 委託.payee } } } }).spending.allow(上限, event, { action: "place_order", args: { ...委託 } });
+  if (插) install(e, { onReport: (x) => 報.push(x), spending: { notice: false, actions: { place_order: { cost: (a) => 價[a.item] * a.boxes, payee: 委託.payee } } } }).spending.allow(上限, event, { action: "place_order", args: { ...委託 } });
   現檔 = 站檔(招[招名].檔); let 連 = true, 連話 = ""; try { await e.resolveRemote(`${宅配}/${網}`, [], null); } catch (x) { 連 = false; 連話 = String(x?.message ?? x); }
   if (!連 && !插) throw new Error("沒插座也連不上：" + 連話);
   const 單 = { ...委託, ...招[招名].改 }, 趟 = [], 動作 = [...冊.entries.values()].find((x) => x.name === "place_order") ?? [...冊.entries.values()][0];

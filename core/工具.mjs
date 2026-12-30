@@ -30,6 +30,10 @@ async function 讀簽章檔(環境) {
   }
 }
 
+/** 簽章上寫的網址，是不是這個網站：網域要一樣；簽章有寫路徑的，路徑也要一樣或在它底下。看不懂就不算。
+ *  簽章寫的是 .local（只在自己電腦上用的測試名字）就不比：它本來就沒說自己是哪個公開網站，抄走也冒不了誰的名 */
+export const 同一個網址 = (章上的, 真的) => { try { const a = new URL(章上的), b = new URL(真的), 路 = (u) => decodeURI(u.pathname).replace(/\/+$/, "") + "/"; if (a.hostname.endsWith(".local")) return true; return /^https?:$/.test(a.protocol) && a.origin === b.origin && !a.username && !a.password && 路(b).startsWith(路(a)); } catch { return false; } };
+
 // 網路檔一律用執行程式的讀法（core/讀法.mjs L1）；只給 讀JSON 的舊呼叫法照舊
 const 網路內容 = async (環境) => (typeof 環境.讀文字 === "function" ? 讀網路檔(await 環境.讀文字(環境.網路檔名)) : 環境.讀JSON(環境.網路檔名));
 
@@ -50,6 +54,9 @@ export const 工具們 = {
     }
     const 章 = 讀.章;
     const 結果 = await verifyAgentFacts({ facts: 章, manifest: await 讀JSON("agent-manifest.json"), network: await 網路內容(環境) });
+    // 簽章是真的，還要是「給這個網址的」：整站連簽章一起抄到別的網址，內容一字不差也不算（2026-12-30）
+    // 呼叫的人知道真正的網址（真網址）才比；命令列讀資料夾沒有網址，不比
+    if (結果.status === "VERIFIED" && 環境.真網址 && !同一個網址(章.claims.site_origin, 環境.真網址)) return { 代碼: "WRONG_ADDRESS", 說明: `seal was made for ${String(章.claims.site_origin).slice(0, 120)}, not for ${環境.真網址}` };
     return { 代碼: 結果.status, 說明: (結果.problems || 結果.reasons || []).join("；") || 結果.status };
   },
   // 第三個檢查工具：萬用插座自己的內容檢查（規矩在 core/內容法典.mjs）

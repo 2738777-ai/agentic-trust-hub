@@ -76,7 +76,13 @@
    "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v13/trust-hub-gate.js",
    "integrity": "sha384-dBRPb85TX682WbCzds6ozDNsIZFrh6u0hawq1IHX/9YuWFKYRFgBx7JnS2uCPhqy",
    "日期": "2026-12-30"
+  },
+  "v14": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v14/trust-hub-gate.js",
+   "integrity": "sha384-zHdvw6wMQ5LyPgD+TKxVZLgsKVwZIkuao1242LzTmLNr+IaPv7yNXVzUbInMiUQB",
+   "日期": "2026-12-30",
+   "改了什麼": "簽章要是給這個網址的，整站照抄到別的網址不放行；有開 spending 的網站，插座會自己在頁面上寫付款結果（不要的話寫 notice: false）"
   }
  },
- "最新": "v13"
+ "最新": "v14"
 }

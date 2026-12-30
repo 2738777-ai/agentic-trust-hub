@@ -22,6 +22,8 @@
 //   規矩 21  signedPartners 的網址差一條斜線、大小寫、空白都算同一個；看不懂就停下來講。
 //   規矩 22  要送給別站的字（問夥伴的話、夥伴的網站動作、外部服務的每一種呼叫），先過出口鎖：卡號、銀行帳號、身分證字號、金鑰，看到就整包不送（core/出口鎖.mjs）。
 //   規矩 23  花錢的動作要有訪客親手開的單子，超過就不做（core/錢櫃.mjs，裡面是配電盤）。站長有寫 spending 才裝。
+//   規矩 24  簽章要是「給這個網址的」：整站連簽章抄到別的網址，不放行（core/工具.mjs）。
+//   規矩 25  花錢的事，插座自己寫一條給客人看，不靠 AI 轉述（core/成交條.mjs）。站長有寫 spending 才有。
 //   規矩 10～19 寫在 gate/規矩表.mjs（同名、轉址、加密、沒卡片、撤回動作、REST、各自的白名單、回話、即時送來的說明、動作標籤），
 //           每一條都有測試 tests/agent/gate_rules.test.mjs。
 //
@@ -125,7 +127,7 @@ export async function 檢查夥伴(origin, 網路名, { 核, 法典文字, 底fe
   const 讀JSON = async (檔) => JSON.parse(await 抓.讀(new URL(檔, `${base}/`).href));
   const 讀文字 = async (檔) => 抓.讀(new URL(檔, `${base}/`).href);
   // 應有簽章：裝閘門的人說過這個夥伴本來有簽章（signedPartners），簽章不見就判拒，不是黃燈
-  const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址, fetchImpl: 抓, pageOrigin: pageOrigin ?? base, 讀JSON, 讀文字, 網路檔名: entry.hocon, 應有簽章 });
+  const { 結果們, 說明們 } = await 核.全部檢查({ 網路網址, fetchImpl: 抓, pageOrigin: pageOrigin ?? base, 讀JSON, 讀文字, 網路檔名: entry.hocon, 應有簽章, 真網址: base });
   const { 決定, 理由 } = 核.判定(核.翻譯(法典文字), 結果們);
   if (Object.values(結果們).includes("讀不到") && !放行.has(決定)) return { 放行: false, 決定, 理由, 說明們, 指紋: null, 網路名, 來源: base };   // 讀不到的就不再展開它：展開本身也可能把分頁撐爆
   const 原網路 = parseHocon(await 抓.讀(網路網址));   // 和 core/讀法.mjs 同一種讀法：檢查的、比指紋的、真的跑的是同一份

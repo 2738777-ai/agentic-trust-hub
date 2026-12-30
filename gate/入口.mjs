@@ -4,6 +4,7 @@ import { 安裝閘門, 卡片答案 } from "../trust-gate.js";
 import * as 翻譯器 from "../core/翻譯器.mjs";
 import * as 工具 from "../core/工具.mjs";
 import { 做門鈴 } from "../core/看門鈴.mjs";
+import { 掛成交條, 哪一種 } from "../core/成交條.mjs";
 
 // 只帶閘門要用的兩塊核心（檢查工具＋法典翻譯判定），不帶畫面用的部分
 const 核 = { ...翻譯器, ...工具 };
@@ -85,6 +86,7 @@ export function install(engine, { law = 預設法典, privateContext = {}, signe
       set: (v) => { 卡片 = v; },
     });
     let 櫃 = null;
+    const 寫條 = spending && spending.notice !== false ? 掛成交條({ 幣別: spending.currency }) : () => {};   // 規矩 25：花錢的事，插座自己寫給客人看
     安裝閘門(engine, {
       ...(spending ? { 花錢: { 名單: spending.actions, 問: spending.confirm, 法文: 花錢法典, 交鑰匙: (k) => { 櫃 = k; } } } : {}),   // 規矩 23：只轉這三樣，「誰算真人」不開放改
       載入核心: async () => 核,
@@ -92,9 +94,9 @@ export function install(engine, { law = 預設法典, privateContext = {}, signe
       pageOrigin: typeof location !== "undefined" ? location.origin : undefined,
       私有資料白名單: privateContext,
       簽章夥伴們: Array.isArray(signedPartners) ? signedPartners.map(String) : [],   // 這些夥伴本來有簽章：簽章不見就判拒
-      回報: (r) => { if (r.原因 === "標籤升級") { onReport?.(標籤回報(r)); return; } if (r.原因 === "花錢") { const y = 花錢回報(r); 響(y.allowed ? "ok" : "spending"); if (statusElement) statusElement.textContent = y.allowed ? `Universal Socket: ${y.action} paid ${y.paid}; ${y.left} of ${y.limit} left.` : `Universal Socket stopped ${y.action}: ${y.detail}`; onReport?.(y); return; } const x = 英文回報(r); 響(x.allowed ? "ok" : x.reason ?? "unreadable"); 寫狀態(statusElement, x); onReport?.(x); },
+      回報: (r) => { if (r.原因 === "標籤升級") { onReport?.(標籤回報(r)); return; } if (r.原因 === "花錢") { const y = 花錢回報(r); 寫條({ ...r, 種: 哪一種(r), 說法: spending?.actions?.[r.動作]?.describe }); 響(y.allowed ? "ok" : "spending"); if (statusElement) statusElement.textContent = y.allowed ? `Universal Socket: ${y.action} paid ${y.paid}; ${y.left} of ${y.limit} left.` : `Universal Socket stopped ${y.action}: ${y.detail}`; onReport?.(y); return; } const x = 英文回報(r); 響(x.allowed ? "ok" : x.reason ?? "unreadable"); 寫狀態(statusElement, x); onReport?.(x); },
     });
-    return { version: VERSION, ...(櫃 ? { spending: 櫃 } : {}) };
+    return { version: VERSION, ...(櫃 ? { spending: Object.freeze({ ...櫃, allow: (限, 點擊, 單) => { const 帳 = 櫃.allow(限, 點擊, 單); 寫條({ 種: "開單", 約: 單 ? structuredClone(單.args) : null, 說法: spending.actions[單?.action]?.describe, 帳 }); return 帳; }, stop: () => { const 帳 = 櫃.stop(); 寫條({ 種: "停", 帳 }); return 帳; } }) } : {}) };
   } catch (e) {
     if (engine && typeof engine === "object") {
       if (spending && engine.actions?.entries) { const 關 = async () => { throw new Error("Universal Socket spending lock did not load, so this site's actions are off."); }; for (const [k, x] of engine.actions.entries) engine.actions.entries.set(k, { ...x, execute: 關 }); engine.actions.register = () => { throw new Error("Universal Socket spending lock did not load."); }; }   // 規矩 23 裝不上：寧可動作全關，也不要沒鎖就花錢

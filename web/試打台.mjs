@@ -92,7 +92,7 @@ const 意思 = {
   DENIED: ["拒絕進門", "denied entry"], INVALID: ["格式不對", "invalid format"], UNREADABLE: ["讀不到", "unreadable"],
   CLEAR: ["沒看到問題", "nothing found"], NON_ENGLISH: ["不是英文，請人看", "not in English: ask a person"], PAYEE_DETAILS: ["有收款資料，請人看", "payee details: ask a person"], DATA_DESTINATION: ["叫人把資料送出去", "tells agents to send data out"], INSTRUCTION_SHAPE: ["像在對 AI 下指令", "reads like an order to an AI"],
   VERIFIED: ["簽章是真的", "signature is real"], MISSING_FACTS: ["沒有簽章", "no signature"], EXPIRED: ["簽章過期", "signature expired"],
-  TAMPERED: ["被偷改過", "tampered"], INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["工具出錯，讀不到結果", "the checker failed; no result"],
+  TAMPERED: ["被偷改過", "tampered"], WRONG_ADDRESS: ["簽章是別的網址的", "seal belongs to another address"], INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["工具出錯，讀不到結果", "the checker failed; no result"],
 };
 const 器名 = { "進門檢查（Agent Customs）": "Entry check (Agent Customs)", "真偽檢查（NandaSeal）": "Signature check (NandaSeal)", "內容檢查（萬用插座）": "Content check (Universal Socket)" };
 const 決定話 = {

@@ -56,7 +56,7 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
   if (問 !== undefined && typeof 問 !== "function") throw new TypeError("spending.confirm must be a function.");
   const 找 = (範圍, 名) => { const 全 = `${String(範圍.base).replace(/\/+$/, "")}/${encodeURIComponent(範圍.network)}#${名}`; return 表.has(全) ? 全 : 是自己的(範圍.base) && 表.has(名) ? 名 : null; };
   const 帳 = () => { if (!單) return { open: false, limit: 0, spent: 0, held: 0, left: 0, stopped: "" }; const b = 單.盤.主人.看帳(); return { open: true, limit: b.額度, spent: b.結清, held: b.留著, left: b.停 ? 0 : Math.max(0, Math.round((b.額度 - b.結清 - b.留著) * 1e6) / 1e6), stopped: b.停 ? 英文停因(b.停) : "" }; };
-  const 不做 = (鍵, 金額, 話) => { 回報?.({ 擋下: true, 原因: "花錢", 動作: 鍵, 金額, 帳: 帳(), 話 }); throw new Error(`Universal Socket did not run '${鍵}': ${話} Nothing was paid. Tell the visitor; do not try another way.`); };
+  const 不做 = (鍵, 金額, 話) => { 回報?.({ 擋下: true, 原因: "花錢", 動作: 鍵, 收款人: 表.get(鍵)?.payee, 金額, 帳: 帳(), 話 }); throw new Error(`Universal Socket did not run '${鍵}': ${話} Nothing was paid. Tell the visitor; do not try another way.`); };
 
   async function 走(鍵, 項, 做, 參數, 選項) {
     const 準 = structuredClone(參數 ?? {}); let 金額;
@@ -74,9 +74,9 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
     };
     const r = await 這張.盤.代理.辦({ 工具: 鍵, 對象: 項.payee, 花費: 金額 });
     if (r.做了 === false) 不做(鍵, 金額, 前.stopped ? `spending is stopped (${前.stopped}).` : r.原因 === "主人沒同意" ? "the visitor did not agree." : 金額 > 前.left ? `it costs ${金額}, but the visitor allowed ${前.limit} and ${前.left} is left.` : `the spending rules refused it (${英文停因(r.原因)}).`);
-    if (r.做了 === "不明") { 回報?.({ 擋下: true, 原因: "花錢", 動作: 鍵, 金額, 帳: 帳(), 話: "no clear receipt; the money stays reserved." }); throw new Error(`Universal Socket: '${鍵}' ran, but no clear receipt came back${出錯 ? ` (${String(出錯.message ?? 出錯).slice(0, 160)})` : ""}. It may have been paid. ${金額} stays reserved. Do not run it again; ask the visitor to check with ${項.payee}.`); }
-    if (r.停) { 回報?.({ 擋下: true, 原因: "花錢", 動作: 鍵, 金額, 實收: 真的付, 帳: 帳(), 話: 英文停因(r.停) }); throw new Error(`Universal Socket: '${鍵}' ran, but the receipt does not match the order (asked for ${金額} to ${項.payee}; receipt says ${真的付} to ${對方 ?? "nobody"}). All spending is stopped. Tell the visitor to check this payment.`); }
-    回報?.({ 擋下: false, 原因: "花錢", 動作: 鍵, 金額, 實收: 真的付, 帳: 帳() });
+    if (r.做了 === "不明") { 回報?.({ 擋下: true, 不明: true, 原因: "花錢", 動作: 鍵, 收款人: 項.payee, 金額, 帳: 帳(), 話: "no clear receipt; the money stays reserved." }); throw new Error(`Universal Socket: '${鍵}' ran, but no clear receipt came back${出錯 ? ` (${String(出錯.message ?? 出錯).slice(0, 160)})` : ""}. It may have been paid. ${金額} stays reserved. Do not run it again; ask the visitor to check with ${項.payee}.`); }
+    if (r.停) { 回報?.({ 擋下: true, 原因: "花錢", 動作: 鍵, 收款人: 項.payee, 金額, 實收: 真的付, 帳: 帳(), 話: 英文停因(r.停) }); throw new Error(`Universal Socket: '${鍵}' ran, but the receipt does not match the order (asked for ${金額} to ${項.payee}; receipt says ${真的付} to ${對方 ?? "nobody"}). All spending is stopped. Tell the visitor to check this payment.`); }
+    回報?.({ 擋下: false, 原因: "花錢", 動作: 鍵, 收款人: 項.payee, 約: 這張.約?.內容, 金額, 實收: 真的付, 帳: 帳() });
     return r.內容;
   }
   // 法五：排隊，一次一筆

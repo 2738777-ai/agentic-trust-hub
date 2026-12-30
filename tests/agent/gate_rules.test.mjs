@@ -1,4 +1,4 @@
-// 萬用插座閘門・規矩表第 10～23 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
+// 萬用插座閘門・規矩表第 10～25 條（gate/規矩表.mjs）：一條規矩一個會咬人的測試，外加一個「表和測試一一對應」的窮舉檢查。
 // 真的官方引擎（runtime/engine.js）＋本機的夥伴站（127.0.0.1）和第二個來源（localhost，同一台、不同來源）。
 // 夥伴站的內容由示範網站 E（沒簽章，法典判黃、會放行）變化出來，只改一個地方，好讓每條規矩單獨被測到。
 import assert from "node:assert/strict";
@@ -248,6 +248,20 @@ const 測試們 = {
     const 有 = await 跑(true, 450); assert.equal(有.付, 0); assert.match(有.模型聽到, /costs 9000.*allowed 450/); assert.equal(有.報[0].擋下, true);
     assert.equal((await 跑(true)).付, 0, "沒開單子也不付");
     assert.equal((await 跑(true, 9000)).付, 9000, "訪客自己把單子開到 9,000，就買得到");
+  },
+  24: async () => {
+    const { 考 } = await import("../抄站.mjs"); const 沒過 = (await 考()).filter(([, c]) => !c).map(([名]) => 名);
+    assert.deepEqual(沒過, []);
+  },
+  25: async () => {
+    // 這裡考「接線」：真的付一筆，條要寫；畫面和真點擊在 tests/成交條.mjs
+    const { 成交話, 哪一種 } = await import("../../core/成交條.mjs"), 我們 = "http://localhost:9", 店 = { base: 我們, network: "trust_hub" }, 法文 = await readFile(path.join(根, "core/任務權限法典.txt"), "utf8"); let 鑰匙;
+    const 回報們 = [], e = await 做引擎({ 回報們, 花錢: { 法文, 名單: { place_order: { cost: (a) => a.boxes * 450, payee: "Anping Cakes" } }, 認得人: () => true, 交鑰匙: (k) => { 鑰匙 = k; } } });
+    e.actions.register(店, { name: "place_order", description: "x", inputSchema: { type: "object", properties: { boxes: { type: "integer" } } } }, async ({ boxes }) => ({ receipt: { paid: boxes * 450, payee: "Anping Cakes" } }));
+    const 買 = async (boxes) => { await e.actions.execute([{ entry: [...e.actions.entries.values()].find((x) => x.name === "place_order"), args: { boxes } }], async () => true, "t"); const r = 回報們.filter((x) => x.原因 === "花錢").at(-1); return 成交話({ ...r, 種: 哪一種(r) }); };
+    鑰匙.allow(450, {}, { action: "place_order", args: { boxes: 1 } });
+    assert.match((await 買(20)).大, /Nothing was paid/);
+    const 一 = await 買(1); assert.equal(一.大, "Paid 450 to Anping Cakes"); assert.equal(一.細, "boxes: 1"); assert.match(一.註, /not by the AI/);
   },
 };
 

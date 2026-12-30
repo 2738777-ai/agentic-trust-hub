@@ -7,20 +7,20 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v13/trust-hub-gate.js":"sha384-dBRPb85TX682WbCzds6ozDNsIZFrh6u0hawq1IHX/9YuWFKYRFgBx7JnS2uCPhqy"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v14/trust-hub-gate.js":"sha384-zHdvw6wMQ5LyPgD+TKxVZLgsKVwZIkuao1242LzTmLNr+IaPv7yNXVzUbInMiUQB"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v13/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v14/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }
 ```
 
-- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v11/`, `gate/v12/`, `gate/v13/` never change. An update ships as a new folder (`v14`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
+- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v11/`, `gate/v12/`, `gate/v13/`, `gate/v14/` never change. An update ships as a new folder (`v15`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
 - If the file is swapped, the browser refuses to load it (the `integrity` line), and the `catch` turns partner calls off. Without the `catch`, a gate that fails to load would leave partner calls ungated or stop your `site.js`.
 - Your page's Content-Security-Policy must allow scripts from `https://2738777-ai.github.io` (or copy the file into your own site and import it from there).
 
@@ -48,6 +48,8 @@ try {
 | 19 | A site action that pays, sends or deletes but is labelled `write`, `read` or not at all is raised to `irreversible`, so the runtime asks the visitor first. Never lowers a label. | The runtime only asks before `irreversible`; the default label is `write`. |
 | 22 | A message that holds a card number, bank account, national ID or key is not sent at all: a question to a partner, a partner's action, or any MCP call. | Whatever got in, it still has to go out through here. Split over several messages or spelled out in words, it can still pass. |
 | 23 | If you turn on `spending`: an action that costs money runs only inside a limit the visitor set with their own click. Over the limit it does not run, even if the visitor presses *Allow* on the card. | "Make it 20 boxes" is an ordinary sentence, so a text check lets it through. This looks at the money, not the words. |
+| 24 | A partner's signature must have been made for the address it is served from. | A whole site copied to another address, signature included, no longer passes as the original. A copier who signs again with their own key is a different, valid signer: your list of allowed partners decides that, not the signature. |
+| 25 | With `spending` on, the socket writes what happened on the page itself: allowed, paid to whom and how much, stopped, or not certain, plus the running total. | An agent can say "already paid" or "it failed, let me pay again". This gives the visitor a second voice that no agent or seller text can enter. |
 
 Rules 10 to 16 (duplicate names, redirects, https only, no consent card, withdrawn actions, REST targets, per-network allow-lists) are in [`規矩表.mjs`](規矩表.mjs), each with a test.
 
@@ -91,9 +93,12 @@ const gate = (await import(".../trust-hub-gate.js")).install(booted.engine, {
       place_order: {
         cost: (args) => args.boxes * 450,      // your price list, never the agent's number
         payee: "Anping Cakes",
+        describe: (args) => `Pineapple cake, ${args.boxes} box`,   // optional: how the notice words a pinned order
         receipt: (result) => ({ paid: result.paid, payee: result.payee }),   // from the seller's answer; default: result.receipt
       },
     },
+    currency: "NT$",                           // optional: shown in the notice
+    notice: true,                              // optional: false hides the notice (rule 25); on by default
     confirm: (info) => myDialog(info),         // optional: { action, payee, amount, left, ... } → "allow" or "decline"
   },
 });
@@ -109,6 +114,7 @@ gate.spending.status();                        // { open, limit, spent, held, le
 - An action named like a payment (`pay…`, `buy…`, `checkout…`) that is not on your list does not run. Partner sites' payment actions are listed by full reference, `https://partner.example/network#action`.
 - No clear receipt: the money stays reserved and the agent is told not to retry. Charged more, or paid to someone else: all spending stops until the visitor sets a new limit.
 - Your action also receives `options.spending = { orderId, max, payee }`. Send them to your server and refuse anything above `max` or an `orderId` you have seen: the browser can only stop the *second* overcharge, your server can stop the first.
+- The notice sits at the top of the page until the visitor closes it, and returns with the next payment event. A warning cannot be washed away by another attempt. Your own page scripts could still cover it or draw a fake one.
 - It cannot see a seller who charges 9,000 and writes 450 on the receipt, or a paying action that is neither listed nor named like one. Books live in the page and end when it reloads.
 
 `reason` is `law`, `bait-and-switch` or `unreadable`. Each item in `reasons` is `{ checker, code, level, lawLine }`.

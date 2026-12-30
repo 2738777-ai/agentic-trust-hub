@@ -24,6 +24,10 @@ try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, 
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "看門.mjs")], { encoding: "utf8" }); 驗(true, `看門紀錄（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "看門紀錄有失敗：\n" + e.stdout); }
 // 錢櫃：配電盤接到網站動作上，額度只有訪客的真點擊開得出來（tests/錢櫃.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "錢櫃.mjs")], { encoding: "utf8" }); 驗(true, `錢櫃（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "錢櫃有失敗：\n" + e.stdout); }
+// 抄站：整站連簽章抄到別的網址，不放行（tests/抄站.mjs）
+try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "抄站.mjs")], { encoding: "utf8" }); 驗(true, `抄站（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "抄站有失敗：\n" + e.stdout); }
+// 成交條：錢的事插座自己寫給客人看，不靠 AI 轉述（tests/成交條.mjs）
+try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "成交條.mjs")], { encoding: "utf8" }); 驗(true, `成交條（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "成交條有失敗：\n" + e.stdout); }
 // 屋頂對帳：只拿真的收據對單子和帳本，樓層壞掉時不會一錯再錯（tests/屋頂對帳.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "屋頂對帳.mjs")], { encoding: "utf8" }); 驗(true, `屋頂對帳（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "屋頂對帳有失敗：\n" + e.stdout); }
 // 配電盤：守門、先留額度、收據、屋頂接成一條線（tests/配電盤.mjs）
