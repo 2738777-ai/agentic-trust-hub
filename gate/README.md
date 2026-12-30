@@ -7,20 +7,20 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v14/trust-hub-gate.js":"sha384-zHdvw6wMQ5LyPgD+TKxVZLgsKVwZIkuao1242LzTmLNr+IaPv7yNXVzUbInMiUQB"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v15/trust-hub-gate.js":"sha384-PhIcnP+7yOcGcMwYVwzSPWAf9MbPzaXY6Kkh53gsBoNrOqCLPfJtH5hrF8m/syRP"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v14/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v15/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }
 ```
 
-- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v11/`, `gate/v12/`, `gate/v13/`, `gate/v14/` never change. An update ships as a new folder (`v15`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
+- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v11/`, `gate/v12/`, `gate/v13/`, `gate/v14/`, `gate/v15/` never change. An update ships as a new folder (`v16`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
 - If the file is swapped, the browser refuses to load it (the `integrity` line), and the `catch` turns partner calls off. Without the `catch`, a gate that fails to load would leave partner calls ungated or stop your `site.js`.
 - Your page's Content-Security-Policy must allow scripts from `https://2738777-ai.github.io` (or copy the file into your own site and import it from there).
 
@@ -112,7 +112,7 @@ gate.spending.status();                        // { open, limit, spent, held, le
 - No limit set, no spending. A script cannot set one: the browser must mark the click as real, it must be fresh, and it works once.
 - A limit alone watches money only: the same 450 paid to another shop, or for another item, gets through. Pin the order if that matters.
 - An action named like a payment (`pay…`, `buy…`, `checkout…`) that is not on your list does not run. Partner sites' payment actions are listed by full reference, `https://partner.example/network#action`.
-- No clear receipt: the money stays reserved and the agent is told not to retry. Charged more, or paid to someone else: all spending stops until the visitor sets a new limit.
+- No clear receipt, charged more, or paid to someone else: all spending stops until the visitor sets a new limit. With no clear receipt the money also stays reserved, because it may have been paid.
 - Your action also receives `options.spending = { orderId, max, payee }`. Send them to your server and refuse anything above `max` or an `orderId` you have seen: the browser can only stop the *second* overcharge, your server can stop the first.
 - The notice sits at the top of the page until the visitor closes it, and returns with the next payment event. A warning cannot be washed away by another attempt. Your own page scripts could still cover it or draw a fake one.
 - It cannot see a seller who charges 9,000 and writes 450 on the receipt, or a paying action that is neither listed nor named like one. Books live in the page and end when it reloads.

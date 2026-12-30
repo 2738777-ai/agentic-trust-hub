@@ -82,7 +82,13 @@
    "integrity": "sha384-zHdvw6wMQ5LyPgD+TKxVZLgsKVwZIkuao1242LzTmLNr+IaPv7yNXVzUbInMiUQB",
    "日期": "2026-12-30",
    "改了什麼": "簽章要是給這個網址的，整站照抄到別的網址不放行；有開 spending 的網站，插座會自己在頁面上寫付款結果（不要的話寫 notice: false）"
+  },
+  "v15": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v15/trust-hub-gate.js",
+   "integrity": "sha384-PhIcnP+7yOcGcMwYVwzSPWAf9MbPzaXY6Kkh53gsBoNrOqCLPfJtH5hrF8m/syRP",
+   "日期": "2026-12-31",
+   "改了什麼": "有開 spending 的網站：一筆付款沒有收據，後面全部停，等訪客自己重新准（以前額度還夠就會繼續付）"
   }
  },
- "最新": "v14"
+ "最新": "v15"
 }
