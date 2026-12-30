@@ -4,6 +4,7 @@ import { inspectNetworkUrl } from "../vendor/agent-customs/customs/inspect.js";
 import { verifyAgentFacts } from "../vendor/nanda-seal/crypto-seal.js";
 import { 內容檢查 } from "./內容檢查.mjs";
 import { 讀網路檔 } from "./讀法.mjs";
+import { 檔案不准太費力 } from "./力氣.mjs";
 export { 查回話 } from "./內容檢查.mjs";
 export { 像指令 } from "./指令形狀.mjs";   // 閘門規矩 17：拆成好幾格的回話，接起來再看一次
 
@@ -65,8 +66,12 @@ export const 工具們 = {
 };
 
 // 每個工具各跑一次；工具自己出錯，就記成「讀不到」，交給法典的「讀不到結果」那一行處理。
-export async function 全部檢查(環境) {
-  const 結果們 = {}, 說明們 = {};
+// 檢查之前先量力氣（core/力氣.mjs）：主要的網路檔太費力，三個工具都不跑，一律記「讀不到」；順著夥伴鏈讀到的檔太費力，那一個當讀不到。
+export async function 全部檢查(原環境) {
+  const 結果們 = {}, 說明們 = {}, 環境 = { ...原環境 };
+  if (環境.fetchImpl) 環境.fetchImpl = async (...a) => { const r = await 原環境.fetchImpl(...a); if (!r?.ok || typeof r.clone !== "function") return r; 檔案不准太費力(await r.clone().text()); return r; };
+  try { if (typeof 環境.讀文字 === "function") { let 字 = null; try { 字 = await 環境.讀文字(環境.網路檔名); } catch { /* 讀不到的由各工具自己記 */ } if (字 != null) 檔案不准太費力(字); } }
+  catch (e) { for (const 器 of Object.keys(工具們)) { 結果們[器] = "讀不到"; 說明們[器] = String(e?.message || e); } return { 結果們, 說明們 }; }
   for (const [器, 跑] of Object.entries(工具們)) {
     try { const r = await 跑(環境); 結果們[器] = r.代碼; 說明們[器] = r.說明; }
     catch (e) { 結果們[器] = "讀不到"; 說明們[器] = String(e?.message || e); }

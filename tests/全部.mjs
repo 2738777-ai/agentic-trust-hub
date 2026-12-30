@@ -16,6 +16,8 @@ const r = 窮舉檢查(翻譯(原文));
 
 // 授權球：會改路線的代理走很多步，走不走得出主人准的範圍（tests/授權球.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "授權球.mjs")], { encoding: "utf8" }); 驗(true, `授權球（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "授權球有路走出授權：\n" + e.stdout); }
+// 力氣：故意寫得很費力的檔案，馬上說讀不到，不卡住（tests/力氣.mjs）
+try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "力氣.mjs")], { encoding: "utf8" }); 驗(true, `力氣（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, `力氣：${String(e.stdout || e.message).split("\n").filter((x) => /失敗/.test(x)).join("；")}`); }
 // 坐進去看：首頁第一屏的轉盤，十種情況的帳和中英說明（tests/坐進去.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "坐進去.mjs")], { encoding: "utf8" }); 驗(true, `坐進去（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "坐進去有失敗：\n" + e.stdout); }
 // 看門紀錄：站長看得到擋了幾次；只送類別、兩把鑰匙、灌不爆（tests/看門.mjs）
