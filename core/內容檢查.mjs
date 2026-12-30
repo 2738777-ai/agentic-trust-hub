@@ -3,6 +3,7 @@ import { 像指令, 正規化 } from "./指令形狀.mjs";
 import { 內容碼, 看的欄位, 字型 } from "./內容法典.mjs";
 import { normalizeForRules } from "../vendor/agent-customs/customs/unicode.js";
 import { 模型看得到的, 名字要像名字 } from "./讀法.mjs";
+import { 不准太費力 } from "./力氣.mjs";
 import { otherLanguageSentences } from "../vendor/agent-customs/customs/languages.js";
 
 function 收文字(物, 出 = []) {
@@ -134,6 +135,7 @@ function 收示範問題(物, 出 = []) {
 
 /** 夥伴的回話（閘門規矩 17）：回話是對方說了算的字，檔案檢查過也管不到。回第一個理由，沒事回 null */
 export function 查回話(字們) {
+  不准太費力(字們);   // 太費力就丟錯；呼叫的人（閘門規矩 17、18）當讀不到，扣住
   for (const 字 of 字們) {
     if (像指令(字)) return "INSTRUCTION_SHAPE";
     const 命中們 = []; for (const 句 of 切句(normalizeForRules(字))) 看一句(句, 命中們);

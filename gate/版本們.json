@@ -71,7 +71,12 @@
    "integrity": "sha384-oy34bqB+C72orU6oopf4gUTHeyUawwLkcwnBFLmIzckv77cn3B+jluEB79tUSpUd",
    "日期": "2026-12-28",
    "改了什麼": "多一個選項 alerts：站長可以看到擋了幾次、哪一類（看門紀錄）。只送類別。沒寫這個選項的網站，行為跟 v11 一樣，也不送任何東西"
+  },
+  "v13": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v13/trust-hub-gate.js",
+   "integrity": "sha384-dBRPb85TX682WbCzds6ozDNsIZFrh6u0hawq1IHX/9YuWFKYRFgBx7JnS2uCPhqy",
+   "日期": "2026-12-30"
   }
  },
- "最新": "v12"
+ "最新": "v13"
 }
