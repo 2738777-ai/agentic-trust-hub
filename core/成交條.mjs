@@ -32,7 +32,7 @@ export function 成交話(事, { 中文 = false, 幣別 = "" } = {}) {
     停: 中文 ? ["付款已經停止", "擋"] : ["Payments are stopped.", "擋"],
   }[事.種];
   const 細 = 事.種 === "不對" ? (中文 ? `准的是付給${誰} ${錢(事.金額)}，收據寫 ${錢(事.實收)}。請直接問店家。` : `Approved: ${錢(事.金額)} to ${誰}. The receipt says ${錢(事.實收)}. Ask the shop directly.`)
-    : 事.種 === "不確定" ? (中文 ? "請先問店家，不要再付一次。" : "Ask the shop first. Do not pay again.")
+    : 事.種 === "不確定" ? (中文 ? "已停止付款。請先問店家，問清楚再重新准。" : "All payments are stopped. Ask the shop first, then allow again.")
     : 事.種 === "沒付" ? (中文 ? `它想付 ${錢(事.金額)}（${短(事.動作)}）` : `It tried to pay ${錢(事.金額)} (${短(事.動作)})`)
     : 訂單字(事.約, 事.說法);
   const 總 = 中文 ? `這一頁到現在付了 ${錢(帳.spent ?? 0)}${帳.held ? `，還有 ${錢(帳.held)} 不確定` : ""}` : `Paid on this page so far: ${錢(帳.spent ?? 0)}${帳.held ? `, plus ${錢(帳.held)} not certain` : ""}`;

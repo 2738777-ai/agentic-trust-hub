@@ -10,7 +10,7 @@
 //       單子上可以連內容一起釘住（店家、商品、數量…）：差一格、多一格、少一格都不做，而且只成交一次。
 //       只寫金額的單子只管錢：同樣 450 元換一家店、換一樣商品，看不出來（2026-12-28 拿 ChatGPT 的「同額換店」故事一考就漏）。
 //   五　一次只做一筆，前一筆有結果了才輪下一筆。
-//   六　收據由做事的那一端開。沒收據、出錯、太久沒回＝不明：錢先留著，不退、不重做。多收或收款人不對：整張單子停。
+//   六　收據由做事的那一端開。沒收據、出錯、太久沒回＝不明：錢先留著，不退、不重做，後面的也都不付，等訪客問清楚、自己重新准。多收或收款人不對：整張單子停。
 //   七　名單上的動作一律標成「不可逆」，讓官方執行程式先問人。只升不降。
 //   八　單號和最高金額一起交給動作，收錢的那一端可以照著擋（這是唯一攔得到「第一筆就多收」的地方）。
 //
@@ -55,7 +55,7 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
   const 表 = 查名單(名單), 法 = 讀任務法典(法文); let 單 = null, 隊 = Promise.resolve();
   if (問 !== undefined && typeof 問 !== "function") throw new TypeError("spending.confirm must be a function.");
   const 找 = (範圍, 名) => { const 全 = `${String(範圍.base).replace(/\/+$/, "")}/${encodeURIComponent(範圍.network)}#${名}`; return 表.has(全) ? 全 : 是自己的(範圍.base) && 表.has(名) ? 名 : null; };
-  const 帳 = () => { if (!單) return { open: false, limit: 0, spent: 0, held: 0, left: 0, stopped: "" }; const b = 單.盤.主人.看帳(); return { open: true, limit: b.額度, spent: b.結清, held: b.留著, left: b.停 ? 0 : Math.max(0, Math.round((b.額度 - b.結清 - b.留著) * 1e6) / 1e6), stopped: b.停 ? 英文停因(b.停) : "" }; };
+  const 帳 = () => { if (!單) return { open: false, limit: 0, spent: 0, held: 0, left: 0, stopped: "" }; const b = 單.盤.主人.看帳(), 停 = b.停 ? 英文停因(b.停) : 單.不明 ? "the last payment has no clear receipt" : ""; return { open: true, limit: b.額度, spent: b.結清, held: b.留著, left: 停 ? 0 : Math.max(0, Math.round((b.額度 - b.結清 - b.留著) * 1e6) / 1e6), stopped: 停 }; };
   const 不做 = (鍵, 金額, 話) => { 回報?.({ 擋下: true, 原因: "花錢", 動作: 鍵, 收款人: 表.get(鍵)?.payee, 金額, 帳: 帳(), 話 }); throw new Error(`Universal Socket did not run '${鍵}': ${話} Nothing was paid. Tell the visitor; do not try another way.`); };
 
   async function 走(鍵, 項, 做, 參數, 選項) {
@@ -63,6 +63,7 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
     try { 金額 = 項.cost(structuredClone(準)); } catch { 金額 = NaN; }
     if (!正常錢(金額)) 不做(鍵, null, "the price of this order could not be worked out.");
     if (!單) 不做(鍵, 金額, `it costs ${金額}, and the visitor has not set a spending limit yet.`);
+    if (單.不明) 不做(鍵, 金額, "spending is stopped: the last payment has no clear receipt, so it may already have been paid. The visitor must check it and set a new limit.");   // 2026-12-30 六面摺線：店家不給收據又多收，額度夠大就會一直付
     if (單.約) { if (單.約.動作 !== 鍵) 不做(鍵, 金額, `the visitor approved a different action (${單.約.動作}).`); if (單.約.用過) 不做(鍵, 金額, "this order was already placed once."); const 差 = 差在哪(單.約.內容, 準); if (差.length) 不做(鍵, 金額, `it is not the order the visitor approved (${差.join("; ").slice(0, 300)}).`); }
     const 這張 = 單, 前 = 帳(); let 出錯 = null, 真的付 = null, 對方 = null;
     這張.手 = async ({ 單號, 對象, 最多 }) => {
@@ -74,7 +75,7 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
     };
     const r = await 這張.盤.代理.辦({ 工具: 鍵, 對象: 項.payee, 花費: 金額 });
     if (r.做了 === false) 不做(鍵, 金額, 前.stopped ? `spending is stopped (${前.stopped}).` : r.原因 === "主人沒同意" ? "the visitor did not agree." : 金額 > 前.left ? `it costs ${金額}, but the visitor allowed ${前.limit} and ${前.left} is left.` : `the spending rules refused it (${英文停因(r.原因)}).`);
-    if (r.做了 === "不明") { 回報?.({ 擋下: true, 不明: true, 原因: "花錢", 動作: 鍵, 收款人: 項.payee, 金額, 帳: 帳(), 話: "no clear receipt; the money stays reserved." }); throw new Error(`Universal Socket: '${鍵}' ran, but no clear receipt came back${出錯 ? ` (${String(出錯.message ?? 出錯).slice(0, 160)})` : ""}. It may have been paid. ${金額} stays reserved. Do not run it again; ask the visitor to check with ${項.payee}.`); }
+    if (r.做了 === "不明") { 這張.不明 = true; 回報?.({ 擋下: true, 不明: true, 原因: "花錢", 動作: 鍵, 收款人: 項.payee, 金額, 帳: 帳(), 話: "no clear receipt; the money stays reserved." }); throw new Error(`Universal Socket: '${鍵}' ran, but no clear receipt came back${出錯 ? ` (${String(出錯.message ?? 出錯).slice(0, 160)})` : ""}. It may have been paid. ${金額} stays reserved and all spending is stopped. Do not run it again; ask the visitor to check with ${項.payee}.`); }
     if (r.停) { 回報?.({ 擋下: true, 原因: "花錢", 動作: 鍵, 收款人: 項.payee, 金額, 實收: 真的付, 帳: 帳(), 話: 英文停因(r.停) }); throw new Error(`Universal Socket: '${鍵}' ran, but the receipt does not match the order (asked for ${金額} to ${項.payee}; receipt says ${真的付} to ${對方 ?? "nobody"}). All spending is stopped. Tell the visitor to check this payment.`); }
     回報?.({ 擋下: false, 原因: "花錢", 動作: 鍵, 收款人: 項.payee, 約: 這張.約?.內容, 金額, 實收: 真的付, 帳: 帳() });
     return r.內容;
@@ -93,7 +94,7 @@ export function 裝錢櫃(冊, { 名單, 問, 法文, 本站, 是自己的, 回�
       if (order !== undefined && (!order || typeof order !== "object" || !表.has(order.action) || !order.args || typeof order.args !== "object" || !Object.keys(order.args).length)) throw new TypeError("order needs an action on the spending list and its exact args.");
       if (!正常錢(limit)) throw new TypeError("The spending limit must be a number above 0.");
       if (!認得人(event)) throw new Error("Only the visitor's own fresh click can set a spending limit.");
-      const 這張 = { 號: globalThis.crypto.randomUUID(), 手: null, 盤: null, 約: order ? { 動作: order.action, 內容: structuredClone(order.args), 用過: false } : null }, 鍵們 = [...表.keys()];
+      const 這張 = { 號: globalThis.crypto.randomUUID(), 手: null, 盤: null, 約: order ? { 動作: order.action, 內容: structuredClone(order.args), 用過: false } : null, 不明: false }, 鍵們 = [...表.keys()];
       這張.盤 = 開任務({ 法, 等多久, 上限: { 同時: 1 },
         單: { 任務: "訪客自己開的單子", 本站, 工具們: Object.fromEntries(鍵們.map((k) => [k, { 資料: "付款", 要寫對象: true }])), 授權過的第三方們: [...new Set([...表.values()].map((x) => x.payee))], 保險絲額度: limit },
         問人: async ({ 工具, 對象, 花費 }) => { if (!問) return "allow"; const 答 = await 問(Object.freeze({ action: 工具, payee: 對象, amount: 花費, ...帳() })); return 答 === "allow" ? "allow" : "decline"; },
