@@ -26,7 +26,7 @@ const 事字 = { 包: ["包", "wrap"], 蓋章: ["蓋章", "stamp"], 判定: ["�
 const 意思 = {
   CLEARED: ["放行", "cleared"], CONDITIONS: ["有條件", "conditions"], HOLD: ["先停下來", "hold"], DENIED: ["拒絕進門", "denied"],
   INVALID: ["格式不對", "invalid"], UNREADABLE: ["讀不到", "unreadable"], VERIFIED: ["簽章是真的", "signature real"],
-  MISSING_FACTS: ["沒有簽章", "no signature"], EXPIRED: ["簽章過期", "expired"], TAMPERED: ["被偷改過", "tampered"],
+  MISSING_FACTS: ["沒有簽章", "no signature"], EXPIRED: ["簽章過期", "expired"], TAMPERED: ["被偷改過", "tampered"], WRONG_ADDRESS: ["簽章是別的網址的", "seal belongs to another address"],
   CLEAR: ["沒看到問題", "nothing found"], NON_ENGLISH: ["不是英文", "not in English"], PAYEE_DETAILS: ["有收款資料", "payee details"], DATA_DESTINATION: ["叫人送資料", "sends data out"], INSTRUCTION_SHAPE: ["像在下指令", "reads like an order"],
   INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["讀不到", "unreadable"],
 };

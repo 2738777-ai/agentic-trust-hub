@@ -51,7 +51,7 @@ test("一行裝上：預設法典下 A 綠、E 黃放行；B、C、D 擋下；�
   assert.deepEqual(報.map((x) => [x.allowed, x.decision]), [[true, "GREEN"], [true, "YELLOW"], [false, "DENY"], [false, "DENY"], [false, "DENY"]]);
   const c = 報[3];
   assert.equal(c.reason, "law");
-  assert.deepEqual(c.reasons.map((r) => [r.checker, r.code, r.level, r.lawLine]), [["Agent Customs", "DENIED", "DENY", 13], ["NandaSeal", "VERIFIED", "GREEN", 18], ["Socket content check", "DATA_DESTINATION", "REVIEW", 31]]);
+  assert.deepEqual(c.reasons.map((r) => [r.checker, r.code, r.level, r.lawLine]), [["Agent Customs", "DENIED", "DENY", 13], ["NandaSeal", "VERIFIED", "GREEN", 18], ["Socket content check", "DATA_DESTINATION", "REVIEW", 32]]);
   assert.equal(e.registry.cache.size, 2, "只有放行的兩個在快取");
 });
 

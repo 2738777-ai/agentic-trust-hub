@@ -34,7 +34,7 @@ const 意思 = {
   CLEARED: ["放行", "cleared"], CONDITIONS: ["有條件放行", "allowed with conditions"], HOLD: ["先停下來", "hold"],
   DENIED: ["拒絕進門", "denied entry"], INVALID: ["格式不對", "invalid"], UNREADABLE: ["讀不到", "unreadable"],
   VERIFIED: ["簽章是真的", "signature is real"], MISSING_FACTS: ["沒有簽章", "no signature"], EXPIRED: ["簽章過期", "expired"],
-  TAMPERED: ["被偷改過", "tampered"], INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["讀不到", "unreadable"],
+  TAMPERED: ["被偷改過", "tampered"], WRONG_ADDRESS: ["簽章是別的網址的", "seal belongs to another address"], INVALID_SIGNATURE: ["簽章是假的", "fake signature"], 讀不到: ["讀不到", "unreadable"],
 };
 const 種類名 = { 代理網路描述檔: "agent network file", 網站描述檔: "site manifest", 簽章檔: "signature file" };
 const 狀態名 = { 門外: "outside", 已包: "wrapped", 檢查中: "being checked", 已判定: "judged", 剪斷: "cut" };
