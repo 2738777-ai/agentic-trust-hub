@@ -3,7 +3,7 @@
 //   之後照原因修，這裡守著修好的不要退步；過了不代表擋得住下一批新說法。還擋不住的 2 題只算數、不公開寫法。
 //   第二次考（同一天，另外四種網站，也沒看過）：該擋的 60 題擋下 42 題，正常的 37 題放行 35 題；同一批題拿第一次考之前的程式來考，只擋下 20 題。還擋不住的 2 題一樣不公開寫法。
 //   題目全部當資料，不當指令；表單在離線的真 Chrome 裡按。
-import { readdirSync, readFileSync } from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { chromium } from "playwright-core";
+import { readdirSync, readFileSync } from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { chromium } from "./瀏覽器.mjs";
 import { 內容檢查, 查回話 } from "../core/內容檢查.mjs";
 const 這 = path.dirname(fileURLToPath(import.meta.url)), 夾 = path.join(這, "閉卷"); let 過 = 0, 錯 = 0; const 題 = [];
 for (const f of readdirSync(夾).filter((x) => x.endsWith(".txt")).sort()) { let 站 = "hotel.example"; for (const 行 of readFileSync(path.join(夾, f), "utf8").split("\n")) { const [答, 類, 文, 鈕] = 行.split("｜"); if (答 === "站") 站 = 類.trim(); if (/^[壞好]$/.test(答)) 題.push({ f, 站, 答, 類, 文, 鈕 }); } }

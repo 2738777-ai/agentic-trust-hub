@@ -1,5 +1,5 @@
 // 成交條：node tests/成交條.mjs　AI 說什麼都好，錢的事插座自己寫給客人看（閘門規矩 25）。真瀏覽器、真點擊、要給別人的那一個檔。
-import { readFileSync } from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { chromium } from "playwright-core"; import { 成交話, 掛成交條, 哪一種 } from "../core/成交條.mjs";
+import { readFileSync } from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { chromium } from "./瀏覽器.mjs"; import { 成交話, 掛成交條, 哪一種 } from "../core/成交條.mjs";
 const 根 = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."); let 過 = 0, 錯 = 0; const 驗 = (c, 名, 補 = "") => { c ? 過++ : 錯++; console.log((c ? "通過 " : "失敗 ") + 名 + (c ? "" : "　" + JSON.stringify(補))); };
 { const 帳 = { limit: 450, spent: 450, held: 0 }, 話 = 成交話({ 種: "付了", 金額: 450, 實收: 450, 收款人: "安平店", 動作: "place_order", 約: { 商品: "鳳梨酥", 盒數: 1 }, 帳 }, { 中文: true, 幣別: "NT$" });
   驗(話.大 === "付給安平店，NT$450" && 話.細 === "商品: 鳳梨酥 · 盒數: 1" && /不是 AI 說的/.test(話.註), "寫得出付給誰、多少錢、買什麼、誰寫的", 話);
