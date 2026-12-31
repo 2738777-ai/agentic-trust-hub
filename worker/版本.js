@@ -1,6 +1,6 @@
 // 代付服務的版本指紋（tools/產生版本指紋.mjs 產生，不要手改）。GET /health 會回報它。
 export const 版本 = {
- "總指紋": "896888033b5a",
+ "總指紋": "aba533817172",
  "檔案": {
   "worker/worker.js": "bf712f948bb1903ef038221bbbb8da39b33b5b0ca4c912f11bb60ebbdeed1579",
   "worker/fixed-prompts.js": "cf0ae681cff4243639b3ef56fcd68aa96961b8542ddfe6799d5565cc65b53cee",
@@ -10,7 +10,7 @@ export const 版本 = {
   "worker/名冊.js": "8409e656662889e84ef3043e6d260a97ead6210883f34e1fc231ee40c07b6d74",
   "worker/名冊法典.js": "7f16a90ed343755a841a5d3e4bfea7d4c7a87edf0b8fa2b3097668adfae484e3",
   "worker/來客.js": "35175618d683416e0c1d1312c022cb8a227ec3487b739a4394be0db3bd4d83b3",
-  "worker/帳本.js": "15469987bba709042c224d2d122b40803131f0ea860f979dc0ba2445d5350250",
+  "worker/帳本.js": "54f048530e2e858417730b36339f1b43d6410f618fa87993b1fa105ed7b0c8ef",
   "worker/看門.js": "962e1ae78e245afcead1b16e4c81d746dc2ec2af4a6d6733044fae98a7ec5ab7",
   "worker/看門法典.js": "5498cf74c4c51f3b017a48bc1bb9e031dfaae71e3d9a9286f9a7402e907a3cce"
  }
