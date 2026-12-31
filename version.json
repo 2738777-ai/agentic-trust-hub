@@ -1,9 +1,9 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "4e6cf23f7579",
+ "總指紋": "3fcf7bdd1d02",
  "檔案": {
   "index.html": "ce7a4290cf23a370e3d372598216b3ab1d9063068ad043ecc7dad5501272e82b",
-  "site.js": "26050847fbe99ea1c8d8c1511a50decb395214d33ff8dbf16eb4839f7e077cdf",
+  "site.js": "9f6d723b28af9a65d6cdf3533b070faec4258045b29007bdd2225f261a664863",
   "site-actions.js": "48b7d958b539e522412f320d9e52c273ff024d5224dd4d437a6ec5311743838b",
   "trust-gate.js": "29c35b4bdf8a9d98bb003a84874d2f6cb775aba0561ebae7562b1221f0df0f43",
   "core/動作標籤.mjs": "8e0cef2a71c6f76a64d16fea612260ef1fb421b9186b591ec0dfa0af41bf1e77",
@@ -22,7 +22,7 @@
   "web/坐進去.css": "de989a51c50ef4f6523e854666ffd2fba8555442f29ab53ed794639273e44706",
   "web/兩本帳.mjs": "41c07ce6438946425085a5abdb1ecc1814a680b6d3e96fb36cfb71adeed41a60",
   "web/下單台.mjs": "cda225a686a07db22f72fa265caba20a9ee35cfcc70514fb74c4ce154c5bc23c",
-  "web/七層樓.mjs": "9ea01b3c8b0111a59cb739b2e491781bff96a3ff51f1dd9a260433f41dd94eb3",
+  "web/七層樓.mjs": "1630aa32e6934d43a1282a09cfd31dcf2878a0b7e91dcb68e425e17fee4e5e3e",
   "web/樓畫.mjs": "5786ee5adfb909ebf6b6a4f8730c3e25759b776f405bcdf24e203e85dd05f4d5",
   "worker/帳本.js": "54f048530e2e858417730b36339f1b43d6410f618fa87993b1fa105ed7b0c8ef",
   "agent-manifest.json": "5083bd45d1270546f6b8b05f6ac160281250cb0ef94955c491c81a87b1e62b96",
