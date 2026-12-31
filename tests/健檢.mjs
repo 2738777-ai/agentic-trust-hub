@@ -31,7 +31,7 @@ function 假fetch(對照, 假檔 = {}) {
 }
 const 正式 = "https://2738777-ai.github.io/agentic-trust-hub/";
 const 夥伴 = "https://trust-hub-llm.2738777.workers.dev/";
-const 對照 = [[正式, "."], [`${夥伴}harbor_mirror/`, "worker/partners/harbor_mirror"], [`${夥伴}harbor_notice_board/`, "worker/partners/harbor_notice_board"]];
+const 對照 = [[正式, "."], [`${夥伴}harbor_mirror/`, "worker/partners/harbor_mirror"], [`${夥伴}harbor_notice_board/`, "worker/partners/harbor_notice_board"], [`${夥伴}courier_desk/`, "worker/partners/courier_desk"], [`${夥伴}courier_desk_tampered/`, "worker/partners/courier_desk_tampered"]];
 const 引擎 = { 核: { ...工具, ...翻譯器 }, 法典文字: await readFile(path.join(根, "core", "法典.en.txt"), "utf8") };
 const 級 = (r, id) => r.結果.find((x) => x.id === id)?.級;
 
@@ -90,7 +90,7 @@ await 試("正式站（倉庫主線檔案）：沒有金鑰、https、看得到�
   assert.ok(r.讀過.filter((x) => String(x.網址).startsWith(夥伴)).every((x) => x.夥伴 && /\/(agent-manifest|agent-facts\.signed|[\w-]+\.network)\.json$/.test(x.網址)), "夥伴只讀公開說明檔、網路檔、簽章檔");
   assert.ok(!r.讀過.some((x) => /harbor_notice_board\/agent-facts/.test(x.網址)), "沒下毒的夥伴不多讀簽章檔");
   assert.equal(級(r, "H14"), "PASS", "正式站公開寫了代付上限");
-  assert.equal(級(r, "H9"), "PASS"); assert.equal(級(r, "H11"), "PASS"); assert.equal(級(r, "H12"), "PASS"); assert.equal(級(r, "H13"), "PASS");
+  assert.equal(級(r, "H9"), "PASS"); assert.equal(級(r, "H11"), "INFO", "有下單動作（order_cakes），一定先問人"); assert.equal(級(r, "H12"), "PASS"); assert.equal(級(r, "H13"), "PASS");
   assert.equal(級(r, "H10"), "WARN", "鏡像夥伴下毒，但正式站有裝閘門 → WARN 不是 FAIL");
   const 鏡 = r.夥伴鏈.節點.find((x) => x.名 === "harbor_mirror"), 公 = r.夥伴鏈.節點.find((x) => x.名 === "harbor_notice_board");
   assert.equal(鏡.層, 1); assert.equal(鏡.狀態, "下毒"); assert.equal(公.狀態, "乾淨");
@@ -222,16 +222,16 @@ await 試("G7 拿倉庫裡的屍潮守城（dusk/，沒有說明檔）跑：不�
 const 用過的碼 = new Set();
 const 收碼 = (r) => { for (const 項 of r.結果) for (const x of 項.細) 用過的碼.add(x.碼); };
 
-await 試("流向：正式站＝網站付錢的模型服務＋兩個夥伴，都先問你、不送私密欄位；本站留著內部代理和網頁工具", async () => {
+await 試("流向：正式站＝網站付錢的模型服務＋四個夥伴，都先問你、不送私密欄位；本站留著內部代理和網頁工具", async () => {
   const r = await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example" }); 收碼(r);
   assert.equal(r.流向.網路們.length, 1);
   const n = r.流向.網路們[0];
   assert.equal(n.前台, "trust_hub_assistant");
   assert.deepEqual({ 主機: n.模型.主機, 付: n.模型.付, 模型名: n.模型.模型名 }, { 主機: "trust-hub-llm.2738777.workers.dev", 付: "網站", 模型名: "alibaba/qwen3.8-flash" });
-  assert.deepEqual(n.夥伴們.map((p) => p.名).sort(), ["harbor_mirror", "harbor_notice_board"]);
+  assert.deepEqual(n.夥伴們.map((p) => p.名).sort(), ["courier_desk", "courier_desk_tampered", "harbor_mirror", "harbor_notice_board"]);
   for (const p of n.夥伴們) { assert.equal(p.准, true); assert.equal(p.同意, "先問"); assert.deepEqual(p.私密, []); assert.deepEqual(p.夥伴們, []); assert.equal(p.種類, "代理"); }
   assert.deepEqual(n.內部, ["law_auditor"]);
-  assert.deepEqual(n.本頁工具, ["get_hub_overview", "check_demo_site", "compare_law_change"]);
+  assert.deepEqual(n.本頁工具, ["get_hub_overview", "check_demo_site", "compare_law_change", "order_cakes", "read_order_books"]);
 });
 
 await 試("流向：示範民宿只連模型服務（訪客自帶金鑰），沒有夥伴", async () => {

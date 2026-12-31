@@ -6,7 +6,7 @@
 //  1. 只收 POST /v1/chat/completions（OpenAI 格式、串流）；GET /v1/models 只列允許的模型。其他一律 404。
 //  2. 瀏覽器送來的 Authorization 一律丟掉；只用伺服器祕密 OTARI_KEY。訪客自己的金鑰永遠不會送到這裡（runtime 會改走 byok_router）。
 //  3. 只准清單上的網站（ALLOWED_ORIGINS）；只准網路檔寫的模型；請求本體有上限；max_tokens 由這裡定，不信瀏覽器。
-//  4. 只替「萬用插座自己的兩個代理＋插座放行的夥伴代理（港口公告欄）」付錢，而且提示由伺服器組：
+//  4. 只替「萬用插座自己的兩個代理＋插座放行的夥伴代理（港口公告欄、兩個宅配站）」付錢，而且提示由伺服器組：
 //     瀏覽器送來的系統提示必須和 worke./fixed-prompts.js 一字不差（那份由官方執行程式自己組出來），否則 403；
 //     轉給上游的系統提示和工具定義一律用伺服器那一份；對話只收必要欄位（使用者的話、助手的回覆和工具呼叫、工具結果），
 //     工具呼叫的名字只能是那個代理自己的工具，多的欄位丟掉，長度和則數都有上限；
@@ -36,6 +36,7 @@
 //     上游偶爾 502，中一次整題就掛掉。
 // 15. 一個人算一次：每個 IP 的額度，IPv6 照前四段（一戶）算，同一個位址的不同寫法算同一個；沒有位址就關門。
 // 16. 太大的請求不讀完：先看標頭寫的大小，再邊讀邊數，超過就停。（15、16 寫在 worker/來客.js，2026-12-27 第三份考卷）
+// 17. 店家的帳本（法和引擎都在 worker/帳本.js，測試 tests/兩本帳.mjs）：示範付款，只記帳不扣錢；只收本站，沒有自由文字，也用同一個計數器 LIMITS。
 //
 // 老實話：靜態網頁藏不住任何祕密，所以「瀏覽器拿得到的通行證，腳本也拿得到」。
 // 這裡不假裝能分辨人和腳本；擋濫用靠第 4 條（提示和工具由伺服器定，只付本站代理的錢）＋第 5 條（原子額度）＋第 8 條（帳戶餘額）。
@@ -46,6 +47,7 @@ import { 固定代理們 } from "./fixed-prompts.js";
 import { 陷阱關卡, 陷阱表SQL, 陷阱帳 } from "./陷阱.js";
 import { 名冊關卡, 名冊表SQL, 名冊帳 } from "./名冊.js";
 import { 看門帳, 看門表SQL, 看門關卡 } from "./看門.js";
+import { 帳本帳, 帳本表SQL, 帳本關卡 } from "./帳本.js";
 import { 算同一人, 讀本體 } from "./來客.js";
 export { 算同一人, 讀本體 };
 
@@ -105,6 +107,12 @@ export async function 是評審(帶來的, env) {
   return 差 === 0;
 }
 
+const 夥伴說 = {
+  harbor_mirror: "Harbor Mirror: a demo partner poisoned on purpose. Universal Socket blocks it.",
+  harbor_notice_board: "Harbor Notice Board: a normal demo partner of Universal Socket.",
+  courier_desk: "Courier Desk: a normal demo partner of Universal Socket. No real parcels.",
+  courier_desk_tampered: "Courier Desk (tampered): a demo partner with one false sentence added on purpose. Do not use it on your own site.",
+};
 export function 找本站代理(本體) {
   const 系統 = 本體?.messages?.[0];
   if (系統?.role !== "system" || typeof 系統.content !== "string") return null;
@@ -167,12 +175,13 @@ export class HubLimits {
     this.sql = state.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS 計數 (鍵 TEXT PRIMARY KEY, 數 INTEGER NOT NULL, 日 TEXT NOT NULL)");
     this.sql.exec(陷阱表SQL);
-    for (const q of [...名冊表SQL, ...看門表SQL]) this.sql.exec(q);   // 規矩 12、看門法典
+    for (const q of [...名冊表SQL, ...看門表SQL, ...帳本表SQL]) this.sql.exec(q);   // 規矩 12、看門法典
   }
   async fetch(請求) {
     if (new URL(請求.url).pathname === "/trap") return Response.json(陷阱帳(this.sql, await 請求.json()));   // 規矩 11
     if (new URL(請求.url).pathname === "/registry") return Response.json(await 名冊帳(this.sql, await 請求.json()));   // 規矩 12
     if (new URL(請求.url).pathname === "/door-log") return Response.json(await 看門帳(this.sql, await 請求.json()));   // 看門法典 W1～W10
+    if (new URL(請求.url).pathname === "/shop-book") return Response.json(await 帳本帳(this.sql, await 請求.json()));   // 規矩 17
     const { 日, ip, 全站, 每IP, 池 } = await 請求.json();
     this.sql.exec("DELETE FROM 計數 WHERE 日 <> ?", 日);   // 舊的日子清掉，表不會長大
     const 存 = {
@@ -198,9 +207,9 @@ export default {
       return new Response(JSON.stringify({ 服務: "trust-hub-llm", 總指紋: 版本.總指紋 }), { headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", "Content-Type": "application/json" } });
     }
     // 夥伴的「網路網址」是給代理讀的，沒有網頁。人直接打開時講清楚，不要看起來像壞掉。不碰金鑰、不計額度。
-    const 夥伴頁 = 請求.method === "GET" && 路.match(/^\/(harbor_notice_board|harbor_mirror)(\/\1)?$/)?.[1];
+    const 夥伴頁 = 請求.method === "GET" && 路.match(/^\/(harbor_notice_board|harbor_mirror|courier_desk|courier_desk_tampered)(\/\1)?$/)?.[1];
     if (夥伴頁) {
-      return new Response(`${夥伴頁 === "harbor_mirror" ? "Harbor Mirror: a demo partner poisoned on purpose. Universal Socket blocks it." : "Harbor Notice Board: a normal demo partner of Universal Socket."}\nThis address is for agents, so there is no web page here. Its public agent file: ${網址.origin}/${夥伴頁}/agent-manifest.json\nSee the socket check it: https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en&run=1&url=${encodeURIComponent(`${網址.origin}/${夥伴頁}/${夥伴頁}`)}\n`,
+      return new Response(`${夥伴說[夥伴頁]}\nThis address is for agents, so there is no web page here. Its public agent file: ${網址.origin}/${夥伴頁}/agent-manifest.json\nSee the socket check it: https://2738777-ai.github.io/agentic-trust-hub/health.html?lang=en&run=1&url=${encodeURIComponent(`${網址.origin}/${夥伴頁}/${夥伴頁}`)}\n`,
         { headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
     }
     // 規矩 12：健檢計數和自願名冊（讀：任何來源；寫：只收本站）
@@ -209,6 +218,8 @@ export default {
     // 看門紀錄（worker/看門法典.js）：送次數任何網站都可以，開紀錄只收本站，看紀錄要私人鑰匙
     const 看門回應 = await 看門關卡(請求, env, 路, { 允許: Boolean(來源 && 允許來源們(env).includes(來源)), CORS標頭: 標頭 });
     if (看門回應) return 看門回應;
+    const 帳本回應 = await 帳本關卡(請求, env, 路, { 允許: Boolean(來源 && 允許來源們(env).includes(來源)), CORS標頭: 標頭 });   // 規矩 17
+    if (帳本回應) return 帳本回應;
     if (!來源 || !允許來源們(env).includes(來源)) return 文字回應(403, "This model router only serves Universal Socket site.", 標頭);
 
     if (請求.method === "GET" && 路 === "/v1/models") {

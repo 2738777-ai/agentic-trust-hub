@@ -1,0 +1,23 @@
+/* 下單台和兩本帳：跟全站同一套顏色（web/底.css） */
+.下單台 { background: var(--全板); border: 1px solid var(--全邊); border-radius: 16px; padding: 16px; margin: 14px 0; }
+.准鈕們 { display: grid; gap: 10px; }
+.下單台 button { box-sizing: border-box; margin: 0; min-height: 48px; border-radius: 14px; padding: 12px 14px; font: 700 17px/1.4 var(--全字型); cursor: pointer; }
+.下單台 button:focus-visible { outline: 2px solid var(--全藍); outline-offset: 3px; }
+.下單台 .准.主 { background: var(--全金); color: #15120a; border: 0; font-size: 20px; font-weight: 800; }
+.下單台 .准.壞 { background: transparent; color: var(--全字); border: 1.5px solid var(--全拒); }
+.下單話:empty { display: none; }
+.下單話 { margin: 12px 0 0; color: var(--全字); }
+.兩本帳 { scroll-margin-top: 200px; border-top: 1px solid var(--全邊); margin-top: 14px; padding-top: 14px; }
+.兩本帳 h3 { margin: 0 0 6px; font-size: 18px; }
+.帳判 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+.帳判.好 { color: var(--全綠); } .帳判.壞 { color: #ff7b72; } .帳判.疑 { color: var(--全黃); }
+.帳列 { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.帳列 li { display: grid; grid-template-columns: 16px 42px minmax(0, 1fr) 42px; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--全邊); border-radius: 12px; background: var(--全板2); }
+.帳列 li.異 { border: 2px solid var(--全拒); }
+.帳號 { color: var(--全淡); text-align: center; }
+.點 { display: grid; place-items: center; min-height: 30px; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.點.有 { background: #1d5a2c; color: #fff; } .點.空 { border: 2px dashed var(--全拒); color: #ff9a92; text-decoration: line-through; } .點.改 { background: #a3271f; color: #fff; }
+.帳字 b { display: block; font-size: 16px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; } .帳字 small { display: block; color: #ff9a92; font-size: 14px; line-height: 1.4; }
+.駭客鈕 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .駭標 { flex-basis: 100%; margin: 0; color: var(--全次字); }
+.下單台 .駭 { background: transparent; color: #ff9a92; border: 1px solid var(--全拒); font-size: 15px; } .下單台 .重開 { background: transparent; color: var(--全次字); border: 1px solid var(--全邊); font-size: 15px; }
+dialog.assistant-review button { margin: 8px 8px 0 0; min-height: 44px; }

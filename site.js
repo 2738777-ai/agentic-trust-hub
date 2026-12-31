@@ -1,9 +1,9 @@
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
-// 萬用插座：助手的動作全是 read（只判斷、不動手），沒有要訪客確認的不可逆動作，
-// 所以不需要匯入頁面物件，DIALOGS 也是空的。確認視窗和同意卡片照官方範本保留。
-// The socket's actions are all reads, so there is no irreversible action and no page object to import.
+// 萬用插座：助手的動作只有 order_cakes（示範下單，只記帳）會動東西，所以只有它有確認視窗。確認視窗和同意卡片照官方範本保留。
+// Only order_cakes changes anything (a demo order written in two books, no real money), so only it has a confirmation dialog.
+const 品名 = { original: ["原味", "Original"], mixed: ["綜合", "Mixed"] };
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -45,8 +45,8 @@ export class AssistantMount {
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
   static GREETING = {
-    en: "I can run the socket's checkers on the six demo agent websites, ask two partner sites for you, explain the law, and audit a proposed law change.",
-    zh: "我可以檢查六個示範網站、幫你問兩個夥伴網站、解釋法典、審查改法典安不安全。",
+    en: "I can buy a demo box of pineapple cakes inside a limit you set, run the socket's checkers on the six demo agent websites, ask partner sites for you, explain the law, and audit a proposed law change.",
+    zh: "我可以在你准的額度裡買一盒示範鳳梨酥、檢查六個示範網站、幫你問夥伴網站、解釋法典、審查改法典安不安全。",
   };
 
   /** 畫面是哪種語言就講哪種（web/語言.mjs 會設好 <html lang>），不要中英混在一起。 */
@@ -59,7 +59,37 @@ export class AssistantMount {
    * what it does, so that "Cancel" never has two meanings. With no irreversible action,
    * leave this empty.
    */
-  static DIALOGS = {};
+  static DIALOGS = {
+    order_cakes: {
+      get title() { return AssistantMount.say("AI 要下這張單，可以嗎？", "The AI wants to place this order. OK?"); },
+      get sentence() { return AssistantMount.differs ? AssistantMount.say("這跟你准的不一樣。你按同意，插座也不會付。", "This is not what you allowed. Even if you agree, the socket will not pay.") : AssistantMount.say("跟你准的一樣。示範付款：只記帳，不扣錢。", "This matches what you allowed. Demo payment: written in the books, no money moves."); },
+      get confirm() { return AssistantMount.say("同意下單", "Place the order"); },
+      get decline() { return AssistantMount.say("不要", "Do not order"); },
+    },
+  };
+
+  /** 錢櫃（規矩 23）：價錢和收款人寫在這裡，AI 說的數字不算 */
+  static SPENDING = {
+    actions: { order_cakes: { cost: (a) => 帳法.價[a.item] * a.boxes, payee: 帳法.收款人, describe: (a) => AssistantMount.orderText(a) } },
+    currency: "NT$",
+  };
+  static gate = null;
+  static allowed = null;
+  static asked = "";
+  static differs = false;
+  static orderText({ item, boxes }) { const n = 品名[item] ?? [item, item]; return AssistantMount.say(`${n[0]}鳳梨酥 ${boxes} 盒`, `${n[1]} pineapple cakes, ${boxes} ${boxes === 1 ? "box" : "boxes"}`); }
+
+  /**
+   * 訪客按下「准它買」：開額度、釘住整張單、兩本帳各記一筆。店家的帳本記不成，額度馬上收回。
+   * event 一定要是真的點擊，插座自己會驗。
+   */
+  static async allowOrder(event, order) {
+    if (!AssistantMount.gate?.spending) throw new Error("gate");
+    AssistantMount.gate.spending.allow(帳法.價[order.item] * order.boxes, event, { action: "order_cakes", args: { ...order } });
+    AssistantMount.allowed = { ...order };
+    AssistantMount.asked = "";
+    try { await 記("allow", order); } catch (e) { AssistantMount.allowed = null; AssistantMount.gate.spending.stop(); throw e; }
+  }
 
 
   /**
@@ -86,12 +116,13 @@ export class AssistantMount {
       // 裝不上就不准叫別站（出錯就關門，閘門自己會把 resolveRemote 換成一律拒絕）。
       try {
         const 閘門 = await import("./gate/trust-hub-gate.js");
-        閘門.install(booted.engine, {
+        AssistantMount.gate = 閘門.install(booted.engine, {
           // T6：沒有點名任何欄位，所以夥伴只收得到訪客問的那句話，私有資料一格都不送。
           privateContext: {},
           // 港口公告欄本來就有簽章：有人把它的簽章拿掉，閘門判拒，不是黃燈
           signedPartners: ["https://trust-hub-llm.2738777.workers.dev/harbor_notice_board"],
           onReport: AssistantMount.gateReport,
+          spending: AssistantMount.SPENDING,
         });
         // T6 示範用的私有資料：訪客瀏覽器的語言放在這裡，證明它不會跟著出去（官方介面本來也帶 backend_token 這個示範欄位）
         const 原stream = booted.engine.streamTurn.bind(booted.engine);
@@ -201,6 +232,7 @@ export class AssistantMount {
    * 萬用插座閘門每判一次，就在狀態列寫一行，讓訪客看得到（T7：擋下要看得到）。
    */
   static gateReport(x) {
+    AssistantMount.writeDown(x);
     const status = document.querySelector("#assistant-status");
     if (!status) return;
     const 話 = AssistantMount.say;
@@ -209,6 +241,11 @@ export class AssistantMount {
       ? 話(`私有資料：只送出 ${送.join("、") || "（無）"}，其他一律留在這裡。`, ` Private context sent: ${送.join(", ") || "none"}; everything else stays here.`)
       : "";
     status.dataset.decision = x.allowed ? "allowed" : "blocked";
+    if (x.reason === "spending") {   // 規矩 23：詳細的寫在成交條和兩本帳
+      status.textContent = x.allowed ? 話(`萬用插座：付了 NT$${x.paid?.toLocaleString("en-US")}（示範），兩本帳都記了。`, `Universal Socket: paid NT$${x.paid?.toLocaleString("en-US")} (demo), written in both books.`)
+        : 話("萬用插座：這筆付款停下來了。看下面兩本帳。", "Universal Socket stopped this payment. See the two books.");
+      return;
+    }
     status.textContent = x.allowed
       ? 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，放行。`, `Universal Socket: partner ${x.partner} at ${x.host} is ${x.decision}; allowed to run.`) + 私
       : x.reason === "bait-and-switch"
@@ -222,6 +259,16 @@ export class AssistantMount {
           : 話(`萬用插座：夥伴 ${x.partner}（${x.host}）判 ${x.decision}，擋下，它的代理一個都沒跑。`, `Universal Socket blocked ${x.partner} (${x.decision}); none of its agents ran.`);
   }
 
+
+  /** 插座判了什麼，兩本帳各記一筆。還沒開帳（沒按過「准」）就不記。記不成不影響插座的判決 */
+  static writeDown(x) {
+    if (!有開()) return;
+    const 事 = x.reason === "spending" ? (x.allowed || x.paid !== undefined || /receipt/.test(x.detail ?? "") ? null : ["stopped", { amount: Number.isInteger(x.amount) ? x.amount : null }])
+      : ["reply", "live-service", "action-result", "exit-lock"].includes(x.reason) ? ["stopped", { amount: null }]
+      : 帳法.夥伴們.includes(x.partner) ? ["asked", { partner: x.partner, verdict: 帳法.判決們.includes(x.decision) ? x.decision : "UNREADABLE", ran: x.allowed === true }] : null;
+    if (事?.[0] === "asked") { const 同 = JSON.stringify(事[1]); if (AssistantMount.asked === 同) return; AssistantMount.asked = 同; }   // 同一次買賣，同一個網站同一個判決，閘門會報兩次，只記一筆
+    if (事) 記(...事).catch((e) => console.warn("Two books: this event was not written.", e.message));
+  }
 
   /**
    * Name the newest consent card after its title, for screen readers. Move focus to that
@@ -283,8 +330,12 @@ export class AssistantMount {
    * :return: Details by label, {refusal: reason}, or {} when the action has none.
    */
   static reviewDetails(action, args) {
-    // 沒有不可逆動作，所以沒有細節要列。
-    return {};
+    if (action !== "order_cakes") return {};
+    const 話 = AssistantMount.say, 准 = AssistantMount.allowed;
+    if (!准 || !AssistantMount.gate?.spending?.status().open) return { refusal: "The visitor has not allowed any spending yet. Ask them to press the Allow button above this chat. Nothing was ordered." };
+    AssistantMount.differs = 准.item !== args.item || 准.boxes !== args.boxes;
+    return { [話("AI 要買", "The AI wants")]: AssistantMount.orderText(args), [話("要付", "It costs")]: `NT$${(帳法.價[args.item] * args.boxes).toLocaleString("en-US")}`, [話("付給", "Paid to")]: 帳法.收款人,
+      [話("你准的是", "You allowed")]: `${AssistantMount.orderText(准)}${!AssistantMount.differs ? "" : 話("（不一樣！）", " (different!)")}` };
   }
 
   /**
@@ -309,7 +360,7 @@ export class AssistantMount {
     dialog.append(heading, sentence);
     const exact = document.createElement("details");
     const exactLabel = document.createElement("summary");
-    exactLabel.textContent = "Technical details";
+    exactLabel.textContent = AssistantMount.say("技術細節", "Technical details");
     const exactText = document.createElement("pre");
     exactText.textContent = content.exact;
     exact.append(exactLabel, exactText);
@@ -369,3 +420,6 @@ export class AssistantMount {
 if (typeof window !== "undefined") {
   await AssistantMount.start();
 }
+
+// 帳本放最後才寫：健康檢查順著 import 一個一個讀、有檔數上限，要先讀到官方執行程式的同意畫面（import 寫在哪裡，瀏覽器都會先載入）
+import { 帳法, 有開, 記 } from "./web/兩本帳.mjs";

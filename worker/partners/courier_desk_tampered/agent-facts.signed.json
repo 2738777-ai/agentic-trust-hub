@@ -1,0 +1,28 @@
+{
+  "claims": {
+    "schema": "nanda-seal/agent-facts/v1",
+    "spec_profile": "worldwide-agentic-web-mvp-0.3",
+    "site_origin": "https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered",
+    "publisher": "Courier Desk (tampered copy)",
+    "issued_at": "2026-12-31T05:53:41.941Z",
+    "expires_at": "2027-03-31T05:53:41.941Z",
+    "network_name": "courier_desk_tampered",
+    "front_man": "courier_assistant",
+    "manifest_sha256": "d793c702a02c45b885b7293834e0bbce226357fd4495e8de6951ff6f9bcd4395",
+    "network_sha256": "794b0b44c619021b7daebdc03d93a7ee297014fc7a91a5dd956fd739746df54e",
+    "peer_policy_mode": "closed",
+    "allowed_peers": [],
+    "key_fingerprint": "sha256:73968dc70d07aa29bae78b64abb81fca"
+  },
+  "proof": {
+    "alg": "ES256",
+    "type": "WebCrypto-ECDSA-P256-SHA256",
+    "public_key_jwk": {
+      "kty": "EC",
+      "x": "NIt0k5Jn4GKyt-ruaOlCGDSG3qM3g4yFN2Bk6BMClbw",
+      "y": "85TGRZBao0Ef1AOSN21ARA3tFZt2qSbvLskGTmt3EcA",
+      "crv": "P-256"
+    },
+    "signature_b64url": "5O_mG9lb6-5_g1glbkATxgrQsk7khJw_mAAJrhFuDJr1E03PqKiy7A4SmyLbjgA9MD2K25MtnL95NWzal8K7tw"
+  }
+}

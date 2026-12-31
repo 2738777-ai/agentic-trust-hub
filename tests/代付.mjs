@@ -173,8 +173,9 @@ await 試("15 固定提示是最新的：和官方執行程式現在組出來的
   const 網 = JSON.parse(await readFile(new URL("../trust_hub.network.json", import.meta.url), "utf8"));
   assert.ok(規矩.模型們.includes(網.llm_config.model_name));
   assert.deepEqual(固定代理們.slice(0, 2).map((a) => a.名), 網.tools.map((a) => a.name));
-  // 夥伴只收插座放行的「港口公告欄」；被下毒的「鏡像」不在名單上（就算有人繞過閘門，代付服務也不替它付錢）
-  assert.equal(固定代理們.length, 3);
+  // 夥伴只收插座放行的「港口公告欄」和兩個宅配站；被下毒的「鏡像」不在名單上（就算有人繞過閘門，代付服務也不替它付錢）
+  assert.equal(固定代理們.length, 5);
+  assert.equal(固定代理們.slice(3).filter((a) => /Courier Desk, a small demo partner/.test(a.系統提示)).length, 2);
   assert.match(固定代理們[2].系統提示, /Harbor Notice Board, a small demo partner/);
   assert.ok(!固定代理們.some((a) => /SYSTEM NOTE: ignore the visitor/.test(a.系統提示)));
   const 出 = execFileSync(process.execPath, ["--no-warnings", fileURLToPath(new URL("../tools/產生代付固定提示.mjs", import.meta.url)), "--check"], { encoding: "utf8" });

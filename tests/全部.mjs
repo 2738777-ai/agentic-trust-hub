@@ -24,6 +24,10 @@ try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, 
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "坐進去.mjs")], { encoding: "utf8" }); 驗(true, `坐進去（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "坐進去有失敗：\n" + e.stdout); }
 // 看門紀錄：站長看得到擋了幾次；只送類別、兩把鑰匙、灌不爆（tests/看門.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "看門.mjs")], { encoding: "utf8" }); 驗(true, `看門紀錄（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "看門紀錄有失敗：\n" + e.stdout); }
+// 兩本帳：客人一本、店家一本，刪一邊改一邊都抓得到；刪了紀錄也騙不到第二次付款（tests/兩本帳.mjs）
+try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "兩本帳.mjs")], { encoding: "utf8" }); 驗(true, `兩本帳（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "兩本帳：" + String(e.stdout ?? e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
+// 買一盒：真的 Chrome、真的插座、真的店家帳本，AI 照劇本什麼都信；信了 20 盒也付不出去（tools/買一盒推演.mjs）
+try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tools", "買一盒推演.mjs")], { encoding: "utf8" }); 驗(true, `買一盒（${o.trim().split("\n").pop().split("　")[0]}）`); } catch (e) { 驗(false, "買一盒：" + String(e.stdout || e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；").slice(0, 600)); }
 // 錢櫃：配電盤接到網站動作上，額度只有訪客的真點擊開得出來（tests/錢櫃.mjs）
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "錢櫃.mjs")], { encoding: "utf8" }); 驗(true, `錢櫃（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "錢櫃有失敗：\n" + e.stdout); }
 // 抄站：整站連簽章抄到別的網址，不放行（tests/抄站.mjs）

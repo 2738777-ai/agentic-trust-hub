@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="web/樣式.css">
 <link rel="modulepreload" href="web/核心包.js">
 <link rel="stylesheet" href="web/assistant.css">
+<link rel="stylesheet" href="web/下單台.css">
 <script type="module" src="site.js"></script>
 <link rel="stylesheet" href="web/站內列.css">
 <script type="module" src="web/站內列.mjs"></script>
@@ -28,7 +29,7 @@
     <ul class="三行">
       <li data-字="三行1"><b>What it is.</b> A lock that sits outside your site's AI. It checks the other site before connecting, and the order before paying.</li>
       <li data-字="三行2"><b>How it does.</b> 1,239 test questions: 1,148 passed, 16 still fail, 75 not scored (mostly record-only or invalid). <a href="scorecard.html?lang=en">See them</a></li>
-      <li data-字="三行3"><b>What is real above.</b> The shops, the money and the fooled AI are scripted. The two gates really run in your browser.</li>
+      <li data-字="三行3"><b>What is real above.</b> The shops, the money and the fooled AI are scripted. The two gates really run in your browser. Below, the AI is real too.</li>
     </ul>
 
     <ol class="一條路">
@@ -55,7 +56,7 @@
       <div id="插下步" class="插下步"></div>
     </div>
 
-    <p class="代理列"><span data-字="代理列">AI agents can work on this page too.</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">Watch the live agent test</button></p>
+    <p class="代理列"><span data-字="代理列">That was a script. Same order, for real:</span> <button type="button" class="輕鈕" data-展開到="assistant" aria-controls="assistant" data-字="問助手">Watch a real AI agent do it</button></p>
     <div class="輕列">
       <button type="button" class="輕鈕" data-展開 aria-controls="去處" aria-expanded="false" data-字="看更多">What else ▾</button>
     </div>
@@ -126,9 +127,10 @@
   </section>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading" data-長 hidden>
-    <h2 id="assistant-heading" data-字="助標題">④ Ask the socket's assistant (this page is an agent website)</h2>
-    <p data-字="助說明">This page is itself an open agentic website. The assistant runs in your browser with the same engine and law as above. Ask it to check a demo site, explain the law, or audit whether a proposed rule change is safe.</p>
-    <p class="assistant-note" data-字="助注意">Your messages and this page's data go to the AI provider set below. The assistant can only judge; it changes nothing.</p>
+    <h2 id="assistant-heading" data-字="助標題">④ Let a real AI buy one box (this page is an agent website)</h2>
+    <p data-字="助說明">Press Allow. The AI asks a courier's site, then orders from the demo shop. Whatever it was told, only the box you allowed can be paid.</p>
+    <p class="assistant-note" data-字="助注意">Your messages and this page's data go to the AI provider set below. You can also ask it to check a demo site, explain the law, or audit a rule change.</p>
+    <div id="下單台" class="下單台"></div>
     <p id="assistant-status" role="status" data-字="助連線">Connecting the assistant…</p>
     <div id="問題鈕" class="問題鈕" role="group"></div>
     <p id="問題話" class="assistant-note" role="status"></p>
@@ -171,5 +173,6 @@
 <script type="module" src="web/試打台.mjs"></script>
 <script type="module" src="web/插頭台.mjs"></script>
 <script type="module" src="web/問題鈕.mjs"></script>
+<script type="module" src="web/下單台.mjs"></script>
 </body>
 </html>

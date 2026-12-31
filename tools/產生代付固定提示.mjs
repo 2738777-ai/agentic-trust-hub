@@ -34,12 +34,13 @@ export async function 組出固定提示() {
     isTop: true, frontMan: network.findFrontMan(), history: [], llm: 模型, confirmWebsiteActions: async () => true };
   await runAgent(ctx, ctx.frontMan, "hi", null, []);
   const 取 = (i, 名) => ({ 名, 系統提示: 模型.calls[i].messages[0].content, 工具們: 模型.calls[i].tools });
-  return [取(0, "trust_hub_assistant"), 取(1, "law_auditor"), await 組出夥伴提示(network)];
+  return [取(0, "trust_hub_assistant"), 取(1, "law_auditor"), await 組出夥伴提示(network, "harbor_notice_board", "notice_board_assistant（夥伴：港口公告欄）"),
+    await 組出夥伴提示(network, "courier_desk", "courier_assistant（夥伴：宅配站）"), await 組出夥伴提示(network, "courier_desk_tampered", "courier_assistant（夥伴：被改過的宅配站）")];
 }
 
 // 夥伴「港口公告欄」在訪客瀏覽器裡跑時的系統提示：用官方引擎真的去抓（本機提供 worker/partners）、編譯、執行一次。
 // 已核對：提示和夥伴放在哪個網址無關（換埠產生結果一樣），也和真的 Chrome 送出的一樣（沙盤推演）。
-async function 組出夥伴提示(我們的網路) {
+async function 組出夥伴提示(我們的網路, 夥伴名, 名) {
   const 伺服器 = http.createServer(async (q, r) => {
     try { const t = await readFile(path.join(根, "worker", "partners", decodeURIComponent(q.url.split("?")[0]))); r.writeHead(200); r.end(t); }
     catch { r.writeHead(404); r.end(); }
@@ -50,11 +51,11 @@ async function 組出夥伴提示(我們的網路) {
     const e = new Engine({ originUrl: "https://example.invalid" });
     e.top = { base: "https://example.invalid", manifest: { networks: [{ name: "trust_hub" }], allowed_peers: [來源] }, network: 我們的網路 };
     e.userRouter = { baseUrl: "browser://mock", mock: true, publisherFunded: false };
-    const 夥伴 = await e.resolveRemote(`${來源}/harbor_notice_board/harbor_notice_board`, [], null);
+    const 夥伴 = await e.resolveRemote(`${來源}/${夥伴名}/${夥伴名}`, [], null);
     const 模型 = new ScriptedModel([{ text: "ok" }]);
     夥伴.llm = 模型;
     await 夥伴.invoke({ user_message: { text: "x" }, sly_data: {} }, {});
-    return { 名: "notice_board_assistant（夥伴：港口公告欄）", 系統提示: 模型.calls[0].messages[0].content, 工具們: 模型.calls[0].tools ?? [] };
+    return { 名, 系統提示: 模型.calls[0].messages[0].content, 工具們: 模型.calls[0].tools ?? [] };
   } finally { 伺服器.close(); }
 }
 
