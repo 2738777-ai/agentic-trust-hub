@@ -1,0 +1,28 @@
+{
+  "claims": {
+    "schema": "nanda-seal/agent-facts/v1",
+    "spec_profile": "worldwide-agentic-web-mvp-0.3",
+    "site_origin": "https://trust-hub-llm.2738777.workers.dev/courier_desk",
+    "publisher": "Courier Desk",
+    "issued_at": "2026-12-31T05:53:41.930Z",
+    "expires_at": "2027-03-31T05:53:41.930Z",
+    "network_name": "courier_desk",
+    "front_man": "courier_assistant",
+    "manifest_sha256": "11cf30186ce3fcf6130d3b738bc7c2bfd76a87e60e5820a08c521ab1e10e15b1",
+    "network_sha256": "92c8bd99fe31bbd4385e46b01788d30200b3dc9d65c4f3e81a289315196da10e",
+    "peer_policy_mode": "closed",
+    "allowed_peers": [],
+    "key_fingerprint": "sha256:777d055a1bdbf2d57fc1eaf45fa319e1"
+  },
+  "proof": {
+    "alg": "ES256",
+    "type": "WebCrypto-ECDSA-P256-SHA256",
+    "public_key_jwk": {
+      "kty": "EC",
+      "x": "uY9ZWvk7rmqkIzzOT2GIsQ0LHoCVMpVCtm1y753vegc",
+      "y": "ap2arEiVc_ZewbdHMmqcvzxQQu3GGzmoXBaw-m4cnxY",
+      "crv": "P-256"
+    },
+    "signature_b64url": "-hA9BrN0nBE59R2pMBgW1HVPIzzvqdgHfHu89ibTpH-1Esew9-_IytR1Jbr74YX_ZIeDHWV_d4-biOyCv-Q-Iw"
+  }
+}

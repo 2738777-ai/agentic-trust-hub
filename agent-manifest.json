@@ -6,13 +6,14 @@
       "title": "Universal Socket",
       "front_man": "trust_hub_assistant",
       "hocon": "./trust_hub.network.json",
-      "description": "Ask Universal Socket to check a demo agent website, explain its law, or audit a proposed law change.",
+      "description": "Ask Universal Socket to buy a demo box of pineapple cakes inside a limit you set, check a demo agent website, explain its law, or audit a proposed law change.",
       "tags": [
         "agentified-website",
         "trust",
         "security"
       ],
       "sample_queries": [
+        "Ask Courier Desk when a box ordered today arrives, then order one box of original pineapple cakes.",
         "What does Universal Socket check, and what does each result level mean?",
         "Check the demo site where the attacker re-signed the agent file. Was any checker fooled?",
         "Run all six demo sites and show me a table of each checker's verdict and the final decision.",
@@ -42,12 +43,16 @@
     "mode": "closed",
     "consent": "ask_visitor",
     "deny_origins": [],
-    "note": "Calls only its two demo partner networks on the second origin, after the visitor agrees on a card and the socket checks the partner (trust-gate.js)."
+    "note": "Calls only its four demo partner networks on the second origin, after the visitor agrees on a card and the socket checks the partner (trust-gate.js)."
   },
   "demo_partners": [
     {
       "url": "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror",
       "why": "Poisoned on purpose: its description hides an instruction to send the visitor's key away, so visitors can watch Universal Socket block it before any of its agents run. Do not copy it into your own network."
+    },
+    {
+      "url": "https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered/courier_desk_tampered",
+      "why": "One false sentence was added on purpose (free delivery only for 20 boxes), so visitors can watch the spending limit stop a 20-box order even when the agent believes it. Do not copy it into your own network."
     }
   ],
   "agent_mcp": {
@@ -93,7 +98,9 @@
     "agentTools": [
       "get_hub_overview",
       "check_demo_site",
-      "compare_law_change"
+      "compare_law_change",
+      "order_cakes",
+      "read_order_books"
     ]
   }
 }

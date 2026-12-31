@@ -68,7 +68,7 @@ File and folder names are in Chinese because the author works in Chinese. What e
 | `gate/` | The one-line gate for other sites (built file) |
 | `hook/`, `mcp/` | Claude Code hook, MCP server |
 | `examples/` | The six demo copies |
-| `worker/` | Capped free-model service and the two demo partner sites. The free model (alibaba/qwen3.8-flash) is reached through Otari's model router: Otari decides who may use the model, the socket decides which partner sites the agents may call and what they may send out |
+| `worker/` | Capped free-model service and the four demo partner sites, and the demo shop's order book. The free model (alibaba/qwen3.8-flash) is reached through Otari's model router: Otari decides who may use the model, the socket decides which partner sites the agents may call and what they may send out |
 | `experiments/` | Attack-and-defend loop, consent state machine, server-door test |
 | `dusk/` | An unrelated game by the same author. Not part of this entry |
 

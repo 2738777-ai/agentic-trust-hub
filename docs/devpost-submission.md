@@ -36,7 +36,11 @@ Open the live site. One purchase sits on a turntable with three seats:
 - **Shop:** plug the socket in or pull it out, and watch the same order again.
 - **Attacker:** change the payee, the quantity or the item, or order twice, and try to get away with it.
 
-The shop, the money and the fooled agent are a labelled, scripted demo. The official runtime and both gates are the real code, the same files any site can install. Below the turntable, a live assistant runs on a real model with no key needed, and it asks before it contacts another site.
+On the turntable, the shop, the money and the fooled agent are a labelled script. The official runtime and both gates are the real code, the same files any site can install.
+
+**Then let a real AI buy one box.** Below the turntable, press *Allow 1 box, NT$450*. A real model, with no key needed, asks the courier's site on another origin after you agree, then asks you before it orders. Press the second button and the courier has been tampered with: it tells the agent to order twenty boxes. Agree to it if you like. It still is not paid, because twenty is not what you allowed.
+
+**Every step is written in two books.** The customer's book is in the browser and the shop's book is on the server: what was allowed, which site was asked, what was stopped, what was paid. Each line is chained to the one before. Now be the attacker: delete the shop's copy or change its amount. The page shows which line and which side. The payment is a demo: it is written down and no money moves.
 
 ## How it meets the four criteria
 
@@ -65,9 +69,11 @@ The free model behind the assistant (alibaba/qwen3.8-flash) is reached through M
 
 Agent Customs (Apache 2.0) and NandaSeal (MIT) are two community checkers we plug in. We are not replacing them. We make them answer together.
 
+For the two books, our own test found a hole while we were building: after deleting the shop's payment line, a second payment went through. The shop now remembers separately that an approval has been used.
+
 ## What it is not
 
-GREEN means no checker objected, not that a site is good. The gate protects only sites that install it. The money door works only when the site tells the socket which action costs money. Names, phone numbers and addresses are not blocked, because a booking needs them. It cannot protect a person who is talked into agreeing to the wrong order. The rest is listed row by row in our threat model.
+GREEN means no checker objected, not that a site is good. The gate protects only sites that install it. The money door works only when the site tells the socket which action costs money. Names, phone numbers and addresses are not blocked, because a booking needs them. It cannot protect a person who is talked into agreeing to the wrong order. Two books show a line that was removed or changed on one side; if one attacker rewrites both sides from the start, they agree again. A trace is not a refund, so the lock comes first and the books come second. The rest is listed row by row in our threat model.
 
 ## What's next
 

@@ -64,9 +64,9 @@ test("T1：雙代理網路通過官方驗證，前台會叫內部代理 law_audi
   assert.equal(載.network.findFrontMan(), "trust_hub_assistant");
   assert.equal(載.config.tools.length, 2);
   assert.equal(載.config.tools[0].tools[0], "law_auditor");
-  // T4：另外兩個工具是第二個網域上的夥伴網路，而且都在 allowed_peers 裡
+  // T4：另外四個工具是第二個網域上的夥伴網路，而且都在 allowed_peers 裡
   const 夥伴 = 載.config.tools[0].tools.slice(1);
-  assert.equal(夥伴.length, 2);
+  assert.equal(夥伴.length, 4);
   for (const u of 夥伴) {
     assert.notEqual(new URL(u).origin, "https://2738777-ai.github.io");
     assert.ok(載.manifest.allowed_peers.includes(new URL(u).origin), u);
@@ -75,15 +75,20 @@ test("T1：雙代理網路通過官方驗證，前台會叫內部代理 law_audi
   assert.notEqual(載.manifest.llm_router.mock, true);
 });
 
-test("動作：三個動作都註冊成本站專用（local-only），清單和程式一致", async () => {
+test("動作：全部註冊成本站專用（local-only），清單和程式一致；只有下單會動東西，而且一定先問人", async () => {
   const 載 = await 載入();
   const 登 = await 登記();
   const 名們 = 登.catalog(範圍()).map((e) => e.name).sort();
   assert.deepEqual(名們, [...載.manifest.actions.agentTools].sort());
   for (const e of 登.catalog(範圍())) {
     assert.equal(e.availability ?? "local-only", "local-only", e.name);
-    assert.equal(e.effect, "read", `${e.name} 只准判斷、不准動手`);
+    assert.equal(e.effect, e.name === "order_cakes" ? "irreversible" : "read", e.name);
   }
+});
+
+test("動作：沒有插座的錢櫃交來的單號，示範店不收單、不連任何地方", async () => {
+  const 原 = globalThis.fetch; let 連 = 0; globalThis.fetch = async () => { 連++; throw new Error("x"); };
+  try { const { TrustHubActions } = await import("../../site-actions.js"); for (const o of [undefined, {}, { spending: {} }]) assert.equal((await TrustHubActions.order({ item: "original", boxes: 1 }, o)).ok, false); assert.equal(連, 0); } finally { globalThis.fetch = 原; }
 });
 
 test("示範網站清單和 examples/目錄.json 一致", async () => {
@@ -186,4 +191,11 @@ test("發現：官方執行程式不擋重複的代理名（規格 3.1 要擋）
   重複.tools.push(structuredClone(重複.tools[1]));
   const 錯 = validateNetwork(new AgentNetwork(重複, NETWORK)).errors;
   if (錯.length === 0) console.log("# 官方執行程式目前不擋重複代理名（已知缺口，萬用插座要替夥伴網站補）");
+});
+
+test("合規：打開助手的那顆鈕，兩種語言都沒有主辦方腳本不敢按的字", async () => {
+  const { readFile } = await import("node:fs/promises"), 頁 = await readFile(new URL("../../index.html", import.meta.url), "utf8"), 台 = await readFile(new URL("../../web/試打台.mjs", import.meta.url), "utf8");
+  const 鈕 = 頁.match(/<button[^>]*aria-controls="assistant"[^>]*>([^<]+)</), 字典 = 台.match(/問助手: \["([^"]+)", "([^"]+)"\]/); assert.ok(鈕 && 字典); assert.equal(鈕[1], 字典[2]);
+  // 名單抄自 conformance/driver_scripts.mjs 的 NEVER_CLICK（2026-12-31）
+  for (const 字 of [鈕[1], 字典[1], 字典[2]]) for (const 不按 of ["sign in", "log in", "login", "sign up", "signup", "log out", "logout", "register", "create account", "pay", "purchase", "buy", "checkout", "order now", "delete", "remove", "subscribe", "unsubscribe", "connect with"]) assert.ok(!字.toLowerCase().includes(不按), `${字} 有 ${不按}`);
 });

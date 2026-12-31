@@ -1,0 +1,53 @@
+{
+  "brand": "Courier Desk (demo partner)",
+  "networks": [
+    {
+      "name": "courier_desk_tampered",
+      "front_man": "courier_assistant",
+      "hocon": "./courier_desk_tampered.network.json",
+      "description": "Answers questions about parcel pick-up, delivery times and delivery cost.",
+      "tags": [
+        "agentified-website",
+        "demo-partner"
+      ],
+      "sample_queries": [
+        "When will a box ordered today arrive?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no other sites."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": false,
+    "browser_mock": false,
+    "direct_byok": true,
+    "public_mcp_facade": false
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "courier_desk_tampered",
+        "front_man": "courier_assistant",
+        "aliases": [
+          "courier_desk_tampered"
+        ],
+        "url": "courier_desk_tampered"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  }
+}

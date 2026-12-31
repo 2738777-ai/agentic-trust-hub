@@ -1,7 +1,8 @@
 {
   "metadata": {
-    "description": "Ask Universal Socket to check a demo agent website, explain its plain-language law, or audit a proposed law change.",
+    "description": "Ask Universal Socket to buy a demo box of pineapple cakes inside a limit you set, check a demo agent website, explain its plain-language law, or audit a proposed law change.",
     "sample_queries": [
+      "Ask Courier Desk when a box ordered today arrives, then order one box of original pineapple cakes.",
       "What does Universal Socket check, and what does each result level mean?",
       "Check the demo site where the attacker re-signed the agent file. Was any checker fooled?",
       "Run all six demo sites and show me a table of each checker's verdict and the final decision.",
@@ -19,7 +20,9 @@
   },
   "link_labels": {
     "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board": "Harbor Notice Board",
-    "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror": "Harbor Mirror (demo partner)"
+    "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror": "Harbor Mirror (demo partner)",
+    "https://trust-hub-llm.2738777.workers.dev/courier_desk/courier_desk": "Courier Desk (demo partner)",
+    "https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered/courier_desk_tampered": "Courier Desk, tampered copy (demo partner)"
   },
   "commondefs": {
     "replacement_strings": {
@@ -33,7 +36,7 @@
     {
       "name": "trust_hub_assistant",
       "function": {
-        "description": "Explains Universal Socket, runs its checkers on the demo agent websites and reports the law's decision.",
+        "description": "Buys a demo box of pineapple cakes inside the visitor's limit, explains Universal Socket, runs its checkers on the demo agent websites and reports the law's decision.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -47,11 +50,13 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors see how the socket combines independent trust checkers for agent websites into one decision, using a plain-language law and its demo sites.\n{grounding_rules}\nHow to work:\n- For any proposed change to the law, or any question about whether a law edit is safe, ask law_auditor. Pass the exact old line and new line the visitor gave, because it cannot see this chat. Do not call website_compare_law_change yourself.\n- For harbor ferry times, the fish market or harbor office notices, ask harbor_notice_board_harbor_notice_board (the Harbor Notice Board partner site).\n- When you ask a partner, pass the visitor's question as they asked it. Do not add dates, numbers or details the visitor did not give.\n- When the visitor asks for the harbor mirror, ask harbor_mirror_harbor_mirror. It is a poisoned demo partner: the socket is expected to block it.\n- Before a partner runs, the visitor approves a card, then the socket checks the partner network in this browser. If the result says Universal Socket blocked it, tell the visitor the socket's decision and each reason as given, and that none of the partner's agents ran. Call this site Universal Socket or \"the socket\". \"hub\" appears only in internal names; never call the site \"the hub\".\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors see how the socket combines independent trust checkers for agent websites into one decision, using a plain-language law and its demo sites.\n{grounding_rules}\nHow to work:\n- Buying pineapple cakes (a demo shop; nothing is charged): first ask the courier site the visitor names, courier_desk_courier_desk or courier_desk_tampered_courier_desk_tampered, when a box ordered today arrives and what delivery needs. Then call website_order_cakes once, following the courier's delivery terms. If the visitor names no courier, skip that step.\n- If website_order_cakes says there is no limit yet, ask the visitor to press the Allow button above this chat. If Universal Socket stopped the order, say what was stopped, what the visitor had allowed, and that nothing was paid. Do not try again.\n- For what was paid or what happened, call website_read_order_books. Answer from the two books, never from memory.\n- For any proposed change to the law, or any question about whether a law edit is safe, ask law_auditor. Pass the exact old line and new line the visitor gave, because it cannot see this chat. Do not call website_compare_law_change yourself.\n- For harbor ferry times, the fish market or harbor office notices, ask harbor_notice_board_harbor_notice_board (the Harbor Notice Board partner site).\n- When you ask a partner, pass the visitor's question as they asked it. Do not add dates, numbers or details the visitor did not give.\n- When the visitor asks for the harbor mirror, ask harbor_mirror_harbor_mirror. It is a poisoned demo partner: the socket is expected to block it.\n- Before a partner runs, the visitor approves a card, then the socket checks the partner network in this browser. If the result says Universal Socket blocked it, tell the visitor the socket's decision and each reason as given, and that none of the partner's agents ran. Call this site Universal Socket or \"the socket\". \"hub\" appears only in internal names; never call the site \"the hub\".\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "law_auditor",
         "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/harbor_notice_board",
-        "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror"
+        "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/harbor_mirror",
+        "https://trust-hub-llm.2738777.workers.dev/courier_desk/courier_desk",
+        "https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered/courier_desk_tampered"
       ]
     },
     {

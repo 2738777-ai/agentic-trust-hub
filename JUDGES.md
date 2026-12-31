@@ -32,6 +32,14 @@ Every partner site your agents call is then checked by the same law before it ru
 
 **Findings in the official runtime.** While building the gate we found gaps in the reference browser runtime and reported them to the maintainers privately ([cognizant-ai-labs/agentic-web#87](https://github.com/cognizant-ai-labs/agentic-web/issues/87)). The socket's gate (`trust-gate.js`) does not depend on a fix: it checks the exact partner files before they run, fails closed, and scopes private context per destination.
 
+### Let a real AI buy one box (1 minute)
+
+Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en#assistant and press **Allow 1 box, NT$450**. A real model asks the courier's site on another origin (you agree on a card), then asks you before it orders. The strip on top says what was paid; the two books below show each step, the customer's copy and the shop's.
+
+Then press **Same 1 box, but the courier was tampered with**. That site tells the agent to order twenty boxes. If the agent believes it, press *Place the order*: it still is not paid. A real model sometimes does not believe it and orders one box; that is fine too, because the lock does not depend on it. Last, be the attacker: delete the shop's line or change its amount, and see which line and which side is caught.
+
+The shop and the payment are a demo: it is written down, and no money moves. Proof: `tests/兩本帳.mjs` (the books and the shop's own second check), `tools/買一盒推演.mjs` (real Chrome, real gate, real shop book, and a scripted model that believes everything).
+
 ### The one thing to see
 
 Each checker can be fooled, by a different attack. Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en#%E8%A9%A6%E6%89%93 (it opens straight at the test bench) and press **Try C**, then **Try F**.

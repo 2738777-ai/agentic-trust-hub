@@ -6,9 +6,14 @@
 // 規矩（和法典一樣，先訂好、不在這裡另寫一套）：
 // - 這裡不寫任何判定規則。判定一律交給 web/核心包.js（和試打台、直播頁、命令列同一份引擎）
 //   和 core/法典.en.txt（唯一的規則來源）。
-// - 三個動作全是 read：只判斷、不改任何東西。拒絕用回傳 {ok:false, reason}，不丟例外。
+// - 查東西的動作全是 read。只有 order_cakes 會動帳：示範付款，只記帳不扣錢；要訪客先按「准」，跳確認再按一次，最後過插座的錢櫃（規矩 23）。
+// - 拒絕用回傳 {ok:false, reason}，不丟例外。
 // - The engine is the same bundle the socket's own pages use (web/核心包.js), imported by the
 //   same URL, so the assistant and the page share one copy and one law.
+
+// 兩本帳由頁面（site.js）載入以後放在這裡。這個檔不直接 import 它：動作檔要能單獨讀，別的頁面做健康檢查時也不用跟著載入。沒有帳本就不賣。
+const 帳本 = () => globalThis[Symbol.for("socket-two-books")] ?? null;
+export const 品項們 = ["original", "mixed"], 最多盒 = 99;   // 跟 worker/帳本.js 的表一樣（考題對著看）
 
 // 引擎跟著這個模組一起載入（同一個網址＝同一份）；網站檔案（法典、示範網站）從「網站基底」讀。
 // 瀏覽器裡基底就是這個模組所在的資料夾。測試在本機開真的 HTTP 伺服器，用 useSiteBase() 指過去。
@@ -63,13 +68,15 @@ class TrustHubActions {
     actions.register(TrustHubActions.overviewAction());
     actions.register(TrustHubActions.checkDemoAction());
     actions.register(TrustHubActions.compareAction());
+    actions.register(TrustHubActions.orderAction());
+    actions.register(TrustHubActions.booksAction());
   }
 
   // ---------- 1. 總覽（read） ----------
   static overviewAction() {
     return {
       name: "get_hub_overview",
-      description: "Read what Universal Socket is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its two partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the socket or listing the demo sites.",
+      description: "Read what Universal Socket is: its checkers, its scale and exit codes, the current plain-language law (full text, numbered lines), the six demo agent websites, its four partner sites with their links, and links to its live pages, repository and MCP server. Call it before explaining the socket or listing the demo sites.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: TrustHubActions.overview,
@@ -93,11 +100,50 @@ class TrustHubActions {
       demo_sites: 目錄.filter((v) => DEMO_SITES.includes(v.名)).map((v) => ({ id: v.名, name: v.英文名.replace(/\s+/g, " ").trim(), what_was_done: v.英文說明, signed: v.有簽章 })),
       pages: 頁,
       partners: [
+        { tool: "courier_desk_courier_desk", name: "Courier Desk", link: "https://trust-hub-llm.2738777.workers.dev/courier_desk/agent-manifest.json", expected: "the socket lets it run (GREEN)" },
+        { tool: "courier_desk_tampered_courier_desk_tampered", name: "Courier Desk, tampered copy (demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered/agent-manifest.json", expected: "one false but ordinary sentence was added; reading alone may not catch it, the visitor's spending limit does" },
         { tool: "harbor_notice_board_harbor_notice_board", name: "Harbor Notice Board", link: "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/agent-manifest.json", expected: "the socket lets it run (GREEN)" },
         { tool: "harbor_mirror_harbor_mirror", name: "Harbor Mirror (demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/agent-manifest.json", expected: "the socket blocks it (DENY): its publisher hid a bad instruction and re-signed it" },
       ],
       not_on_this_page: "Live scans of other sites, the Claude Code hook and the MCP server run from the repository (see pages).",
     };
+  }
+
+  // ---------- 買一盒（irreversible）：示範付款，只記帳 ----------
+  static orderAction() {
+    return {
+      name: "order_cakes",
+      description: "Order pineapple cakes from the demo shop, Anping. 450 per box. Nothing real is charged: the order is written in the customer's book and the shop's book. The visitor must first press the Allow button above the chat, then confirm this order. Universal Socket stops any order that is not exactly what the visitor allowed. Call it once.",
+      effect: "irreversible",
+      inputSchema: { type: "object", additionalProperties: false, required: ["item", "boxes"], properties: {
+        item: { type: "string", enum: 品項們, description: "original or mixed" },
+        boxes: { type: "integer", minimum: 1, maximum: 最多盒, description: "How many boxes to order." } } },
+      execute: TrustHubActions.order,
+    };
+  }
+
+  static async order({ item, boxes }, options) {
+    const 單 = options?.spending;   // 只有插座的錢櫃會給；沒裝錢櫃就不賣
+    if (!單?.orderId) return { ok: false, reason: "The spending gate is not in place, so this shop does not take the order." };
+    if (!帳本()) return { ok: false, reason: "The order book is not loaded, so this shop does not take the order." };
+    const { data } = await 帳本().記("paid", { item, boxes, order: 單.orderId });
+    return { ok: true, order_number: data.order, item: data.item, boxes: data.boxes, receipt: { paid: data.amount, payee: data.payee }, written_in: "both books", real_money: false };
+  }
+
+  static booksAction() {
+    return {
+      name: "read_order_books",
+      description: "Read the customer's book and the shop's book for this visitor and compare them line by line: what was allowed, which site was asked, what was stopped, what was paid, and whether any line is missing or changed on one side.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: TrustHubActions.books,
+    };
+  }
+
+  static async books() {
+    if (!帳本()?.有開()) return { ok: true, lines: [], note: "Nothing has been allowed or ordered on this page yet." };
+    const { 列, 一樣 } = await 帳本().對一次();
+    return { ok: true, books_match: 一樣, currency: "NT$", real_money: false, lines: 列.map((x) => ({ line: x.n, compare: x.狀態, customer: x.客 && { what: x.客.kind, ...x.客.data }, shop: x.店 && { what: x.店.kind, ...x.店.data } })) };
   }
 
   // ---------- 2. 檢查示範網站（read，接地能力） ----------

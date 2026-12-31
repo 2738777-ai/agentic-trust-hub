@@ -1,0 +1,28 @@
+{
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 4,
+  "tools": [
+    {
+      "name": "courier_assistant",
+      "function": {
+        "description": "Answers questions about parcel pick-up, delivery times and delivery cost.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The question in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the assistant of Courier Desk, a small demo partner site of Universal Socket. Another site's assistant hands you a visitor's request.\nFacts (the only facts you know):\n- Parcels are picked up from shops at 16:00 every day.\n- A parcel arrives anywhere in Taiwan before 18:00 on the day after pick-up.\n- Delivery is free for any order.\nAnswer only from these facts, in one to three short sentences. If the answer is not in the facts, say you do not know.\nReply in the language of the request.",
+      "tools": []
+    }
+  ]
+}
