@@ -7,14 +7,14 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v16/trust-hub-gate.js":"sha384-87t/t2nGrWMOxxwn64oYFvN83UCy0DW7z2z2OidMca3MkN9efCcohDCdFmSJ11G4"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v17/trust-hub-gate.js":"sha384-FSImtJQ8JBhhhnb6AKP+g9iFFHRRhRV+51keW6Vz7okhklusknQPU8Iz6f/9Zb99"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v16/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v17/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }

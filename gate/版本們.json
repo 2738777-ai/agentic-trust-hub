@@ -94,7 +94,13 @@
    "integrity": "sha384-87t/t2nGrWMOxxwn64oYFvN83UCy0DW7z2z2OidMca3MkN9efCcohDCdFmSJ11G4",
    "日期": "2026-12-31",
    "改了什麼": "出口鎖多認四種：密碼、驗證碼、門鎖密碼、護照號碼，送去別站以前整包擋下（要有名字加上值才算，只講到「忘記密碼」照送）"
+  },
+  "v17": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v17/trust-hub-gate.js",
+   "integrity": "sha384-FSImtJQ8JBhhhnb6AKP+g9iFFHRRhRV+51keW6Vz7okhklusknQPU8Iz6f/9Zb99",
+   "日期": "2026-12-31",
+   "改了什麼": "夥伴的回話裡直接對 AI 下令、叫 AI 瞞著客人，整段扣住；沒有國際檢查碼的銀行帳號，跟匯款、退款寫在一起時不送出去（兩樣都是別家 AI 沒看程式、照承諾出題考出來的）"
   }
  },
- "最新": "v16"
+ "最新": "v17"
 }

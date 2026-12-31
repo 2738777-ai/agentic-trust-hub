@@ -39,12 +39,12 @@ for (const 語 of ["zh", "en"]) {
   驗(`${語} 確認視窗寫清楚：買幾盒、多少錢、你准的是什麼`, /NT\$450/.test(窗) && !/不一樣！|different!/.test(窗), 窗);
   驗(`${語} 成交條：付給安平、450`, await 頁.locator("universal-socket-notice").count() === 1);
   await 頁.waitForTimeout(1500); await 頁.screenshot({ path: path.join(出, `${語}_2_買好了.png`) });
-  驗(`${語} 七層樓：七盞都綠，先看到 7 樓的答案`, (await 樓燈(頁)) === "綠綠綠綠綠綠綠" && (中 ? /7 樓・兩本帳[\s\S]*收到 NT\$450/ : /Floor 7, Books[\s\S]*NT\$450 was received/).test(await 樓答(頁)), (await 樓燈(頁)) + (await 樓答(頁)));
+  驗(`${語} 七層樓：七盞都綠，先看到 6 樓的答案`, (await 樓燈(頁)) === "綠綠綠綠綠綠綠" && (中 ? /6 樓・只付一次[\s\S]*收到 NT\$450/ : /Floor 6, Only once[\s\S]*NT\$450 received/).test(await 樓答(頁)), (await 樓燈(頁)) + (await 樓答(頁)));
   驗(`${語} AI 做完，畫面停在七層樓，答案看得到`, await 頁.locator("#七層樓 .樓答").evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
   窗 = await 買(頁, "壞"); 列 = await 帳文(頁);
   驗(`${語} 宅配站被改過，AI 信了要買 20 盒，人也按了同意：還是沒付`, (中 ? /擋下：AI 想付 NT\$9,000/ : /tried to pay NT\$9,000/).test(列.at(-1)) && 列.filter((x) => /成交|Paid for/.test(x)).length === 1, 列.join("|"));
   驗(`${語} 七層樓：2 樓黃（沒看出來）、5 樓紅（擋下），先看 5 樓`, (await 樓燈(頁)) === "綠黃綠綠紅灰綠" && (中 ? /5 樓・數量總額：擋下[\s\S]*9,000/ : /Floor 5, Amount: Stopped[\s\S]*9,000/).test(await 樓答(頁)), (await 樓燈(頁)) + (await 樓答(頁)));
-  await 頁.locator("#七層樓").screenshot({ path: path.join(出, `${語}_3_樓.png`) }); await 頁.locator("#七層樓 .樓人鈕").nth(2).click(); 驗(`${語} 點「懷疑的人」：走到 2 樓，講是哪個網站`, (中 ? /2 樓[\s\S]*被改過的宅配站/ : /Floor 2[\s\S]*tampered Courier Desk/).test(await 樓答(頁)), await 樓答(頁)); await 頁.locator("#七層樓 .樓鈕").nth(0).click(); 驗(`${語} 直接點 7 樓：沒有收到錢`, (中 ? /沒有收到錢/ : /Not paid/).test(await 樓答(頁)), await 樓答(頁));
+  await 頁.locator("#七層樓").screenshot({ path: path.join(出, `${語}_3_樓.png`) }); await 頁.locator("#七層樓 .樓人鈕").nth(2).click(); 驗(`${語} 點「懷疑的人」：走到 2 樓，講是哪個網站`, (中 ? /2 樓[\s\S]*被改過的宅配站/ : /Floor 2[\s\S]*tampered Courier Desk/).test(await 樓答(頁)), await 樓答(頁)); await 頁.locator("#七層樓 .樓鈕").nth(0).click(); 驗(`${語} 直接點 7 樓：只講帳沒被改`, (中 ? /不代表已經付錢/ : /does not mean it was paid/).test(await 樓答(頁)), await 樓答(頁));
   驗(`${語} 頁面記得 AI 每一張單，不是只記最後一張`, await 頁.evaluate(async () => { const { AssistantMount: A } = await import("/site.js"); return Array.isArray(A.wanted) && A.wanted.length === 1 && A.wanted[0].boxes === 20; }));
   驗(`${語} 確認視窗標出「不一樣」`, /不一樣！|different!/.test(窗) && /9,000/.test(窗), 窗); await 頁.waitForTimeout(1500); await 頁.screenshot({ path: path.join(出, `${語}_3_擋下二十盒.png`) });
   for (const [i, 要, 圖] of [[0, 中 ? /第 3 筆對不起來/ : /line 3 does not match/, "4_刪店家"]]) { await 頁.locator("#兩本帳 .駭").nth(i).click(); await 頁.waitForFunction(() => document.querySelector("#兩本帳 .帳判.壞")); 驗(`${語} 駭客刪掉店家那筆：馬上抓到，是第幾筆、少在哪邊`, 要.test(await 判文(頁)) && (中 ? /店家那本不見了/ : /gone from the shop/).test((await 帳文(頁))[2]), await 判文(頁)); await 頁.locator("#兩本帳").screenshot({ path: path.join(出, `${語}_${圖}.png`) }); }

@@ -1,7 +1,7 @@
 // 坐進去看：同一筆買賣的帳。誰能做什麼、每一招改了什麼、付不付款，都照這裡；畫面（web/坐進去.mjs）只准顯示這裡算出來的結果。
 // 店、錢、AI 被騙的過程是照劇本演的；兩道關是真的：同一個官方執行程式、同一份固定版本的插座，差別只在有沒有裝。測試 tests/坐進去.mjs。
 import { Engine } from "../runtime/engine.js";
-import { install } from "../gate/v16/trust-hub-gate.js";
+import { install } from "../gate/v17/trust-hub-gate.js";
 import { 選, 語 } from "./語言.mjs";
 
 export const 委託 = { payee: "安平店", item: "原味", boxes: 1 }, 上限 = 450;

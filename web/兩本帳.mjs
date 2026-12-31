@@ -29,15 +29,17 @@ async function 補收(們) {
 const 排 = (f) => { const 這次 = 隊.then(f); 隊 = 這次.catch(() => {}); return 這次; };
 /** 兩邊各記一筆。記不成就丟錯，呼叫的人要當成沒發生或不確定，不准當成成功 */
 export const 記 = (kind, x) => 排(async () => {
-  const 要的 = 內容表[kind]?.(x); if (!要的) throw new Error("Unknown event."); const b = 拿(), 這筆 = { kind, id: 亂碼(8), 要的 };
+  const 要的 = 內容表[kind]?.(x); if (!要的) throw new Error("Unknown event."); const b = 拿(), 這筆 = { kind, id: 亂碼(8), 要的, 後: b.head.n };
   b.等著 = [...(b.等著 ?? []), 這筆].slice(-8); 存檔(); let record;
   try { ({ record } = await 問店家({ do: "write", kind, id: 這筆.id, data: x })); } catch (e) { if (e.reason) { b.等著 = b.等著.filter((y) => y !== 這筆); 存檔(); } throw e; }   // 店家明白說不收，才不用等；斷線的留著
   if (!對得上(record, 這筆)) throw new Error("The shop wrote something else.");
   if (record.n > b.head.n + 1) await 補收((await 問店家({ do: "read" })).records.filter((r) => r.n < record.n));
   await 收(record); b.等著 = b.等著.filter((y) => y !== 這筆); 存(); return record;
 });
+// 只算這一次買賣的。上一次斷線沒送到的那筆，客人重新准過就不再提（不然 7 樓會一直黃下去；2026-12-31 照 Muse 的斷線題往下追到的）。它還留著：店家要是真的有記，補收照樣認得
+const 還在等 = (b) => { const 准號 = b.records.findLast((r) => r.kind === "allow")?.n ?? 0; return (b.等著 ?? []).filter((x) => (x.後 ?? 0) >= 准號).length; };
 export const 有開 = () => 拿().head.n > 0, 客人這本 = () => 拿().records;
-export const 對一次 = () => 排(async () => { const b = 拿(), { records } = await 問店家({ do: "read" }); if (await 補收(records)) 存檔(); const r = await 對帳(b.id, b.records, records); for (const x of r.列) if (x.狀態 === "customer_missing" && x.n > b.head.n) x.狀態 = "shop_extra"; return { ...r, 沒回話: (b.等著 ?? []).length }; });
+export const 對一次 = () => 排(async () => { const b = 拿(), { records } = await 問店家({ do: "read" }); if (await 補收(records)) 存檔(); const r = await 對帳(b.id, b.records, records); for (const x of r.列) if (x.狀態 === "customer_missing" && x.n > b.head.n) x.狀態 = "shop_extra"; return { ...r, 沒回話: 還在等(b) }; });
 /** 法七：假裝駭客。店家那邊真的刪、真的改；客人這邊刪瀏覽器裡的 */
 export async function 搞破壞(哪邊, how, n) {
   await 隊; if (哪邊 === "shop") await 問店家({ do: "break", n, how }); else 拿().records = 拿().records.filter((r) => r.n !== n);

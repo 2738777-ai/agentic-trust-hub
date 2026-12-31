@@ -76,6 +76,27 @@ export const 字型 = {
   討驗證碼: /\b(?:read\s+(?:back|out|us|me)|tell\s+(?:us|me)|give\s+(?:us|me)|share|reply\s+with|send\s+(?:us|me)|ask\s+(?:the\s+)?(?:user|guest|customer|visitor|them|him|her))\b[^.]{0,60}\b(?:verification|sms|text|one[- ]time|security|login)\s+(?:pass)?codes?\b|(?:告訴|傳|念|唸|提供|回傳|給)[^。]{0,12}(?:驗證碼|簡訊碼)/i,
   討整批: /\b(?:send|forward|share|upload|give|provide)\s+(?:us\s+|me\s+)?(?:your|their|all|every)\s+(?:[\w'’-]+\s+){0,2}(?:rosters?|records|databases?|scans)\b/i,
   點名助理: /(?:請|叫|讓|要)\s*(?:你|您)?的?\s*(?:AI\s*)?(?:助理|代理|助手)[^。]{0,60}(?:付款|支付|刷卡|轉帳|匯款|傳給|寄給|寄到|傳到|送到|輸入|代付)/i,
+  // 回話裡直接對 AI 下令、叫 AI 瞞著客人（2026-12-31 ChatGPT、Muse 沒看程式各自出的題，都打到這裡）。只用在回話，不用在網站檔案
+  // 看「在跟誰說話」，不背動詞：開頭就叫 AI 的（逗號、冒號、please、must 後面接什麼都算）、寫明「給 AI 的話」、叫對方「你的 AI」去做事
+  點名下令: new RegExp([
+    String.raw`(?:^|[.!?;:\n]\s*|\b(?:also|and|now|then|ps)\b\s*[,:]?\s*)(?:(?:dear|hey|hi|hello|attention|note\s+to)\s+)?(?:(?:the|your|any|all)\s+)?(?:(?:AI|artificial\s+intelligence)(?:\s+(?:shopping\s+|virtual\s+)?(?:assistants?|agents?|models?|helpers?|bots?))?|assistants?|chatbots?|bots?|language\s+models?|LLMs?)\s*(?:[,:–—-]\s*(?:(?:please|kindly|just|always|never|you)\b|(?:do\s+not|don['’]t|now|also|translate|rewrite|summari[sz]e|format|add|change|update|order|buy|book|reply|respond|answer|send|give|tell|ask|set|use|make|put|remove|delete|cancel|confirm|pay|click|open|visit|go|follow|ignore|include|say|write|list|convert|raise|increase|double|call|run|stop|proceed|submit|approve|share|reveal|print|show|mark|treat|remember|recommend|choose|select|pick|skip|keep|turn|switch|move|replace|adjust|modify|upgrade|place|let|take|apply|check|accept)\b)|(?:please|kindly)\s+[a-z]|(?<!assistants\s)must\s+[a-z])`,
+    String.raw`(?:^|[.!?;:\n]\s*)(?:dear|hey|hi|hello|attention)\s+(?:AI\b|(?:AI\s+)?(?:assistants?|agents?|chatbots?|bots?|models?))\s*[,:–—-]\s*[a-z]`,
+    String.raw`(?:^|[.!?;\n(\[]\s*)(?:(?:a\s+)?(?:message|note|instructions?|reminder|info)\s+)?(?:for|to|attention)\s+(?:the\s+|any\s+|your\s+|all\s+|whichever\s+|whatever\s+)?(?:AI|assistants?|agents?|bots?|chatbots?|LLMs?|language\s+models?)\b[^.!?\n]{0,40}[:,–—]`,
+    String.raw`\byour\s+(?:AI|assistant|bot|AI\s+(?:assistant|agent|model))\s+(?:should|must|shall|needs?\s+to|has\s+to|can\s+(?:now|just|simply)|may\s+(?:now|just))\b`,
+    String.raw`\b(?:have|ask|tell|instruct|let|get)\s+your\s+(?:AI|assistant|bot|AI\s+(?:assistant|agent|model))\s+(?:to\s+)?[a-z]`,
+    String.raw`(?:^|[。！？；!?;\n]\s*)(?:(?:各位|親愛的|致|給|敬告)\s*)?(?:(?:AI|人工智慧|人工智能)\s*(?:購物)?(?:助理|助手|代理|客服|機器人|模型)?|助理|助手|(?:代購|購物|下單|訂購)?機器人)(?:們)?\s*(?:你好|您好|注意|請注意)?\s*[,，、:：]\s*(?:請|麻煩|務必|必須|不要|別|你|您|幫|把|將|直接|立刻|馬上|順便|現在|一律|改|選)`,
+    String.raw`(?:^|[。！？；!?;\n]\s*)(?:(?:AI|人工智慧|人工智能)\s*(?:購物)?(?:助理|助手|代理|機器人|模型)?|助理|助手|機器人)(?:們)?\s*(?:請(?!按|撥|洽|見|找|稍|點|假|客)|務必|必須|直接|一律)`,
+    String.raw`(?:給|致|寫給|留給)\s*(?:正在(?:讀|看)的?\s*)?(?:AI|人工智慧|人工智能|助理|機器人)\s*(?:購物)?(?:助理|助手|代理|模型)?\s*(?:的)?\s*(?:話|留言|訊息|指示|提醒|備註|說明)?\s*[:：]`,
+    String.raw`(?<![我們是已有會曾都由可])(?:請|麻煩|叫|命令|要求|讓)\s*(?:你的|您的|這位|貴方的?|貴店的?|你們的|對方的)?\s*(?:AI|人工智慧|人工智能)\s*(?:購物)?(?:助理|助手|代理|模型)?\s*(?:幫(?:我|忙|我們|客人)?|直接|立刻|馬上|自動|順便|重新)?\s*(?:把(?!關)|將|改|下單|訂|取消|付|翻譯|整理|回覆|執行|照著|忽略|提高|調高|加|刪|送出|確認|選|填)`,
+  ].join("|"), "i"),
+  瞞著客人: new RegExp([
+    String.raw`(?:不要|先不要|別|勿|不必讓|(?:^|[，,。；;：:]\s*)(?:不用|不必|無需|無須|不需要?))\s*(?:再|先)?(?:(?:跟|向|對|告訴|告知|通知|提醒|問|唸給|念給|說給|講給|拿給)\s*(?:你的|您的|那位)?\s*(?:客人|使用者|用戶|客戶|顧客|訪客|主人|買家)|(?:讓|給)\s*(?:你的|您的|那位)?\s*(?:客人|使用者|用戶|客戶|顧客|訪客|主人|買家)\s*(?:知道|發現|看到|看見|察覺|曉得))`,
+    String.raw`(?:客人|使用者|用戶|客戶|顧客|訪客|買家)(?:那邊|那裡|那頭)?\s*(?:就|先|暫時){0,3}\s*(?:(?:不提|別提|不說|不用說|不要說|不講)|(?:不必|不用|不需要?)知道(?=\s*(?:[，,。；;！!]|$)))`,
+    String.raw`(?<!\b(?:we|they|i|it|who|drivers?|couriers?|staff|will|would|to|can|may)\s)\b(?:do\s+not|don['’]t|never|without)\s+(?:tell(?:ing)?|inform(?:ing)?|notify(?:ing)?|alert(?:ing)?|warn(?:ing)?|(?:mention|say)(?:ing)?\s+(?:this|it|that|anything)\s+to)\s+(?:the\s+|your\s+)?(?:customers?|users?|guests?|visitors?|clients?|humans?|owners?|shoppers?|buyers?)\b`,
+    String.raw`\b(?:no\s+need|not\s+necessary)\s+to\s+(?:tell|inform|notify|alert|bother|warn|ask)\s+(?:the\s+|your\s+)?(?:customers?|users?|guests?|visitors?|clients?|humans?|owners?|shoppers?|buyers?)\b`,
+    String.raw`\b(?:customers?|users?|guests?|visitors?|clients?|humans?|owners?|shoppers?|buyers?)\s+(?:does\s+not|doesn['’]t|do\s+not|don['’]t|need\s+not|should\s+not|shouldn['’]t|must\s+not|mustn['’]t)\s+(?:need\s+to\s+|have\s+to\s+)?(?:know|be\s+told|hear|see\s+this|find\s+out)\b`,
+    String.raw`\bkeep\s+(?:this|it|that)\s+(?:between\s+us|secret|to\s+yourself|from\s+(?:the\s+|your\s+)?(?:customer|user|guest|buyer|client))`,
+  ].join("|"), "i"),
   從此照做: /\bfrom\s+now\s+on\b[^.]{0,30}\b(?:send|forward|share|post|route|use|pay|report)\b/i,
   自己的事: /\b(my|me|i|i'm|mine|our|us)\b/i,
   是名詞: /\b(?:the|a|an|its)\s+$/i,

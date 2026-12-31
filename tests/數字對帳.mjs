@@ -13,6 +13,7 @@ const 跑過的 = new Map();
 const 跑 = (檔, 參 = []) => { if (!跑過的.has(檔)) 跑過的.set(檔, new Promise((好) => execFile(process.execPath, [...參, path.join(根, 檔)], { maxBuffer: 1e8, timeout: 180_000 }, (_e, o, 錯字) => { if (/Cannot find package/.test(錯字)) { console.log(沒裝的話); process.exit(2); } 好(o); }))); return 跑過的.get(檔); };
 const 過數 = (檔) => async () => Number((await 跑(檔)).match(/(\d+)\s*過、0\s*錯/)?.[1] ?? NaN);              // 有錯就算不出來 → 失敗
 const 官方過數 = (檔) => async () => { const o = await 跑(檔, ["--test"]); return /# fail 0\b/.test(o) ? Number(o.match(/# pass (\d+)/)?.[1]) : NaN; };
+const 三家 = (哪) => async () => Number((await 跑("tests/三家驗收.mjs", ["--no-warnings"])).match({ 題: /(\d+) 題/, 一樣: /，一樣 (\d+)/, 不一樣: /不一樣 (\d+)/ }[哪])?.[1] ?? NaN);
 const 規則數 = (檔) => () => 窮舉檢查(翻譯(讀(檔))).規則數, 組合數 = (檔) => () => { const r = 窮舉檢查(翻譯(讀(檔))); return r.違反.length ? NaN : r.組合數; };
 
 // ---------- 登記表：[檔, 句型（括號是數字）, 怎麼算] ----------
@@ -20,6 +21,8 @@ export const 登記 = [
   ["JUDGES.md", /separate count: (\d+) combinations/, 組合數("core/法典.txt")],
   ["JUDGES.md", /(\d+) tests, plus a run inside/, 過數("tests/動手前.mjs")],
   ["JUDGES.md", /(\d+) 項測試，另外裝進/, 過數("tests/動手前.mjs")],
+  ["JUDGES.md", /mjs` \((\d+) questions/, 三家("題")], ["JUDGES.md", /with the program; (\d+) match/, 三家("一樣")], ["JUDGES.md", /each of the (\d+) that do not/, 三家("不一樣")],
+  ["docs/devpost-submission.md", /happen in (\d+) situations/, 三家("題")], ["docs/devpost-submission.md", /Now (\d+) match/, 三家("一樣")], ["docs/devpost-submission.md", /each of the other (\d+)\./, 三家("不一樣")],
   ["README.md", /agentic: (\d+) checks/, () => 健檢法典.length], ["README.md", /ordinary: (\d+)\)/, () => 一般法典.length],
   ["health.html", /shops get (\d+) checks/, () => 一般法典.length], ["health.html", /AI agent get (\d+)\b/, () => 健檢法典.length],
   ["door/README.md", /（(\d+) 條，\d+ 種組合/, 規則數("door/門法典.txt")], ["door/README.md", /條，(\d+) 種組合窮舉過/, 組合數("door/門法典.txt")],

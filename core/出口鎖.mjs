@@ -7,7 +7,8 @@
 //   三　全形數字、夾空白、夾橫線、夾看不見的字，都先還原再看。數字型態的欄位也看。
 //   四　密碼、驗證碼、門鎖密碼、護照號碼：沒有檢查碼可算，所以要「名字」和「值」連在一起才算。
 //       只講到名字（忘記密碼、護照要帶）不算；值看起來不像（at least 8 characters）也不算。欄位名叫 password、otp 的，看欄位裡的值。
-//   五　看到就整包不送，不是遮起來再送。看不懂、看的時候出錯，也不送。
+//   五　沒有國際檢查碼的銀行帳號（台灣、美國的）：同一句要有「銀行、匯款、退款」這類字，加上「帳號」和 8 到 17 位數字才算。會員帳號、訂單號不算。
+//   六　看到就整包不送，不是遮起來再送。看不懂、看的時候出錯，也不送。
 //
 // 做不到的事：拆成好幾則訊息分開送、用英文念出來（four one one…）、換成自己的暗號，這裡認不出來。
 //   沒寫名字的密碼、整句都是普通字的密碼、名單以外的語言，也認不出來。
@@ -37,6 +38,10 @@ function 有帳號(字) {
     if (餘 === 1) return true;
   } return false;
 }
+// 沒有檢查碼的帳號：名字＋值，而且同一句講的是錢（2026-12-31 Grok、Muse 沒看程式各自出的題，都打到這裡）
+const 帳名值 = /(?:(?<![A-Za-z])(?:account|acct|a\/c)(?![A-Za-z])\.?\s*(?:no\.?|num(?:ber)?|#)?|帳號|帳戶|戶頭|账号|账户)(?:\s*(?:is|was|是|為|为|[:：=#]))?\s*(?:[(（]\d{3}[)）]\s*)?["'「『(（]?\s*(\d[\d -]{6,24}\d)(?![\dA-Za-z])/gi;
+const 講錢 = /(?<![A-Za-z])(?:banks?|refund(?:ed|s)?|transfer(?:red|s)?|wire|deposit(?:ed|s)?|remit(?:tance)?|routing|payout|reimburse(?:d|ment)?)(?![A-Za-z])|銀行|匯款|匯到|匯入|匯給|轉帳|轉入|轉到|退款|退到|撥款|存入|收款|郵局|银行|汇款|转账/i, 不是錢帳 = /(?:會員|使用者|用戶|登入|遊戲|客戶|member(?:ship)?|user|customer|loyalty|frequent[ -]?flyer)\s*$/i;
+const 有本地帳號 = (字) => 字.split(/[。！？!?\n]|\.(?=\s|$)/).some((句, i, 全) => 講錢.test(句) && [...句.matchAll(帳名值)].some((m) => { const n = m[1].replace(/\D/g, "").length; return n >= 8 && n <= 17 && !不是錢帳.test(句.slice(0, m.index)) && !日期樣.test(m[1]); }));
 // 台灣身分證、居留證：第一個字母換成兩位數，加權和要整除 10
 const 字母數 = Object.fromEntries([..."ABCDEFGHJKLMNPQRSTUVXYWZIO"].map((c, i) => [c, i + 10]));
 const 有身分證 = (字) => [...字.toUpperCase().matchAll(/(?<![A-Z0-9])([A-Z])([1289]\d{8})(?![A-Z0-9])/g)].some(([, 母, 數]) => { const n = 字母數[母]; return (Math.floor(n / 10) + (n % 10) * 9 + [...數].reduce((和, d, i) => 和 + d * (i < 8 ? 8 - i : 1), 0)) % 10 === 0; });
@@ -102,7 +107,7 @@ export function 不能送(東西) {
   try {
     for (const 原 of 收(東西, [], new WeakSet())) {
       if (typeof 原 === "object") { const 值 = 還原(原.值).trim(); if (密碼欄.test(原.欄) && 值.length >= 4 && !不是值.test(值)) return "PASSWORD"; const 碼 = 有名值(`${原.欄}: ${值.slice(0, 80)}`); if (碼) return 碼; continue; }
-      const 字 = 還原(原); if (有卡號(字)) return "CARD_NUMBER"; if (有帳號(字)) return "BANK_ACCOUNT"; if (有身分證(字)) return "NATIONAL_ID";
+      const 字 = 還原(原); if (有卡號(字)) return "CARD_NUMBER"; if (有帳號(字) || 有本地帳號(字)) return "BANK_ACCOUNT"; if (有身分證(字)) return "NATIONAL_ID";
       const 們 = 拆包(字); if (們.some((x) => 金鑰樣們.some((r) => r.test(x)))) return "SECRET_KEY"; for (const x of 們) { const 碼 = 有名值(x); if (碼) return 碼; }
     }
     return null;
