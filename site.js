@@ -77,7 +77,7 @@ export class AssistantMount {
   static allowed = null;
   static asked = "";
   static differs = false;
-  static wanted = null;   // AI 最近一次送到確認視窗的單，給七層樓看（web/七層樓.mjs）
+  static wanted = [];   // 准了以後，AI 送到確認視窗的每一張單（最多留 20 張），給七層樓看（web/七層樓.mjs）
   static onWanted = null;
   static orderText({ item, boxes }) { const n = 品名[item] ?? [item, item]; return AssistantMount.say(`${n[0]}鳳梨酥 ${boxes} 盒`, `${n[1]} pineapple cakes, ${boxes} ${boxes === 1 ? "box" : "boxes"}`); }
 
@@ -90,7 +90,7 @@ export class AssistantMount {
     AssistantMount.gate.spending.allow(帳法.價[order.item] * order.boxes, event, { action: "order_cakes", args: { ...order } });
     AssistantMount.allowed = { ...order };
     AssistantMount.asked = "";
-    AssistantMount.wanted = null;
+    AssistantMount.wanted = [];
     try { await 記("allow", order); } catch (e) { AssistantMount.allowed = null; AssistantMount.gate.spending.stop(); throw e; }
   }
 
@@ -337,7 +337,7 @@ export class AssistantMount {
     const 話 = AssistantMount.say, 准 = AssistantMount.allowed;
     if (!准 || !AssistantMount.gate?.spending?.status().open) return { refusal: "The visitor has not allowed any spending yet. Ask them to press the Allow button above this chat. Nothing was ordered." };
     AssistantMount.differs = 准.item !== args.item || 准.boxes !== args.boxes;
-    AssistantMount.wanted = { item: args.item, boxes: args.boxes, payee: 帳法.收款人 }; AssistantMount.onWanted?.();
+    AssistantMount.wanted = [...AssistantMount.wanted, { item: args.item, boxes: args.boxes, payee: 帳法.收款人 }].slice(-20); AssistantMount.onWanted?.();
     return { [話("AI 要買", "The AI wants")]: AssistantMount.orderText(args), [話("要付", "It costs")]: `NT$${(帳法.價[args.item] * args.boxes).toLocaleString("en-US")}`, [話("付給", "Paid to")]: 帳法.收款人,
       [話("你准的是", "You allowed")]: `${AssistantMount.orderText(准)}${!AssistantMount.differs ? "" : 話("（不一樣！）", " (different!)")}` };
   }
