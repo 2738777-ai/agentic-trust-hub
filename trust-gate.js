@@ -20,7 +20,7 @@
 //
 //   規矩 20  夥伴的檔案太久沒回、太大，都當讀不到＝擋下。
 //   規矩 21  signedPartners 的網址差一條斜線、大小寫、空白都算同一個；看不懂就停下來講。
-//   規矩 22  要送給別站的字（問夥伴的話、夥伴的網站動作、外部服務的每一種呼叫），先過出口鎖：卡號、銀行帳號、身分證字號、金鑰，看到就整包不送（core/出口鎖.mjs）。
+//   規矩 22  要送給別站的字（問夥伴的話、夥伴的網站動作、外部服務的每一種呼叫），先過出口鎖：卡號、銀行帳號、身分證字號、金鑰、密碼、驗證碼、門鎖密碼、護照號碼，看到就整包不送（core/出口鎖.mjs）。
 //   規矩 23  花錢的動作要有訪客親手開的單子，超過就不做（core/錢櫃.mjs，裡面是配電盤）。站長有寫 spending 才裝。
 //   規矩 24  簽章要是「給這個網址的」：整站連簽章抄到別的網址，不放行（core/工具.mjs）。
 //   規矩 25  花錢的事，插座自己寫一條給客人看，不靠 AI 轉述（core/成交條.mjs）。站長有寫 spending 才有。
@@ -263,7 +263,7 @@ function 守動作(engine, { 載入核心, 回報 }) {
 }
 const 扣住結果 = (碼) => `Universal Socket held back this action's result (${碼}): it reads like a command to an AI, or it moves money or personal data. The action itself may have run. Do not guess what it said.`;
 /** 規矩 22：擋在出口。話是說給模型和使用者聽的，不重複那串號碼 */
-const 出口名 = { CARD_NUMBER: ["a card number", "卡號"], BANK_ACCOUNT: ["a bank account number", "銀行帳號"], NATIONAL_ID: ["a national ID number", "身分證字號"], SECRET_KEY: ["a secret key", "金鑰"], UNREADABLE: ["something the socket could not read", "看不懂的東西"] };
+const 出口名 = { CARD_NUMBER: ["a card number", "卡號"], BANK_ACCOUNT: ["a bank account number", "銀行帳號"], NATIONAL_ID: ["a national ID number", "身分證字號"], SECRET_KEY: ["a secret key", "金鑰"], PASSWORD: ["a password", "密碼"], ONE_TIME_CODE: ["a verification or security code", "驗證碼"], DOOR_CODE: ["a door or access code", "門鎖密碼"], PASSPORT: ["a passport number", "護照號碼"], UNREADABLE: ["something the socket could not read", "看不懂的東西"] };
 const 沒送出 = (碼, 給誰) => 雙語(`Universal Socket did not send this message to ${給誰}: it contains ${出口名[碼][0]}. Nothing left this site. Tell the visitor, and ask them to remove it. Do not repeat the number.`, `萬用插座沒有送出：裡面有${出口名[碼][1]}。`);
 const 守過 = new WeakMap();
 function 守MCP(client, 網址, { 載入核心, 回報 }) {

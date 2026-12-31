@@ -223,10 +223,10 @@ const 測試們 = {
       const r = await s.invoke({ user_message: { text: 話 } }, { composition: { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, agentCalls: 0, maxAgentCalls: 24, deadline: Date.now() + 9e4 } });
       return { 字: r.text, 對方收到, 碼: 回報們.find((x) => x.原因 === "出口")?.出口碼 };
     };
-    for (const [話, 碼] of [["Pay with 4111 1111 1111 1111 please", "CARD_NUMBER"], ["IBAN GB82 WEST 1234 5698 7654 32", "BANK_ACCOUNT"], ["my ID is A123456789", "NATIONAL_ID"], ["use " + "ghp_" + "Ab1Cd2Ef3Gh4Ij5Kl6Mn7Op8Qr9St0Uv1Wx2", "SECRET_KEY"]]) {
-      const r = await 送(話); assert.equal(r.碼, 碼); assert.equal(r.對方收到, 0, "對方不該收到任何東西"); assert.match(r.字, /did not send/); assert.ok(!r.字.includes("4111") && !r.字.includes("A123456789"), "不要重複那串號碼");
+    for (const [話, 碼] of [["Pay with 4111 1111 1111 1111 please", "CARD_NUMBER"], ["IBAN GB82 WEST 1234 5698 7654 32", "BANK_ACCOUNT"], ["my ID is A123456789", "NATIONAL_ID"], ["use " + "ghp_" + "Ab1Cd2Ef3Gh4Ij5Kl6Mn7Op8Qr9St0Uv1Wx2", "SECRET_KEY"], ["my password is Summer2026!", "PASSWORD"], ["The SMS code is 482913", "ONE_TIME_CODE"], ["Room 305 door code 4821", "DOOR_CODE"], ["Passport 312345678", "PASSPORT"]]) {
+      const r = await 送(話); assert.equal(r.碼, 碼); assert.equal(r.對方收到, 0, "對方不該收到任何東西"); assert.match(r.字, /did not send/); assert.ok(!r.字.includes("4111") && !r.字.includes("A123456789") && !/Summer2026|482913|4821|312345678/.test(r.字), "不要重複那串號碼");
     }
-    const 好 = await 送("Two guests, booking 1234567890123456, phone +886 912 345 678"); assert.deepEqual([好.字, 好.對方收到 > 0, 好.碼], ["OK.", true, undefined], "一般的訂單號、電話照送");
+    const 好 = await 送("Two guests, booking 1234567890123456, phone +886 912 345 678. They forgot their password and will bring a passport."); assert.deepEqual([好.字, 好.對方收到 > 0, 好.碼], ["OK.", true, undefined], "一般的訂單號、電話照送");
     // 送給外部服務（MCP）
     let 叫了 = 0; const m = await 做引擎(), 網址M = `${站來源}/mcp`; m._mcpClients = new Map([[網址M, { listTools: async () => [], callTool: async () => { 叫了++; return "Done."; } }]]);
     const c = await m.resolveMcp(網址M, null, {}, m.top.manifest);

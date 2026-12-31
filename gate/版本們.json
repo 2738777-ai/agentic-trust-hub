@@ -88,7 +88,13 @@
    "integrity": "sha384-PhIcnP+7yOcGcMwYVwzSPWAf9MbPzaXY6Kkh53gsBoNrOqCLPfJtH5hrF8m/syRP",
    "日期": "2026-12-31",
    "改了什麼": "有開 spending 的網站：一筆付款沒有收據，後面全部停，等訪客自己重新准（以前額度還夠就會繼續付）"
+  },
+  "v16": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v16/trust-hub-gate.js",
+   "integrity": "sha384-87t/t2nGrWMOxxwn64oYFvN83UCy0DW7z2z2OidMca3MkN9efCcohDCdFmSJ11G4",
+   "日期": "2026-12-31",
+   "改了什麼": "出口鎖多認四種：密碼、驗證碼、門鎖密碼、護照號碼，送去別站以前整包擋下（要有名字加上值才算，只講到「忘記密碼」照送）"
   }
  },
- "最新": "v15"
+ "最新": "v16"
 }
