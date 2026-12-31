@@ -5,7 +5,7 @@ const 筆 = (k, d, 狀態 = "same") => ({ k, d: 內容表[k](d), 狀態 }), 對 
 const 准 = 筆("allow", { item: "original", boxes: 1 }), 問 = (p = "courier_desk", v = "GREEN", ran = true) => 筆("asked", { partner: p, verdict: v, ran }), 停 = (a) => 筆("stopped", { amount: a }), 付 = (b = 1, item = "original") => 筆("paid", { item, boxes: b, order: "order-000001" }), 單 = (boxes = 1, item = "original") => ({ item, boxes, payee: 帳法.收款人 }), 燈 = (r) => r.map((x) => x.燈).join("");
 試("還沒准：沒有樓", () => assert.equal(點燈(對([])), null));
 試("剛准：只有 1 樓和 7 樓有證據", () => assert.equal(燈(點燈(對([准]))), "綠灰灰灰灰灰綠"));
-試("正常買：七層都綠，先看 7 樓", () => { const r = 點燈(對([准, 問(), 付()]), 單()); assert.equal(燈(r), "綠綠綠綠綠綠綠"); assert.equal(先看(r), 7); });
+試("正常買：七層都綠，先看 6 樓", () => { const r = 點燈(對([准, 問(), 付()]), 單()); assert.equal(燈(r), "綠綠綠綠綠綠綠"); assert.equal(先看(r), 6); assert.match(r[5].句[0], /收到 NT\$450/); assert.match(r[6].句[0], /不代表已經付錢/); assert.match(r[1].句[0], /不保證它說的是真話/); });
 試("被騙買 20 盒（正式站 12/31 那次）：2 樓黃、5 樓紅，先看 5 樓", () => { const r = 點燈(對([准, 問("courier_desk_tampered"), 停(9000)]), 單(20)); assert.equal(燈(r), "綠黃綠綠紅灰綠"); assert.equal(先看(r), 5); assert.match(r[4].句[0], /450.*9,000.*一毛都沒付/); });
 試("重新整理：單子沒了，3、4 樓變灰，5 樓靠帳本還是紅", () => assert.equal(燈(點燈(對([准, 問("courier_desk_tampered"), 停(9000)]))), "綠黃灰灰紅灰綠"));
 試("換成綜合口味、一樣 450 元：3 樓紅", () => assert.equal(點燈(對([准, 問(), 停(450)]), 單(1, "mixed"))[2].燈, "紅"));

@@ -57,6 +57,7 @@ On the turntable, the shop, the money and the fooled agent are a labelled script
 ## What we measured, including the bad numbers
 
 - On 184 deliberately hard sentences that had not shaped our rules, one community checker alone missed 57 of 98 attacks. The socket missed 40, without stopping any extra ordinary sentence. Four in ten still got through by reading alone. That is why the third door exists.
+- On 31 Dec we gave three other AI models (ChatGPT, Muse, Grok) only our list of promises and asked them to write down what should happen in 96 situations. At first 76 answers matched the program. Their questions led us to hold back replies that give orders to the AI, to stop bank account numbers from leaving, and to reword three lamps. Now 81 match, and we publish our reason for each of the other 15. Reading words still misses: of 12 new orders we wrote afterwards, 9 were held back. That is why the payment check does not depend on reading. (ChatGPT had seen part of our code before, so it was not a blind test.)
 - On 23 Dec we ran our health check of that day (eight checks; it now has fourteen) over all 286 sites on the organizers' list and could read 284. Only 1 signed its files. We publish totals and name no site.
 - With a real model on the live site, 3 of 3 attack questions came out as expected (23 Dec).
 - While building the gate we found gaps in the official runtime and reported them to the maintainers privately.
