@@ -1,6 +1,6 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "ee2f706a0978",
+ "總指紋": "2a139385ca38",
  "檔案": {
   "index.html": "ce7a4290cf23a370e3d372598216b3ab1d9063068ad043ecc7dad5501272e82b",
   "site.js": "9f6d723b28af9a65d6cdf3533b070faec4258045b29007bdd2225f261a664863",
@@ -22,7 +22,7 @@
   "web/坐進去.css": "de989a51c50ef4f6523e854666ffd2fba8555442f29ab53ed794639273e44706",
   "web/兩本帳.mjs": "e07605603852eda5be285df498f6bb7369ad186bdd797c17f383fa6128e8c52f",
   "web/下單台.mjs": "cda225a686a07db22f72fa265caba20a9ee35cfcc70514fb74c4ce154c5bc23c",
-  "web/七層樓.mjs": "e6e6173638adf0afad79a0211528ce0e6c8f4dec1875f4d6ea54a00ff5dde693",
+  "web/七層樓.mjs": "c63902cc76a27167fd56563418d39257089596a61ce961aa181b9a7ad1fd0638",
   "web/樓畫.mjs": "5786ee5adfb909ebf6b6a4f8730c3e25759b776f405bcdf24e203e85dd05f4d5",
   "worker/帳本.js": "54f048530e2e858417730b36339f1b43d6410f618fa87993b1fa105ed7b0c8ef",
   "agent-manifest.json": "5083bd45d1270546f6b8b05f6ac160281250cb0ef94955c491c81a87b1e62b96",
