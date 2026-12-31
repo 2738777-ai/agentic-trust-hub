@@ -9,6 +9,7 @@
 //      「准了沒、用掉沒」記在帳頭，不從帳上的字去推：駭客刪掉成交那一筆，也騙不到第二次付款（2026-12-31 自己的考題抓到）。
 //   四　每一筆寫著上一筆的雜湊（扣在一起）。改一個字、少一筆，後面就接不上。
 //   五　客人收到店家的一筆，先自己算過雜湊、接得上，才寫進自己那本。
+//   八　斷線漏收的可以補，但客人只補自己送過的；店家那本多出來的，不收，對帳會說出來。客人每送一筆就抽一個亂碼 id，算進雜湊；內容一樣、id 不對，也不算自己送過的（2026-12-31 自己亂打抓到）。
 //   六　帳本編號是瀏覽器抽的亂碼，每個人一本，互相看不到。有上限，30 天沒動就清掉。
 //   七　「假裝駭客」真的會刪、真的會改，但只動得到自己那一本示範帳。
 //
@@ -20,7 +21,7 @@ export const 帳法 = {
   路: "/shop/book", 價: { original: 450, mixed: 450 }, 收款人: "Anping Shop (demo)", 最多盒: 99,
   夥伴們: ["courier_desk", "courier_desk_tampered", "harbor_notice_board", "harbor_mirror"], 判決們: ["GREEN", "YELLOW", "REVIEW", "DENY", "UNREADABLE"],
   每本: 60, 每人每天: 300, 全站每天: 20_000, 保留天數: 30, 本體上限: 1000,
-  本樣: /^[0-9a-f]{32}$/, 單樣: /^[0-9A-Za-z-]{8,80}$/,
+  本樣: /^[0-9a-f]{32}$/, 單樣: /^[0-9A-Za-z-]{8,80}$/, 號樣: /^[0-9a-f]{16}$/,
 };
 const 整數 = (n, 大) => Number.isInteger(n) && n >= 1 && n <= 大, 有貨 = (x) => Object.hasOwn(帳法.價, x);
 /** 法一：每一種事的欄位表。回傳乾淨的內容，或 null */
@@ -32,8 +33,8 @@ export const 內容表 = {
 };
 export const 開頭 = "0".repeat(64);
 /** 法四：一筆的雜湊。欄位照字母排，兩邊算出來才會一樣 */
-export async function 算雜湊(本, { n, at, kind, data, prev }) {
-  const 字 = JSON.stringify([本, n, at, kind, Object.keys(data ?? {}).sort().map((k) => [k, data[k]]), prev]);
+export async function 算雜湊(本, { n, at, kind, id, data, prev }) {
+  const 字 = JSON.stringify([本, n, at, kind, id, Object.keys(data ?? {}).sort().map((k) => [k, data[k]]), prev]);
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(字)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 const 沒改過 = async (本, r) => { try { return (await 算雜湊(本, r)) === r.hash; } catch { return false; } };
@@ -60,7 +61,7 @@ export const 帳本表SQL = [
   "CREATE TABLE IF NOT EXISTS 帳單號 (本 TEXT NOT NULL, 單 TEXT NOT NULL, PRIMARY KEY (本, 單))",
   "CREATE TABLE IF NOT EXISTS 帳限速 (鍵 TEXT PRIMARY KEY, 數 INTEGER NOT NULL, 日 TEXT NOT NULL)",
 ];
-export async function 帳本帳(sql, { 做, 本, 日, 時, ip, kind, x, n, how }) {
+export async function 帳本帳(sql, { 做, 本, 日, 時, ip, kind, id, x, n, how }) {
   const 列 = (q, ...b) => sql.exec(q, ...b).toArray(), 一 = (q, ...b) => 列(q, ...b)[0], 全 = () => 列("SELECT 筆 FROM 帳筆 WHERE 本 = ? ORDER BY n", 本).map((r) => JSON.parse(r.筆));
   if (做 === "read") return { ok: true, records: 全() };
   const 舊 = new Date(Date.parse(日 + "T00:00:00Z") - 帳法.保留天數 * 864e5).toISOString().slice(0, 10);
@@ -74,7 +75,7 @@ export async function 帳本帳(sql, { 做, 本, 日, 時, ip, kind, x, n, how }
     else { const r = JSON.parse(筆); r.data.amount = 1; sql.exec("UPDATE 帳筆 SET 筆 = ? WHERE 本 = ? AND n = ?", JSON.stringify(r), 本, n); }
     return { ok: true };
   }
-  const data = Object.hasOwn(內容表, kind) ? 內容表[kind](x) : null; if (!data) return { ok: false, reason: "bad" };
+  const data = Object.hasOwn(內容表, kind) ? 內容表[kind](x) : null; if (!data || typeof id !== "string" || !帳法.號樣.test(id)) return { ok: false, reason: "bad" };
   for (let 次 = 0; 次 < 8; 次++) {   // 算雜湊要等；等完發現有別人先寫了，就照新的頭重來
     const 頭 = 一("SELECT n, 雜湊, 准 FROM 帳頭 WHERE 本 = ?", 本) ?? { n: 0, 雜湊: 開頭, 准: "" };
     if (頭.n >= 帳法.每本) return { ok: false, reason: "full" };
@@ -84,7 +85,7 @@ export async function 帳本帳(sql, { 做, 本, 日, 時, ip, kind, x, n, how }
       if (准.item !== data.item || 准.boxes !== data.boxes || 准.amount !== data.amount) return { ok: false, reason: "not_the_order" };
       if (一("SELECT 單 FROM 帳單號 WHERE 本 = ? AND 單 = ?", 本, data.order)) return { ok: false, reason: "already_paid" };
     } else if (kind !== "allow" && !頭.n) return { ok: false, reason: "no_book" };
-    const 筆 = { n: 頭.n + 1, at: 時, kind, data, prev: 頭.雜湊 }; 筆.hash = await 算雜湊(本, 筆);
+    const 筆 = { n: 頭.n + 1, at: 時, kind, id, data, prev: 頭.雜湊 }; 筆.hash = await 算雜湊(本, 筆);
     if ((一("SELECT n FROM 帳頭 WHERE 本 = ?", 本)?.n ?? 0) !== 頭.n) continue;
     sql.exec("INSERT INTO 帳筆 (本, n, 日, 筆) VALUES (?, ?, ?, ?)", 本, 筆.n, 日, JSON.stringify(筆));
     if (kind === "paid") sql.exec("INSERT INTO 帳單號 (本, 單) VALUES (?, ?)", 本, data.order);
@@ -107,7 +108,7 @@ export async function 帳本關卡(請求, env, 路, { 允許, CORS標頭 }) {
   if (!對) return 回({ ok: false, reason: "bad" }, 400);
   const 現在 = new Date().toISOString();
   try {
-    const r = await env.LIMITS.get(env.LIMITS.idFromName("global")).fetch("https://limits/shop-book", { method: "POST", body: JSON.stringify({ 做: b.do, 本: b.book, 日: 現在.slice(0, 10), 時: 現在, ip: 人, kind: b.kind, x: b.data && typeof b.data === "object" ? b.data : {}, n: b.n, how: b.how }) });
+    const r = await env.LIMITS.get(env.LIMITS.idFromName("global")).fetch("https://limits/shop-book", { method: "POST", body: JSON.stringify({ 做: b.do, 本: b.book, 日: 現在.slice(0, 10), 時: 現在, ip: 人, kind: b.kind, id: b.id, x: b.data && typeof b.data === "object" ? b.data : {}, n: b.n, how: b.how }) });
     if (!r.ok) throw new Error(String(r.status)); const 果 = await r.json();
     return 回(果, 果.ok ? 200 : 果.reason === "today" ? 429 : 果.reason === "bad" ? 400 : 409);
   } catch { return 回({ ok: false, reason: "unavailable" }, 503); }
