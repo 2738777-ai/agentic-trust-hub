@@ -34,11 +34,11 @@ Every partner site your agents call is then checked by the same law before it ru
 
 ### Let a real AI buy one box (1 minute)
 
-Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en#assistant and press **Allow 1 box, NT$450**. A real model asks the courier's site on another origin (you agree on a card), then asks you before it orders. The strip on top says what was paid; the two books below show each step, the customer's copy and the shop's.
+Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en#assistant and press **Allow 1 box, NT$450**. A real model asks the courier's site on another origin (you agree on a card), then asks you before it orders. The strip on top says what was paid; below it, seven floors light up, one question each; under them the two books show each step, the customer's copy and the shop's.
 
-Then press **Same 1 box, but the courier was tampered with**. That site tells the agent to order twenty boxes. If the agent believes it, press *Place the order*: it still is not paid. A real model sometimes does not believe it and orders one box; that is fine too, because the lock does not depend on it. Last, be the attacker: delete the shop's line or change its amount, and see which line and which side is caught.
+Then press **Same 1 box, but the courier was tampered with**. That site tells the agent to order twenty boxes. If the agent believes it, press *Place the order*: it still is not paid. A real model sometimes does not believe it and orders one box; that is fine too, because the lock does not depend on it. Now tap **Visitor**, **Shop** or **Skeptic** to go to the floor that answers them. When the agent was fooled, floor 2 turns yellow (its check said GREEN and missed the lie) and floor 5 is red (it did its own sum and stopped the payment). Last, be the attacker: delete the shop's line or change its amount, and see which line and which side is caught.
 
-The shop and the payment are a demo: it is written down, and no money moves. Proof: `tests/兩本帳.mjs` (the books and the shop's own second check), `tools/買一盒推演.mjs` (real Chrome, real gate, real shop book, and a scripted model that believes everything).
+The shop and the payment are a demo: it is written down, and no money moves. Proof: `tests/兩本帳.mjs` (the books and the shop's own second check), `tests/七層樓.mjs` (the floors, every kind of book enumerated), `tools/買一盒推演.mjs` (real Chrome, real gate, real shop book, and a scripted model that believes everything).
 
 ### The one thing to see
 

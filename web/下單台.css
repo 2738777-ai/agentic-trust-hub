@@ -21,3 +21,22 @@
 .駭客鈕 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .駭標 { flex-basis: 100%; margin: 0; color: var(--全次字); }
 .下單台 .駭 { background: transparent; color: #ff9a92; border: 1px solid var(--全拒); font-size: 15px; } .下單台 .重開 { background: transparent; color: var(--全次字); border: 1px solid var(--全邊); font-size: 15px; }
 dialog.assistant-review button { margin: 8px 8px 0 0; min-height: 44px; }
+/* 七層樓 */
+.七層樓 { scroll-margin-top: 176px; border-top: 1px solid var(--全邊); margin-top: 14px; padding-top: 14px; }
+.七層樓 h3 { margin: 0 0 8px; font-size: 18px; }
+.樓人 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.下單台 .樓人鈕 { background: var(--全板2); color: var(--全字); border: 1.5px solid var(--全邊); padding: 8px 4px; border-radius: 12px; text-align: center; }
+.樓人鈕 b { display: block; font-size: 16px; } .樓人鈕 span { display: block; font-size: 14px; font-weight: 400; color: var(--全次字); line-height: 1.35; }
+.下單台 .樓人鈕[aria-pressed=true] { border-color: var(--全金); } .樓人鈕[aria-pressed=true] b { color: var(--全金); }
+.樓答 { min-height: 124px; box-sizing: border-box; margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--全板2); border-left: 5px solid var(--燈); }
+.樓答 b { display: block; font-size: 17px; } .樓答 p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.樓層 { list-style: none; margin: 0 auto; padding: 0; max-width: 350px; }
+.下單台 .樓鈕 { display: grid; grid-template-columns: minmax(78px, 1fr) minmax(64px, 104px) 80px; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 6px; background: transparent; color: var(--全字); border: 1.5px solid transparent; border-radius: 12px; text-align: left; }
+.下單台 .樓鈕[aria-pressed=true] { border-color: var(--燈); background: var(--全板2); }
+.樓名 small { display: block; font-size: 13px; font-weight: 400; color: var(--全淡); line-height: 1.2; } .樓名 b { display: block; white-space: nowrap; font-size: 16px; line-height: 1.25; }
+.樓鈕 svg { display: block; width: 100%; height: auto; max-height: 47px; } .樓鈕 path { stroke: var(--燈); stroke-width: 1.5; stroke-linejoin: round; fill: var(--燈); transition: fill .5s, stroke .5s; }
+.樓鈕 .牆 { fill-opacity: .08; stroke-opacity: .5; } .樓鈕 .面 { fill-opacity: .55; } .樓鈕 .前 { fill-opacity: .3; } .樓鈕 .側 { fill-opacity: .2; }
+.樓燈 { font-size: 15px; line-height: 1.3; display: flex; align-items: center; gap: 6px; } .樓燈::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--燈); }
+[data-燈] { --燈: #7b8a99; } [data-燈=綠] { --燈: var(--全綠); } [data-燈=黃] { --燈: #e3a72f; } [data-燈=紅] { --燈: #ff6b62; }
+.樓鈕[data-燈=灰] svg { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .樓鈕 path { transition: none; } }
