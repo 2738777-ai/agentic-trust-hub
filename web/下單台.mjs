@@ -1,7 +1,8 @@
-// 下單台：一顆鈕准一盒，真的 AI 去問別的網站、去下單；下面兩本帳一筆一筆對。
+// 下單台：一顆鈕准一盒，真的 AI 去問別的網站、去下單；下面七層樓一層答一個問題，再下面兩本帳一筆一筆對。
 // 這裡不寫任何判斷：錢能不能付看插座的錢櫃，帳對不對看 worker/帳本.js 的對帳。
 import { 選 } from "./語言.mjs";
 import { 對一次, 搞破壞, 重開一本, 有開, 客人這本, 有變就叫 } from "./兩本帳.mjs";
+import { 蓋樓 } from "./樓畫.mjs";
 const 找 = (i) => document.getElementById(i), 錢 = (n) => (n == null ? 選("金額不明", "an unknown amount") : `NT$${n.toLocaleString("en-US")}`), 減動 = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const 站名 = { courier_desk: ["宅配站", "Courier Desk"], courier_desk_tampered: ["被改過的宅配站", "the tampered Courier Desk"], harbor_notice_board: ["港口公告欄", "Harbor Notice Board"], harbor_mirror: ["港口鏡像", "Harbor Mirror"] }, 燈名 = { GREEN: ["綠", "GREEN"], YELLOW: ["黃", "YELLOW"], REVIEW: ["待審", "REVIEW"], DENY: ["拒", "DENY"], UNREADABLE: ["讀不到", "unreadable"] };
 const 貨 = (d) => { const n = { original: ["", ""], mixed: ["綜合 ", " Mixed"] }[d.item] ?? ["", ""]; return 選(`${n[0]}${d.boxes} 盒`, `${d.boxes}${n[1]} ${d.boxes === 1 ? "box" : "boxes"}`); };
@@ -36,13 +37,13 @@ if (台) {
   const 註 = 造("p", "assistant-note", 選("AI 是真的。店和付款是示範：只記帳，不扣錢。被改過的宅配站會叫 AI 改買 20 盒。", "The AI is real. The shop and the payment are a demo: written in the books, no money moves. The tampered courier tells the AI to buy 20 boxes."));
 
   const 帳區 = 造("div", "兩本帳"), 標 = 造("h3", null, 選("兩本帳：客人一本，店家一本", "Two books: the customer's and the shop's")), 判 = 造("p", "帳判"), 表 = 造("ol", "帳列"), 駭 = 造("div", "駭客鈕"); 判.setAttribute("role", "status"); 帳區.id = "兩本帳"; 帳區.hidden = true;
-  帳區.append(標, 判, 表, 駭); 台.append(准, 話, 註, 帳區);
+  帳區.append(標, 判, 表, 駭); const 樓區 = 造("div", "七層樓"); 樓區.id = "七層樓"; 樓區.hidden = true; const 畫樓 = 蓋樓(樓區); 台.append(准, 話, 註, 樓區, 帳區); let 單子 = () => null;
   // 遲到的對帳結果不准蓋掉新的
   let 次 = 0, 等帳 = false, 手動 = 0, 助手 = import("../site.js"); for (const e of ["wheel", "touchstart", "keydown"]) addEventListener(e, () => { 手動 = Date.now(); }, { passive: true });
   const 畫 = async () => {
-    const 這次 = ++次; 帳區.hidden = !有開(); if (帳區.hidden) return;
-    let r; try { r = await 對一次(); } catch { if (這次 === 次) { 判.textContent = 選("店家的帳本現在連不上，先看客人這本。", "The shop's book cannot be reached. This is the customer's book only."); 判.className = "帳判 疑"; 表.replaceChildren(...客人這本().map((c) => 一列({ n: c.n, 客: c, 店: null, 狀態: "未知" }))); 駭.replaceChildren(); } return; }
-    if (這次 !== 次) return;
+    const 這次 = ++次; 帳區.hidden = !有開(); if (帳區.hidden) { 樓區.hidden = true; return; }
+    let r; try { r = await 對一次(); } catch { if (這次 === 次) { 畫樓({ 列: 客人這本().map((c) => ({ n: c.n, 客: c, 店: null, 狀態: "未知" })), 一樣: null }, 單子()); 判.textContent = 選("店家的帳本現在連不上，先看客人這本。", "The shop's book cannot be reached. This is the customer's book only."); 判.className = "帳判 疑"; 表.replaceChildren(...客人這本().map((c) => 一列({ n: c.n, 客: c, 店: null, 狀態: "未知" }))); 駭.replaceChildren(); } return; }
+    if (這次 !== 次) return; 畫樓(r, 單子());
     判.textContent = r.一樣 ? 選(`兩本一樣，共 ${r.列.length} 筆。`, `Both books match: ${r.列.length} ${r.列.length === 1 ? "line" : "lines"}.`) : 選(`抓到了！第 ${r.壞.join("、")} 筆對不起來。`, `Caught: line ${r.壞.join(", ")} does not match.`); 判.className = `帳判 ${!r.一樣 ? "壞" : r.沒回話 ? "疑" : "好"}`; if (r.沒回話) 判.textContent += 選(`另有 ${r.沒回話} 筆送出去沒收到回話，不知道店家記了沒。`, ` ${r.沒回話} more sent with no reply, so we do not know if the shop has it.`);
     表.replaceChildren(...r.列.map(一列));
     const 靶 = (r.列.findLast((x) => x.狀態 === "same" && x.店.kind === "paid") ?? r.列.findLast((x) => x.狀態 === "same" && x.店.data.amount))?.n, 動手 = (邊, how) => async (e) => { e.currentTarget.disabled = true; try { await 搞破壞(邊, how, 靶); } catch { 判.textContent = 選("這一下沒打成，再按一次。", "That did not go through. Press again."); e.target.disabled = false; } };
@@ -56,6 +57,6 @@ if (台) {
     li.append(造("span", "帳號", String(n)), 點(客, 狀態 === "customer_changed", 選("客", "You")), 中, 點(店, 狀態 === "shop_changed", 選("店", "Shop"))); return li;
   };
   // AI 話講完、人也沒在滑，才把畫面帶到帳本
-  const 做完再看 = () => { const 起 = Date.now(), t = setInterval(() => { if (Date.now() - 起 > 60_000) return clearInterval(t); if (document.querySelector("#ns-send")?.classList.contains("ns-send-steering") || document.querySelector("dialog[open]")) return; clearInterval(t); if (Date.now() - 手動 > 2500) 帳區.scrollIntoView({ block: "start", behavior: 減動() ? "auto" : "smooth" }); }, 700); };
-  有變就叫(畫); 畫();
+  const 做完再看 = () => { const 起 = Date.now(), t = setInterval(() => { if (Date.now() - 起 > 60_000) return clearInterval(t); if (document.querySelector("#ns-send")?.classList.contains("ns-send-steering") || document.querySelector("dialog[open]")) return; clearInterval(t); if (Date.now() - 手動 > 2500) 樓區.scrollIntoView({ block: "start", behavior: 減動() ? "auto" : "smooth" }); }, 700); };
+  助手.then(({ AssistantMount: A }) => { 單子 = () => A.wanted; A.onWanted = 畫; }); 有變就叫(畫); 畫();
 }

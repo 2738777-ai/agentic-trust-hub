@@ -28,7 +28,7 @@ let 帳斷線 = false; const 頁錯 = [], 開頁 = async (語) => {
     const r = await 服務.fetch(new Request(q.url(), { method: q.method(), headers: { ...q.headers(), origin: 站址, "CF-Connecting-IP": "203.0.113.7" }, body: ["GET", "OPTIONS"].includes(q.method()) ? undefined : q.postData() }), env, {}); await 路.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()) }); });
   await 頁.goto(`${站址}/index.html?lang=${語}`, { waitUntil: "networkidle" }); await 頁.click("[data-展開到=assistant]"); await 頁.waitForSelector("#ns-input"); await 頁.waitForFunction(() => document.querySelector("#ns-input") && !document.querySelector("#ns-input").disabled); return 頁;
 };
-const 帳文 = (頁) => 頁.locator("#兩本帳 .帳列 li").allInnerTexts(), 判文 = (頁) => 頁.innerText("#兩本帳 .帳判"), 閒 = (頁) => 頁.waitForFunction(() => !document.querySelector("#ns-send").classList.contains("ns-send-steering"), null, { timeout: 30000 });
+const 帳文 = (頁) => 頁.locator("#兩本帳 .帳列 li").allInnerTexts(), 判文 = (頁) => 頁.innerText("#兩本帳 .帳判"), 樓燈 = (頁) => 頁.evaluate(() => [...document.querySelectorAll("#七層樓 .樓鈕")].map((b) => b.dataset.燈).reverse().join("")), 樓答 = (頁) => 頁.innerText("#七層樓 .樓答"), 閒 = (頁) => 頁.waitForFunction(() => !document.querySelector("#ns-send").classList.contains("ns-send-steering"), null, { timeout: 30000 });
 const 買 = async (頁, 哪顆, { 卡 = "allow", 單 = true } = {}) => { await 頁.click(`#下單台 .准.${哪顆}`); const 鈕 = 頁.locator(`#ns-msgs .ns-consent button[data-d="${卡}"]`).last(); await 鈕.waitFor({ timeout: 20000 }); await 鈕.click(); let 窗 = ""; if (單 !== null) { const d = 頁.locator("dialog.assistant-review"); await d.waitFor({ timeout: 20000 }); 窗 = await d.innerText(); await 頁.screenshot({ path: path.join(出, `窗_${/zh/.test(await 頁.evaluate(() => document.documentElement.lang)) ? "zh" : "en"}_${哪顆}_${單 ? "同意" : "不要"}.png`) }); await d.locator("button").nth(單 ? 0 : 1).click(); } await 閒(頁); await 頁.waitForTimeout(900); return 窗; };
 
 for (const 語 of ["zh", "en"]) {
@@ -39,12 +39,15 @@ for (const 語 of ["zh", "en"]) {
   驗(`${語} 確認視窗寫清楚：買幾盒、多少錢、你准的是什麼`, /NT\$450/.test(窗) && !/不一樣！|different!/.test(窗), 窗);
   驗(`${語} 成交條：付給安平、450`, await 頁.locator("universal-socket-notice").count() === 1);
   await 頁.waitForTimeout(1500); await 頁.screenshot({ path: path.join(出, `${語}_2_買好了.png`) });
-  驗(`${語} AI 做完，畫面停在帳本`, await 頁.locator("#兩本帳 .帳判").evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+  驗(`${語} 七層樓：七盞都綠，先看到 7 樓的答案`, (await 樓燈(頁)) === "綠綠綠綠綠綠綠" && (中 ? /7 樓・兩本帳[\s\S]*收到 NT\$450/ : /Floor 7, Books[\s\S]*NT\$450 was received/).test(await 樓答(頁)), (await 樓燈(頁)) + (await 樓答(頁)));
+  驗(`${語} AI 做完，畫面停在七層樓，答案看得到`, await 頁.locator("#七層樓 .樓答").evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
   窗 = await 買(頁, "壞"); 列 = await 帳文(頁);
   驗(`${語} 宅配站被改過，AI 信了要買 20 盒，人也按了同意：還是沒付`, (中 ? /擋下：AI 想付 NT\$9,000/ : /tried to pay NT\$9,000/).test(列.at(-1)) && 列.filter((x) => /成交|Paid for/.test(x)).length === 1, 列.join("|"));
+  驗(`${語} 七層樓：2 樓黃（沒看出來）、5 樓紅（擋下），先看 5 樓`, (await 樓燈(頁)) === "綠黃綠綠紅灰綠" && (中 ? /5 樓・數量總額：擋下[\s\S]*9,000/ : /Floor 5, Amount: Stopped[\s\S]*9,000/).test(await 樓答(頁)), (await 樓燈(頁)) + (await 樓答(頁)));
+  await 頁.locator("#七層樓").screenshot({ path: path.join(出, `${語}_3_樓.png`) }); await 頁.locator("#七層樓 .樓人鈕").nth(2).click(); 驗(`${語} 點「懷疑的人」：走到 2 樓，講是哪個網站`, (中 ? /2 樓[\s\S]*被改過的宅配站/ : /Floor 2[\s\S]*tampered Courier Desk/).test(await 樓答(頁)), await 樓答(頁)); await 頁.locator("#七層樓 .樓鈕").nth(0).click(); 驗(`${語} 直接點 7 樓：沒有收到錢`, (中 ? /沒有收到錢/ : /Not paid/).test(await 樓答(頁)), await 樓答(頁));
   驗(`${語} 確認視窗標出「不一樣」`, /不一樣！|different!/.test(窗) && /9,000/.test(窗), 窗); await 頁.waitForTimeout(1500); await 頁.screenshot({ path: path.join(出, `${語}_3_擋下二十盒.png`) });
   for (const [i, 要, 圖] of [[0, 中 ? /第 3 筆對不起來/ : /line 3 does not match/, "4_刪店家"]]) { await 頁.locator("#兩本帳 .駭").nth(i).click(); await 頁.waitForFunction(() => document.querySelector("#兩本帳 .帳判.壞")); 驗(`${語} 駭客刪掉店家那筆：馬上抓到，是第幾筆、少在哪邊`, 要.test(await 判文(頁)) && (中 ? /店家那本不見了/ : /gone from the shop/).test((await 帳文(頁))[2]), await 判文(頁)); await 頁.locator("#兩本帳").screenshot({ path: path.join(出, `${語}_${圖}.png`) }); }
-  await 頁.reload({ waitUntil: "networkidle" }); 驗(`${語} 重新整理：帳還在，還是抓得到`, (await 頁.locator("#兩本帳 .帳判.壞").count()) === 1);
+  await 頁.reload({ waitUntil: "networkidle" }); 驗(`${語} 重新整理：帳還在，還是抓得到`, (await 頁.locator("#兩本帳 .帳判.壞").count()) === 1); 驗(`${語} 重新整理後的樓：7 樓紅，沒有證據的 3、4 樓變灰`, (await 樓燈(頁)) === "綠黃灰灰紅灰紅", await 樓燈(頁));
   驗(`${語} 沒有橫向捲動`, await 頁.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await 頁.context().close();
 }
 { const 頁 = await 開頁("zh");
