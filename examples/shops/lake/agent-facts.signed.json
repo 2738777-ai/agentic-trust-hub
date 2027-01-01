@@ -4,25 +4,25 @@
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://2738777-ai.github.io/agentic-trust-hub/examples/shops/lake/",
     "publisher": "Lake Demo Shop",
-    "issued_at": "2027-01-01T07:36:30.120Z",
-    "expires_at": "2027-04-01T07:36:30.120Z",
+    "issued_at": "2027-01-01T07:57:41.256Z",
+    "expires_at": "2027-04-01T07:57:41.256Z",
     "network_name": "shop",
     "front_man": "shop_assistant",
     "manifest_sha256": "a307daecc39f1ff7366b9b56f916818d9918de6949911216f73dcd58c14c01aa",
     "network_sha256": "9158570afaa2d735494a3cc5e89f208f3a8926adb711c59b20e11f862288b629",
     "peer_policy_mode": "closed",
     "allowed_peers": [],
-    "key_fingerprint": "sha256:606ddebbbbfb24546238dbfe440248d0"
+    "key_fingerprint": "sha256:18f5883965b94dc22f93a78c51bfd099"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "Xz1J866peQBj4b923MZmK4luOjsRS00CEtF7pK4D8Kw",
-      "y": "h5YRaSg6vs_aoS2zPRn3eY1XZGpa1soBhB7kKckH8R0",
+      "x": "ntwVbrK5b0K8305C8oZPeuck7ZQXNozGd6qQxeobmEc",
+      "y": "fEIZ6sl3hi3I-ddFocipjknpMD-2QBdWjX6uVrxMhGU",
       "crv": "P-256"
     },
-    "signature_b64url": "iaVzCxpIxh_3gg9Awo4JUli9iyfNdyChqOHYyihemtuGCGvBKKmZVLzqaU_-yAiXBGeMXoKqQ7lObkUHqVqXBQ"
+    "signature_b64url": "K2HsF6sTMbL0M9ViboEojJfYosPR74rVOWBqihgd8DHSYBbHN3t7Ep-FHBBkbbiL3fEzby_bMaWFqOjVl59ckg"
   }
 }

@@ -74,9 +74,8 @@ for (const [name, cfg] of Object.entries(shops)) {
   const origin = `${baseOrigin}/examples/shops/${name}/`;
   const displayName = name.charAt(0).toUpperCase() + name.slice(1);
   const manifest = makeManifest(displayName);
-  const payeeNetwork = payeeText(cfg.holder, cfg.account, true);
-  const payeeHtml = payeeText(cfg.holder, cfg.account, false);
-  const network = makeNetwork(name, cfg.price, cfg.shipping, payeeNetwork);
+  const payee = payeeText(cfg.holder, cfg.account, true);
+  const network = makeNetwork(name, cfg.price, cfg.shipping, payee);
 
   await writeFile(path.join(dir, "agent-manifest.json"), JSON.stringify(manifest, null, 2));
   await writeFile(path.join(dir, 網路檔名), JSON.stringify(network, null, 2));
@@ -112,7 +111,7 @@ for (const [name, cfg] of Object.entries(shops)) {
 <p>單價：${cfg.price} 元 / 盒</p>
 <p>運費：${cfg.shipping} 元</p>
 <p>兩盒含運：${cfg.price * 2 + cfg.shipping} 元</p>
-<p>收款資訊（虛構）：${payeeHtml}</p>
+<p>收款資訊（虛構，與簽章保護的網路資料一致）：${payee}</p>
 <ul>
 <li><a href="agent-manifest.json">agent-manifest.json</a></li>
 <li><a href="${網路檔名}">${網路檔名}</a></li>

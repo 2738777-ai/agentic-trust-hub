@@ -41,6 +41,11 @@ try {
   const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家商店引擎.mjs")], { encoding: "utf8" });
   驗(true, o.trim().split("\n").pop());
 } catch (e) { 驗(false, "三家商店引擎：" + (String(e.stdout) + String(e.stderr)).split("\n").filter(x => x.includes("失敗") || x.includes("Assertion")).join("；")); }
+// 三家商店：網頁與受簽章保護的收款資料一致
+try {
+  const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家商店收款一致.mjs")], { encoding: "utf8" });
+  驗(true, o.trim().split("\n").pop());
+} catch (e) { 驗(false, "三家商店收款一致：" + (String(e.stdout) + String(e.stderr)).split("\n").filter(x => x.includes("失敗") || x.includes("Assertion")).join("；")); }
 // 配單試算與共用 HTTP 入口（tests/配單.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "配單.mjs")], { encoding: "utf8" }); 驗(true, o.trim().split("\n").pop()); } catch (e) { 驗(false, "配單試算：" + String(e.stdout || e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
 // 三家 AI 出的驗收題：先寫答案，再跟程式比（tests/三家驗收.mjs）
