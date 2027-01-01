@@ -18,6 +18,7 @@ export const 網站檔們 = [
   "inside.html", "core/力氣.mjs", "web/坐進去.mjs", "web/畫筆.mjs", "web/坐進去帳.mjs", "web/坐進去.css",   // 首頁第一屏：裡面真的跑兩道關
   "web/兩本帳.mjs", "web/下單台.mjs", "web/七層樓.mjs", "web/樓畫.mjs", "worker/帳本.js",   // 真的 AI 買一盒
   "agent-manifest.json", "agent-mcp.json", "links.json", "trust_hub.network.json",
+  "bridge/agent-manifest.json", "bridge/bridge-actions.js", "bridge/action-bridge.html", "core/健檢.mjs", "worker/配單試算.js",   // 別的網站來問的入口
   ...執行程式,
 ];
 // 代付服務部署的檔案（版本.js 自己不算，不然永遠算不完）

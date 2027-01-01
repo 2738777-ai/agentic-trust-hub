@@ -79,7 +79,11 @@ test("動作：全部註冊成本站專用（local-only），清單和程式一�
   const 載 = await 載入();
   const 登 = await 登記();
   const 名們 = 登.catalog(範圍()).map((e) => e.name).sort();
-  assert.deepEqual(名們, [...載.manifest.actions.agentTools].sort());
+  // 清單＝本頁註冊的＋只給別的網站用的（bridge/bridge-actions.js）。下單和兩本帳只准在本頁，永遠不准出現在橋上
+  const 橋 = []; (await import("../../bridge/bridge-actions.js")).registerActions({ register: (d) => 橋.push(d) });
+  assert.deepEqual([...new Set([...名們, ...橋.map((d) => d.name)])].sort(), [...載.manifest.actions.agentTools].sort());
+  for (const d of 橋) { assert.equal(d.effect, "read", d.name); assert.equal(d.availability, "bridge", d.name); assert.ok(!["order_cakes", "read_order_books"].includes(d.name), d.name); }
+  assert.equal(JSON.parse(await readFile(new URL("../../bridge/agent-manifest.json", import.meta.url), "utf8")).actions.module, "./bridge-actions.js");
   for (const e of 登.catalog(範圍())) {
     assert.equal(e.availability ?? "local-only", "local-only", e.name);
     assert.equal(e.effect, e.name === "order_cakes" ? "irreversible" : "read", e.name);

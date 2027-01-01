@@ -47,6 +47,10 @@ try {
 
 Add the matching `integrity` line to your page's import map and the browser refuses a swapped file; the line and the fingerprint are in [`gate/README.md`](gate/README.md). Every partner site your agents call is judged first. If it is blocked, none of its agents run. Rules and options: [`gate/README.md`](gate/README.md). For coding agents there is a [Claude Code hook](hook/README.md) and an [MCP server](mcp/README.md).
 
+## Call the socket from your agentic site
+
+Put `https://2738777-ai.github.io/agentic-trust-hub/trust_hub` in your front agent's `tools` and `https://2738777-ai.github.io` in `allowed_peers`. It shares read-only tools with every site, such as "is this agent site safe to connect to" and "does this order stay inside what my customer allowed". Ordering is not shared. The list is in [`JUDGES.md`](JUDGES.md) and the code in [`bridge/bridge-actions.js`](bridge/bridge-actions.js).
+
 ## The law
 
 Each checker's code maps to one scale, GREEN < YELLOW < REVIEW < DENY, one line per code in [`core/法典.en.txt`](core/法典.en.txt). The worst verdict wins, and an unreadable result counts as DENY, and so does a checker that is missing or crashes. The scale can be written only once. The translator stops on sentences it cannot read, contradictions and unknown levels. Every edit is checked over all combinations (this proves the rules hold together, for example that the worst always wins; it does not mean every attack is stopped), and any edit that loosens a cell needs a human to confirm it. A new checker needs one small adapter in [`core/工具.mjs`](core/工具.mjs) plus its lines in the law.

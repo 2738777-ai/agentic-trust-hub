@@ -232,7 +232,7 @@ await 試("流向：正式站＝網站付錢的模型服務＋四個示範夥伴
   assert.deepEqual(n.夥伴們.map((p) => p.名).sort(), ["agent_customs", "courier_desk", "courier_desk_tampered", "harbor_mirror", "harbor_notice_board"]);
   for (const p of n.夥伴們) { assert.equal(p.准, true); assert.equal(p.同意, "先問"); assert.deepEqual(p.私密, []); assert.deepEqual(p.夥伴們.map((x) => x.名).sort(), p.名 === "agent_customs" ? ["shady_pizza", "sunny_bakery"] : []); assert.equal(p.種類, "代理"); }
   assert.deepEqual(n.內部, ["law_auditor"]);
-  assert.deepEqual(n.本頁工具, ["get_hub_overview", "check_demo_site", "compare_law_change", "order_cakes", "read_order_books"]);
+  assert.deepEqual(n.本頁工具, ["get_hub_overview", "check_demo_site", "compare_law_change", "order_cakes", "read_order_books", "check_agent_site", "check_order", "check_partner_text", "find_feasible_order", "get_track_record"]);   // 後五個只有別的網站來問才有（bridge/bridge-actions.js）
 });
 
 await 試("流向：示範民宿只連模型服務（訪客自帶金鑰），沒有夥伴", async () => {
