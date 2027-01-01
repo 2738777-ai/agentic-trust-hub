@@ -21,7 +21,7 @@ article{background:white;border:1px solid #d2dbd4;border-radius:14px;padding:16p
 <article><h2 id="connect">讓你的 AI 連進來</h2>
 <code id="endpoint"></code><button id="copy">複製完整網址</button>
 <p id="auth">選遠端 MCP / Streamable HTTP。不用登入，不用用戶端編號。只支援 OAuth 的平台可能無法連線。</p>
-<small id="note">請勿傳送個資或金鑰。只檢查提供的資料和隨版的七個網站副本。</small></article>
+<small id="note">請勿傳送個資或金鑰。只檢查提供的資料和隨版的十個網站副本。</small></article>
 <details><summary id="proof">查看本次 MCP 原始收發</summary><pre id="raw"></pre></details>
 <footer>Universal Socket · <code id="build">` + build + `</code> · Read only</footer></main>
 <script>
@@ -33,7 +33,7 @@ const labels = {lang:"繁中",headline:"I allowed one box. Why does the proposal
  caption:"A fixed example. This page calls MCP directly. Estimates only. No orders or payments.",
  go:"Test this connection",connect:"Connect your AI",copy:"Copy server URL",
  auth:"Remote MCP / Streamable HTTP. No login or client ID. OAuth-only clients may not connect.",
- note:"No personal data or keys. Checks supplied data and seven bundled copies only.",proof:"Inspect this MCP exchange"};
+ note:"No personal data or keys. Checks supplied data and ten bundled copies only.",proof:"Inspect this MCP exchange"};
 function language(english) {
   if (english) for (const [id,label] of Object.entries(labels)) $(id).textContent = label;
   document.documentElement.lang = english ? "en" : "zh-Hant";
