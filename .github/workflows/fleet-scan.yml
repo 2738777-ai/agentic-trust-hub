@@ -1,11 +1,11 @@
-# 全場體檢：用健檢同一份引擎慢速讀主辦方名單上每個網站的公開檔案。
+# 全場體檢（第二輪，加數 MCP 找不找得到）：用健檢同一份引擎慢速讀主辦方名單上每個網站的公開檔案。
 # 逐站結果先用公開金鑰加密才留下（只有網站主人能解開），執行紀錄只印總數，不點名任何網站。
 name: 全場體檢
 
 on:
   workflow_dispatch:
   push:
-    branches: [claude/fleet-scan-1224]
+    branches: [claude/fleet-scan-0101]
     paths: [tools/全場體檢.mjs, .github/workflows/fleet-scan.yml]
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +23,7 @@ jobs:
       - name: 抓主辦方公開名單
         run: curl -fsSL -o "$RUNNER_TEMP/list.md" https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/docs/agentic_websites.md
       - name: 慢速檢查（只讀公開檔案）
-        run: node tools/全場體檢.mjs "$RUNNER_TEMP/list.md" "$RUNNER_TEMP/raw.json" https://2738777-ai.github.io/agentic-trust-hub/
+        run: node tools/全場體檢.mjs "$RUNNER_TEMP/list.md" "$RUNNER_TEMP/raw.json"
       - name: 加密逐站結果並留在這個分支
         run: |
           cd "$RUNNER_TEMP"
@@ -39,4 +39,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .github/scan/out
           git commit -m "全場體檢：加密的逐站結果"
-          git push origin HEAD:claude/fleet-scan-1224
+          git push origin HEAD:claude/fleet-scan-0101
