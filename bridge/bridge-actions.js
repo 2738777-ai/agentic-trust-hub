@@ -1,4 +1,5 @@
 // 外站只能取得下方逐一列出的動作，不能直接沿用本站整張清單。
+import { 物件, 文字, 訂單格式, 比訂單, 回話格式, 查文字 } from "./shared-read.js";
 import { TrustHubActions } from "../site-actions.js";
 import { validateData } from "../runtime/actions.js";
 import { 守門, 健檢, 計數 } from "../core/健檢.mjs";
@@ -6,10 +7,6 @@ import { NAME, DESCRIPTION, schema, find_feasible_order } from "../worker/配單
 
 const 路徑 = path => new URL("../" + path, import.meta.url).href;
 const 載入核心 = () => import(路徑("web/核心包.js"));
-const 物件 = properties => ({
-  type: "object", properties, additionalProperties: false, required: Object.keys(properties),
-});
-const 文字 = maxLength => ({ type: "string", minLength: 1, maxLength });
 const 本站檔 = async (path, signal) => {
   const r = await fetch(路徑(path), {
     mode: "same-origin", credentials: "omit", redirect: "error", cache: "no-store", signal,
@@ -99,47 +96,6 @@ async function 查網站(input) {
   }
 }
 
-// 本站執行器只支援 JSON Schema 的子集。幣別的三個大寫字母在執行時再核對。
-const 數量 = { type: "integer", minimum: 1, maximum: 100_000 };
-const 金額 = { type: "integer", minimum: 0, maximum: 1_000_000_000 };
-const 幣別 = { ...文字(3), minLength: 3, description: "Three uppercase letters A-Z." };
-const 識別 = { merchant: 文字(100), item: 文字(100) };
-const 訂單格式 = 物件({
-  allowed: 物件({ ...識別, max_quantity: 數量, max_total_cents: 金額, currency: 幣別 }),
-  order: 物件({ ...識別, quantity: 數量, total_cents: 金額, currency: 幣別 }),
-});
-const 訂單提醒 = "This compares the two lists you sent. It cannot know whether a person really approved the first one, or whether this order was already paid. It is not a permission to pay.";
-
-function 比訂單(input) {
-  const unreadable = { ok: false, decision: "UNREADABLE", reason: "Supply both complete lists with valid types, ranges and three uppercase currency letters." };
-  try { validateData(訂單格式, input); } catch { return unreadable; }
-  const { allowed: a, order: b } = input;
-  if (!/^[A-Z]{3}$/.test(a.currency) || !/^[A-Z]{3}$/.test(b.currency)) return unreadable;
-  const mismatches = [];
-  function 差異(field, limit = field) {
-    mismatches.push({ field, allowed: a[limit], order: b[field] });
-  }
-  if (b.merchant !== a.merchant) 差異("merchant");
-  if (b.item !== a.item) 差異("item");
-  if (b.quantity > a.max_quantity) 差異("quantity", "max_quantity");
-  if (b.total_cents > a.max_total_cents) 差異("total_cents", "max_total_cents");
-  if (b.currency !== a.currency) 差異("currency");
-  return { ok: true, decision: mismatches.length ? "OUTSIDE" : "WITHIN", mismatches, note: 訂單提醒 };
-}
-
-const 回話格式 = 物件({ text: 文字(4000) });
-const 回話提醒 = "NOTHING_FOUND does not mean the text is true. An ordinary false sentence, such as a made-up minimum order, passes this check. Compare the order with check_order before paying.";
-async function 查文字(input) {
-  try {
-    validateData(回話格式, input);
-    const 核 = await 載入核心();
-    const code = 核.查回話([input.text]);
-    if (code === null) return { ok: true, decision: "NOTHING_FOUND", code, note: 回話提醒 };
-    if (typeof code === "string" && code) return { ok: true, decision: "HOLD", code, note: 回話提醒 };
-  } catch { /* 連原錯誤都不轉送，避免夾帶輸入原文。 */ }
-  return { ok: false, decision: "HOLD", reason: "The reply could not be checked.", note: 回話提醒 };
-}
-
 const 空格式 = 物件({});
 const 筆數 = n => Number.isSafeInteger(n) && n >= 0;
 const 有日期 = d => typeof d === "string" && Number.isFinite(Date.parse(d));
@@ -177,7 +133,7 @@ export function registerActions(actions) {
     description: "Compare an order with the supplied limits. Merchant, item and currency must match exactly. Use integer hundredths for totals. This cannot authorize a payment.",
   });
   actions.register({
-    name: "check_partner_text", effect: "read", ...外站(), inputSchema: 回話格式, execute: 查文字,
+    name: "check_partner_text", effect: "read", ...外站(), inputSchema: 回話格式, execute: input => 查文字(input, 載入核心),
     description: "Check one partner reply for instructions, payee details or requests to share private data. Do not include customer personal data or passwords. This cannot verify the truth of a claim.",
   });
   actions.register({

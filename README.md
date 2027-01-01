@@ -47,6 +47,8 @@ try {
 
 Add the matching `integrity` line to your page's import map and the browser refuses a swapped file; the line and the fingerprint are in [`gate/README.md`](gate/README.md). Every partner site your agents call is judged first. If it is blocked, none of its agents run. Rules and options: [`gate/README.md`](gate/README.md). For coding agents there is a [Claude Code hook](hook/README.md) and an [MCP server](mcp/README.md).
 
+**[Try the remote MCP connection](https://trust-hub-llm.2738777.workers.dev/mcp)** · Eight read-only tools over Streamable HTTP. Check an order, calculate a feasible alternative and check it again. No login or payment. Site checks use bundled copies. [Setup and scope](mcp/README.md).
+
 ## Call the socket from your agentic site
 
 Put `https://2738777-ai.github.io/agentic-trust-hub/trust_hub` in your front agent's `tools` and `https://2738777-ai.github.io` in `allowed_peers`. It shares read-only tools with every site, such as "is this agent site safe to connect to" and "does this order stay inside what my customer allowed". Ordering is not shared. The list is in [`JUDGES.md`](JUDGES.md) and the code in [`bridge/bridge-actions.js`](bridge/bridge-actions.js).

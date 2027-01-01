@@ -22,6 +22,7 @@ const read = path => readFile(new URL(local(path)), "utf8");
 const json = async path => JSON.parse(await read(path));
 const moduleURL = local("bridge/bridge-actions.js");
 const original = await read("bridge/bridge-actions.js");
+const shared = await read("bridge/shared-read.js");
 const publicBase = "https://2738777-ai.github.io/agentic-trust-hub/"; // 示範檔原來的網址，全部映射到磁碟
 const here = "https://socket.example/sub/";
 const normal = publicBase + "examples/A_normal/";
@@ -108,15 +109,19 @@ function bounded(r) {
   }
 }
 // 只改記憶體中的模組副本。data URL 沒有相對路徑，所以把來源位置還原為同一份檔案。
-async function memoryModule(body) {
+function dataURL(body) {
   const source = body
-    .replace(/from "(\.\.\/[^"]+)"/g, (_, s) => "from " + JSON.stringify(new URL(s, moduleURL).href))
+    .replace(/from "(\.\.?\/[^"]+)"/g, (_, s) => "from " + JSON.stringify(new URL(s, moduleURL).href))
     .replaceAll("import.meta.url", JSON.stringify(moduleURL));
-  return import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+  return "data:text/javascript;base64," + Buffer.from(source).toString("base64");
 }
+const memoryModule = body => import(dataURL(body));
 async function copyWith(from, to) {
-  assert.equal(original.split(from).length, 2, "副本替換位置必須剛好一處");
-  const mod = await memoryModule(original.replace(from, () => to));
+  assert.equal((original + shared).split(from).length, 2, "副本替換位置必須剛好一處");
+  const copy = shared.includes(from)
+    ? original.replace("./shared-read.js", () => dataURL(shared.replace(from, () => to)))
+    : original.replace(from, () => to);
+  const mod = await memoryModule(copy);
   return collect(mod.registerActions).byName;
 }
 
@@ -580,7 +585,7 @@ await test("原有 Worker 的 MCP 與網站分開驗，在記憶體握手、列�
   assert.equal(init.protocolVersion, "2025-11-25");
   await request("notifications/initialized", {}, true);
   const list = await request("tools/list", {});
-  assert.deepEqual(list.tools.map(x => [x.name, x.annotations.readOnlyHint]), [[NAME, true]]);
+  assert.deepEqual(list.tools.map(x => [x.name, x.annotations.readOnlyHint]), names.map(n => [n, true]));
   const r = await request("tools/call", { name: NAME, arguments: plan });
   assert.equal(r.isError, false);
   assert.deepEqual(r.structuredContent, find_feasible_order(plan));

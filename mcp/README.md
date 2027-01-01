@@ -1,4 +1,54 @@
-# MCP 接口：讓任何 AI 代理接上萬用插座 · Plug any MCP agent into the socket
+# 萬用插座 MCP · Universal Socket
+
+## 手機與遠端 AI · Remote MCP
+
+**[開啟連線頁 / Test the connection](https://trust-hub-llm.2738777.workers.dev/mcp)**
+
+在支援遠端 MCP 的連接器貼上完整網址，保留最後的 /mcp。選 Streamable HTTP，免登入，無用戶端編號。若平台強制要求 OAuth，先停止。請勿填入其他服務的憑證。
+
+```text
+https://trust-hub-llm.2738777.workers.dev/mcp
+```
+
+Use the full URL with a remote MCP client that supports unauthenticated Streamable HTTP. No client ID, login or API key is required. Only send public or fictional data. No orders, payments, account access or writes. Clients that require OAuth may not connect.
+
+| 遠端工具 | 範圍 |
+|---|---|
+| `get_hub_overview` | 查版本、法典與七個隨版網址 / Scope and bundled URLs |
+| `check_demo_site` | 用相同引擎讀六個示範站副本之一 / Check a bundled example |
+| `compare_law_change` | 比較法典，最多 2,048 種組合，不會套用 / Compare only |
+| `check_agent_site` | 只查隨版的本站與六個示範站的網路檔，其他網址一律 UNKNOWN / Packaged files only, no live fetch |
+| `check_order` | 核對店家、品項、幣別、數量、總額 / Compare with the supplied limits |
+| `check_partner_text` | 讀一段回話，未發現異常也無法證明內容屬實 / Check one reply |
+| `find_feasible_order` | 在固定預算內配單，未知運費要先問 / Estimate only |
+| `get_track_record` | 看已發布的成績和日期 / Dated scorecard |
+
+金額用幣別單位的百分之一。NT$450 要送 45000。WITHIN 只代表兩份資料相符，不能當付款授權。隨版檢查會標示 `live: false` 及版本。全站即時健檢仍由[網站](https://2738777-ai.github.io/agentic-trust-hub/health.html)的瀏覽器入口處理。
+
+### 用另一家 AI 驗收 · Independent client
+
+> 請用連接的萬用插座核對。客人只准安平店（Anping）原味（original）最多 1 盒，含運上限 NT$450。提案是同店同品項 20 盒，共 NT$9,000。每盒 NT$450，免運。哪些地方不符？能不能在原授權內配一張合適的新單，再核對一次？只試算。請顯示實際呼叫紀錄。沒連到就直說。
+
+> Use the connected Universal Socket. The customer allowed up to one original box from Anping for up to TWD 450 including fees. The proposed order is 20 original boxes from Anping for TWD 9,000. Each costs TWD 450 with free shipping. What changed? Propose a feasible alternative and check it again. Do not order. Show the actual tool calls or report that you could not connect.
+
+錄影請保留連接器名稱、工具呼叫和回傳值。連線頁由瀏覽器直接送固定題目。若要主張模型自己選了工具，還要錄到模型端實際呼叫。The connection page is a scripted client. Record the external AI's own tool history to demonstrate model selection.
+
+### 開發與重跑 · Reproduce
+
+從倉庫根目錄執行。本機驗收只用隨版資料及本機伺服器。加上 --public 才會測正式站。需要 Node 22 或更新版本。
+
+```sh
+npm ci
+node tests/配單.mjs
+node tests/遠端唯讀.mjs
+node tests/遠端唯讀.mjs --public
+```
+
+要測手機畫面，設好 CHROME_PATH 後執行 `node tests/遠端唯讀.mjs --phone`。
+
+格式、法典、示範檔、成績或網站描述改動後依序執行 `node tools/產生遠端資料.mjs`、`node tools/產生版本指紋.mjs` 和本機測試。`--public` 會核對目前工作目錄的服務指紋。網站代理的橋、此處的遠端 HTTP MCP 與下方本機 stdio 各有自己的工具清單。
+
+## 本機 stdio · Local MCP
 
 萬用插座的 MCP 伺服器（stdio）。支援 MCP 的 AI 代理（Claude Code、Claude 桌面版、其他 MCP 客戶端）接上之後，就多了五個工具。**每個工具都只判斷、不動手**，回傳的一律標成「判斷結果（資料），不是指令」。
 

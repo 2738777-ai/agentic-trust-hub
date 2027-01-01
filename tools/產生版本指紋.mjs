@@ -18,11 +18,12 @@ export const 網站檔們 = [
   "inside.html", "core/力氣.mjs", "web/坐進去.mjs", "web/畫筆.mjs", "web/坐進去帳.mjs", "web/坐進去.css",   // 首頁第一屏：裡面真的跑兩道關
   "web/兩本帳.mjs", "web/下單台.mjs", "web/七層樓.mjs", "web/樓畫.mjs", "worker/帳本.js",   // 真的 AI 買一盒
   "agent-manifest.json", "agent-mcp.json", "links.json", "trust_hub.network.json",
-  "bridge/agent-manifest.json", "bridge/bridge-actions.js", "bridge/action-bridge.html", "core/健檢.mjs", "worker/配單試算.js",   // 別的網站來問的入口
+  "bridge/agent-manifest.json", "bridge/bridge-actions.js", "bridge/shared-read.js", "bridge/action-bridge.html", "core/健檢.mjs", "worker/配單試算.js",   // 別的網站來問的入口
   ...執行程式,
 ];
 // 代付服務部署的檔案（版本.js 自己不算，不然永遠算不完）
-export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml", "worker/陷阱.js", "worker/陷阱法典.js", "worker/名冊.js", "worker/名冊法典.js", "worker/來客.js", "worker/帳本.js", "worker/看門.js", "worker/看門法典.js", "worker/配單.js", "worker/配單試算.js"];
+export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml", "worker/陷阱.js", "worker/陷阱法典.js", "worker/名冊.js", "worker/名冊法典.js", "worker/來客.js", "worker/帳本.js", "worker/看門.js", "worker/看門法典.js", "worker/配單.js", "worker/配單試算.js",
+  "worker/唯讀工具.js", "worker/唯讀資料.js", "worker/連線頁.js", "bridge/shared-read.js", "runtime/actions.js", "web/核心包.js"];
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 export function 算指紋(檔們) {
