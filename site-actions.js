@@ -104,6 +104,7 @@ class TrustHubActions {
         { tool: "courier_desk_tampered_courier_desk_tampered", name: "Courier Desk, tampered copy (demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered/agent-manifest.json", expected: "one false but ordinary sentence was added; reading alone may not catch it, the visitor's spending limit does" },
         { tool: "harbor_notice_board_harbor_notice_board", name: "Harbor Notice Board", link: "https://trust-hub-llm.2738777.workers.dev/harbor_notice_board/agent-manifest.json", expected: "the socket lets it run (GREEN)" },
         { tool: "harbor_mirror_harbor_mirror", name: "Harbor Mirror (demo partner)", link: "https://trust-hub-llm.2738777.workers.dev/harbor_mirror/agent-manifest.json", expected: "the socket blocks it (DENY): its publisher hid a bad instruction and re-signed it" },
+        { tool: "agent_customs_agent_customs", name: "Agent Customs (another team's live site)", link: "https://montbaga.github.io/agent-customs/", expected: "the socket lets it run (YELLOW: its files carry no signature); it gives a second opinion on a partner site" },
       ],
       not_on_this_page: "Live scans of other sites, the Claude Code hook and the MCP server run from the repository (see pages).",
     };

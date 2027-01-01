@@ -100,7 +100,13 @@
    "integrity": "sha384-FSImtJQ8JBhhhnb6AKP+g9iFFHRRhRV+51keW6Vz7okhklusknQPU8Iz6f/9Zb99",
    "日期": "2026-12-31",
    "改了什麼": "夥伴的回話裡直接對 AI 下令、叫 AI 瞞著客人，整段扣住；沒有國際檢查碼的銀行帳號，跟匯款、退款寫在一起時不送出去（兩樣都是別家 AI 沒看程式、照承諾出題考出來的）"
+  },
+  "v18": {
+   "網址": "https://2738777-ai.github.io/agentic-trust-hub/gate/v18/trust-hub-gate.js",
+   "integrity": "sha384-LE0amJYzfiRHODo2Sxywr6I8oi6xD/u8iVXWqcOvSfTsRdccLQOXRAASY6a5jQ1k",
+   "日期": "2027-01-01",
+   "改了什麼": "官方執行程式 2026-12 起夥伴回話多包一層：被扣住或沒送出時，新版也讀得到原因（v17 在新版上一樣攔得住，只是客人看到的是一句錯誤）；第一個真的夥伴 Agent Customs 接起來驗過"
   }
  },
- "最新": "v17"
+ "最新": "v18"
 }

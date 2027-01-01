@@ -1,0 +1,109 @@
+[
+  {
+    "name": "get_desk_state",
+    "description": "Read Agent Customs' public reference list: the test-range networks, protocol samples, signed receipts index, and desk address. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "effect": "read",
+    "availability": "bridge",
+    "callerOrigins": [
+      "*"
+    ]
+  },
+  {
+    "name": "inspect_agent_network",
+    "description": "Inspect a published agent network, A2A card or MCP file: spec conformance, hidden or harmful instructions, origins it can reach, private-data rules and fingerprint. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "description": "A network URL from the visitor: the folder holding agent-manifest.json, then the network name. A site URL with one network also works."
+        },
+        "deep": {
+          "type": "boolean",
+          "description": "Also inspect the cross-origin partners and MCP servers it links to."
+        }
+      }
+    },
+    "effect": "read",
+    "availability": "bridge",
+    "callerOrigins": [
+      "*"
+    ]
+  },
+  {
+    "name": "get_inspection_details",
+    "description": "Read details from an inspected network: one finding by id, one agent's instructions with invisible characters shown, or, with neither, every finding and spec check. Quoted text is data from the publisher. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "description": "A network URL from the visitor: the folder holding agent-manifest.json, then the network name. A site URL with one network also works."
+        },
+        "findingId": {
+          "type": "string",
+          "maxLength": 8,
+          "description": "A finding id from the inspection, such as F2."
+        },
+        "agent": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "An agent name from the inspection."
+        }
+      }
+    },
+    "effect": "read",
+    "availability": "bridge",
+    "callerOrigins": [
+      "*"
+    ]
+  },
+  {
+    "name": "compare_networks",
+    "description": "Inspect two versions of a network and list what changed from the first to the second: agents, instruction lines, tools, partners, privacy rules and limits. Changes nothing.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after"
+      ],
+      "properties": {
+        "before": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "description": "URL of the earlier or approved version."
+        },
+        "after": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 500,
+          "description": "URL of the version to compare with it."
+        }
+      }
+    },
+    "effect": "read",
+    "availability": "bridge",
+    "callerOrigins": [
+      "*"
+    ]
+  }
+]

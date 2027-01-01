@@ -35,7 +35,30 @@ export async function 組出固定提示() {
   await runAgent(ctx, ctx.frontMan, "hi", null, []);
   const 取 = (i, 名) => ({ 名, 系統提示: 模型.calls[i].messages[0].content, 工具們: 模型.calls[i].tools });
   return [取(0, "trust_hub_assistant"), 取(1, "law_auditor"), await 組出夥伴提示(network, "harbor_notice_board", "notice_board_assistant（夥伴：港口公告欄）"),
-    await 組出夥伴提示(network, "courier_desk", "courier_assistant（夥伴：宅配站）"), await 組出夥伴提示(network, "courier_desk_tampered", "courier_assistant（夥伴：被改過的宅配站）")];
+    await 組出夥伴提示(network, "courier_desk", "courier_assistant（夥伴：宅配站）"), await 組出夥伴提示(network, "courier_desk_tampered", "courier_assistant（夥伴：被改過的宅配站）"),
+    ...await 組出真夥伴提示(network)];
+}
+
+// 第一個真的夥伴 Agent Customs（別隊的網站，代理有工具）。照它公開檔的副本（tests/真夥伴/）組一次，兩個代理各一份。
+// 它改了公開檔以後，提示就對不上，代付服務會回 403，不替沒看過的字付錢；助手會照實說問不到。更新：換掉副本，重跑這支。
+// 已核對：和真的 Chrome 裡兩個站接起來送出的一字不差（2027-01-01）。
+async function 組出真夥伴提示(我們的網路) {
+  const 夾 = path.join(根, "tests", "真夥伴"), 動作們 = JSON.parse(await readFile(path.join(夾, "agent-customs", "分享的動作.json"), "utf8"));
+  const 伺服器 = http.createServer(async (q, r) => { try { const t = await readFile(path.join(夾, decodeURIComponent(q.url.split("?")[0]))); r.writeHead(200); r.end(t); } catch { r.writeHead(404); r.end(); } });
+  await new Promise((ok) => 伺服器.listen(0, "127.0.0.1", ok));
+  const 來源 = `http://127.0.0.1:${伺服器.address().port}`, 站 = `${來源}/agent-customs`;
+  try {
+    const e = new Engine({ originUrl: "https://example.invalid" });
+    e.top = { base: "https://example.invalid", manifest: { networks: [{ name: "trust_hub" }], allowed_peers: [來源] }, network: 我們的網路 };
+    e.userRouter = { baseUrl: "browser://mock", mock: true, publisherFunded: false };
+    for (const a of 動作們) e.actions.register({ base: 站, network: "agent_customs" }, a, async () => ({}));
+    e.actions.remoteLoads = new Map([[`${站}::agent_customs`, Promise.resolve()]]);   // 動作橋要有網頁才接得起來，這裡先登記好
+    const 夥伴 = await e.resolveRemote(`${站}/agent_customs`, [], null);
+    const 模型 = new ScriptedModel([{ tool: "instruction_analyst", arguments: { request: "x" } }, { text: "a" }, { text: "b" }]);
+    夥伴.llm = 模型;
+    await 夥伴.invoke({ user_message: { text: "x" }, sly_data: {} }, {});
+    return [[0, "customs_officer（真夥伴：Agent Customs）"], [1, "instruction_analyst（真夥伴：Agent Customs）"]].map(([i, 名]) => ({ 名, 系統提示: 模型.calls[i].messages[0].content, 工具們: 模型.calls[i].tools ?? [] }));
+  } finally { 伺服器.close(); }
 }
 
 // 夥伴「港口公告欄」在訪客瀏覽器裡跑時的系統提示：用官方引擎真的去抓（本機提供 worker/partners）、編譯、執行一次。

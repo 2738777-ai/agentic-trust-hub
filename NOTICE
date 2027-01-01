@@ -22,9 +22,13 @@ Copyright 2026 2738777-ai
    web_clean_hero 加了一段照片上的白字和讀屏軟體用的短句（測誤擋）；web_hacked*/index.html 被我們故意塞了假的藏字手腳（壞網址都用 .invalid），只用來測側面掃描，不是原作者的內容。
 
 6. 開放代理網路瀏覽器執行程式 — runtime/（原封不動，不准手改）
-   來源：https://github.com/cognizant-ai-labs/agentic-web skills/agentify-website/runtime/ （commit d67755e762545de983e38a395ec45d89b77c9311）
+   來源：https://github.com/cognizant-ai-labs/agentic-web skills/agentify-website/runtime/ （commit e6dff3da8360aa374c775ca04c8e79b584e14475，2026-12-31）
    Apache License 2.0（runtime/LICENSE.txt）。web/assistant.css、site.js、tests/agent/stub_*.mjs、tests/agent/scripted_model.mjs、tools/serve_site.mjs 取自同一處的範本，有改寫。
 
 7. 主辦方檢查程式的金鑰掃描 — vendor/agentic-web/secret_scan.mjs（原封不動，只在開頭加兩行來源註解）
    來源：https://github.com/cognizant-ai-labs/agentic-web conformance/secret_scan.mjs （commit 6d14439）
    Apache License 2.0（vendor/agentic-web/LICENSE.txt）。安全健康檢查頁（health.html）用它找公開檔案裡的金鑰。
+
+8. 真夥伴的公開檔（只給離線考題用，沒有改）— tests/真夥伴/
+   Copyright 2026 Monty Bagati — Apache License 2.0（vendor/agent-customs/LICENSE.md）
+   來源：https://github.com/montbaga/agent-customs （commit b5332ae）。分享的動作.json 是他們的動作橋在瀏覽器裡報出來的清單；worker/fixed-prompts.js 裡的兩份提示由這些檔組出來。

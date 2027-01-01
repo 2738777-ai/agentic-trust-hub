@@ -7,20 +7,20 @@ Your agentified website can call partner networks on other sites. This gate make
 **Recommended: a fixed version the browser checks.** Two pieces. In your page's `<head>`, before any module script:
 
 ```html
-<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v17/trust-hub-gate.js":"sha384-FSImtJQ8JBhhhnb6AKP+g9iFFHRRhRV+51keW6Vz7okhklusknQPU8Iz6f/9Zb99"}}</script>
+<script type="importmap">{"imports":{},"integrity":{"https://2738777-ai.github.io/agentic-trust-hub/gate/v18/trust-hub-gate.js":"sha384-LE0amJYzfiRHODo2Sxywr6I8oi6xD/u8iVXWqcOvSfTsRdccLQOXRAASY6a5jQ1k"}}</script>
 ```
 
 In your `site.js` (the file the agentify-website skill makes), right after the runtime boots:
 
 ```js
 try {
-  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v17/trust-hub-gate.js")).install(booted.engine);
+  (await import("https://2738777-ai.github.io/agentic-trust-hub/gate/v18/trust-hub-gate.js")).install(booted.engine);
 } catch {
   booted.engine.resolveRemote = async () => { throw new Error("Universal Socket gate did not load, so partner sites are off."); };
 }
 ```
 
-- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v11/`, `gate/v12/`, `gate/v13/`, `gate/v14/`, `gate/v15/`, `gate/v16/` never change. An update ships as a new folder (`v17`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
+- Files under `gate/v1/`, `gate/v2/`, `gate/v3/`, `gate/v4/`, `gate/v5/`, `gate/v6/`, `gate/v7/`, `gate/v8/`, `gate/v9/`, `gate/v10/`, `gate/v11/`, `gate/v12/`, `gate/v13/`, `gate/v14/`, `gate/v15/`, `gate/v16/`, `gate/v17/` never change. An update ships as a new folder (`v18`, …), so nothing changes on your site until you switch. The fingerprints are listed in [`版本們.json`](版本們.json), and `tests/閘門版本.mjs` fails if a fixed file is ever edited.
 - If the file is swapped, the browser refuses to load it (the `integrity` line), and the `catch` turns partner calls off. Without the `catch`, a gate that fails to load would leave partner calls ungated or stop your `site.js`.
 - Your page's Content-Security-Policy must allow scripts from `https://2738777-ai.github.io` (or copy the file into your own site and import it from there).
 
@@ -34,7 +34,7 @@ try {
 
 | # | Rule | Why |
 |---|---|---|
-| 1 | The consent card counts only `allow`, `always` and `decline`. Anything else is `decline`. | The runtime treats a missing answer as allow. |
+| 1 | The consent card counts only `allow`, `always` and `decline`. Anything else is `decline`. | Runtimes before December 2026 treated a missing answer as allow. |
 | 2 | The check runs where the runtime fetches the partner network, not in the consent card. | After *Always allow* the card never shows again, but every fetch still passes here. |
 | 3 | Before contacting a partner, the runtime's own `allowed_peers` and cycle checks run. | A partner you did not allow is never touched. |
 | 4 | Each partner file is fetched once; every checker reads that one snapshot. | A partner cannot show each checker something different. |

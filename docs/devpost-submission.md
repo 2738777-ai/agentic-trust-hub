@@ -40,6 +40,8 @@ On the turntable, the shop, the money and the fooled agent are a labelled script
 
 **Then let a real AI buy one box.** Below the turntable, press *Allow 1 box, NT$450*. A real model, with no key needed, asks the courier's site on another origin after you agree, then asks you before it orders. Press the second button and the courier has been tampered with: it tells the agent to order twenty boxes. Agree to it if you like. It still is not paid, because twenty is not what you allowed.
 
+**Ask another team.** One tap makes our assistant call Agent Customs, another entry in this challenge, for a second opinion on the tampered courier. The socket checks that site first, the visitor agrees on a card, and its agents run in the browser. In our test it cleared the courier, as our own first check did, because the lie is an ordinary sentence. Two teams' checks missed it; the money still did not move.
+
 **Go to the floor that answers you.** The order is then shown as a building of seven floors, and each floor answers one question. The visitor asks "was my money safe?", the shop asks "did I get paid?", a skeptic asks "who did it ask?". When the agent was fooled, floor 2 admits that its check said GREEN and missed the lie; floor 5 did its own sum and stopped the payment. A lamp lights only on evidence from the books or the order itself. With no evidence it stays gray.
 
 **Every step is written in two books.** The customer's book is in the browser and the shop's book is on the server: what was allowed, which site was asked, what was stopped, what was paid. Each line is chained to the one before. Now be the attacker: delete the shop's copy or change its amount. The page shows which line and which side. The payment is a demo: it is written down and no money moves.
