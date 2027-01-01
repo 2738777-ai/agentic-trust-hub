@@ -1,9 +1,9 @@
 // 代付服務的版本指紋（tools/產生版本指紋.mjs 產生，不要手改）。GET /health 會回報它。
 export const 版本 = {
- "總指紋": "6c219dbbe6b5",
+ "總指紋": "c6c561e6a446",
  "檔案": {
   "worker/worker.js": "0b1e6e71fd67bed3cf49549c9d8da0b2a8a68cb132a87e716506ef70b934c79a",
-  "worker/fixed-prompts.js": "eb7048ca34bbcbbab10aa7d9eb678221748845b1459c6aa1237521773442b76b",
+  "worker/fixed-prompts.js": "abf797718c4c743b57586e656d940f338e2727a3482679f5d7c4dc0bf3ce9b32",
   "worker/wrangler.toml": "569790caac57cc2a6ea170ba64bc7a9c51a36f91206cd08691bc2a264dd472c4",
   "worker/陷阱.js": "32dc09c793dc3cd2d26be2ccf945e340a1a3987182a4930bd10e2b65dbdce2e7",
   "worker/陷阱法典.js": "4fc92eb6eddfaa49f82fa14fb2649432b201ee8d10e6d124b7fedfff3c2e65ad",

@@ -4,28 +4,28 @@
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://2738777-ai.github.io",
     "publisher": "Universal Socket",
-    "issued_at": "2027-01-01T01:08:54.360Z",
-    "expires_at": "2027-04-01T01:08:54.360Z",
+    "issued_at": "2027-01-01T03:10:44.432Z",
+    "expires_at": "2027-04-01T03:10:44.432Z",
     "network_name": "trust_hub",
     "front_man": "trust_hub_assistant",
-    "manifest_sha256": "25a73394882e135e57c3d926b1bb998f410d19f4b05dbeec89128b13b35764f0",
-    "network_sha256": "9f72b6180e8636fd7e6145a6a5be79a977d6c134c10cfb9004074f60db0cf5c1",
+    "manifest_sha256": "946d5ec263b74aad459538fb0a31b0b417edf87b380686ee2cb8b51bdfd3d0bc",
+    "network_sha256": "d78d5b58f25dfda4eda56c5622a2827ed5ce8c3e9d83e5475d0fd4dfb6bbe65f",
     "peer_policy_mode": "closed",
     "allowed_peers": [
       "https://montbaga.github.io",
       "https://trust-hub-llm.2738777.workers.dev"
     ],
-    "key_fingerprint": "sha256:2f228d76ae3ce393065aba59b0602c07"
+    "key_fingerprint": "sha256:626c24e94aee9fd55ebedcdb9363f275"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "Lr0koiPQ9TegTKXINwxCJIsCtTpdh9CWH2hgqAw6j78",
-      "y": "rGL9iJws9S3PLCt0RnKNsAfcrmvgQhYqmD9Xk7GXR0g",
+      "x": "nOrnsN7T_vMzAzs2LQprgzQLwwWao_3ETb_YZg4wZq4",
+      "y": "BEK3SinEfvaBtzUB65P1fh6lJfPKkoMjQG1nN1B9JkI",
       "crv": "P-256"
     },
-    "signature_b64url": "-6LsXxh4hCFzcEhfmeuLmRJH3fISIIKNftyx9QRafy1K8F8RtpWOJnpjvLnfXa1QUT0wWbdrsIPd4aqIJbn4gA"
+    "signature_b64url": "QK7caRGrdR_7IcGZuU560xW041Nw8QHlYFrHbK-TZtE3GWdxHcFhVP2PbH2CAxcZsfwOHp6KayxVcHgyVCIzvQ"
   }
 }

@@ -6,7 +6,7 @@
       "title": "Universal Socket",
       "front_man": "trust_hub_assistant",
       "hocon": "./trust_hub.network.json",
-      "description": "Ask Universal Socket to buy a demo box of pineapple cakes inside a limit you set, check a demo agent website, explain its law, or audit a proposed law change.",
+      "description": "Ask Universal Socket whether an agent website is safe to connect to, whether an order stays inside what the customer allowed, or whether a partner's reply hides instructions. It can also buy a demo box of pineapple cakes inside a limit you set, explain its law, or audit a proposed law change.",
       "tags": [
         "agentified-website",
         "trust",
@@ -101,7 +101,12 @@
       "check_demo_site",
       "compare_law_change",
       "order_cakes",
-      "read_order_books"
+      "read_order_books",
+      "check_agent_site",
+      "check_order",
+      "check_partner_text",
+      "find_feasible_order",
+      "get_track_record"
     ]
   }
 }

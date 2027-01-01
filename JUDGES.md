@@ -44,6 +44,21 @@ The shop and the payment are a demo: it is written down, and no money moves. Pro
 
 On the same page, tap **Ask another team's AI: is that courier safe?** and agree on the card. Our assistant calls [Agent Customs](https://montbaga.github.io/agent-customs/), another team's live site, on its own origin. The socket checks that partner first, like any other (YELLOW: nothing bad found, but its files carry no signature), and only then do its agents run in your browser, with the read-only tools it shares. When we tested it, it cleared the tampered courier, and so did our own first check: the false sentence is ordinary text. That is why the last lock looks at the order, not at words. Proof: `tests/agent/gate_rules.test.mjs` (the real partner's files), `tools/產生代付固定提示.mjs` (its prompts, built by the official runtime). If that team changes its published files, our paid model stops answering for it until we review them; your own key still works.
 
+### Other sites can ask us too
+
+Add `https://2738777-ai.github.io/agentic-trust-hub/trust_hub` to your front agent's `tools`, and `https://2738777-ai.github.io` to your `allowed_peers`. Your visitor agrees on your own card, then our agents run in their browser with read-only tools this site shares with every site:
+
+| Ask it | Tool |
+|---|---|
+| Is this agent site safe to connect to? | `check_agent_site` |
+| Does this order stay inside what my customer allowed? | `check_order` |
+| Does this partner's reply hide an instruction or payee details? | `check_partner_text` |
+| How do I fit this many items into this budget? | `find_feasible_order` |
+| How often is the socket wrong? | `get_track_record` |
+| What is the law, how do the demo sites score, does this law change loosen anything? | `get_hub_overview`, `check_demo_site`, `compare_law_change` |
+
+Ordering and the two books are not shared: another site cannot reach them. `check_order` compares two lists; it is not a permission to pay. Code: [`bridge/bridge-actions.js`](bridge/bridge-actions.js). Proof: `node --no-warnings tests/外站入口.mjs`. We also ran the organizer's guesthouse example in Chrome as the caller, with a scripted model. Which tool a real model picks when another site calls is not measured yet.
+
 ### The one thing to see
 
 Each checker can be fooled, by a different attack. Open https://2738777-ai.github.io/agentic-trust-hub/?lang=en#%E8%A9%A6%E6%89%93 (it opens straight at the test bench) and press **Try C**, then **Try F**.
