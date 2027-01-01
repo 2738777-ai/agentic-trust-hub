@@ -29,6 +29,8 @@ try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, 
 // 七層樓：一次買賣疊成七層，燈只看證據；每一種帳都排一遍（tests/七層樓.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "七層樓.mjs")], { encoding: "utf8" }); 驗(true, `七層樓（${o.trim().split("\n").pop()}）`); } catch (e) { 驗(false, "七層樓：" + String(e.stdout ?? e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "回話命令.mjs")], { encoding: "utf8" }); 驗(true, `回話裡對 AI 下令（${o.trim().split("\n").map((x) => x.replace("通過 ", "")).join("、")}）`); } catch (e) { 驗(false, "回話命令：" + String(e.stdout || e.message)); }
+// 配單試算：給別家 AI 當連接器的 /mcp，免登入、只做算術（tests/配單.mjs）
+try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "配單.mjs")], { encoding: "utf8" }); 驗(true, o.trim().split("\n").pop()); } catch (e) { 驗(false, "配單試算：" + String(e.stdout || e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
 // 三家 AI 出的驗收題：先寫答案，再跟程式比（tests/三家驗收.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家驗收.mjs")], { encoding: "utf8" }); 驗(true, o.trim().split("\n").pop()); } catch (e) { 驗(false, "三家驗收：" + String(e.stdout || e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
 // 買一盒：真的 Chrome、真的插座、真的店家帳本，AI 照劇本什麼都信；信了 20 盒也付不出去（tools/買一盒推演.mjs）

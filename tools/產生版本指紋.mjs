@@ -21,7 +21,7 @@ export const 網站檔們 = [
   ...執行程式,
 ];
 // 代付服務部署的檔案（版本.js 自己不算，不然永遠算不完）
-export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml", "worker/陷阱.js", "worker/陷阱法典.js", "worker/名冊.js", "worker/名冊法典.js", "worker/來客.js", "worker/帳本.js", "worker/看門.js", "worker/看門法典.js"];
+export const 代付檔們 = ["worker/worker.js", "worker/fixed-prompts.js", "worker/wrangler.toml", "worker/陷阱.js", "worker/陷阱法典.js", "worker/名冊.js", "worker/名冊法典.js", "worker/來客.js", "worker/帳本.js", "worker/看門.js", "worker/看門法典.js", "worker/配單.js", "worker/配單試算.js"];
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 export function 算指紋(檔們) {
