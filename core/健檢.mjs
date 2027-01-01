@@ -162,18 +162,18 @@ export function 跑代理(網頁, 程式們) {
 async function 讀程式們(讀者, 頁, 網頁, 說明, 基底, 最多 = 上限.程式檔) {
   const 頁來 = 頁.ok ? 來源(頁.url) : 來源(基底);
   const 程式們 = [];
-  const 待讀 = [];
+  const 待讀 = [], 晚讀 = [], 動作檔 = new Set();   // 動作程式自己再載入的檔排最後：額度要先留給執行程式和同意畫面（2027-01-01 #134 拆檔後讀不到）
   if (網頁) { for (const s of 網頁.程式) 待讀.push(s.網址); 待讀.push(...拆import(網頁.內嵌, 頁.url)); }
-  for (const 相對 of [說明.actions?.module, 說明.coded_tools?.bundle]) { const a = typeof 相對 === "string" ? 解析(相對, `${基底}/`) : null; if (a) 待讀.push(a); }
+  for (const 相對 of [說明.actions?.module, 說明.coded_tools?.bundle]) { const a = typeof 相對 === "string" ? 解析(相對, `${基底}/`) : null; if (a) { 待讀.push(a); 動作檔.add(a); } }
   const 看過 = new Set();
-  while (待讀.length && 程式們.length < 最多 && 讀者.已讀 < 上限.檔數) {
-    const a = 待讀.shift();
+  while ((待讀.length || 晚讀.length) && 程式們.length < 最多 && 讀者.已讀 < 上限.檔數) {
+    const a = 待讀.shift() ?? 晚讀.shift();
     if (看過.has(a) || 來源(a) !== 頁來) continue;
     看過.add(a);
     const r = await 讀者.讀(a);
     if (!r.ok) continue;
     程式們.push({ 網址: a, text: r.text });
-    for (const x of 拆import(r.text, a)) if (!看過.has(x)) 待讀.push(x);
+    for (const x of 拆import(r.text, a)) if (!看過.has(x)) (動作檔.has(a) ? 晚讀 : 待讀).push(x);
   }
   return 程式們;
 }
