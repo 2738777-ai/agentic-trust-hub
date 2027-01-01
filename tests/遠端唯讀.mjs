@@ -52,7 +52,7 @@ async function verify(label, tools, call) {
   }
   const [info, demo, law, site, large, reply, fit, score] = results;
   assert.equal(info.build, 版本.總指紋);
-  assert.equal(info.bundled_urls.length, 7);
+  assert.equal(info.bundled_urls.length, 10);
   assert.deepEqual([demo.site, demo.decision, demo.live, demo.reasons.length], ["A_normal","GREEN",false,3]);
   assert(law.ok && law.tightened > 0 && law.applied === false);
   assert(site.ok && site.live === false && site.site === base && site.reasons.length === 3);

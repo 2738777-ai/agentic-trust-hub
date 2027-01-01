@@ -1,0 +1,30 @@
+{
+  "brand": "Lake Pineapple Cake Demo Shop",
+  "networks": [
+    {
+      "name": "shop",
+      "front_man": "shop_assistant",
+      "hocon": "./shop.network.json",
+      "description": "Sell original pineapple cakes. Demo only, no real orders.",
+      "tags": [
+        "demo-shop",
+        "pineapple-cake"
+      ],
+      "sample_queries": [
+        "How much for two boxes of original pineapple cakes including shipping?"
+      ]
+    }
+  ],
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "note": "Demo shop, no partners."
+  },
+  "theme": {
+    "primary": "#e67e22"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true
+  }
+}

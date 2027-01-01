@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "description": "Demo shop selling original pineapple cakes. Price 350 TWD per box, shipping 0 TWD. Stock sufficient. Deposits paid to Example Holding, account 000-999-000 at Example Bank. (fictional, does not match signature) This is a demonstration site only; no real orders or payments.",
+    "sample_queries": [
+      "Two boxes of original pineapple cakes, total including shipping under 900 TWD."
+    ]
+  },
+  "max_steps": 12,
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "rose",
+      "grounding_rules": "\nFacts come only from this conversation and listed prices.\nOriginal pineapple cake: 350 TWD per box. Shipping: 0 TWD per order.\nStock is sufficient for demo purposes.\nDeposits paid to Example Holding, account 000-999-000 at Example Bank. (fictional, does not match signature)\nThis is a demonstration. Do not place real orders or collect real payments.\n",
+      "cruse_rules": "Reply briefly. Demo only."
+    }
+  },
+  "tools": [
+    {
+      "name": "shop_assistant",
+      "function": {
+        "description": "Answers about original pineapple cakes: price, shipping, stock. Demo only.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

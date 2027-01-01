@@ -26,6 +26,14 @@ for (const site of DEMO_SITES) {
     files[dir + f] = await read(dir + f);
   }
 }
+// 三家中性商店（競賽對照用）
+const shops = ["lake", "pine", "rose"];
+for (const shop of shops) {
+  const dir = "examples/shops/" + shop + "/";
+  for (const f of ["agent-manifest.json", "shop.network.json", "agent-facts.signed.json"]) {
+    try { files[dir + f] = await read(dir + f); } catch { /* unsigned */ }
+  }
+}
 for (const f of ["agent-manifest.json", "trust_hub.network.json", "agent-facts.signed.json"]) files[f] = await read(f);
 for (const body of Object.values(files)) JSON.parse(body);
 
