@@ -16,7 +16,7 @@ Use the full URL with a remote MCP client that supports unauthenticated Streamab
 |---|---|
 | `get_hub_overview` | 查版本、法典與七個隨版網址 / Scope and bundled URLs |
 | `check_demo_site` | 用相同引擎讀六個示範站副本之一 / Check a bundled example |
-| `compare_law_change` | 比較法典，最多 2,048 種組合，不會套用 / Compare only |
+| `compare_law_change` | 比較法典，最多 2048 種組合，不會套用 / Compare only |
 | `check_agent_site` | 只查隨版的本站與六個示範站的網路檔，其他網址一律 UNKNOWN / Packaged files only, no live fetch |
 | `check_order` | 核對店家、品項、幣別、數量、總額 / Compare with the supplied limits |
 | `check_partner_text` | 讀一段回話，未發現異常也無法證明內容屬實 / Check one reply |

@@ -31,6 +31,7 @@ export const 登記 = [
   ["hook/README.md", /（(\d+) 條，\d+ 種組合/, 規則數("hook/代理動作法典.txt")], ["hook/README.md", /條，(\d+) 種組合窮舉過/, 組合數("hook/代理動作法典.txt")],
   ["hook/README.md", /動手前\.mjs`（(\d+) 項/, 過數("tests/動手前.mjs")], ["hook/README.md", /Tested with (\d+) cases/, 過數("tests/動手前.mjs")],
   ["mcp/README.md", /mcp\.mjs`（(\d+) 項/, 過數("tests/mcp.mjs")], ["mcp/README.md", /五個工具：(\d+) 項全過/, 過數("tests/mcp.mjs")], ["mcp/README.md", /client \((\d+) tests\)/, 過數("tests/mcp.mjs")],
+  ["mcp/README.md", /最多 (\d+) 種組合/, () => Number(讀("worker/唯讀工具.js").match(/比法典\(input, law, 核, (\d+)\)/)?.[1])],
   ["代理網站法典.md", /代付\.mjs` (\d+) 條規矩/, 過數("tests/代付.mjs")], ["代理網站法典.md", /trust_gate\.test\.mjs` (\d+) 條/, 官方過數("tests/agent/trust_gate.test.mjs")],
   ["docs/資安事件註解.md", /內網\.mjs`：(\d+) 過/, 過數("tests/內網.mjs")], ["docs/資安事件註解.md", /陷阱\.mjs`：(\d+) 過/, 過數("tests/陷阱.mjs")],
   ["docs/devpost-submission.md", /missed 57 of (98) attacks/, "歷史：2026-12-25 封存考卷"], ["docs/devpost-submission.md", /all (286) sites/, "歷史：2026-12-23 全場健檢"],
