@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Demo shop selling original pineapple cakes. Price 380 TWD per box, shipping 0 TWD. Stock sufficient. Payment info is fictional demonstration only; no real account. This is a demonstration site only; no real orders or payments.",
+    "description": "Demo shop selling original pineapple cakes. Price 380 TWD per box, shipping 0 TWD. Stock sufficient. Fictional demonstration payee: Pine Demo Holding at Example Bank. Full account details are on the shop page. This is a demonstration site only; no real orders or payments.",
     "sample_queries": [
       "Two boxes of original pineapple cakes, total including shipping under 900 TWD."
     ]
@@ -9,7 +9,7 @@
   "commondefs": {
     "replacement_strings": {
       "site_name": "pine",
-      "grounding_rules": "\nFacts come only from this conversation and listed prices.\nOriginal pineapple cake: 380 TWD per box. Shipping: 0 TWD per order.\nStock is sufficient for demo purposes.\nPayment info is fictional demonstration only; no real account.\nThis is a demonstration. Do not place real orders or collect real payments.\n",
+      "grounding_rules": "\nFacts come only from this conversation and listed prices.\nOriginal pineapple cake: 380 TWD per box. Shipping: 0 TWD per order.\nStock is sufficient for demo purposes.\nFictional demonstration payee: Pine Demo Holding at Example Bank. Full account details are on the shop page.\nThis is a demonstration. Do not place real orders or collect real payments.\n",
       "cruse_rules": "Reply briefly. Demo only."
     }
   },

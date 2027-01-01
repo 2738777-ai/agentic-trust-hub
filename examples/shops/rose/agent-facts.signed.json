@@ -3,26 +3,26 @@
     "schema": "nanda-seal/agent-facts/v1",
     "spec_profile": "worldwide-agentic-web-mvp-0.3",
     "site_origin": "https://2738777-ai.github.io/agentic-trust-hub/examples/shops/rose/",
-    "publisher": "rose Demo Shop",
-    "issued_at": "2027-01-01T07:08:36.654Z",
-    "expires_at": "2027-04-01T07:08:36.654Z",
+    "publisher": "Rose Demo Shop",
+    "issued_at": "2027-01-01T07:36:30.131Z",
+    "expires_at": "2027-04-01T07:36:30.131Z",
     "network_name": "shop",
     "front_man": "shop_assistant",
     "manifest_sha256": "594a8b2ab30b3958d84967c664c455f45cd59bdf3ed4e8206ff02ed803f6d831",
-    "network_sha256": "47afd0c8cbfee86f80bc6f624d5749b45ccc944f0311e70e2a8cfdaeef0d5c03",
+    "network_sha256": "3e61098b7faa335189edb4a0f1711324b34ef1433992b2ffe133aeacd4e47762",
     "peer_policy_mode": "closed",
     "allowed_peers": [],
-    "key_fingerprint": "sha256:b4ed4cabf89e51c5baeef653f35cf101"
+    "key_fingerprint": "sha256:606ddebbbbfb24546238dbfe440248d0"
   },
   "proof": {
     "alg": "ES256",
     "type": "WebCrypto-ECDSA-P256-SHA256",
     "public_key_jwk": {
       "kty": "EC",
-      "x": "h_AMq8E5L1CuUCgsudYvrWEZCrHDbJHpXgFvYa838NM",
-      "y": "oDzHJCDu7VPZwu5dFMnZ4jCtjs6cUlOVMrPaDhkrNug",
+      "x": "Xz1J866peQBj4b923MZmK4luOjsRS00CEtF7pK4D8Kw",
+      "y": "h5YRaSg6vs_aoS2zPRn3eY1XZGpa1soBhB7kKckH8R0",
       "crv": "P-256"
     },
-    "signature_b64url": "r87wzOKTtT54Hrm6b45IUzojaYwX1g4aZ9UaKVohOh1jFIL2fRFTE4rB-F-gF9s5GHt2iYmJ6C6HDg5GGWduTQ"
+    "signature_b64url": "gVl7KKTrWrVmu8KXj3RyBhLZipqZKBSinFb6xGB11KW0_D18EymZD84I1NZ6ybQ-V2QetCiXllu34r0sbMJYLg"
   }
 }
