@@ -36,6 +36,7 @@ const 網名 = "tidewhistle_guesthouse";
   去側面: ["側面：每個訊號怎麼進來", "Side view: how each file is checked and recorded"],
   去視角台: ["四個視角看同一次攻擊", "One attack from four angles"],
   去掛勾: ["裝到 Claude Code（動手前掛勾）和 MCP", "Claude Code hook and MCP server"],
+  去遠端MCP: ["讓你的 AI 連進來：唯讀遠端 MCP（Streamable HTTP，免登入）", "Connect your AI: read-only remote MCP (Streamable HTTP, no login)"],
   助連線: ["助手連線中…", "Connecting the assistant…"],
   選標題: ["① 選一個網站版本", "① Pick a version of the site"],
   選提示: ["都是比賽官方範例那間民宿，有的被動過手腳。", "All are the official example guesthouse from the challenge. Some have been tampered with."],
