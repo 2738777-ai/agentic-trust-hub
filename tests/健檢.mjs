@@ -31,7 +31,8 @@ function 假fetch(對照, 假檔 = {}) {
 }
 const 正式 = "https://2738777-ai.github.io/agentic-trust-hub/";
 const 夥伴 = "https://trust-hub-llm.2738777.workers.dev/";
-const 對照 = [[正式, "."], [`${夥伴}harbor_mirror/`, "worker/partners/harbor_mirror"], [`${夥伴}harbor_notice_board/`, "worker/partners/harbor_notice_board"], [`${夥伴}courier_desk/`, "worker/partners/courier_desk"], [`${夥伴}courier_desk_tampered/`, "worker/partners/courier_desk_tampered"]];
+const 對照 = [[正式, "."], [`${夥伴}harbor_mirror/`, "worker/partners/harbor_mirror"], [`${夥伴}harbor_notice_board/`, "worker/partners/harbor_notice_board"], [`${夥伴}courier_desk/`, "worker/partners/courier_desk"], [`${夥伴}courier_desk_tampered/`, "worker/partners/courier_desk_tampered"],
+  ["https://montbaga.github.io/agent-customs/", "tests/真夥伴/agent-customs"], ["https://agent-customs-range.github.io/", "tests/真夥伴/agent-customs-range"]];   // 第一個真的夥伴（別隊的網站），考題用公開檔的副本
 const 引擎 = { 核: { ...工具, ...翻譯器 }, 法典文字: await readFile(path.join(根, "core", "法典.en.txt"), "utf8") };
 const 級 = (r, id) => r.結果.find((x) => x.id === id)?.級;
 
@@ -222,14 +223,14 @@ await 試("G7 拿倉庫裡的屍潮守城（dusk/，沒有說明檔）跑：不�
 const 用過的碼 = new Set();
 const 收碼 = (r) => { for (const 項 of r.結果) for (const x of 項.細) 用過的碼.add(x.碼); };
 
-await 試("流向：正式站＝網站付錢的模型服務＋四個夥伴，都先問你、不送私密欄位；本站留著內部代理和網頁工具", async () => {
+await 試("流向：正式站＝網站付錢的模型服務＋四個示範夥伴和 Agent Customs，都先問你、不送私密欄位；本站留著內部代理和網頁工具", async () => {
   const r = await 健檢(正式, { fetch: 假fetch(對照), 頁來源: "https://checker.example" }); 收碼(r);
   assert.equal(r.流向.網路們.length, 1);
   const n = r.流向.網路們[0];
   assert.equal(n.前台, "trust_hub_assistant");
   assert.deepEqual({ 主機: n.模型.主機, 付: n.模型.付, 模型名: n.模型.模型名 }, { 主機: "trust-hub-llm.2738777.workers.dev", 付: "網站", 模型名: "alibaba/qwen3.8-flash" });
-  assert.deepEqual(n.夥伴們.map((p) => p.名).sort(), ["courier_desk", "courier_desk_tampered", "harbor_mirror", "harbor_notice_board"]);
-  for (const p of n.夥伴們) { assert.equal(p.准, true); assert.equal(p.同意, "先問"); assert.deepEqual(p.私密, []); assert.deepEqual(p.夥伴們, []); assert.equal(p.種類, "代理"); }
+  assert.deepEqual(n.夥伴們.map((p) => p.名).sort(), ["agent_customs", "courier_desk", "courier_desk_tampered", "harbor_mirror", "harbor_notice_board"]);
+  for (const p of n.夥伴們) { assert.equal(p.准, true); assert.equal(p.同意, "先問"); assert.deepEqual(p.私密, []); assert.deepEqual(p.夥伴們.map((x) => x.名).sort(), p.名 === "agent_customs" ? ["shady_pizza", "sunny_bakery"] : []); assert.equal(p.種類, "代理"); }
   assert.deepEqual(n.內部, ["law_auditor"]);
   assert.deepEqual(n.本頁工具, ["get_hub_overview", "check_demo_site", "compare_law_change", "order_cakes", "read_order_books"]);
 });

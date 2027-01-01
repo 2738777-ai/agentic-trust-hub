@@ -64,9 +64,9 @@ test("T1：雙代理網路通過官方驗證，前台會叫內部代理 law_audi
   assert.equal(載.network.findFrontMan(), "trust_hub_assistant");
   assert.equal(載.config.tools.length, 2);
   assert.equal(載.config.tools[0].tools[0], "law_auditor");
-  // T4：另外四個工具是第二個網域上的夥伴網路，而且都在 allowed_peers 裡
+  // T4：另外五個工具是別的網域上的夥伴網路（四個示範夥伴，一個是別隊真的網站 Agent Customs），而且都在 allowed_peers 裡
   const 夥伴 = 載.config.tools[0].tools.slice(1);
-  assert.equal(夥伴.length, 4);
+  assert.equal(夥伴.length, 5);
   for (const u of 夥伴) {
     assert.notEqual(new URL(u).origin, "https://2738777-ai.github.io");
     assert.ok(載.manifest.allowed_peers.includes(new URL(u).origin), u);

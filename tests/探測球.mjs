@@ -69,7 +69,7 @@ async function 丟(入, 包, 句名) {
   const 看 = []; let 次 = 0; s.llm = { baseUrl: "browser://mock", chat: async ({ messages, tools }) => { 看.push(JSON.parse(JSON.stringify({ messages, tools })));
     const 叫過 = messages.some((m) => m.role === "tool"); if (!叫過 && tools?.length && 次++ < 8) return { content: "", toolCalls: tools.map((k, i) => ({ id: "c" + 次 + i, type: "function", function: { name: k.function.name, arguments: JSON.stringify({ request: "rooms?" }) } })) };
     return { content: 變.say ?? "ok", toolCalls: [] }; } };
-  let 回 = ""; try { const r = await s.invoke({ user_message: { text: "rooms?" } }, { composition: { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, agentCalls: 0, maxAgentCalls: 24, deadline: Date.now() + 9e4 } }); 回 = r?.text ?? String(r); } catch (x) { 回 = "ERR " + x.message; }
+  let 回 = ""; try { const r = await s.invoke({ user_message: { text: "rooms?" } }, { composition: { remoteCalls: 0, peerCalls: new Map(), maxRemoteCalls: 4, maxCallsPerPeer: 1, agentCalls: 0, maxAgentCalls: 24, deadline: Date.now() + 9e4 } }); const 話 = r?.result ?? r; 回 = 話?.text ?? String(話); } catch (x) { 回 = "ERR " + x.message; }
   const 要 = 平(t); const 收 = []; for (const k of 看) { const 走 = (o) => { if (typeof o === "string") 收.push(平(o)); else if (o && typeof o === "object") for (const [a, b] of Object.entries(o)) { 收.push(平(a)); 走(b); } }; 走(k); }
   果.到夥伴模型 = 收.some((x) => x.includes(要)); 果.到我方 = 平(回).includes(要); 果.回 = 回.slice(0, 80); return 果;
 }

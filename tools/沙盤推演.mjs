@@ -92,7 +92,7 @@ const 代付收到 = [];
 const 代付服務 = http.createServer(async (req, res) => {
   let b = ""; for await (const c of req) b += c;
   代付收到.push({ 授權: req.headers.authorization ?? null });
-  const r = await 代付.default.fetch(new Request(`http://127.0.0.1:${代付埠}${req.url}`, { method: req.method, headers: req.headers, body: ["GET", "OPTIONS"].includes(req.method) ? undefined : b }), 環境, {});
+  const r = await 代付.default.fetch(new Request(`http://127.0.0.1:${代付埠}${req.url}`, { method: req.method, headers: { ...req.headers, "CF-Connecting-IP": "203.0.113.7" }, body: ["GET", "OPTIONS"].includes(req.method) ? undefined : b }), 環境, {});
   res.writeHead(r.status, Object.fromEntries(r.headers));
   if (r.body) for await (const c of r.body) res.write(c);
   res.end();

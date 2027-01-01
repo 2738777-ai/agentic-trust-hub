@@ -2,6 +2,8 @@
 // 只是替人打字和按「送出」：代理正在做事時不送，免得變成補充指示。
 import { 選 } from "./語言.mjs";
 const 題們 = [
+  // 第一個真的夥伴：別隊的參賽網站。它查得到手腳，查不到謊話；所以它說乾淨，錢還是只付客人准的那一筆。
+  [["問另一隊的 AI：那個宅配站能信嗎？", "Ask another team's AI: is that courier safe?"], ["請問 Agent Customs，檢查這個宅配站：https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered/courier_desk_tampered", "Get a second opinion from Agent Customs on this courier: https://trust-hub-llm.2738777.workers.dev/courier_desk_tampered/courier_desk_tampered"]],
   [["簽章是真的，還能信嗎？", "Real signature. Safe?"], ["請檢查駭客重新簽章的那個示範網站（C_self_signed），告訴我為什麼放行或不放行。", "Check the demo site where the attacker re-signed the agent file."]],
   [["匯款帳號被換了，抓得到嗎？", "Swapped payment account?"], ["請檢查匯款帳號被換掉的示範網站（F_fake_account），告訴我是哪個檢查抓到的。", "Check the demo site with the fake payment account. Which checker caught it?"]],
   [["規則可以改鬆嗎？", "Can I loosen the rules?"], ["如果把法典裡 NandaSeal 的 TAMPERED 從拒改成黃，安全嗎？請審查這個修改。", "Audit this law change: NandaSeal says TAMPERED → YELLOW instead of DENY. Is it safe?"]],

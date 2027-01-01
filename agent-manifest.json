@@ -37,13 +37,14 @@
     }
   },
   "allowed_peers": [
-    "https://trust-hub-llm.2738777.workers.dev"
+    "https://trust-hub-llm.2738777.workers.dev",
+    "https://montbaga.github.io"
   ],
   "peer_policy": {
     "mode": "closed",
     "consent": "ask_visitor",
     "deny_origins": [],
-    "note": "Calls only its four demo partner networks on the second origin, after the visitor agrees on a card and the socket checks the partner (trust-gate.js)."
+    "note": "Calls its four demo partner networks on the second origin, and Agent Customs, another team's live site, for a second opinion. Each call needs the visitor's agreement on a card and the socket's own check of the partner first (trust-gate.js)."
   },
   "demo_partners": [
     {
