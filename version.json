@@ -1,6 +1,6 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "f361ad4157fa",
+ "總指紋": "a40be9da146c",
  "檔案": {
   "index.html": "39338b49ad0ac89f3670bfae874d59bd5634f8d74ad4701e2e4a7bd3b8e71931",
   "site.js": "9f6d723b28af9a65d6cdf3533b070faec4258045b29007bdd2225f261a664863",
@@ -31,7 +31,7 @@
   "trust_hub.network.json": "4be559c6f0abd4e48e3feda76eaaf958f26f934643eb851b6b295fbdc598a545",
   "bridge/agent-manifest.json": "ee2f08d5e1630672ab37d510b255a3192d399fad2b9b749c8ea3b831b04068de",
   "bridge/bridge-actions.js": "ec173f90351810a868505f0b1f928bb06299400706b16b6d7f703170c88fc121",
-  "bridge/shared-read.js": "26d1e138678fead33fce7c5ab22a7aa43427162a7e6143c9e2cd268e8c13dc3c",
+  "bridge/shared-read.js": "7dd3cbdb5f0afba116463cdd13d3ae717fda1681016103a8f1909551770213b7",
   "bridge/action-bridge.html": "eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3",
   "core/健檢.mjs": "5395e1eae24e11cd5bc49e736af8eb1f980f54eacec4d55a4ce80c88349d0f4a",
   "worker/配單試算.js": "d5b31a68072a98695ac9981e3bfe3e806f4814ad6871dead4bed61ef67029d41",

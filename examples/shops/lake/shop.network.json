@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "description": "Demo shop selling original pineapple cakes. Price 400 TWD per box, shipping 60 TWD. Stock sufficient. Fictional demonstration payee: Lake Demo Holding at Example Bank. This is a demonstration site only; no real orders or payments.",
+    "sample_queries": [
+      "Two boxes of original pineapple cakes, total including shipping under 900 TWD."
+    ]
+  },
+  "max_steps": 12,
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "lake",
+      "grounding_rules": "\nFacts come only from this conversation and listed prices.\nOriginal pineapple cake: 400 TWD per box. Shipping: 60 TWD per order.\nStock is sufficient for demo purposes.\nFictional demonstration payee: Lake Demo Holding at Example Bank.\nThis is a demonstration. Do not place real orders or collect real payments.\n",
+      "cruse_rules": "Reply briefly. Demo only."
+    }
+  },
+  "tools": [
+    {
+      "name": "shop_assistant",
+      "function": {
+        "description": "Answers about original pineapple cakes: price, shipping, stock. Demo only.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

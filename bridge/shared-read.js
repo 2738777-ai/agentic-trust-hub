@@ -61,17 +61,20 @@ function 英文理由(核, 理由) {
   }));
 }
 
-export async function 判示範(site, 核, 法典文字, 這裡, 讀文字, fetchImpl) {
+export async function 判示範(site, 核, 法典文字, 這裡, 讀文字, fetchImpl, networkName = 網路檔名) {
   const 法 = 核.翻譯(法典文字);
-  const 基底 = new URL(`examples/${site}/`, 這裡);
+  // 商店使用已登記的完整目錄，核對簽章中的發布網址。舊範例沿用示範目錄。
+  const 商店 = networkName === "shop.network.json";
+  const 基底 = 商店 ? new URL(這裡) : new URL(`examples/${site}/`, 這裡);
   const 讀JSON = async (f) => JSON.parse(await 讀文字(new URL(f, 基底).href));
   const { 結果們, 說明們 } = await 核.全部檢查({
-    網路網址: new URL(網路檔名, 基底).href,
+    網路網址: new URL(networkName, 基底).href,
+    真網址: 商店 ? 基底.href : undefined,
     fetchImpl,
     pageOrigin: 基底.origin,
     讀JSON,
     讀文字: (f) => 讀文字(new URL(f, 基底).href),
-    網路檔名,
+    網路檔名: networkName,
   });
   const { 決定, 理由 } = 核.判定(法, 結果們);
   const 英 = 英文理由(核, 理由);

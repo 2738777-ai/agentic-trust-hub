@@ -12,7 +12,7 @@ const 根 = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), �
 const 跑過的 = new Map();
 const 跑 = (檔, 參 = []) => { if (!跑過的.has(檔)) 跑過的.set(檔, new Promise((好) => execFile(process.execPath, [...參, path.join(根, 檔)], { maxBuffer: 1e8, timeout: 180_000 }, (_e, o, 錯字) => { if (/Cannot find package/.test(錯字)) { console.log(沒裝的話); process.exit(2); } 好(o); }))); return 跑過的.get(檔); };
 const 過數 = (檔) => async () => Number((await 跑(檔)).match(/(\d+)\s*過、0\s*錯/)?.[1] ?? NaN);              // 有錯就算不出來 → 失敗
-const 官方過數 = (檔) => async () => { const o = await 跑(檔, ["--test"]); return /# fail 0\b/.test(o) ? Number(o.match(/# pass (\d+)/)?.[1]) : NaN; };
+const 官方過數 = (檔) => async () => { const o = await 跑(檔, ["--test", "--test-reporter=tap"]); return /# fail 0\b/.test(o) ? Number(o.match(/# pass (\d+)/)?.[1]) : NaN; };
 const 三家 = (哪) => async () => Number((await 跑("tests/三家驗收.mjs", ["--no-warnings"])).match({ 題: /(\d+) 題/, 一樣: /，一樣 (\d+)/, 不一樣: /不一樣 (\d+)/ }[哪])?.[1] ?? NaN);
 const 規則數 = (檔) => () => 窮舉檢查(翻譯(讀(檔))).規則數, 組合數 = (檔) => () => { const r = 窮舉檢查(翻譯(讀(檔))); return r.違反.length ? NaN : r.組合數; };
 

@@ -36,6 +36,16 @@ try {
   const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "遠端唯讀.mjs")], { encoding: "utf8" });
   驗(true, o.trim().split("\n").pop());
 } catch (e) { 驗(false, "遠端唯讀驗收失敗 " + (e.stderr || e.message)); }
+// 三家商店：判定必須由既有引擎產生，不得寫死
+try {
+  const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家商店引擎.mjs")], { encoding: "utf8" });
+  驗(true, o.trim().split("\n").pop());
+} catch (e) { 驗(false, "三家商店引擎：" + (String(e.stdout) + String(e.stderr)).split("\n").filter(x => x.includes("失敗") || x.includes("Assertion")).join("；")); }
+// 三家商店：核對網頁與代理資料的虛構戶名和銀行
+try {
+  const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家商店收款一致.mjs")], { encoding: "utf8" });
+  驗(true, o.trim().split("\n").pop());
+} catch (e) { 驗(false, "三家商店收款一致：" + (String(e.stdout) + String(e.stderr)).split("\n").filter(x => x.includes("失敗") || x.includes("Assertion")).join("；")); }
 // 配單試算與共用 HTTP 入口（tests/配單.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "配單.mjs")], { encoding: "utf8" }); 驗(true, o.trim().split("\n").pop()); } catch (e) { 驗(false, "配單試算：" + String(e.stdout || e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
 // 三家 AI 出的驗收題：先寫答案，再跟程式比（tests/三家驗收.mjs）

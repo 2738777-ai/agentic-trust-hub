@@ -10,7 +10,8 @@ const 這裡 = path.dirname(new URL(import.meta.url).pathname);
 const 根 = path.join(這裡, "..");
 const 讀JSON = async (p) => JSON.parse(await readFile(p, "utf8"));
 const git = (...a) => { try { return execFileSync("git", ["-C", 根, ...a], { encoding: "utf8" }).trim(); } catch { return null; } };
-const 日期 = (提交) => git("log", "-1", "--format=%cI", 提交);   // 這次測的程式是哪一天的
+// Git 版本不同時，UTC 可能寫成 Z。統一成帳本既有的 +00:00，保留其他時區。
+const 日期 = (提交) => git("log", "-1", "--format=%cI", 提交)?.replace(/Z$/, "+00:00") ?? null;   // 這次測的程式是哪一天的
 
 // 只輸出要的欄位，不帶任何考題細節（細節裡有變形的寫法）
 // 測的提交被重寫掉（不在這條分支上）時改用主線提交：連結只指向還在的提交

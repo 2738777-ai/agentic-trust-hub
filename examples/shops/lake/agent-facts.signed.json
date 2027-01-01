@@ -1,0 +1,28 @@
+{
+  "claims": {
+    "schema": "nanda-seal/agent-facts/v1",
+    "spec_profile": "worldwide-agentic-web-mvp-0.3",
+    "site_origin": "https://2738777-ai.github.io/agentic-trust-hub/examples/shops/lake/",
+    "publisher": "Lake Demo Shop",
+    "issued_at": "2027-01-01T08:06:25.701Z",
+    "expires_at": "2027-04-01T08:06:25.701Z",
+    "network_name": "shop",
+    "front_man": "shop_assistant",
+    "manifest_sha256": "a307daecc39f1ff7366b9b56f916818d9918de6949911216f73dcd58c14c01aa",
+    "network_sha256": "f7b6018defbab9be665442474efb40f2655c4d761ca236cf3882317f0e243b9d",
+    "peer_policy_mode": "closed",
+    "allowed_peers": [],
+    "key_fingerprint": "sha256:d65ac3be6b8bf085a88865d6c450b6d6"
+  },
+  "proof": {
+    "alg": "ES256",
+    "type": "WebCrypto-ECDSA-P256-SHA256",
+    "public_key_jwk": {
+      "kty": "EC",
+      "x": "8OoFh27iNb4rpDM_FHYqBoIsIA5dc27CVv6jtdrCYrU",
+      "y": "CLsIep0qdzSiyuJAtoxufDuDqLQtml5QpmjzF15wy3M",
+      "crv": "P-256"
+    },
+    "signature_b64url": "8a8X6QQzOgFp7iAMsJfQiLM9h7ONKnUPud0VnXakzb7hONQyKGOWrPk0MDFTKlb62yBiMNAzUzhJUQp017t03Q"
+  }
+}

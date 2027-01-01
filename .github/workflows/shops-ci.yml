@@ -1,0 +1,41 @@
+name: 商店回歸驗收
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'examples/shops/**'
+      - 'tools/產生三家商店.mjs'
+      - 'tests/三家商店*.mjs'
+      - '.github/workflows/shops-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 先核對歷次成績單，若不一致則列出差異
+        run: |
+          if ! node claims/scorecard.mjs --check; then
+            temp="$(mktemp -d ./.scorecard-XXXXXX)"
+            cp -R claims "$temp/"
+            mkdir "$temp/web"
+            node "$temp/claims/scorecard.mjs"
+            diff -u web/成績單.json "$temp/web/成績單.json"
+            exit 1
+          fi
+      - run: npm ci --no-audit --no-fund
+      - name: 檢查隨版資料、手機連線與整套測試
+        run: |
+          CHROME_PATH="$(command -v google-chrome)"
+          export CHROME_PATH
+          node tools/產生遠端資料.mjs --check
+          node tests/遠端唯讀.mjs --phone
+          node tests/全部.mjs
