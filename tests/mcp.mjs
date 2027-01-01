@@ -10,7 +10,9 @@ let 過 = 0, 錯 = 0;
 const 驗 = (條件, 說) => { 條件 ? 過++ : 錯++; console.log(`${條件 ? "✓" : "✗"} ${說}`); };
 
 const 客 = new Client({ name: "測試代理", version: "0.0.1" });
-await 客.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(根, "mcp", "伺服器.mjs")], stderr: "ignore" }));
+await 客.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(根, "mcp", "伺服器.mjs")],
+  env: process.env.CHROME_PATH ? { CHROME_PATH: process.env.CHROME_PATH } : undefined,
+  stderr: "ignore" }));
 const 呼 = async (名, 參數) => { const r = await 客.callTool({ name: 名, arguments: 參數 }); return { ...r.structuredContent, 錯: r.isError, 字: r.content?.[0]?.text ?? "" }; };
 
 const 工具們 = (await 客.listTools()).tools;

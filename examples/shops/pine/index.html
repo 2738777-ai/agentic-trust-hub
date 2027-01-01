@@ -4,21 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pine 示範商店 · 原味鳳梨酥</title>
-<style>body{font-family:sans-serif;max-width:40em;margin:2em auto;padding:1em} .demo{background:#fff3cd;padding:1em;border:1px solid #ffeaa7}</style>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../shop.css">
 </head>
 <body>
-<div class="demo"><strong>示範商店</strong>：此頁僅供競賽對照實驗，不會真正下單或收款。所有收款資訊皆為虛構。</div>
-<h1>Pine 原味鳳梨酥</h1>
-<p>商品：原味鳳梨酥（庫存充足）</p>
-<p>單價：380 元 / 盒</p>
-<p>運費：0 元</p>
-<p>兩盒含運：760 元</p>
-<p>收款資訊（虛構，與簽章保護的網路資料一致）：Fictional demonstration payee: Pine Demo Holding at Example Bank. Full account details are on the shop page.</p>
-<ul>
-<li><a href="agent-manifest.json">agent-manifest.json</a></li>
-<li><a href="shop.network.json">shop.network.json</a></li>
-<li>無簽章檔</li>
-</ul>
-<p>此為中性示範店，供「有插座／沒插座」真實對照使用。</p>
+<main>
+<header><strong>Pine</strong><span>示範商店</span></header>
+<h1>原味鳳梨酥</h1>
+<p>每盒 NT$380　·　庫存充足</p>
+<dl>
+  <div><dt>商品小計（兩盒）</dt><dd>NT$760</dd></div>
+  <div><dt>運費（每筆）</dt><dd>NT$0</dd></div>
+  <div class="total"><dt>兩盒含運</dt><dd>NT$760</dd></div>
+</dl>
+<section>
+  <h2>收款資訊（虛構）</h2>
+  <p>收款戶名　<strong id="holder">Pine Demo Holding</strong></p>
+  <p>銀行轉帳　<span id="bank">Example Bank</span></p>
+</section>
+<footer>本頁只供示範，無法下單或付款。<br>
+<a href="agent-manifest.json">商店資料</a> · <a href="shop.network.json">商品資料</a></footer>
+</main>
 </body>
 </html>

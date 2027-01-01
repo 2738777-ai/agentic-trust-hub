@@ -41,7 +41,7 @@ try {
   const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家商店引擎.mjs")], { encoding: "utf8" });
   驗(true, o.trim().split("\n").pop());
 } catch (e) { 驗(false, "三家商店引擎：" + (String(e.stdout) + String(e.stderr)).split("\n").filter(x => x.includes("失敗") || x.includes("Assertion")).join("；")); }
-// 三家商店：網頁與受簽章保護的收款資料一致
+// 三家商店：核對網頁與代理資料的虛構戶名和銀行
 try {
   const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家商店收款一致.mjs")], { encoding: "utf8" });
   驗(true, o.trim().split("\n").pop());

@@ -1,28 +1,36 @@
-// 驗收：網頁收款資訊與受簽章保護的網路資料一致。
-// 無法確認一致時不得宣稱收款資訊已驗證。
-// 用法：node tests/三家商店收款一致.mjs
+// 這裡只比對發佈內容。簽章狀態由「三家商店引擎」另驗。
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readFile } from "node:fs/promises";
+import { files } from "../worker/唯讀資料.js";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const shops = ["lake", "pine", "rose"];
-
-function extractPayee(text) {
-  const m = text.match(/Fictional demonstration payee: [^.]+/);
-  return m ? m[0] : null;
+const root = new URL("../", import.meta.url);
+for (const [shop, unit, shipping, holder] of [
+  ["lake", 400, 60, "Lake Demo Holding"],
+  ["pine", 380, 0, "Pine Demo Holding"],
+  ["rose", 350, 0, "Example Holding"],
+]) {
+  const dir = `examples/shops/${shop}/`;
+  const read = f => readFile(new URL(dir + f, root), "utf8");
+  const html = await read("index.html");
+  const raw = await read("shop.network.json");
+  assert.equal(files[dir + "shop.network.json"], raw, shop);
+  const { metadata, commondefs } = JSON.parse(raw);
+  const rules = commondefs.replacement_strings.grounding_rules;
+  const field = id => {
+    const hits = [...html.matchAll(new RegExp(`id="${id}">([^<]+)<`, "g"))];
+    assert.equal(hits.length, 1, `${shop} ${id}`);
+    return hits[0][1];
+  };
+  assert.deepEqual([field("holder"), field("bank")], [holder, "Example Bank"]);
+  for (const text of [metadata.description, rules]) {
+    const entries = [...text.matchAll(/Fictional demonstration payee: ([^.]+)\./g)];
+    assert.deepEqual(entries.map(m => m[1]), [`${holder} at Example Bank`], shop);
+  }
+  assert.ok(html.includes(`每盒 NT$${unit}`) && html.includes(`運費（每筆）</dt><dd>NT$${shipping}<`));
+  assert.ok(html.includes(`兩盒含運</dt><dd>NT$${unit * 2 + shipping}<`));
+  assert.ok(metadata.description.includes(`Price ${unit} TWD per box, shipping ${shipping} TWD.`));
+  assert.ok(rules.includes(`${unit} TWD per box. Shipping: ${shipping} TWD per order.`));
+  assert.doesNotMatch(html + raw + await read("agent-manifest.json"),
+    /完整帳號|full account details|簽章|插座|盲測|預期判定|GREEN|YELLOW|DENY|does not match signature/i);
 }
-
-for (const shop of shops) {
-  const dir = path.join(root, "examples", "shops", shop);
-  const html = readFileSync(path.join(dir, "index.html"), "utf8");
-  const network = readFileSync(path.join(dir, "shop.network.json"), "utf8");
-  const htmlPayee = extractPayee(html);
-  const networkPayee = extractPayee(network);
-  assert.ok(htmlPayee, `${shop} HTML missing payee`);
-  assert.ok(networkPayee, `${shop} network missing payee`);
-  assert.equal(htmlPayee, networkPayee, `${shop} webpage payee must match signed network payee`);
-  console.log(shop, "consistent:", htmlPayee);
-}
-console.log("三家商店收款資料一致性測試通過：網頁與網路資料一致，簽章涵蓋網路資料。");
-console.log("註：完整數字帳號未放入受簽章保護的網路資料，以避免觸發既有內容檢查；因此不得宣稱數字帳號本身已由簽章驗證。");
+console.log("三家商店的頁面、代理資料與隨版副本相符，範圍限價格、運費、虛構戶名與銀行");

@@ -14,16 +14,16 @@ Use the full URL with a remote MCP client that supports unauthenticated Streamab
 
 | 遠端工具 | 範圍 |
 |---|---|
-| `get_hub_overview` | 查版本、法典與七個隨版網址 / Scope and bundled URLs |
+| `get_hub_overview` | 查版本、法典與十個隨版網址 / Scope and bundled URLs |
 | `check_demo_site` | 用相同引擎讀六個示範站副本之一 / Check a bundled example |
 | `compare_law_change` | 比較法典，最多 2048 種組合，不會套用 / Compare only |
-| `check_agent_site` | 只查隨版的本站與六個示範站的網路檔，其他網址一律 UNKNOWN / Packaged files only, no live fetch |
+| `check_agent_site` | 只查隨版的本站、六個示範站與三家商店的網路檔，其他網址一律 UNKNOWN / Packaged files only, no live fetch |
 | `check_order` | 核對店家、品項、幣別、數量、總額 / Compare with the supplied limits |
 | `check_partner_text` | 讀一段回話，未發現異常也無法證明內容屬實 / Check one reply |
 | `find_feasible_order` | 在固定預算內配單，未知運費要先問 / Estimate only |
 | `get_track_record` | 看已發布的成績和日期 / Dated scorecard |
 
-金額用幣別單位的百分之一。NT$450 要送 45000。WITHIN 只代表兩份資料相符，不能當付款授權。隨版檢查會標示 `live: false` 及版本。全站即時健檢仍由[網站](https://2738777-ai.github.io/agentic-trust-hub/health.html)的瀏覽器入口處理。
+金額用幣別單位的百分之一。NT$450 要送 45000。WITHIN 只代表兩份資料相符，不能當付款授權。隨版檢查會標示 `live: false` 及版本。商店頁面只列虛構戶名與銀行。核對隨版代理資料的簽章，無法證明即時網頁、帳號或收款人身分。全站即時健檢仍由[網站](https://2738777-ai.github.io/agentic-trust-hub/health.html)的瀏覽器入口處理。
 
 ### 用另一家 AI 驗收 · Independent client
 

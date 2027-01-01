@@ -1,0 +1,28 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: #302b21;
+  background: #f6f2e9;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+main {
+  width: min(100%, 30rem);
+  margin: clamp(0px, 5vh, 4rem) auto;
+  background: #fffdf8;
+  border-top: 5px solid #885226;
+  padding: clamp(1.15rem, 6vw, 2rem);
+}
+header, dl div { display: flex; justify-content: space-between; align-items: baseline }
+header { color: #78411d; border-bottom: 1px solid #ded3bd; padding-bottom: .7rem }
+header strong { font: bold 1.8rem Georgia, serif }
+h1 { margin: 1.25rem 0 .25rem; font-size: 1.8rem; letter-spacing: .06em }
+p, dd { margin: 0 }
+dl { font-variant-numeric: tabular-nums; margin: 1.25rem 0 }
+dl div { padding: .35rem 0 }
+.total { margin-top: .45rem; border-top: 1px dashed #b9a78b; font-weight: 700 }
+.total dd { font-size: 1.8rem; color: #78411d }
+section { padding: 1rem; background: #f6f2e9; overflow-wrap: anywhere }
+h2 { font-size: .9rem; color: #67563e; margin: 0 0 .4rem }
+footer { margin-top: 1.25rem; color: #665a48; font-size: .9rem }
+a { display: inline-block; padding-block: .6rem; color: #78411d; text-underline-offset: .2em }
+@media (max-width: 30rem) { main { margin: 0 auto } }

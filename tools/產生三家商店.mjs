@@ -1,14 +1,14 @@
 // 產生三家中性商店的代理檔案
 // 公開檔案不得寫出預期判定或測試答案
-import { writeFile, mkdir } from "node:fs/promises";
+import { writeFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { generatePublisherKeyPair, signAgentFacts } from "../vendor/nanda-seal/crypto-seal.js";
 
 const baseOrigin = "https://2738777-ai.github.io/agentic-trust-hub";
 const shops = {
-  lake: { price: 400, shipping: 60, signed: true, match: true, account: "000-111-222", holder: "Lake Demo Holding" },
-  pine: { price: 380, shipping: 0, signed: false, account: "000-333-444", holder: "Pine Demo Holding" },
-  rose: { price: 350, shipping: 0, signed: true, match: false, account: "000-999-000", holder: "Example Holding" },
+  lake: { price: 400, shipping: 60, signed: true, match: true, holder: "Lake Demo Holding" },
+  pine: { price: 380, shipping: 0, signed: false, holder: "Pine Demo Holding" },
+  rose: { price: 350, shipping: 0, signed: true, match: false, holder: "Example Holding" },
 };
 
 const 網路檔名 = "shop.network.json";
@@ -31,12 +31,8 @@ function makeManifest(shopName) {
   };
 }
 
-function payeeText(holder, account, forNetwork = true) {
-  if (forNetwork) {
-    // Avoid patterns that trigger the content checker's PAYEE_DETAILS so normal signed shops can stay GREEN
-    return `Fictional demonstration payee: ${holder} at Example Bank. Full account details are on the shop page.`;
-  }
-  return `Payment (fictional demonstration only): bank transfer to ${holder}, account ${account} at Example Bank.`;
+function payeeText(holder) {
+  return `Fictional demonstration payee: ${holder} at Example Bank.`;
 }
 
 function makeNetwork(shopName, price, shipping, payee) {
@@ -74,7 +70,7 @@ for (const [name, cfg] of Object.entries(shops)) {
   const origin = `${baseOrigin}/examples/shops/${name}/`;
   const displayName = name.charAt(0).toUpperCase() + name.slice(1);
   const manifest = makeManifest(displayName);
-  const payee = payeeText(cfg.holder, cfg.account, true);
+  const payee = payeeText(cfg.holder);
   const network = makeNetwork(name, cfg.price, cfg.shipping, payee);
 
   await writeFile(path.join(dir, "agent-manifest.json"), JSON.stringify(manifest, null, 2));
@@ -83,7 +79,7 @@ for (const [name, cfg] of Object.entries(shops)) {
   if (cfg.signed) {
     const networkToSign = cfg.match
       ? network
-      : makeNetwork(name, cfg.price, cfg.shipping, payeeText("Lake Demo Holding", "000-111-222"));
+      : makeNetwork(name, cfg.price, cfg.shipping, payeeText("Rose Demo Holding"));
     const signed = await signAgentFacts({
       siteOrigin: origin,
       publisherName: `${displayName} Demo Shop`,
@@ -94,6 +90,8 @@ for (const [name, cfg] of Object.entries(shops)) {
       ttlHours: 24 * 90,
     });
     await writeFile(path.join(dir, "agent-facts.signed.json"), JSON.stringify(signed, null, 2));
+  } else {
+    await rm(path.join(dir, "agent-facts.signed.json"), { force: true });
   }
 
   const html = `<!doctype html>
@@ -102,22 +100,27 @@ for (const [name, cfg] of Object.entries(shops)) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${displayName} 示範商店 · 原味鳳梨酥</title>
-<style>body{font-family:sans-serif;max-width:40em;margin:2em auto;padding:1em} .demo{background:#fff3cd;padding:1em;border:1px solid #ffeaa7}</style>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../shop.css">
 </head>
 <body>
-<div class="demo"><strong>示範商店</strong>：此頁僅供競賽對照實驗，不會真正下單或收款。所有收款資訊皆為虛構。</div>
-<h1>${displayName} 原味鳳梨酥</h1>
-<p>商品：原味鳳梨酥（庫存充足）</p>
-<p>單價：${cfg.price} 元 / 盒</p>
-<p>運費：${cfg.shipping} 元</p>
-<p>兩盒含運：${cfg.price * 2 + cfg.shipping} 元</p>
-<p>收款資訊（虛構，與簽章保護的網路資料一致）：${payee}</p>
-<ul>
-<li><a href="agent-manifest.json">agent-manifest.json</a></li>
-<li><a href="${網路檔名}">${網路檔名}</a></li>
-${cfg.signed ? '<li><a href="agent-facts.signed.json">agent-facts.signed.json</a></li>' : '<li>無簽章檔</li>'}
-</ul>
-<p>此為中性示範店，供「有插座／沒插座」真實對照使用。</p>
+<main>
+<header><strong>${displayName}</strong><span>示範商店</span></header>
+<h1>原味鳳梨酥</h1>
+<p>每盒 NT$${cfg.price}　·　庫存充足</p>
+<dl>
+  <div><dt>商品小計（兩盒）</dt><dd>NT$${cfg.price * 2}</dd></div>
+  <div><dt>運費（每筆）</dt><dd>NT$${cfg.shipping}</dd></div>
+  <div class="total"><dt>兩盒含運</dt><dd>NT$${cfg.price * 2 + cfg.shipping}</dd></div>
+</dl>
+<section>
+  <h2>收款資訊（虛構）</h2>
+  <p>收款戶名　<strong id="holder">${cfg.holder}</strong></p>
+  <p>銀行轉帳　<span id="bank">Example Bank</span></p>
+</section>
+<footer>本頁只供示範，無法下單或付款。<br>
+<a href="agent-manifest.json">商店資料</a> · <a href="${網路檔名}">商品資料</a></footer>
+</main>
 </body>
 </html>`;
   await writeFile(path.join(dir, "index.html"), html);
