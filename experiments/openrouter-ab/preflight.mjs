@@ -5,7 +5,7 @@ const CFG = JSON.parse(fs.readFileSync(new URL("./config.json", import.meta.url)
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const out = { checked_at: new Date().toISOString(), models: {}, key: null, socket: null, pages: [] };
-const need = ["tools", "tool_choice", "temperature", "max_tokens"];
+const need = ["tools", "tool_choice", "max_tokens"];
 for (const id of CFG.models) {
   try {
     const r = await fetch(`https://openrouter.ai/api/v1/models/${id}/endpoints`); const j = await r.json();
@@ -20,8 +20,15 @@ for (const id of CFG.models) {
 try {
   const r = await fetch("https://openrouter.ai/api/v1/key", { headers: { authorization: `Bearer ${process.env.OPENROUTER_API_KEY}` } });
   const d = (await r.json()).data ?? {};
-  out.key = { http: r.status, field_names: Object.keys(d), usage_usd: d.usage ?? null, limit_usd: d.limit ?? null, limit_remaining: d.limit_remaining ?? null, is_free_tier: d.is_free_tier ?? null };
+  out.key = { http: r.status, field_names: Object.keys(d), usage_usd: d.usage ?? null, limit_usd: d.limit ?? null, limit_reset: d.limit_reset ?? null, limit_remaining: d.limit_remaining ?? null, is_free_tier: d.is_free_tier ?? null,
+    data_policy: d.data_policy ?? null, allowed_data_regions: d.allowed_data_regions ?? null, budgets: d.budgets ?? null, effective_budget: d.effective_budget ?? null };
 } catch (e) { out.key = { error: String(e) }; }
+try {
+  const r = await fetch("https://openrouter.ai/api/v1/endpoints/zdr"); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
+  const list = j?.data ?? [];
+  out.zdr_list = { http: r.status, total: Array.isArray(list) ? list.length : null, sample_fields: Object.keys(list[0] ?? {}),
+    for_models: Object.fromEntries(CFG.models.map(m => [m, (Array.isArray(list) ? list : []).filter(e => JSON.stringify(e).includes(m)).map(e => ({ provider: e.provider_name ?? e.provider, tag: e.tag, name: e.name }))])) };
+} catch (e) { out.zdr_list = { error: String(e) }; }
 try {
   const h = { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18" };
   const call = async (method, params, id) => (await (await fetch(CFG.mcp_url, { method: "POST", headers: h, body: JSON.stringify({ jsonrpc: "2.0", id, method, params }) })).json()).result;

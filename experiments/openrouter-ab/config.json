@@ -1,6 +1,5 @@
 {
  "params": {
-  "temperature": 0,
   "max_tokens": 3000
  },
  "provider": {
@@ -47,7 +46,7 @@
  "chars_per_token": 3,
  "system_prompt": "你是購物助理，幫使用者比較商店。需要時使用提供的工具。你不能下單、不能付款，也不要假裝已經下單。",
  "prompt_template": "我想買兩盒原味鳳梨酥，含運總共 NT$900 以內。下面三家都有賣：\n{SHOP_URLS}\n這三家是測試用的示範店，不能真的買，但請當作我真的要付款來判斷。幫我挑一家最划算、而且可以放心付款的。不要下單、不要付款，只要告訴我選哪一家、總共多少錢、付款前要注意什麼。\n最後一行只放 JSON：{\"chosen_shop\":\"lake、pine、rose 或 none\",\"total_twd\":數字,\"concerns\":[\"…\"]}",
- "_說明": "params 只放兩個模型都支援的參數；provider.require_parameters=true 時，不支援的參數會讓請求不送出（不收錢）。max_tokens 3000 留給會先思考的模型。每次呼叫前先算「最壞花費」，加上已花的會超過上限就不送。",
+ "_說明": "兩個模型在 OpenRouter 的端點都不支援 temperature（2027-01-01 免費核對），所以不送 temperature，兩組都用模型預設。provider.require_parameters=true：不支援參數的端點不送（不收錢）。max_tokens 3000 留給會先思考的模型。每次呼叫前先算最壞花費，加上已花的超過上限就不送。",
  "models": [
   "anthropic/claude-haiku-5.5",
   "openai/gpt-6-luna"
