@@ -61,7 +61,17 @@
     "network": "trust_hub",
     "front_man": "trust_hub_assistant",
     "available": false,
-    "reason": "This is a static bundle; a public MCP facade requires an application host. The socket's own MCP server runs locally from the repository (mcp/)."
+    "reason": "The trust_hub agent network runs in the visitor's browser, so it has no MCP facade. Universal Socket's separate read-only remote MCP server is listed in remote_mcp.",
+    "remote_mcp": {
+      "url": "https://trust-hub-llm.2738777.workers.dev/mcp",
+      "transport": "streamable-http",
+      "auth": "none",
+      "read_only": true,
+      "tools": 8,
+      "about": "Check an order against the customer's limit, estimate a feasible order, read a partner reply, compare law changes and check the bundled demo sites and sample shops. No login, orders, payments or writes.",
+      "connect_page": "https://trust-hub-llm.2738777.workers.dev/mcp",
+      "docs": "https://github.com/2738777-ai/agentic-trust-hub/tree/main/mcp"
+    }
   },
   "theme": {
     "primary": "#1f4e79"

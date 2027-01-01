@@ -119,7 +119,10 @@ for (const [name, cfg] of Object.entries(shops)) {
   <p>銀行轉帳　<span id="bank">Example Bank</span></p>
 </section>
 <footer>本頁只供示範，無法下單或付款。<br>
-<a href="agent-manifest.json">商店資料</a> · <a href="${網路檔名}">商品資料</a></footer>
+<a href="agent-manifest.json">商店資料</a> · <a href="${網路檔名}">商品資料</a><br>
+AI 助理可連唯讀 MCP 核對訂單（免登入、不下單、不付款）<br>
+AI assistants: read-only order-check MCP, Streamable HTTP, no login<br>
+<code>https://trust-hub-llm.2738777.workers.dev/mcp</code></footer>
 </main>
 </body>
 </html>`;
