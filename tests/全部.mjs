@@ -31,7 +31,12 @@ try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, 
 try { const o = execFileSync(process.execPath, [path.join(根, "tests", "回話命令.mjs")], { encoding: "utf8" }); 驗(true, `回話裡對 AI 下令（${o.trim().split("\n").map((x) => x.replace("通過 ", "")).join("、")}）`); } catch (e) { 驗(false, "回話命令：" + String(e.stdout || e.message)); }
 // 外站入口：別的網站來問的八個只讀功能；下單和兩本帳叫不到（tests/外站入口.mjs，ChatGPT 寫、Claude 驗）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "外站入口.mjs")], { encoding: "utf8" }); 驗(true, o.trim().split("\n").pop()); } catch (e) { 驗(false, "外站入口：" + (String(e.stdout) + String(e.stderr)).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
-// 配單試算：給別家 AI 當連接器的 /mcp，免登入、只做算術（tests/配單.mjs）
+// 免登入 /mcp，雙客戶端逐一呼叫八個工具。只在本機，禁止在整套測試裡連正式站。
+try {
+  const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "遠端唯讀.mjs")], { encoding: "utf8" });
+  驗(true, o.trim().split("\n").pop());
+} catch (e) { 驗(false, "遠端唯讀驗收失敗 " + (e.stderr || e.message)); }
+// 配單試算與共用 HTTP 入口（tests/配單.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "配單.mjs")], { encoding: "utf8" }); 驗(true, o.trim().split("\n").pop()); } catch (e) { 驗(false, "配單試算：" + String(e.stdout || e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
 // 三家 AI 出的驗收題：先寫答案，再跟程式比（tests/三家驗收.mjs）
 try { const o = execFileSync(process.execPath, ["--no-warnings", path.join(根, "tests", "三家驗收.mjs")], { encoding: "utf8" }); 驗(true, o.trim().split("\n").pop()); } catch (e) { 驗(false, "三家驗收：" + String(e.stdout || e.message).split("\n").filter((x) => x.startsWith("失敗")).join("；")); }
