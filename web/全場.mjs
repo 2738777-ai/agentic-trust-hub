@@ -8,8 +8,8 @@ import { 健檢法典 } from "../core/健檢法典.mjs";
   八條標: ["八條檢查，全場的結果", "The eight checks across the field"],
   版本說明: ["這次全場體檢（2026 年 12 月 23 日）用的是當天健康檢查的八條。現在的健康檢查頁有 14 條（插座的判定加 13 條），所以今天去檢查同一個網站，會多看到幾條。",
     "This run (23 Dec 2026) used the eight checks the health check had that day. The health-check page now runs 14 (the socket's decision plus 13 more), so a site checked there today shows more lines."],
-  結論: ["名單上的參賽網站，幾乎都沒有簽章。", "Almost no site on the contest list signs its files."],
-  副標: ["我們用健康檢查頁同一套程式，讀了主辦方名單上每個網站本來就公開的檔案。這是公開檔案的設定檢查，不是安全認證；只公布總數，不點名任何一個網站。", "We ran the same code as our health-check page over the files that each site on the organizers' list already publishes. It is a check of public settings, not a security certification. We publish totals only and name no site."],
+  結論: ["三週後再量一次，全場沒有變安全。", "Three weeks later, the field is no safer."],
+  副標: ["同一套 8 條檢查、同一部插座法典，讀主辦方名單上每個網站本來就公開的檔案。這是公開設定的檢查，不是安全認證；只公布總數，不點名任何一個網站。", "The same eight checks and the same socket law, run over the files each site on the organizers' list already publishes. A check of public settings, not a security certification. Totals only; no site is named."],
   常見標: ["最常見的三個問題，和一行修法", "The three most common problems, with a one-line fix"],
   我們標: ["同一把尺量我們自己", "The same ruler on our own site"],
   我們說: ["這裡可以點名，因為是我們自己的網站。兩個「值得知道」不是破口：模型服務和示範夥伴放在同一個來源，而全場體檢是從我們自己的來源去讀的。", "We can name this one: it is ours. The two \"worth knowing\" notes are not holes: our model service shares an origin with our demo partner, and the whole-field run read from our own origin."],
@@ -32,21 +32,37 @@ const n = s.可檢查, h = s.頭條, 拆 = s.攔下拆分;
 const 公布金鑰 = s.金鑰公布 === true;
 const 日期 = new Date(s.時間).toLocaleDateString(語 === "en" ? "en-US" : "zh-TW", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
-// 第一屏一句話
-$("結論").textContent = 選(
-  `名單上 ${n} 個參賽網站，只有 ${n - h.沒簽章} 個簽了章。插座會攔下 ${h.攔下} 個：${拆.有風險} 個是設計或指令有風險，${拆.讀不懂} 個是插座目前讀不懂（不是英文，或格式不合）。`,
-  `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files. The socket would stop ${h.攔下}: ${拆.有風險} for a risky design or instruction, and ${拆.讀不懂} because it cannot read them yet (not in English, or not in the expected format).`);
+// 第一屏：一句話＋兩輪並列（同一套 8 條檢查、同一部法典）。第二輪只有總數，細項在下面，是第一輪的
+const t = s.第二輪, 拆2 = t?.攔下拆分, 日 = (x) => new Date(x).toLocaleDateString(語 === "en" ? "en-US" : "zh-TW", { month: "short", day: "numeric", timeZone: "UTC" });
+$("結論").textContent = t ? 選("三週後再量一次，全場沒有變安全。", "Three weeks later, the field is no safer.")
+  : 選(`名單上 ${n} 個參賽網站，只有 ${n - h.沒簽章} 個簽了章。`, `Of ${n} listed contest sites, ${n - h.沒簽章} signed its files.`);
 document.querySelector('[data-字="副標"]').textContent = 選(
-  `我們用健康檢查頁同一套程式，讀了主辦方名單上 ${s.名單} 個網站本來就公開的檔案（${日期}）。這是公開檔案的設定檢查，不是安全認證；只公布總數，不點名任何一個網站。`,
-  `We ran the same code as our health-check page over the files that each of the ${s.名單} sites on the organizers' list already publishes (${日期}). It is a check of public settings, not a security certification. We publish totals only and name no site.`);
-
-// 四個大數字
-for (const [值, 色, 字] of [
-  [h.沒簽章, "灰", [`個網站沒有簽章（共 ${n} 個）：沒有簽章，就沒辦法用簽章查出檔案有沒有被偷換`, `of ${n} sites have no signature, so no one can use a signature to check whether their files were swapped`]],
-  [拆.有風險, "紅", [`個的設計或指令有風險，會被插座攔下：${拆.有風險送人審} 個送人審，${拆.有風險拒} 個直接拒絕`, `have a risky design or instruction and would be stopped: ${拆.有風險送人審} sent to a person, ${拆.有風險拒} refused outright`]],
-  [拆.讀不懂, "橘", [`個插座目前讀不懂，也會被攔下：${拆.非英文送人審} 個不是英文（送人審），${拆.格式不合拒} 個格式不合（拒絕）。這是插座的限制，不代表網站有問題`, `the socket cannot read yet, so they are stopped too: ${拆.非英文送人審} not in English (sent to a person), ${拆.格式不合拒} not in the expected format (refused). This is the socket's limit, not proof that the site is unsafe`]],
-  [s.讀不到, "藍", [`個讀不到（共 ${s.名單} 個，${百分(s.讀不到, s.名單)}）`, `could not be read (of ${s.名單}, ${百分(s.讀不到, s.名單)})`]],
-]) { const d = 元素("div", `數格 ${色}`); d.append(元素("b", null, String(值)), 元素("span", null, 選(...字))); $("大數").append(d); }
+  `同一套 8 條檢查、同一部插座法典，讀主辦方名單上每個網站本來就公開的檔案。這是公開設定的檢查，不是安全認證；只公布總數，不點名任何一個網站。`,
+  `The same eight checks and the same socket law, run over the files each site on the organizers' list already publishes. A check of public settings, not a security certification. Totals only; no site is named.`);
+{
+  const 表 = 元素("table", "兩輪"), 頭 = 元素("tr");
+  表.append(元素("caption", null, 選("兩次全場體檢", "Two whole-field runs")));
+  頭.append(元素("th"), 元素("th", null, 日(s.時間)), ...(t ? [元素("th", null, 日(t.時間))] : []));
+  const 列們 = [
+    [選("讀得到的網站", "Sites we could read"), `${n}`, t && `${t.可檢查}`, 選(`名單 ${s.名單}`, `of ${s.名單} listed`), t && 選(`名單 ${t.名單}`, `of ${t.名單} listed`)],
+    [選("驗到相符簽章", "With a matching signature"), `${n - h.沒簽章}`, t && `${t.有簽章}`],
+    [選("插座會攔下", "The socket would stop"), `${h.攔下}`, t && `${t.攔下}`, 百分(h.攔下, n), t && 百分(t.攔下, t.可檢查), "紅"],
+    [選("其中直接拒絕", "of which refused outright"), `${h.拒}`, t && `${t.拒}`, null, null, "子"],
+    [選("其中插座自己讀不懂", "of which the socket can't read them"), `${拆.讀不懂}`, t && `${拆2.讀不懂}`, null, null, "子 橘"],
+  ];
+  const 行 = [頭];
+  for (const [名, a, b, 註a, 註b, 色] of 列們) {
+    const tr = 元素("tr", 色 || null); tr.append(元素("th", null, 名));
+    for (const [v, 註] of [[a, 註a], ...(t ? [[b, 註b]] : [])]) { const td = 元素("td"); td.append(元素("b", null, v)); if (註) td.append(元素("small", null, 註)); tr.append(td); }
+    行.push(tr);
+  }
+  表.append(...行); $("大數").append(表);
+  const 註們 = [選("「讀不懂」是插座的限制（不是英文，或不是規格的格式），不代表網站有問題。", "\"Can't read\" is the socket's limit (not in English, or not in the spec's format), not proof that a site is unsafe.")];
+  if (t?.同一批) 註們.unshift(選(`兩次都讀得到的同一批 ${t.同一批.站} 站：${t.同一批.新加簽章} 站新加簽章，${t.同一批.攔下變放行} 站從攔下變放行，${t.同一批.放行變攔下} 站從放行變攔下。`,
+    `The ${t.同一批.站} sites read both times: ${t.同一批.新加簽章} added a signature, ${t.同一批.攔下變放行} went from stopped to allowed, ${t.同一批.放行變攔下} went from allowed to stopped.`));
+  if (t) 註們.push(選(`下面的細項是 ${日(s.時間)} 那一輪。`, `The details below are from the ${日(s.時間)} run.`));
+  for (const x of 註們) $("大數").append(元素("p", "小", x));
+}
 
 // 八條檢查的長條
 for (const 級 of 順序) { const sp = 元素("span"); const i = 元素("i", `${級}色`); sp.append(i, 選(...級名[級])); $("圖例").append(sp); }
@@ -98,6 +114,8 @@ for (const id of ["H8", "H1", "H2", "H3", "H4", "H5", "H6", "H7"]) {
 for (const 句 of [
   [`跟健康檢查頁同一份程式（core/健檢.mjs）和同一份插座法典，在 GitHub 的機器上依序跑 ${s.名單} 個網站，總共讀了 ${s.總讀取} 個檔。`,
     `Same code and the same socket law as the health-check page, run site by site on a GitHub machine: ${s.名單} sites, ${s.總讀取} files read in total.`],
+  ...(t ? [[`第二輪（${日(t.時間)}）用同一份程式和同一部法典，主辦方的名單長到 ${t.名單} 個網站，總共讀了 ${t.總讀取.toLocaleString("en-US")} 個檔，同時最多 8 個網站；逐站結果一樣加密保存。`,
+    `The second run (${日(t.時間)}) used the same code and the same law on the organizers' longer list: ${t.名單} sites, ${t.總讀取.toLocaleString("en-US")} files read, at most 8 sites at a time; per-site results are again stored encrypted.`]] : []),
   ["只讀規格要求公開的檔案；不登入、不送表單、不呼叫任何代理或模型、不碰夥伴網站。同一個網站兩次讀取至少隔 2.5 秒，同時最多 6 個網站。照瀏覽器的跨站規則：網站沒讓別的網站讀，就算讀不到。",
     "Only files the spec makes public. No sign-in, no forms, no agent or model calls, no partner sites. At least 2.5 seconds between two reads on the same site, at most 6 sites at a time. Browser cross-origin rules apply: a file other sites may not read counts as unreadable."],
   ["逐站結果加密保存，只有我們看得到；這頁只放總數。有幾個網站的公開檔案裡看起來有真的模型金鑰：我們先私下告訴對方，告訴之後才在這裡放個數，永遠不點名。",

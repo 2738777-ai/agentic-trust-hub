@@ -1,9 +1,9 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "ee2e09787035",
+ "總指紋": "73ff0f22f30a",
  "檔案": {
-  "index.html": "f6454325d53a39b94668c959c6c2d79c0f69fd9a305af089f6cab5c133d620d5",
-  "site.js": "9f6d723b28af9a65d6cdf3533b070faec4258045b29007bdd2225f261a664863",
+  "index.html": "1bc2d028c7acc8fde234dd67370e2505be24d9d9677c52fe91e3be5456fa977a",
+  "site.js": "3af9a5a3d0c175ac485fc3aff3ad8b38c5bb31461f8196022cb86670cbb75472",
   "site-actions.js": "ff6e8a7857d7697f535394dd8e4abfaf2c7263b0f09e05328a68527b955da3b0",
   "trust-gate.js": "3a90ea9e5fec0e894e856427fb9c4dcd9d5e7fea16b7418908b5213044494a36",
   "core/動作標籤.mjs": "8e0cef2a71c6f76a64d16fea612260ef1fb421b9186b591ec0dfa0af41bf1e77",
@@ -14,9 +14,9 @@
   "gate/規矩表.mjs": "6e110e0667a9eac4aa107be31f9f817c42231532ba3bdf880d7c1ea0d27538e2",
   "web/核心包.js": "d3006b3792286ba92df68c39585c7d937f7b06b0d59d8b6a02033af340a0815b",
   "core/法典.en.txt": "f777cac0e6f4a57a34f295741cf3676bb8ca7172d1826493db79304c070705dd",
-  "inside.html": "9cf28f14298b85a483060ee95b7362a6cedcdeb93204b355adcacc7e52695cc0",
+  "inside.html": "1725adc1e84c86cce79be416c2efdcbe223867854386f9a8346cfd1dffd932f7",
   "core/力氣.mjs": "18529e79f8af3f29b2ca6e6dd006e449b33f650e45d7e51a8074399508273779",
-  "web/坐進去.mjs": "84f74922c3152ff653a84f27d169081661e5da4fddedb99782e07e62f2afd233",
+  "web/坐進去.mjs": "07bfe4a0c9a5b8abca130bb6d93986d151a0c325cc1ab8d1efbf116293d0a28a",
   "web/畫筆.mjs": "e50f0fc2d5613e5ea2a89bac3395270394ca97b3108531bc3d7b0eb61d8ab903",
   "web/坐進去帳.mjs": "724184c39faf5bee675fe3684248668d78848f4be87af419c49f3d4aa2e08e7a",
   "web/坐進去.css": "de989a51c50ef4f6523e854666ffd2fba8555442f29ab53ed794639273e44706",
@@ -66,7 +66,7 @@
   "runtime/trusted-types.js": "a9396b43a7d4e5440cb646844f2f31f59a2802589aafd5abd1c8e5d9289a8b65",
   "runtime/turn-control.js": "f291b4733b3b08860b3516f6feffca433b9d7b3939993aa626e9996ebe6eabca",
   "runtime/turn-status.js": "378393e6a8939c5f1cd5dc3bc659c4e6835d6fb6aeff5adf09900db9986edbc0",
-  "runtime/ui.js": "561f555e0cc3f011423f6d97167a1858c25864b93a58e934405fa0bdb8617aa2",
+  "runtime/ui.js": "80f60a07c640d7d8d54acff0ef70a8a85c918aad411946f891eaee9118146d07",
   "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361"
  }
 }

@@ -109,5 +109,7 @@ body { background: transparent; color: var(--全字); overflow-x: clip; }
 .坐題 button { pointer-events: auto; } .坐題 .頂列 { max-width: 1100px; margin: 0 auto; }
 .坐題 h1 { font-size: clamp(25px, 7vw, 42px); margin: 6px 0 2px; } .首屏 .坐題 .一句 { font-size: 16px; color: #e2cdbf; margin-bottom: 0; }
 .坐進去[data-who]:not([data-who=""]) .坐題 { display: none; }
+.首屏 .坐題 .一句 { white-space: pre-line; }
+@media (max-height: 780px) and (max-width: 480px) { .坐題 { padding-top: 8px; } .首屏 .坐題 h1 { font-size: 21px; line-height: 1.15; margin-top: 2px; } .首屏 .坐題 .一句 { font-size: 14px; } }   /* 矮手機：主標三行時不要壓到角色 */
 .三行 { list-style: none; margin: 22px 0 6px; padding: 0; display: grid; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--全次字); } .三行 b { color: var(--全字); }
 .插區 { margin-top: 34px; } .插區 h2 { margin: 0 0 6px; font-size: 22px; }
