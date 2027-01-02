@@ -115,7 +115,7 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      booted.engine.describeTurnError = AssistantMount.turnError;
+      AssistantMount.wordTurnErrors(booted.engine);
       // 萬用插座跨站閘門（T4～T6）：用的就是給別人的那一行（gate/trust-hub-gate.js），自己先吃自己的狗糧。
       // 裝不上就不准叫別站（出錯就關門，閘門自己會把 resolveRemote 換成一律拒絕）。
       try {
@@ -154,6 +154,35 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Make the chat show `turnError`'s words when a turn fails. Done from here, by
+   * wrapping the engine's stream, so the official runtime files stay unmodified.
+   *
+   * :param engine: The booted engine.
+   */
+  static wordTurnErrors(engine) {
+    const original = engine.streamTurn;
+    engine.streamTurn = function streamTurn(...args) {
+      const stream = original.apply(this, args), iterator = stream[Symbol.asyncIterator]();
+      // One step at a time: `yield*` would ask the stream for its iterator again and loop.
+      stream[Symbol.asyncIterator] = async function* worded() {
+        let done = false;
+        try {
+          for (;;) {
+            const step = await iterator.next();
+            if (step.done) { done = true; return; }
+            yield step.value;
+          }
+        } catch (err) {
+          done = true;
+          try { err.message = AssistantMount.turnError(err); } catch { /* keep the runtime's own words */ }
+          throw err;
+        } finally { if (!done) await iterator.return?.(); }
+      };
+      return stream;
+    };
   }
 
   /**

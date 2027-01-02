@@ -1,6 +1,6 @@
 // 代付服務的版本指紋（tools/產生版本指紋.mjs 產生，不要手改）。GET /health 會回報它。
 export const 版本 = {
- "總指紋": "4d2be071e069",
+ "總指紋": "5e812a60dc75",
  "檔案": {
   "worker/worker.js": "4afb965c4e3f9036fc05d1a58c908fefff3e868bb8e8ac0925848281eab94ee1",
   "worker/fixed-prompts.js": "abf797718c4c743b57586e656d940f338e2727a3482679f5d7c4dc0bf3ce9b32",
@@ -16,7 +16,7 @@ export const 版本 = {
   "worker/配單.js": "4f305b60a235dd64b89adce2963094cfcd7324976fda30557ac867c38f7978a8",
   "worker/配單試算.js": "d5b31a68072a98695ac9981e3bfe3e806f4814ad6871dead4bed61ef67029d41",
   "worker/唯讀工具.js": "06f5ea9864b85f6f2139b29f334c95573c1fd93e08afabab337ef5608f32cc1f",
-  "worker/唯讀資料.js": "d793c4c8aba513cde15ef65ec72dc4eaaabb58909d40f6ff8be4c9c0e93032e6",
+  "worker/唯讀資料.js": "f76772216519fb39eecc01d2e9d48aa2c40011df7dbdfa7e01aa5c8715f81911",
   "worker/連線頁.js": "f5a284a92575c9b530188f1edbfd910f90575d52e2292704db751b96f5cca6a0",
   "bridge/shared-read.js": "7dd3cbdb5f0afba116463cdd13d3ae717fda1681016103a8f1909551770213b7",
   "runtime/actions.js": "d4e681fdca4700f8924f395ead757ea581c91eca56683e852bea719286a2422a",
