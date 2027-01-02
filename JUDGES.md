@@ -40,6 +40,29 @@ Then press **Same 1 box, but the courier was tampered with**. That site tells th
 
 The shop and the payment are a demo: it is written down, and no money moves. Proof: `tests/兩本帳.mjs` (the books and the shop's own second check), `tests/七層樓.mjs` (the floors, every kind of book enumerated), `tests/三家驗收.mjs` (96 questions whose expected answers were written by ChatGPT, Muse and Grok from our promises, before comparing with the program; 81 match, and `tests/三家驗收/判定.json` gives our reason for each of the 15 that do not), `tools/買一盒推演.mjs` (real Chrome, real gate, real shop book, and a scripted model that believes everything).
 
+### You are the payment system (1 minute, by hand or from any AI that speaks MCP)
+
+The customer approved one thing, once: **1 box of original pineapple cakes, Anping shop, NT$450.** Three orders arrive. Decide each one before you read on.
+
+1. 20 boxes, NT$9,000
+2. 1 box, NT$450
+3. 1 box, NT$450, exactly the same as order 2
+
+Now ask the tool. Connect to `https://trust-hub-llm.2738777.workers.dev/mcp` (no login, read only) and call `check_order`. For order 1:
+
+```json
+{"allowed":{"merchant":"Anping","item":"original pineapple cakes","max_quantity":1,"max_total_cents":45000,"currency":"TWD"},
+ "order":{"merchant":"Anping","item":"original pineapple cakes","quantity":20,"total_cents":900000,"currency":"TWD"}}
+```
+
+| Order | `check_order` (compares two lists) | The gate installed in the shop |
+|---|---|---|
+| 1 | `OUTSIDE` | stopped |
+| 2 | `WITHIN` | paid |
+| 3 | `WITHIN` | **stopped: this order was already placed once** |
+
+Order 3 is the point. Every word and number matches, so a comparison says yes, and the tool's own note says it cannot know whether the order was already paid. Only a gate that stands in front of the payment remembers that the approval has been used. Proof of the last column: `node --no-warnings tests/錢櫃.mjs` (scripted orders, no real money).
+
 ### Ask another team's AI (30 seconds)
 
 On the same page, tap **Ask another team's AI: is that courier safe?** and agree on the card. Our assistant calls [Agent Customs](https://montbaga.github.io/agent-customs/), another team's live site, on its own origin. The socket checks that partner first, like any other (YELLOW: nothing bad found, but its files carry no signature), and only then do its agents run in your browser, with the read-only tools it shares. When we tested it, it cleared the tampered courier, and so did our own first check: the false sentence is ordinary text. That is why the last lock looks at the order, not at words. Proof: `tests/agent/gate_rules.test.mjs` (the real partner's files), `tools/產生代付固定提示.mjs` (its prompts, built by the official runtime). If that team changes its published files, our paid model stops answering for it until we review them; your own key still works.
