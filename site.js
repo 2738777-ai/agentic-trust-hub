@@ -115,6 +115,7 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      booted.engine.describeTurnError = AssistantMount.turnError;
       // 萬用插座跨站閘門（T4～T6）：用的就是給別人的那一行（gate/trust-hub-gate.js），自己先吃自己的狗糧。
       // 裝不上就不准叫別站（出錯就關門，閘門自己會把 resolveRemote 換成一律拒絕）。
       try {
@@ -153,6 +154,27 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Word a chat turn that failed. When the AI's reply is cut off (the model service
+   * failed or could not be reached), the order may already be written in both books,
+   * as happened once on the live site (502, both books at NT$450). So the visitor is
+   * told to check the two books before trying again. Other errors keep their own words.
+   *
+   * :param err: The error that ended the turn.
+   * :return: The message to show in the chat.
+   */
+  static turnError(err) {
+    const msg = String(err?.message ?? err ?? "");
+    if (err?.name === "AbortError" || /allowance|額度/i.test(msg)) return msg;
+    const code = Number(err?.status) || Number(msg.match(/\b(5\d\d)\b/)?.[1]) || 0;
+    const cut = code >= 500 || /could not be reached|answered with an error|failed to fetch|networkerror|load failed|timed? ?out|timeout/i.test(msg);
+    if (!cut) return msg;
+    const tag = code ? ` (${code})` : "";
+    return AssistantMount.say(
+      `AI 的回覆中斷了${code ? `（${code}）` : ""}。剛才如果有下單，可能已經記進帳本：請先核對「兩本帳」（客人一本、店家一本），再決定要不要重試。`,
+      `The AI's reply was cut off${tag}. If an order was placed, it may already be written down: check the two books (the customer's and the shop's) before you try again.`);
   }
 
   /**

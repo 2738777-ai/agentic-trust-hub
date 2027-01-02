@@ -680,7 +680,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {
       turnStatusController.clear();
-      addBubble(msgs, "bot", "⚠️ " + err.message);
+      // A page can word a failed turn for its visitors (萬用插座: when the AI's reply is cut
+      // off, an order may already be in the books, so it says to check them before retrying).
+      let shown = err.message;
+      try { shown = engine.describeTurnError?.(err) || err.message; } catch { /* keep the runtime's own words */ }
+      addBubble(msgs, "bot", "⚠️ " + shown);
     } finally {
       turnStatusController.clear();
       if (activeTurnStream === stream) activeTurnStream = null;
