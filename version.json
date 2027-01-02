@@ -1,9 +1,9 @@
 {
  "說明": "萬用插座網站的版本指紋（tools/產生版本指紋.mjs 產生）。部署驗收頁會把它和主線、代付服務比對。",
- "總指紋": "73ff0f22f30a",
+ "總指紋": "d5b3bf637f1b",
  "檔案": {
   "index.html": "1bc2d028c7acc8fde234dd67370e2505be24d9d9677c52fe91e3be5456fa977a",
-  "site.js": "3af9a5a3d0c175ac485fc3aff3ad8b38c5bb31461f8196022cb86670cbb75472",
+  "site.js": "7f7212feda48b843e9aa6958edd1f9c005fca7136a4ad7e9391cfbf16365cdf2",
   "site-actions.js": "ff6e8a7857d7697f535394dd8e4abfaf2c7263b0f09e05328a68527b955da3b0",
   "trust-gate.js": "3a90ea9e5fec0e894e856427fb9c4dcd9d5e7fea16b7418908b5213044494a36",
   "core/動作標籤.mjs": "8e0cef2a71c6f76a64d16fea612260ef1fb421b9186b591ec0dfa0af41bf1e77",
@@ -66,7 +66,7 @@
   "runtime/trusted-types.js": "a9396b43a7d4e5440cb646844f2f31f59a2802589aafd5abd1c8e5d9289a8b65",
   "runtime/turn-control.js": "f291b4733b3b08860b3516f6feffca433b9d7b3939993aa626e9996ebe6eabca",
   "runtime/turn-status.js": "378393e6a8939c5f1cd5dc3bc659c4e6835d6fb6aeff5adf09900db9986edbc0",
-  "runtime/ui.js": "80f60a07c640d7d8d54acff0ef70a8a85c918aad411946f891eaee9118146d07",
+  "runtime/ui.js": "561f555e0cc3f011423f6d97167a1858c25864b93a58e934405fa0bdb8617aa2",
   "runtime/web-crypto.js": "7af171a63243d1dc9257f40c234c4a67760898505f37ffcae18474cec3d64361"
  }
 }
